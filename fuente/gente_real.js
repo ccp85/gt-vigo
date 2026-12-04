@@ -48,3 +48,17 @@ function crearGente(N,nombre){const GG=nombre==='peatones'?GEO_G:(GEO_GL||(GEO_G
  G.hide=i=>{for(const m of G.all)m.setMatrixAt(i,Z0)};
  G.vis=on=>{for(const m of G.all)m.visible=on};G.done=()=>{for(const m of G.all)m.instanceMatrix.needsUpdate=true};G.count=n=>{for(const m of G.all)m.count=n};
  return G}
+// público de la carrera (edit_realista.py): muy ligero porque son muchos (cuerpo, cabeza y brazos en alto con instancias; mide .0465 sin escalar)
+function geoPublico(){const S=.0465/1.78,HIP=.92;
+ const vc=(g,c)=>{g=g.index?g.toNonIndexed():g;for(const k in g.attributes)if(k!=='position'&&k!=='normal')g.deleteAttribute(k);const n=g.attributes.position.count,a=new Float32Array(n*3),C=new THREE.Color(c);for(let i=0;i<n;i++)a.set([C.r,C.g,C.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
+ const T=(g,x,y,z,sx=1,sy=1,sz=1)=>{g.scale(sx,sy,sz);g.translate(x,y,z);return g};
+ const tor=(pf,seg)=>{const p=[new THREE.Vector2(0,pf[pf.length-1][0])];for(let i=pf.length-1;i>=0;i--)p.push(new THREE.Vector2(pf[i][1],pf[i][0]));p.push(new THREE.Vector2(0,pf[0][0]));return new THREE.LatheGeometry(p,seg)};
+ const J=(...gs)=>{const r=mergeGeometries(gs);r.scale(S,S,S);return r};
+ const pierna=z=>vc(T(tor([[HIP+.02,.085],[HIP-.42,.06],[.06,.048]],5),0,0,z),0x34343c),zap=z=>vc(T(new THREE.CapsuleGeometry(.045,.12,1,5).rotateZ(Math.PI/2),.05,.03,z,1,.75,1),0x1c1c20);
+ const cuerpo=J(pierna(-.09),pierna(.09),zap(-.09),zap(.09),vc(T(tor([[HIP+.585,.07],[HIP+.5,.19],[HIP+.3,.175],[HIP+.1,.17],[HIP-.02,.18]],6),0,0,0,.6,1,1),0xffffff));
+ const cab=geoCabeza(()=>1,true,10,8).translate(.006,HIP+.6,0),pel=geoCabeza(relPelo,false,9,7).translate(.006,HIP+.6,0);
+ const cabeza=J(vc(cab,0xffffff),vc(pel,0x3a2a20),vc(T(new THREE.CylinderGeometry(.05,.056,.12,5),.004,HIP+.6,0),0xffffff));
+ const brazo=s=>{const A=new THREE.Vector3(0,HIP+.48,s*.2),B=new THREE.Vector3(.04,HIP+.98,s*.31),d=B.clone().sub(A),q=new THREE.CapsuleGeometry(.045,d.length(),1,5);
+  q.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize()));q.translate((A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2);return vc(q,0xffffff)};
+ const brazos=J(brazo(-1),brazo(1));
+ return {cuerpo,cabeza,brazos}}
