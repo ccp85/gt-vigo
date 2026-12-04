@@ -12,7 +12,7 @@ if(window.LITE)(()=>{
  const BRILLO=/pud|wW|lights_physical|clearcoat/;
  const COMP=['opacity','transparent','visible','emissiveIntensity','map','alphaMap','aoMap','alphaTest','side','depthWrite','depthTest','vertexColors','flatShading','fog','polygonOffset','polygonOffsetFactor','polygonOffsetUnits','toneMapped','blending','colorWrite','wireframe','name'];
  function apto(m){if(!m||!m.isMeshStandardMaterial||m.isMeshPhysicalMaterial||NO.has(m))return false;
-  if(m.lightMap||m.envMap||m.userData&&m.userData.noMate)return false;
+  if(m.lightMap||m.envMap||m.userData&&m.userData.noMate)return false;if(m.userData&&m.userData.mo){NO.add(m);return false}   // suelo mojado (aunque lo envuelva otro parche, p. ej. la orilla)
   if(Object.prototype.hasOwnProperty.call(m,'onBeforeCompile')&&BRILLO.test(m.onBeforeCompile.toString())){NO.add(m);return false}return true}
  function mate(m){let l=MATE.get(m);if(l)return l;
   l=new T.MeshLambertMaterial();l.color=m.color;l.emissive=m.emissive;l.userData=m.userData;

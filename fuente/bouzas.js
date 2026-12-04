@@ -1,6 +1,6 @@
 // ---------- Bouzas y Alcabre (bouzas.js) ----------
 // Parcelas con detalle por zonas, con Google Earth, Street View y fotos como referencia (todo propio). Zonas: Bouzas y
-// Alcabre, Teis y Chapela. Cada zona trae <zona>_jardin.json y <zona>_suelo.png, horneados de sus mallas.
+// Alcabre, Teis y Chapela, Cangas y Moaña. Cada zona trae <zona>_jardin.json y <zona>_suelo.png, horneados de sus mallas.
 // · Parcelas de las casas: antes la tierra entre casas era una explanada beige vacía. Ahora la propia tierra de la zona
 //   se pinta con una máscara: césped en los jardines, prado y monte con matorral en lo no edificado (en Teis, también
 //   huertas con surcos), y losas de granito (Bouzas) u hormigón (Teis) en el casco, las manzanas cerradas, los patios
@@ -12,7 +12,7 @@
 // · Museo do Mar (Alcabre): el dique ya no es un edificio entero: muelle de hormigón, escollera de bloques de granito
 //   por fuera, acuario bajo de cubierta oscura y, en la punta, plataforma redonda con el faro rojo de hierro.
 // Herramientas en fuente/herramientas/bouzas_*.{mjs,py}.
-const PARC={};for(const id of['bouzas','teis'])PARC[id]={id,root:null,datos:null,carga:null};const BZ=PARC.bouzas;window.__BZ=BZ;window.__PARC=PARC;
+const PARC={};for(const id of['bouzas','teis','cangas','moana'])PARC[id]={id,root:null,datos:null,carga:null};const BZ=PARC.bouzas;window.__BZ=BZ;window.__PARC=PARC;
 function bzChk(){if(!MAPA||!MI)return;for(const id in PARC){const P=PARC[id];const z=ZROOTS.find(q=>q.root&&q.root.name===id&&q.root.parent);if(!z||P.root===z.root)continue;
  const r=z.root;P.root=r;
  (P.carga||(P.carga=fetch(id+'_jardin.json').then(x=>{if(!x.ok)throw new Error('HTTP '+x.status);return x.json()}))).then(d=>{P.datos=d;if(P.root!==r||!r.parent)return;
@@ -26,9 +26,12 @@ function bzCrea(root,D,PZ){const LT=!!window.LITE,t0=performance.now(),G=new THR
  const C3=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
  // ================= suelo de las parcelas: la propia tierra de la zona se pinta con la máscara (sin mallas encima) =================
  // En el móvil (LITE) la tierra pasa a material mate y el brillo de suelo mojado no compila en él: aquí lleva un mate propio
- root.traverse(o=>{if(!o.isMesh||!/^tierra/.test(o.name))return;
-  if(LT&&!Array.isArray(o.material)){const v=o.material,n=new THREE.MeshLambertMaterial({color:v.color.clone(),polygonOffset:v.polygonOffset,polygonOffsetFactor:v.polygonOffsetFactor,polygonOffsetUnits:v.polygonOffsetUnits});n.name=v.name;n.userData.noMate=true;o.material=n}
-  for(const m of [].concat(o.material))bzSuelo(m,D,PZ.id)});
+ // en el móvil, trozos.js parte la tierra en trozos: la original lleva un material invisible y el de verdad está en
+ // userData.materialReal (es el que dibujan los trozos); la máscara va sobre ese, no sobre el invisible
+ const real=o=>o.userData&&o.userData.__trozosListos&&o.userData.materialReal?o.userData.materialReal:o.material;
+ root.traverse(o=>{if(!o.isMesh||o.userData.trozo||!/^tierra/.test(o.name))return;
+  if(LT&&!Array.isArray(real(o))){const v=real(o),n=new THREE.MeshLambertMaterial({color:v.color.clone(),polygonOffset:v.polygonOffset,polygonOffsetFactor:v.polygonOffsetFactor,polygonOffsetUnits:v.polygonOffsetUnits,flatShading:v.flatShading,side:v.side,vertexColors:v.vertexColors,map:v.map||null});n.name=v.name;n.userData.noMate=true;o.material=n}   // flatShading: la tierra no trae normales (sin él, en negro)
+  for(const m of [].concat(real(o)))bzSuelo(m,D,PZ.id)});
  // ================= muros de cierre, sebes y lindes =================
  const PIE=-.006;   // los muros entran un poco en el suelo
  const W=new Map();const wadd=(mat,pos,col)=>{let a=W.get(mat);if(!a)W.set(mat,a={p:[],c:[]});a.p.push(...pos);if(col)for(let i=0;i<pos.length/3;i++)a.c.push(...col)};
@@ -101,7 +104,7 @@ function bzCrea(root,D,PZ){const LT=!!window.LITE,t0=performance.now(),G=new THR
  if(D.parras&&D.parras.length){const mPo=M(0x9c968a,{roughness:.95}),mV=M(0xffffff,{vertexColors:true,roughness:.95});recorteVista(mV);hojas(mV);const pp=[];const VC=['#5c7f2e','#6b8a34','#577a2b'].map(C3),pc=[];
   for(const[x,z,y,a,w,l]of D.parras){const c=Math.cos(a),sn=Math.sin(a),P=(u,v)=>[x+u*c+v*sn,z-u*sn+v*c];
    for(const[u,v]of[[-w/2,-l/2],[w/2,-l/2],[w/2,l/2],[-w/2,l/2]]){const[px,pz]=P(u,v);caja(px-.0015,pz,y,px+.0015,pz,y,.003,.03,PIE,mPo,GRC[1])}
-   const g=new THREE.BoxGeometry(w*1.08,.005,l*1.08,4,1,3);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+Math.sin(p.getX(i)*170+p.getZ(i)*120)*.0018);g.rotateY(a);g.translate(x,y+.031,z);const q=g.toNonIndexed().attributes.position.array;pp.push(...q);const cc=VC[(x*17|0)%3];for(let i=0;i<q.length/3;i++)pc.push(...cc)}
+   const g=new THREE.BoxGeometry(w*1.08,.005,l*1.08,4,1,3);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+Math.sin(p.getX(i)*170+p.getZ(i)*120)*.0018);g.rotateY(a);g.translate(x,y+.031,z);const q=g.toNonIndexed().attributes.position.array;pp.push(...q);const cc=VC[((x*17|0)%3+3)%3];for(let i=0;i<q.length/3;i++)pc.push(...cc)}
   for(const[mat,a]of W)if(mat===mPo&&!a.done){a.done=1;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(a.c,3));g.computeVertexNormals();const m=new THREE.Mesh(g,M(0xffffff,{vertexColors:true,roughness:.95}));m.castShadow=!LT;G.add(m)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setAttribute('color',new THREE.Float32BufferAttribute(pc,3));g.setAttribute('hoja',new THREE.BufferAttribute(new Float32Array(pp.length/3).fill(1),1));g.computeVertexNormals();const m=new THREE.Mesh(g,mV);m.name='parras';m.castShadow=!LT;m.receiveShadow=true;G.add(m)}
  root.add(G);PZ.G=G;PZ.ms=Math.round(performance.now()-t0)}

@@ -29,3 +29,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo: python3 /home/claude/work/carrera/nav/edit_radiobaja.py
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_lineasrectas.py (lee lineasrectas.js; los <zona>_lineas.bin se hornean con node fuente/herramientas/lineas_hornear.mjs)
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_vibramovil.py (el móvil vibra al chocar)
+# Cangas y Moaña con detalle (morrazo.js + cangas/moana_detalle.json), en las siete páginas, después de edit_baiona.py:
+# python3 /home/claude/work/carrera/nav/edit_morrazo.py (y edit_bouzas.py con 'cangas' y 'moana' en PARC); al final de todo: edit_mojadomate.py

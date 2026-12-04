@@ -3,6 +3,11 @@
 #      python3 bouzas_hornear.py '{"zona":"teis","tris":"teis_tris.json","pre":"teis_","rect":[...],"out":RAIZ, ...}'
 # Ajustes usados:
 #  Bouzas: {"cascos":[[50.6,37.4,54.7,41.6]],"fuera":"ZZ < 37.2","dique":[33.0,38.9,36.6,41.95]}, rect [25.6,66.6,23.0,56.0]
+#  Cangas: {"cascos":[[15.9,-15.4,19.9,-13.6],[14.8,-13.9,24.6,-5.0],[23.5,-13.9,37.0,-11.0]],"nave":0.12,"euca":0.5,"prob":0.15,"pmonte":0.15,"bosque":0.035,"postes":0.55,
+#           "madera":0.4,"parras":0.1,"huerta":0.4,"tiposMuro":[0,0,0,0,1,2,2,3]}, rect [-9.5,63.5,-38.0,8.5]
+#  (después, en Cangas y Moaña, morrazo_hornear.py quita del jardín lo que cae en el atrio de la iglesia)
+#  Moaña:  {"cascos":[[70.8,-31.6,75.4,-28.4],[69.5,-28.6,78.5,-24.3],[75.0,-38.5,78.5,-29.5]],"nave":0.12,"euca":0.5,"prob":0.15,"pmonte":0.15,"bosque":0.035,"postes":0.55,
+#           "madera":0.4,"parras":0.1,"huerta":0.4,"tiposMuro":[0,0,0,0,1,2,2,3]}, rect [63.5,132.0,-64.0,-23.4]
 #  Teis:   {"nave":0.12,"euca":0.45,"pav":1,"prob":0.15,"bosque":0.22,"postes":0.55,"madera":0.35,"parras":0.07,
 #           "huerta":0.35,"tiposMuro":[0,0,0,3,3,3,2,1]}, rect [110.0,147.0,-38.4,-2.0]
 # (antes: cubierta del suelo,
@@ -152,6 +157,7 @@ sub = np.zeros_like(ok_arbol); sub[::3, ::3] = True
 ok_arbol &= ~grande
 for x, z, i, j in poisson(ok_arbol & sub, CFG.get('rmin', .05), CFG.get('prob', .16), 5):
     p = PAR[j, i]; db = dB[j, i]; monte = db > .32
+    if monte and 'pmonte' in CFG and rng.random() > CFG['pmonte']: continue   # zonas grandes: menos árboles sueltos en el monte
     rr = rng.random()
     if not monte and rr < .09: pal.append([round(x, 3), round(z, 3), round(h(x, z), 4), round(.07 + rng.random() * .05, 3)]); continue
     if monte and rr < CFG.get('euca', 0):   # eucalipto: alto, estrecho y gris verdoso
