@@ -31,3 +31,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_vibramovil.py (el móvil vibra al chocar)
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_realista.py (personajes realistas: lee persona_real.js y gente_real.js; sustituye a muneco.js)
 # y justo después, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_realista2.py (Papá Noel y Reyes, carrozas, chica de las palas, familia de la casa, público y bañistas)
+# Cangas y Moaña con detalle (morrazo.js + cangas/moana_detalle.json), en las siete páginas, después de edit_baiona.py:
+# python3 /home/claude/work/carrera/nav/edit_morrazo.py (y edit_bouzas.py con 'cangas' y 'moana' en PARC); al final de todo: edit_mojadomate.py
