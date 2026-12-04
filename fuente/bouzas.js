@@ -1,6 +1,6 @@
 // ---------- Bouzas y Alcabre (bouzas.js) ----------
 // Parcelas con detalle por zonas, con Google Earth, Street View y fotos como referencia (todo propio). Zonas: Bouzas y
-// Alcabre, Teis y Chapela, Cangas y Moaña. Cada zona trae <zona>_jardin.json y <zona>_suelo.png, horneados de sus mallas.
+// Alcabre, Teis y Chapela, Cangas y Moaña, y Matamá (zona 'sur', solo el rectángulo de su máscara). Cada zona trae <zona>_jardin.json y <zona>_suelo.png, horneados de sus mallas.
 // · Parcelas de las casas: antes la tierra entre casas era una explanada beige vacía. Ahora la propia tierra de la zona
 //   se pinta con una máscara: césped en los jardines, prado y monte con matorral en lo no edificado (en Teis, también
 //   huertas con surcos), y losas de granito (Bouzas) u hormigón (Teis) en el casco, las manzanas cerradas, los patios
@@ -12,7 +12,7 @@
 // · Museo do Mar (Alcabre): el dique ya no es un edificio entero: muelle de hormigón, escollera de bloques de granito
 //   por fuera, acuario bajo de cubierta oscura y, en la punta, plataforma redonda con el faro rojo de hierro.
 // Herramientas en fuente/herramientas/bouzas_*.{mjs,py}.
-const PARC={};for(const id of['bouzas','teis','cangas','moana'])PARC[id]={id,root:null,datos:null,carga:null};const BZ=PARC.bouzas;window.__BZ=BZ;window.__PARC=PARC;
+const PARC={};for(const id of['bouzas','teis','cangas','moana','sur'])PARC[id]={id,root:null,datos:null,carga:null};const BZ=PARC.bouzas;window.__BZ=BZ;window.__PARC=PARC;
 function bzChk(){if(!MAPA||!MI)return;for(const id in PARC){const P=PARC[id];const z=ZROOTS.find(q=>q.root&&q.root.name===id&&q.root.parent);if(!z||P.root===z.root)continue;
  const r=z.root;P.root=r;
  (P.carga||(P.carga=fetch(id+'_jardin.json').then(x=>{if(!x.ok)throw new Error('HTTP '+x.status);return x.json()}))).then(d=>{P.datos=d;if(P.root!==r||!r.parent)return;
