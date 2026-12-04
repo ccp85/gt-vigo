@@ -36,3 +36,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_rande.py (lee rande.js; datos con herramientas/rande_hornear.py)
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_castro4.py (Monte do Castro, zona 4: lee castro4.js; datos con herramientas/castro4_hornear.py y herramientas/castro_osm.json)
 # y justo después de edit_castro4.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_castro1.py (Monte do Castro, zona 1: lee castro1.js y cambia las murallas de castro.js; datos con herramientas/castro1_hornear.py)
+# y justo después de edit_castro1.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_castro2.py (Monte do Castro, zona 2: lee castro2.js; datos con herramientas/castro2_hornear.py)
