@@ -5303,21 +5303,21 @@ function eliChk(){if(typeof sueloRap!=='function')return;
 // El suelo horneado (GROUND) de dentro tenía escalones: se recorta con la elipse (los triángulos que cruzan el borde se
 // subdividen y se quedan solo los trocitos de fuera, en una malla aparte que entra en GROUND); lo sustituye el pavimento propio
 function eliDentro(x,z){const[cx,cz]=ELI.C;return((x-cx)/ELI.A)**2+((z-cz)/ELI.B)**2}
-function eliRecorta(o){const g=o.geometry,ix=g.index,pos=g.attributes.position,mw=o.matrixWorld,v=new THREE.Vector3();
+function eliRecorta(o,fD,CC,BX){fD=fD||eliDentro;CC=CC||[ELI.C];BX=BX||[ELI.C[0]-ELI.A,ELI.C[0]+ELI.A,ELI.C[1]-ELI.B,ELI.C[1]+ELI.B];const g=o.geometry,ix=g.index,pos=g.attributes.position,mw=o.matrixWorld,v=new THREE.Vector3();
  const at=Object.keys(g.attributes).filter(k=>typeof g.attributes[k].getComponent==='function'||typeof g.attributes[k].getX==='function');const out={};for(const k of at)out[k]=[];
  const vert=i=>{const r={};for(const k of at){const A=g.attributes[k],n=A.itemSize,a=[];for(let c=0;c<n;c++)a.push(A.getComponent?A.getComponent(i,c):[A.getX(i),A.getY(i),A.getZ(i),A.getW(i)][c]);r[k]=a}v.fromBufferAttribute(pos,i).applyMatrix4(mw);r.w=[v.x,v.z];return r};
  const mid=(p,q)=>{const r={};for(const k of at)r[k]=p[k].map((e,c)=>(e+q[k][c])/2);r.w=[(p.w[0]+q.w[0])/2,(p.w[1]+q.w[1])/2];return r};
- const dIn=p=>eliDentro(p.w[0],p.w[1]);
- const cruza=(a,b,c)=>{if(dIn(a)<1||dIn(b)<1||dIn(c)<1)return true;for(const[p,q]of[[a,b],[b,c],[c,a]])for(let k=1;k<8;k++){const f=k/8;if(eliDentro(p.w[0]+(q.w[0]-p.w[0])*f,p.w[1]+(q.w[1]-p.w[1])*f)<1)return true}
-  const C=ELI.C,s=(p,q,r)=>(q.w[0]-p.w[0])*(r[1]-p.w[1])-(q.w[1]-p.w[1])*(r[0]-p.w[0]),d1=s(a,b,C),d2=s(b,c,C),d3=s(c,a,C);return(d1>=0&&d2>=0&&d3>=0)||(d1<=0&&d2<=0&&d3<=0)};
+ const dIn=p=>fD(p.w[0],p.w[1]);
+ const cruza=(a,b,c)=>{if(dIn(a)<1||dIn(b)<1||dIn(c)<1)return true;for(const[p,q]of[[a,b],[b,c],[c,a]])for(let k=1;k<8;k++){const f=k/8;if(fD(p.w[0]+(q.w[0]-p.w[0])*f,p.w[1]+(q.w[1]-p.w[1])*f)<1)return true}
+  const s=(p,q,r)=>(q.w[0]-p.w[0])*(r[1]-p.w[1])-(q.w[1]-p.w[1])*(r[0]-p.w[0]);for(const C of CC){const d1=s(a,b,C),d2=s(b,c,C),d3=s(c,a,C);if((d1>=0&&d2>=0&&d3>=0)||(d1<=0&&d2<=0&&d3<=0))return true}return false};
  const emite=(a,b,c)=>{for(const p of[a,b,c])for(const k of at)out[k].push(...p[k])};
  const sub=(a,b,c,d)=>{if(dIn(a)<1&&dIn(b)<1&&dIn(c)<1)return;if(!cruza(a,b,c)){emite(a,b,c);return}
-  if(d<=0){if(eliDentro((a.w[0]+b.w[0]+c.w[0])/3,(a.w[1]+b.w[1]+c.w[1])/3)>=1)emite(a,b,c);return}
+  if(d<=0){if(fD((a.w[0]+b.w[0]+c.w[0])/3,(a.w[1]+b.w[1]+c.w[1])/3)>=1)emite(a,b,c);return}
   const ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);sub(a,ab,ca,d-1);sub(ab,b,bc,d-1);sub(ca,bc,c,d-1);sub(ab,bc,ca,d-1)};
- if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox.clone().applyMatrix4(mw),[cx,cz]=ELI.C;if(bb.max.x<cx-ELI.A||bb.min.x>cx+ELI.A||bb.max.z<cz-ELI.B||bb.min.z>cz+ELI.B)return 0;
+ if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox.clone().applyMatrix4(mw);if(bb.max.x<BX[0]||bb.min.x>BX[1]||bb.max.z<BX[2]||bb.min.z>BX[3])return 0;
  let k=0;for(let t=0;t<ix.count;t+=3){const i0=ix.getX(t),i1=ix.getX(t+1),i2=ix.getX(t+2);if(i0===i1&&i1===i2)continue;
   let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const ii of[i0,i1,i2]){v.fromBufferAttribute(pos,ii).applyMatrix4(mw);if(v.x<x0)x0=v.x;if(v.x>x1)x1=v.x;if(v.z<z0)z0=v.z;if(v.z>z1)z1=v.z}
-  if(x1<cx-ELI.A||x0>cx+ELI.A||z1<cz-ELI.B||z0>cz+ELI.B)continue;
+  if(x1<BX[0]||x0>BX[1]||z1<BX[2]||z0>BX[3])continue;
   const a=vert(i0),b=vert(i1),c=vert(i2);if(!cruza(a,b,c))continue;
   const L=Math.max(Math.hypot(a.w[0]-b.w[0],a.w[1]-b.w[1]),Math.hypot(b.w[0]-c.w[0],b.w[1]-c.w[1]),Math.hypot(c.w[0]-a.w[0],c.w[1]-a.w[1]));
   sub(a,b,c,Math.min(7,Math.max(0,Math.ceil(Math.log2(L/.01)))));ix.setX(t+1,i0);ix.setX(t+2,i0);k++}
@@ -5335,8 +5335,15 @@ function eliOcultaRaiz(rt){const[cx,cz]=ELI.C,A=ELI.A*1.07,B=ELI.B*1.07,a=new TH
    const mx=(a.x+b.x+c.x)/3,mz=(a.z+b.z+c.z)/3,d2=((mx-cx)/A)**2+((mz-cz)/B)**2;if(d2>1)continue;let fuera=d2<.86;
    if(!fuera){const my=Math.max(a.y,b.y,c.y);let gy=null;try{gy=sueloRap(mx,mz)}catch(e){}fuera=gy!=null&&my>gy+.006}if(fuera){const i0=ix.getX(t);if(ix.getX(t+1)!==i0||ix.getX(t+2)!==i0){ix.setX(t+1,i0);ix.setX(t+2,i0);ch++}}}
   if(ch){ix.needsUpdate=true;k+=ch;if(g.boundsTree){try{g.computeBoundsTree()}catch(e){}}}});
+ const H=ELI.HUNDE;if(H){rt.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.eli||(typeof GROUND!=='undefined'&&GROUND.includes(o)))return;let p=o;while(p){if(p===ELI.G)return;p=p.parent}
+  const g=o.geometry,ix=g.index,pos=g.attributes&&g.attributes.position;if(!ix||!pos)return;if(!g.boundingBox)g.computeBoundingBox();o.updateMatrixWorld(true);
+  const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bb.max.x<H.BB[0]||bb.min.x>H.BB[1]||bb.max.z<H.BB[2]||bb.min.z>H.BB[3])return;const mw=o.matrixWorld;let ch=0;
+  for(let t=0;t<ix.count;t+=3){a.fromBufferAttribute(pos,ix.getX(t)).applyMatrix4(mw);b.fromBufferAttribute(pos,ix.getX(t+1)).applyMatrix4(mw);c.fromBufferAttribute(pos,ix.getX(t+2)).applyMatrix4(mw);
+   if(H.f((a.x+b.x+c.x)/3,(a.z+b.z+c.z)/3)<.97){const i0=ix.getX(t);if(ix.getX(t+1)!==i0||ix.getX(t+2)!==i0){ix.setX(t+1,i0);ix.setX(t+2,i0);ch++}}}
+  if(ch){ix.needsUpdate=true;k+=ch;if(g.boundsTree){try{g.computeBoundsTree()}catch(e){}}}})}
  // el suelo se recorta al final, para que lo de arriba se mida aún contra el suelo horneado
- for(const o of sue){o.updateMatrixWorld(true);try{k+=eliRecorta(o)}catch(e){console.warn('eliptica recorte',e)}}
+ const fC=H?(x,z)=>Math.min(eliDentro(x,z),H.f(x,z)):null,BXe=[ELI.C[0]-ELI.A,ELI.C[0]+ELI.A,ELI.C[1]-ELI.B,ELI.C[1]+ELI.B],BXu=H?[Math.min(BXe[0],H.BB[0]),Math.max(BXe[1],H.BB[1]),Math.min(BXe[2],H.BB[2]),Math.max(BXe[3],H.BB[3])]:BXe;
+ for(const o of sue){o.updateMatrixWorld(true);try{k+=H?eliRecorta(o,fC,[ELI.C,H.C],BXu):eliRecorta(o)}catch(e){console.warn('eliptica recorte',e)}}
  return k}
 // el edificio genérico que tapaba el paso entre la plaza y Simón Bolívar (huella dentro de esta caja) se quita entero:
 // se buscan las piezas conectadas de las mallas de edificios y se vacían las que caben en la caja
@@ -5354,7 +5361,7 @@ function eliQuitaEdif(rt){const[x0,x1,z0,z1]=ELI_EDQ,v=new THREE.Vector3();let k
  if(k){try{EDR.clear()}catch(e){}}return k}
 // las celdas del paso de la escalinata pasan a zona peatonal (como el bulevar de las rampas de Gran Vía)
 function eliCeldas(){if(ELI.celdas||typeof MAPA==='undefined'||!MAPA||typeof MI==='undefined'||!ELI.ESC)return;ELI.celdas=1;const D=ELI.ESC.d,F=ELI.ESC.F,n=[D[1],-D[0]];let c=0;
- for(let u=-.075;u<=.075;u+=.5/MAPA.res)for(let k=-.12;k<=.25;k+=.5/MAPA.res){const x=F[0]+n[0]*u+D[0]*k,y=F[1]+n[1]*u+D[1]*k,i=Math.round((x-MAPA.ox)*MAPA.res),j=Math.round((y-MAPA.oy)*MAPA.res);
+ const W=ELI.ESC.W;for(let u=-W/2;u<=W/2;u+=.5/MAPA.res)for(let k=ELI.ESC.kS-.01;k<=.25;k+=.5/MAPA.res){const x=F[0]+n[0]*u+D[0]*k,y=F[1]+n[1]*u+D[1]*k,i=Math.round((x-MAPA.ox)*MAPA.res),j=Math.round((y-MAPA.oy)*MAPA.res);
   if(i<0||j<0||i>=MAPA.w||j>=MAPA.h)continue;const o=(j*MAPA.w+i)*4,t=Math.round(MI[o]/40);if(t===3||t===6){MI[o]=200;c++}}ELI.nCeldas=c;try{EDR.clear()}catch(e){}}
 function eliOcultaZonas(){if(typeof ZROOTS==='undefined')return;for(const z of ZROOTS){const rt=z.root;if(!rt||rt.name!=='centro')continue;
   if(!rt.userData.eliOc){rt.userData.eliOc=1;ELI.oc+=eliOcultaRaiz(rt);setTimeout(()=>{try{ELI.oc+=eliOcultaRaiz(rt)}catch(e){}},4000)}}
@@ -5405,9 +5412,21 @@ function eliCrea(){const[cx,cz]=ELI.C,A=ELI.A,B=ELI.B,m=1/64,G=new THREE.Group()
  const Y=(x,z)=>{const u=(x-cx)/A,w=(z-cz)/B,s2=Math.min(1.1,u*u+w*w),t=(Math.atan2(w,u)+Math.PI*2)%(Math.PI*2),f=t/(Math.PI*2)*NB,i0=Math.floor(f)%NB,i1=(i0+1)%NB,fr=f-Math.floor(f);
   const bt=bs[i0]*(1-fr)+bs[i1]*fr,pb=plano(cx+A*1.04*u/Math.sqrt(Math.max(s2,1e-9)),cz+B*1.04*w/Math.sqrt(Math.max(s2,1e-9)));return plano(x,z)+Math.min(1,s2/1.08)*(bt-pb)-.0012};
  ELI.Y=Y;
- // eje de la escalinata de Simón Bolívar: sube desde el final peatonal de la calle hacia la punta noreste de la plaza
- {const d=[-.34,.94],l=Math.hypot(...d),D=[d[0]/l,d[1]/l],F=[92.483,26.64];let k=0;while(k<.5&&eliDentro(F[0]+D[0]*k,F[1]+D[1]*k)>.985)k+=.002;
-  const bx=F[0]+D[0]*k,bz=F[1]+D[1]*k;ELI.ESC={d:D,F};ELI.tMir=(Math.atan2((bz-cz)/B,(bx-cx)/A)+Math.PI*2)%(Math.PI*2)}
+ // eje de la escalinata de Simón Bolívar: sube desde el final peatonal de la calle hacia la punta noreste de la plaza.
+ // El final de la calle se hunde en una placita para que quepan las dos alturas de la entrada de abajo (tiendas a pie de
+ // placita, galería con barandilla a media altura y el rótulo arriba, bajo el mirador)
+ {const d=[-.34,.94],l=Math.hypot(...d),D=[d[0]/l,d[1]/l],F=[92.483,26.64],n=[D[1],-D[0]],W=.15,T=.0047,Lf=.15,kG=.03;
+  const at=(u,k)=>[F[0]+n[0]*u+D[0]*k,F[1]+n[1]*u+D[1]*k],g0=(x,z)=>{const v=sueloRap(x,z);return v==null?y00:v};
+  const NU=14,FR=[],BK=[];for(let i=0;i<=NU;i++){const u=-W/2+W*i/NU;let k=0;while(k<.5&&eliDentro(...at(u,k))>.985)k+=.002;FR.push(at(u,0));BK.push(at(u,k))}
+  let Yt=0;for(const p of BK)Yt+=Y(p[0],p[1])+.0012;Yt/=BK.length;
+  const Yf=Yt-.085,Yg=Yf+.05,N1=Math.round((Yg-Yf)/.0026),N3=Math.round((Yt-Yg)/.0026);
+  let N2=14,kS=-Lf-N2*T;for(let it=0;it<5;it++){const gS=g0(...at(0,kS-.004));N2=Math.max(6,Math.min(26,Math.round((gS-Yf)/.0026)));kS=-Lf-N2*T}
+  const h2=(g0(...at(0,kS-.004))-Yf)/N2,kU=kG+N3*T,k1=kU+.004;
+  const fH=(x,z)=>{const dx=x-F[0],dz=z-F[1],u=dx*n[0]+dz*n[1],k=dx*D[0]+dz*D[1];return Math.max(Math.abs(u)/(W/2),Math.abs(k-(kS+k1)/2)/((k1-kS)/2))};
+  const C=at(0,(kS+k1)/2),xs=[],zs=[];for(const[u,k]of[[-W/2,kS],[W/2,kS],[-W/2,k1],[W/2,k1]]){const q=at(u,k);xs.push(q[0]);zs.push(q[1])}
+  ELI.HUNDE={f:fH,C,BB:[Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)]};
+  ELI.ESC={d:D,n,F,W,T,Lf,kG,Yt,Yf,Yg,N1,N2,N3,h2,kS,kU,NU,FR,BK};
+  const bx=F[0]+D[0]*.21,bz=F[1]+D[1]*.21;ELI.tMir=(Math.atan2((bz-cz)/B,(bx-cx)/A)+Math.PI*2)%(Math.PI*2)}
  const P=(s,t)=>[cx+A*s*Math.cos(t),cz+B*s*Math.sin(t)];
  const nrm=t=>{const nx=Math.cos(t)/A,nz=Math.sin(t)/B,l=Math.hypot(nx,nz);return[nx/l,nz/l]};
  const tan=t=>{const tx=-A*Math.sin(t),tz=B*Math.cos(t),l=Math.hypot(tx,tz);return[tx/l,tz/l]};
@@ -5452,7 +5471,15 @@ function eliCrea(){const[cx,cz]=ELI.C,A=ELI.A,B=ELI.B,m=1/64,G=new THREE.Group()
   escaparate:new THREE.MeshStandardMaterial({color:0x6f8796,roughness:.08,metalness:.55,emissive:0x1a2228,emissiveIntensity:.4}),
   rotuloCC:new THREE.MeshStandardMaterial({map:eliTexRotulo('#8d8f92','PLAZA ELÍPTICA','CENTRO COMERCIAL',1024,160),roughness:.6}),
   rotuloA:new THREE.MeshStandardMaterial({map:eliTexRotulo('#e06a2a','GIMNASIO',null,512,96),roughness:.6}),
-  rotuloB:new THREE.MeshStandardMaterial({map:eliTexRotulo('#c9302c','SUPERMERCADO',null,512,96),roughness:.6})};
+  rotuloB:new THREE.MeshStandardMaterial({map:eliTexRotulo('#c9302c','SUPERMERCADO',null,512,96),roughness:.6}),
+  losa:new THREE.MeshStandardMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),rn=eliRnd(51);x.fillStyle='#b9b8b2';x.fillRect(0,0,128,128);
+   for(let i=0;i<4;i++)for(let j=0;j<4;j++){const v=176+rn()*18|0;x.fillStyle=`rgb(${v},${v},${v-4})`;x.fillRect(i*32+1,j*32+1,30,30)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t})(),roughness:.85,side:THREE.DoubleSide}),
+  chapa:new THREE.MeshStandardMaterial({color:0x4c5156,roughness:.55,metalness:.6}),
+  fascia:new THREE.MeshStandardMaterial({color:0x9a9c9e,roughness:.7}),
+  letrasA:new THREE.MeshStandardMaterial({map:eliTexRotulo('#9a9c9e','PLAZA ELÍPTICA',null,1024,128),roughness:.5,metalness:.3}),
+  letrasB:new THREE.MeshStandardMaterial({map:eliTexRotulo('#9a9c9e','CENTRO COMERCIAL',null,1024,128),roughness:.5,metalness:.3}),
+  negro:new THREE.MeshStandardMaterial({color:0x2a2c2e,roughness:.5,metalness:.5}),
+  banderola:new THREE.MeshStandardMaterial({map:eliTexRotulo('#f1efe8','PLAZA','ELÍPTICA',256,384),roughness:.8,side:THREE.DoubleSide})};
  ELI.MT=MT;
  // ---- 1) pavimento policromado (sigue la pendiente del terreno)
  {const NS=20,NT=160,pos=[],uv=[],idx=[];pos.push(cx,Y(cx,cz)+.0012,cz);uv.push(.5,.5);
@@ -5560,66 +5587,86 @@ function eliCrea(){const[cx,cz]=ELI.C,A=ELI.A,B=ELI.B,m=1/64,G=new THREE.Group()
   for(const t of[.62,-.62,Math.PI-.62,Math.PI+.62]){const[x,z]=P(.84,t),y=Y(x,z),rn=eliRnd(Math.round(t*1000)+5000);
    const al=new THREE.RingGeometry(.006,.0085,12);al.rotateX(-Math.PI/2);al.translate(x,y+.0036,z);pon('oscuro',al);
    cil('madera',x,y,z,.0016,.0011,.045,7);for(let k=0;k<5;k++){const g=new THREE.IcosahedronGeometry(.011+rn()*.005,1);g.translate(x+(rn()-.5)*.014,y+.05+rn()*.016,z+(rn()-.5)*.014);pon(k%2?'verde':'verde2',g)}}}
- // ---- 7) mirador y escalinata de Simón Bolívar (entrada de abajo al centro comercial)
- //  Desde la punta noreste de la plaza, una terraza a nivel de plaza termina en un pretil de hormigón con barandilla de
- //  tubo de acero que mira a la calle Simón Bolívar. En el centro baja la escalinata de granito (tres peldaños en abanico
- //  abajo) con pasamanos a los lados y en medio; encima de la llegada, el rótulo del centro comercial sobre dos pilares.
- //  Debajo de la terraza, a pie de calle, la fachada con escaparates y la puerta de abajo del centro comercial.
- {const D=ELI.ESC.d,N2=[D[1]*-1,D[0]],F=ELI.ESC.F,W=.15,Ws=.075,T=.0047,up=new THREE.Vector3(0,1,0);
-  const n=[-N2[0],-N2[1]];// n apunta hacia el este/sur (a la derecha bajando la vista desde la calle)
-  const at=(u,k)=>[F[0]+n[0]*u+D[0]*k,F[1]+n[1]*u+D[1]*k];
-  const g0=(x,z)=>{const v=sueloRap(x,z);return v==null?y00:v};
-  // fondo de la terraza: donde cada línea entra en la plaza
-  const NU=14,US=[],FR=[],BK=[];for(let i=0;i<=NU;i++){const u=-W/2+W*i/NU;let k=0;while(k<.5&&eliDentro(...at(u,k))>.985)k+=.002;US.push(u);FR.push(at(u,0));BK.push(at(u,k))}
-  let Yt=0;for(const p of BK)Yt+=Y(p[0],p[1])+.0012;Yt/=BK.length;ELI.ESC.Yt=Yt;
-  // terraza (entra en GROUND) y muros
-  {const top0=FR.map(p=>[p[0],Yt,p[1]]),top1=BK.map(p=>[p[0],Y(p[0],p[1])+.0012,p[1]]);tira('terraza',top0,top1,40,40);
-   tira('muro',FR.map(p=>[p[0],g0(p[0],p[1])-.006,p[1]]),top0,30,1);
-   for(const i of[0,NU]){const a=FR[i],b=BK[i],L=[],U=[];for(let j=0;j<=8;j++){const f=j/8,x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f;L.push([x,g0(x,z)-.006,z]);U.push([x,Yt+(Y(b[0],b[1])+.0012-Yt)*f,z])}
-    if(i===0)tira('muro',L,U,30,1);else tira('muro',U,L,30,1)}}
-  // escalinata: peldaños rectos y tres en abanico abajo
-  let N=14,gb=g0(...at(0,-.07));for(let it=0;it<3;it++){N=Math.max(6,Math.round((Yt-gb)/.0026));gb=g0(...at(0,-N*T))}
-  const h=(Yt-gb)/N,k0=-(N-3)*T,ry=ang(D[0],D[1]);ELI.ESC.N=N;
-  for(let i=3;i<N;i++){const kf=-(N-i)*T,ytop=gb+(i+1)*h,[x,z]=at(0,kf/2),bot=gb-.008;caja('escal',x,(ytop+bot)/2,z,-kf,ytop-bot,Ws,ry)}
-  for(let j=0;j<3;j++){const ytop=gb+(j+1)*h,bot=gb-.008,ra=T*(3-j)+.002,rc=Ws/2+.007*(3-j),g=new THREE.CylinderGeometry(1,1,ytop-bot,28,1,false,Math.PI/2,Math.PI);
-   g.scale(rc,1,ra);g.rotateY(Math.atan2(D[0],D[1]));const[x,z]=at(0,k0);g.translate(x,(ytop+bot)/2,z);pon('escal',g)}
-  // muretes laterales de la escalinata
-  const lado=u=>{const sh=new THREE.Shape([new THREE.Vector2(k0,gb-.008),new THREE.Vector2(0,gb-.008),new THREE.Vector2(0,Yt+.016),new THREE.Vector2(k0,gb+3*h+.012)]);
-   const g=new THREE.ExtrudeGeometry(sh,{depth:.005,bevelEnabled:false});g.translate(0,0,-.0025);
-   const M=new THREE.Matrix4().makeBasis(new THREE.Vector3(D[0],0,D[1]),up,new THREE.Vector3(n[0],0,n[1]));g.applyMatrix4(M);const[x,z]=at(u,0);g.translate(x,0,z);pon('gran',g)};
-  lado(-Ws/2-.0025);lado(Ws/2+.0025);
-  // pasamanos de tubo de acero: a los dos lados y en medio, con postes
-  const nariz=k=>{if(k>=0)return Yt;const i=Math.max(0,Math.floor((k+N*T)/T));return gb+Math.min(N,i+1)*h};
-  for(const u of[-Ws/2+.003,0,Ws/2-.003]){const pts=[];for(const k of[k0-(u?0:.004),k0+T*.5,-T*.5,.006]){const[x,z]=at(u,k);pts.push(new THREE.Vector3(x,(k>0?Yt:nariz(k))+.0145,z))}
-   pon('inox',new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',.1),24,.00055,5,false));
-   for(let k=k0;k<=0.001;k+=.018){const[x,z]=at(u,k),yb=nariz(k-.001);barra('inox',x,yb,z,x,yb+.0145,z,.0004,5)}}
-  // pretil del mirador con barandilla de tubo: en el frente (a los lados de la escalinata) y en los costados
-  const pretil=(pts)=>{for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),ya=a[2],yb=b[2];
-    caja('muro',(a[0]+b[0])/2,(ya+yb)/2+.008,(a[1]+b[1])/2,l+.004,.016,.0042,ang(dx,dz))}
-   const R=pts.map(p=>new THREE.Vector3(p[0],p[2]+.0175,p[1]));pon('inox',new THREE.TubeGeometry(new THREE.CatmullRomCurve3(R,false,'catmullrom',0),R.length*6,.0006,5,false));
-   for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n2=Math.max(1,Math.round(l/.022));for(let j=0;j<=n2;j++){const f=j/n2,x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f,y=a[2]+(b[2]-a[2])*f;barra('inox',x,y+.016,z,x,y+.0175,z,.0004,4)}}};
-  const yb=u=>Yt;
-  for(const s of[-1,1]){const u0=s*(Ws/2+.005),u1=s*W/2,pF=[[...at(u0,.002),Yt],[...at(u1-s*.002,.002),Yt]];
-   const i=s<0?0:NU,b=BK[i],a=FR[i],pS=[];for(let j=0;j<=6;j++){const f=j/6*.9,x=a[0]+(b[0]-a[0])*f-n[0]*s*.002,z=a[1]+(b[1]-a[1])*f-n[1]*s*.002;pS.push([x,z,Yt+(Y(b[0],b[1])+.0012-Yt)*f])}
-   pretil([...pF,...pS.slice(1)])}
-  // rótulo del centro comercial sobre la llegada
-  {const yP=Yt,uP=Ws/2+.008;for(const s of[-1,1]){const[x,z]=at(s*uP,.004);caja('muro',x,yP+.026,z,.006,.052,.006,ry)}
-   const[x,z]=at(0,.004);caja('muro',x,yP+.046,z,.006,.013,Ws+.028,ry);const[x2,z2]=at(0,.004-.0032);
-   const g=new THREE.PlaneGeometry(Ws+.024,.011);g.rotateY(Math.atan2(-D[0],-D[1]));g.translate(x2,yP+.046,z2);pon('rotuloCC',g)}
-  // fachada de abajo: escaparates con montantes y rótulos a los dos lados, y la puerta del centro comercial bajo la escalinata
-  for(const s of[-1,1]){const u0=s*(Ws/2+.012),u1=s*(W/2-.006),um=(u0+u1)/2,lw=Math.abs(u1-u0),[x,z]=at(um,-.0012),yg=g0(x,z);
-   const g=new THREE.PlaneGeometry(lw,.026);g.rotateY(Math.atan2(-D[0],-D[1]));g.translate(x,yg+.014,z);pon('escaparate',g);
-   for(let j=0;j<=5;j++){const[xm,zm]=at(u0+(u1-u0)*j/5,-.0016);caja('oscuro',xm,yg+.014,zm,.0012,.027,.0012,ry)}
-   const[xr,zr]=at(um,-.0018),gr=new THREE.PlaneGeometry(lw,.0075);gr.rotateY(Math.atan2(-D[0],-D[1]));gr.translate(xr,yg+.0315,zr);pon(s<0?'rotuloA':'rotuloB',gr)}
-  // farolas y parterre de gramíneas con grava en la terraza
-  for(const s of[-1,1]){const[x,z]=at(s*(W/2-.014),.03);cil('gris',x,Yt,z,.0017,.0012,.075,8);for(const o of[-1,1]){const[xa,za]=at(s*(W/2-.014)+o*.006,.03);caja('gris',(x+xa)/2,Yt+.075,(z+za)/2,.0125,.0012,.0016,ang(n[0],n[1]));
+ // ---- 7) entrada de abajo al centro comercial por Simón Bolívar, escalinata y mirador
+ //  El final de la calle baja por unas escaleras anchas a una placita hundida. Al fondo, la fachada del centro comercial
+ //  en dos alturas: abajo tiendas con escaparates bajo una marquesina oscura de chapa; arriba una galería con barandilla de
+ //  tubo, a la que sube la escalinata de granito (abanico abajo, pasamanos a los lados y en medio). De la galería sigue un
+ //  tramo más estrecho hasta la terraza del mirador, a nivel de plaza; el frente de la terraza lleva el rótulo
+ //  "PLAZA ELÍPTICA · CENTRO COMERCIAL" en letras grandes y encima el pretil con barandilla. Sin rampas mecánicas.
+ {const E=ELI.ESC,{d:D,n,F,W,T,Lf,kG,Yt,Yf,Yg,N1,N2,N3,h2,kS,kU,NU,FR,BK}=E,up=new THREE.Vector3(0,1,0),Ws=.064,Wu=.054;
+  const at=(u,k)=>[F[0]+n[0]*u+D[0]*k,F[1]+n[1]*u+D[1]*k],g0=(x,z)=>{const v=sueloRap(x,z);return v==null?y00:v},ryD=ang(D[0],D[1]),ryN=ang(n[0],n[1]),rF=Math.atan2(-D[0],-D[1]);
+  // pared vertical entre dos puntos (u0,k0)-(u1,k1) con alturas abajo/arriba por extremo
+  const pared=(k,u0,k0,u1,k1,yb0,yt0,yb1,yt1,ur)=>{const[a,b]=[at(u0,k0),at(u1,k1)];tira(k,[[a[0],yb0,a[1]],[b[0],yb1,b[1]]],[[a[0],yt0,a[1]],[b[0],yt1,b[1]]],ur||30,ur?1:1)};
+  // losa horizontal rectangular en coordenadas (u,k)
+  const losa=(k,u0,u1,k0,k1,y)=>{const a=at(u0,k0),b=at(u1,k0),c=at(u0,k1),d=at(u1,k1);tira(k,[[a[0],y,a[1]],[b[0],y,b[1]]],[[c[0],y,c[1]],[d[0],y,d[1]]],40,(k1-k0)*40)};
+  // cartel plano mirando a la calle
+  const cartel=(k,u,kk,y,w,h)=>{const g=new THREE.PlaneGeometry(w,h);g.rotateY(rF);const[x,z]=at(u,kk);g.translate(x,y,z);pon(k,g)};
+  const tramo=(Wt,kA,yA,N,h,fan,mat)=>{// tramo de escalera recto de N peldaños que sube hacia el plano k=kA+N*T
+   const kE=kA+N*T;for(let i=fan;i<N;i++){const kf=kA+i*T,ytop=yA+(i+1)*h,bot=yA-.008,[x,z]=at(0,(kf+kE)/2);caja(mat,x,(ytop+bot)/2,z,kE-kf,ytop-bot,Wt,ryD)}
+   for(let j=0;j<fan;j++){const ytop=yA+(j+1)*h,bot=yA-.008,ra=T*(fan-j)+.002,rc=Wt/2+.007*(fan-j),g=new THREE.CylinderGeometry(1,1,ytop-bot,28,1,false,Math.PI/2,Math.PI);
+    g.scale(rc,1,ra);g.rotateY(Math.atan2(D[0],D[1]));const[x,z]=at(0,kA+fan*T);g.translate(x,(ytop+bot)/2,z);pon(mat,g)}
+   const nariz=k=>{const i=Math.floor((k-kA)/T);return yA+Math.max(0,Math.min(N,i+1))*h};
+   const kB=kA+fan*T;for(const s of[-1,1]){const u=s*(Wt/2+.0025),sh=new THREE.Shape([new THREE.Vector2(kB,yA-.008),new THREE.Vector2(kE,yA-.008),new THREE.Vector2(kE,yA+N*h+.016),new THREE.Vector2(kB,yA+fan*h+.012)]);
+    const g=new THREE.ExtrudeGeometry(sh,{depth:.005,bevelEnabled:false});g.translate(0,0,-.0025);g.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(D[0],0,D[1]),up,new THREE.Vector3(n[0],0,n[1])));const[x,z]=at(u,0);g.translate(x,0,z);pon('gran',g)}
+   for(const u of[-Wt/2+.003,0,Wt/2-.003]){const pts=[];for(const k of[kB-(u?0:.004),kB+T*.5,kE-T*.5,kE+.006]){const[x,z]=at(u,k);pts.push(new THREE.Vector3(x,(k>kE?yA+N*h:nariz(k))+.0145,z))}
+    pon('inox',new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',.1),24,.00055,5,false));
+    for(let k=kB+.002;k<=kE+.001;k+=.018){const[x,z]=at(u,k),yb=nariz(k-.001);barra('inox',x,yb,z,x,yb+.0145,z,.0004,5)}}};
+  const barandilla=(pts,h)=>{const R=pts.map(p=>new THREE.Vector3(p[0],p[2]+h,p[1]));pon('inox',new THREE.TubeGeometry(new THREE.CatmullRomCurve3(R,false,'catmullrom',0),R.length*6,.0006,5,false));
+   for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),m2=Math.max(1,Math.round(l/.018));for(let j=0;j<=m2;j++){const f=j/m2,x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f,y=a[2]+(b[2]-a[2])*f;barra('inox',x,y,z,x,y+h,z,.0004,4)}}};
+  // --- escaleras anchas desde la calle a la placita hundida
+  for(let i=0;i<N2;i++){const kf=-Lf-(i+1)*T,ytop=Yf+(N2-i)*h2,[x,z]=at(0,(kS+(-Lf-i*T))/2);
+   const kk0=kS,kk1=-Lf-(N2-1-i)*T;const[x2,z2]=at(0,(kk0+kk1)/2);caja('escal',x2,(ytop+Yf-.01)/2,z2,kk1-kk0,ytop-Yf+.01,W,ryD)}
+  // suelo de la placita
+  losa('losa',-W/2,W/2,-Lf-.002,.001,Yf);
+  // muros de los lados: de la placita a la calle de arriba, y más altos junto a la galería y el tramo de arriba
+  for(const s of[-1,1]){const u=s*W/2,K=[];for(let k=kS;k<=0.0001;k+=.01)K.push(k);K.push(0);
+   for(let i=0;i<K.length-1;i++){const ka=K[i],kb=K[i+1],ga=g0(...at(s*(W/2+.014),ka))+.003,gb=g0(...at(s*(W/2+.014),kb))+.003;pared('muro',u,ka,u,kb,Yf-.01,Math.max(ga,Yf+.004),Yf-.01,Math.max(gb,Yf+.004))}
+   pared('muro',u,0,u,kU+.004,Yf-.01,Yt,Yf-.01,Yt);
+   // escaparates en los muros de la placita
+   for(const[ka,kb]of[[-Lf+.012,-.075],[-.068,-.012]]){const[a,b]=[at(s*(W/2-.0008),ka),at(s*(W/2-.0008),kb)];tira('escaparate',[[a[0],Yf+.002,a[1]],[b[0],Yf+.002,b[1]]],[[a[0],Yf+.03,a[1]],[b[0],Yf+.03,b[1]]],30,1)}}
+  // --- fachada de abajo (k=0): tiendas a los lados de la escalinata, marquesina de chapa oscura
+  for(const s of[-1,1]){const u0=s*(Ws/2+.0075),u1=s*W/2,um=(u0+u1)/2,lw=Math.abs(u1-u0);
+   pared('muro',u0,0,u1,0,Yf-.01,Yg,Yf-.01,Yg);
+   cartel('escaparate',um,-.0008,Yf+.017,lw-.008,.03);
+   for(let j=0;j<=4;j++){const[xm,zm]=at(u0+(u1-u0)*(.04+.92*j/4),-.0013);caja('oscuro',xm,Yf+.017,zm,.0011,.031,.0011,ryD)}
+   const[xs,zs]=at(um,-.0045);caja('chapa',xs,Yf+.0365,zs,.009,.0045,lw,ryD)}
+  // --- galería a media altura con su barandilla y los rótulos de las tiendas en el antepecho
+  losa('losa',-W/2,W/2,-.0085,kG,Yg);{const[x,z]=at(0,-.004);caja('muro',x,Yg-.0025,z,.0095,.005,W,ryD)}
+  for(const s of[-1,1]){const u0=s*(Ws/2+.0075),u1=s*(W/2-.002);const a=at(u0,-.0075),b=at(u1,-.0075);barandilla([[a[0],a[1],Yg],[b[0],b[1],Yg]],.0155);
+   cartel(s>0?'rotuloA':'rotuloB',(u0+u1)/2,-.0092,Yg-.0026,Math.abs(u1-u0)*.8,.0046)}
+  // --- escalinata principal: de la placita a la galería
+  tramo(Ws,-N1*T,Yf,N1,(Yg-Yf)/N1,3,'escal');
+  // --- pared de arriba (k=kG): escaparate de la galería y, encima, el frente de la terraza con el rótulo
+  for(const s of[-1,1]){const u0=s*(Wu/2+.005),u1=s*W/2,um=(u0+u1)/2,lw=Math.abs(u1-u0);
+   pared('muro',u0,kG,u1,kG,Yg-.002,Yt,Yg-.002,Yt);cartel('escaparate',um,kG-.0008,Yg+.012,lw-.01,.02);
+   const[xf,zf]=at(um,kG-.003);caja('fascia',xf,Yt-.0075,zf,.006,.015,lw,ryD);cartel(s>0?'letrasA':'letrasB',um,kG-.0061,Yt-.0075,lw-.006,.012)}
+  // --- tramo de arriba: de la galería a la terraza
+  tramo(Wu,kG,Yg,N3,(Yt-Yg)/N3,0,'escal');
+  // --- terraza del mirador (a los lados del tramo de arriba desde el frente; en medio desde la llegada)
+  const sk=(u,k0)=>{let k=k0;while(k<.5&&eliDentro(...at(u,k))>.985)k+=.002;return k};
+  const pieza=(u0,u1,k0)=>{const m=6,A0=[],A1=[];for(let i=0;i<=m;i++){const u=u0+(u1-u0)*i/m,kb=sk(u,k0),[xa,za]=at(u,k0),[xb,zb]=at(u,kb);A0.push([xa,Yt,za]);A1.push([xb,Y(xb,zb)+.0012,zb])}tira('terraza',A0,A1,40,40)};
+  pieza(-W/2,-Wu/2-.005,kG);pieza(Wu/2+.005,W/2,kG);pieza(-Wu/2-.005,Wu/2+.005,kU);
+  for(const s of[-1,1]){const kb=sk(s*W/2,kG);const L=[],U=[];for(let j=0;j<=6;j++){const k=kU+.004+(kb-kU-.004)*j/6,[x,z]=at(s*W/2,k);L.push([x,g0(x,z)-.006,z]);U.push([x,Yt+(Y(x,z)+.0012-Yt)*(j/6),z])}tira('muro',L,U,30,1)}
+  // pretil y barandilla: sobre el rótulo, alrededor del hueco del tramo de arriba y en los costados
+  for(const s of[-1,1]){const u0=s*(Wu/2+.005),u1=s*(W/2-.002),a=at(u0,kG+.0005),b=at(u1,kG+.0005),c=at(u0,kU);
+   {const[x,z]=at((u0+u1)/2,kG+.0005);caja('muro',x,Yt+.003,z,.004,.006,Math.abs(u1-u0),ryD)}
+   barandilla([[c[0],c[1],Yt],[a[0],a[1],Yt],[b[0],b[1],Yt]],.0175);
+   const kb=sk(s*W/2,kG),pS=[];for(let j=0;j<=5;j++){const k=kG+.002+(kb-kG-.02)*j/5,[x,z]=at(s*(W/2-.002),k);pS.push([x,z,Yt+(Y(x,z)+.0012-Yt)*(j/5)])}
+   for(let i=0;i<pS.length-1;i++){const p0=pS[i],p1=pS[i+1],dx=p1[0]-p0[0],dz=p1[1]-p0[1];caja('muro',(p0[0]+p1[0])/2,(p0[2]+p1[2])/2+.008,(p0[1]+p1[1])/2,Math.hypot(dx,dz)+.003,.016,.0042,ang(dx,dz))}
+   barandilla(pS.map(p=>[p[0],p[1],p[2]+.016]),.0016)}
+  // --- farolas de dos brazos y banderolas en la placita, banco; farolas y parterre en la terraza
+  for(const s of[-1,1]){const[x,z]=at(s*(W/2-.013),-.105);cil('negro',x,Yf,z,.0015,.0011,.062,8);
+   for(const o of[-1,1]){const[xa,za]=at(s*(W/2-.013)+o*.007,-.105);caja('negro',(x+xa)/2,Yf+.058,(z+za)/2,.008,.001,.0012,ryN);const g=new THREE.ConeGeometry(.0034,.0042,10);g.translate(xa,Yf+.0555,za);pon('negro',g)}
+   cartel('banderola',s*(W/2-.013),-.106,Yf+.04,.012,.02)}
+  {const[x,z]=at(W/2-.01,-.05);caja('madera',x,Yf+.0072,z,.028,.0012,.0075,ryD);caja('negro',x,Yf+.0036,z,.026,.0072,.006,ryD)}
+  for(const s of[-1,1]){const[x,z]=at(s*(W/2-.014),kU+.03);cil('gris',x,Yt,z,.0017,.0012,.075,8);for(const o of[-1,1]){const[xa,za]=at(s*(W/2-.014)+o*.006,kU+.03);caja('gris',(x+xa)/2,Yt+.075,(z+za)/2,.0125,.0012,.0016,ryN);
     const g=new THREE.CylinderGeometry(.0024,.0015,.004,10);g.translate(xa,Yt+.0725,za);pon('luz',g)}}
-  {const[x,z]=at(-W/2+.04,.085),sh=new THREE.Shape();sh.absellipse(0,0,.028,.02,0,Math.PI*2);const g=new THREE.ExtrudeGeometry(sh,{depth:.004,bevelEnabled:false,curveSegments:28});g.rotateX(-Math.PI/2);g.translate(x,Yt-.0005,z);pon('bordillo',g);
-   const c=new THREE.CircleGeometry(1,28);c.scale(.025,.017,1);c.rotateX(-Math.PI/2);c.translate(x,Yt+.0037,z);pon('grava',c);
-   const rn=eliRnd(777);for(let k=0;k<(window.LITE?8:18);k++){const an=rn()*6.28,r=Math.sqrt(rn()),g2=new THREE.ConeGeometry(.0035,.009+rn()*.005,5);g2.translate(x+Math.cos(an)*r*.021,Yt+.008,z+Math.sin(an)*r*.013);pon(rn()<.5?'gram':'verde2',g2)}}}
+  {const[x,z]=at(-W/2+.035,kU+.07),sh=new THREE.Shape();sh.absellipse(0,0,.024,.018,0,Math.PI*2);const g=new THREE.ExtrudeGeometry(sh,{depth:.004,bevelEnabled:false,curveSegments:28});g.rotateX(-Math.PI/2);g.translate(x,Yt-.0005,z);pon('bordillo',g);
+   const c=new THREE.CircleGeometry(1,28);c.scale(.021,.015,1);c.rotateX(-Math.PI/2);c.translate(x,Yt+.0037,z);pon('grava',c);
+   const rn=eliRnd(777);for(let k=0;k<(window.LITE?7:14);k++){const an=rn()*6.28,r=Math.sqrt(rn()),g2=new THREE.ConeGeometry(.0032,.009+rn()*.005,5);g2.translate(x+Math.cos(an)*r*.018,Yt+.008,z+Math.sin(an)*r*.012);pon(rn()<.5?'gram':'verde2',g2)}}}
  // ---- juntar por material
  const SUE=[];for(const k of Object.keys(L)){const g=mergeGeometries(L[k]);if(!g){console.warn('eliptica: no junta',k);continue}g.computeBoundingSphere();const o=add(new THREE.Mesh(g,MT[k]),!['vidrio','led','tierra','cesped','terraza','grava','escaparate'].includes(k));if(k==='vidrio')o.renderOrder=2;
-  if(k==='escal'||k==='terraza'){o.name='eliptica_'+k;SUE.push(o)}}
+  if(k==='escal'||k==='terraza'||k==='losa'){o.name='eliptica_'+k;SUE.push(o)}}
  scene.add(G);G.updateMatrixWorld(true);
  for(const o of[ELI.piso,...SUE]){const g=o.geometry;try{g.computeBoundsTree&&g.computeBoundsTree()}catch(e){}o.updateMatrixWorld(true);if(typeof GROUND!=='undefined'&&!GROUND.includes(o))GROUND.push(o)}
  // farolas y luces de las pérgolas más fuertes de noche
