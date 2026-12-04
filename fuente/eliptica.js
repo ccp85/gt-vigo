@@ -133,7 +133,7 @@ function eliCrea(){const[cx,cz]=ELI.C,A=ELI.A,B=ELI.B,m=1/64,G=new THREE.Group()
   let Yt=0;for(const p of BK)Yt+=Y(p[0],p[1])+.0012;Yt/=BK.length;
   const Yf=Yt-.085,Yg=Yf+.05,N1=Math.round((Yg-Yf)/.0026),N3=Math.round((Yt-Yg)/.0026);
   let N2=14,kS=-Lf-N2*T;for(let it=0;it<5;it++){const gS=g0(...at(0,kS-.004));N2=Math.max(6,Math.min(26,Math.round((gS-Yf)/.0026)));kS=-Lf-N2*T}
-  const h2=(g0(...at(0,kS-.004))-Yf)/N2,kU=kG+N3*T,k1=kU+.004;
+  const h2=(g0(...at(0,kS-.004))-Yf)/N2,kU=kG+N3*T,k1=.23;
   const fH=(x,z)=>{const dx=x-F[0],dz=z-F[1],u=dx*n[0]+dz*n[1],k=dx*D[0]+dz*D[1];return Math.max(Math.abs(u)/(W/2),Math.abs(k-(kS+k1)/2)/((k1-kS)/2))};
   const C=at(0,(kS+k1)/2),xs=[],zs=[];for(const[u,k]of[[-W/2,kS],[W/2,kS],[-W/2,k1],[W/2,k1]]){const q=at(u,k);xs.push(q[0]);zs.push(q[1])}
   ELI.HUNDE={f:fH,C,BB:[Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)]};
@@ -191,17 +191,18 @@ function eliCrea(){const[cx,cz]=ELI.C,A=ELI.A,B=ELI.B,m=1/64,G=new THREE.Group()
   letrasA:new THREE.MeshStandardMaterial({map:eliTexRotulo('#9a9c9e','PLAZA ELÍPTICA',null,1024,128),roughness:.5,metalness:.3}),
   letrasB:new THREE.MeshStandardMaterial({map:eliTexRotulo('#9a9c9e','CENTRO COMERCIAL',null,1024,128),roughness:.5,metalness:.3}),
   negro:new THREE.MeshStandardMaterial({color:0x2a2c2e,roughness:.5,metalness:.5}),
+  entrada:new THREE.MeshStandardMaterial({map:eliTexRotulo('#2c3a4a','ENTRADA',null,512,80),roughness:.5,emissive:0x223344,emissiveIntensity:.3}),
   banderola:new THREE.MeshStandardMaterial({map:eliTexRotulo('#f1efe8','PLAZA','ELÍPTICA',256,384),roughness:.8,side:THREE.DoubleSide})};
  ELI.MT=MT;
  // ---- 1) pavimento policromado (sigue la pendiente del terreno)
- {const NS=20,NT=160,pos=[],uv=[],idx=[];pos.push(cx,Y(cx,cz)+.0012,cz);uv.push(.5,.5);
-  for(let i=1;i<=NS;i++){const s=i/NS;for(let j=0;j<NT;j++){const t=j/NT*Math.PI*2,[x,z]=P(s*1.04,t);pos.push(x,Y(x,z)+.0012,z);uv.push(.5+Math.cos(t)*s/2,.5+Math.sin(t)*s/2)}}
-  for(let j=0;j<NT;j++)idx.push(0,1+(j+1)%NT,1+j);
-  for(let i=1;i<NS;i++){const a=1+(i-1)*NT,b=1+i*NT;for(let j=0;j<NT;j++){const j2=(j+1)%NT;idx.push(a+j,a+j2,b+j,a+j2,b+j2,b+j)}}
+ {const NS=20,NT=160,S0=.355,pos=[],uv=[],idx=[];
+  // empieza en el borde del pabellón (s=.355): dentro queda el hueco del atrio del centro comercial
+  for(let i=0;i<=NS;i++){const sr=S0+(1.04-S0)*i/NS;for(let j=0;j<NT;j++){const t=j/NT*Math.PI*2,[x,z]=P(sr,t);pos.push(x,Y(x,z)+.0012,z);uv.push(.5+Math.cos(t)*sr/1.04/2,.5+Math.sin(t)*sr/1.04/2)}}
+  for(let i=1;i<=NS;i++){const a=(i-1)*NT,b=i*NT;for(let j=0;j<NT;j++){const j2=(j+1)%NT;idx.push(a+j,a+j2,b+j,a+j2,b+j2,b+j)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   // la textura va en coordenadas (u,v) normalizadas: uv=(.5+u/2,.5+v/2); flipY para que v crezca hacia el sur
   const tx=eliTexSuelo();tx.flipY=false;
-  const piso=add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:tx,roughness:.82,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})));piso.name='eliptica_suelo';ELI.piso=piso}
+  const piso=add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:tx,roughness:.82,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})));piso.name='eliptica_suelo';piso.castShadow=!window.LITE;ELI.piso=piso}
  // barra recta entre dos puntos (pilares inclinados, tirantes, barandillas)
  const barra=(k,x0,y0,z0,x1,y1,z1,r,seg)=>{const v=new THREE.Vector3(x1-x0,y1-y0,z1-z0),l=v.length(),g=new THREE.CylinderGeometry(r,r,l,seg||6);g.translate(0,l/2,0);
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize()));g.translate(x0,y0,z0);pon(k,g)};
@@ -223,8 +224,8 @@ function eliCrea(){const[cx,cz]=ELI.C,A=ELI.A,B=ELI.B,m=1/64,G=new THREE.Group()
    pon('acero',new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v),18,.00055,4,false))}
   {const v=[];for(let j=0;j<=24;j++){const fx=-1+2*j/24;v.push(new THREE.Vector3(cx+a*fx*.995,y+hB+hC*Math.sqrt(Math.max(0,1-fx*fx))+.0004,cz))}pon('acero',new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v),30,.0007,4,false))}
   // puerta de vidrio oscuro con marco blanco, marquesina volada en forma de ala y bloque de granito con la placa
-  {const xd=cx+a*Math.cos(pA),zw=b*Math.sin(pA);caja('blanco',xd,y+.0165,cz,.003,.033,zw*2+.004);caja('puerta',xd+.0018,y+.0145,cz,.0008,.029,zw*2-.002);
-   for(const f of[-1,0,1])caja('blanco',xd+.0024,y+.0145,cz+f*zw*.98,.0012,.029,.0014);
+  {const xd=cx+a*Math.cos(pA),zw=b*Math.sin(pA);ELI.PAB={y,a,b,xd,zw,hB,hC};caja('blanco',xd,y+.031,cz,.003,.004,zw*2+.004);
+   for(const f of[-1,1])caja('blanco',xd+.0006,y+.0145,cz+f*zw*.98,.0042,.033,.0016);
    const sh=new THREE.Shape();sh.absellipse(0,0,.034,.031,0,Math.PI*2);const g=new THREE.ExtrudeGeometry(sh,{depth:.0018,bevelEnabled:false,curveSegments:28});g.rotateX(-Math.PI/2);g.translate(xd+.018,y+.0335,cz);pon('blanco',g);
    for(const f of[-1,1])cil('blanco',xd+.04,y,cz+f*.017,.0011,.0009,.0335,8);
    caja('gran',xd+.012,y+.0125,cz+.046,.024,.025,.012);caja('placa',xd+.012,y+.016,cz+.0521,.008,.006,.0003)}}
@@ -350,7 +351,10 @@ function eliCrea(){const[cx,cz]=ELI.C,A=ELI.A,B=ELI.B,m=1/64,G=new THREE.Group()
   tramo(Ws,-N1*T,Yf,N1,(Yg-Yf)/N1,3,'escal');
   // --- pared de arriba (k=kG): escaparate de la galería y, encima, el frente de la terraza con el rótulo
   for(const s of[-1,1]){const u0=s*(Wu/2+.005),u1=s*W/2,um=(u0+u1)/2,lw=Math.abs(u1-u0);
-   pared('muro',u0,kG,u1,kG,Yg-.002,Yt,Yg-.002,Yt);cartel('escaparate',um,kG-.0008,Yg+.012,lw-.01,.02);
+   if(s<0){const d0=-.034,d1=-.072;pared('muro',u0,kG,d0,kG,Yg-.002,Yt,Yg-.002,Yt);pared('muro',d1,kG,u1,kG,Yg-.002,Yt,Yg-.002,Yt);pared('muro',d0,kG,d1,kG,Yg+.033,Yt,Yg+.033,Yt);
+    for(const uu of[d0,d1]){const[xp,zp]=at(uu,kG-.0012);caja('oscuro',xp,Yg+.0165,zp,.0024,.033,.0024,ryD)}{const[xp,zp]=at((d0+d1)/2,kG-.0012);caja('oscuro',xp,Yg+.0335,zp,.0024,.0024,Math.abs(d1-d0)+.002,ryD)}
+    cartel('entrada',(d0+d1)/2,kG-.0026,Yg+.0365,.03,.0042);ELI.ESC.puerta=[d1,d0]}
+   else{pared('muro',u0,kG,u1,kG,Yg-.002,Yt,Yg-.002,Yt);cartel('escaparate',um,kG-.0008,Yg+.012,lw-.01,.02)}
    const[xf,zf]=at(um,kG-.003);caja('fascia',xf,Yt-.0075,zf,.006,.015,lw,ryD);cartel(s>0?'letrasA':'letrasB',um,kG-.0061,Yt-.0075,lw-.006,.012)}
   // --- tramo de arriba: de la galería a la terraza
   tramo(Wu,kG,Yg,N3,(Yt-Yg)/N3,0,'escal');
