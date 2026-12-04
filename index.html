@@ -3090,10 +3090,11 @@ const GPL=(()=>{const U=THREE,ni=g=>{g=g.index?g.toNonIndexed():g;if(g.attribute
  const caraT=mg([...par(s=>ojo(.0012,.0062,s*.0024,1,.45,.85)),boca(-.0028,.0058,0,.55,.4,1.5)]);
  const caraS=mg([...par(s=>ojo(.0062,.0012,s*.0024,.45,1,.85)),boca(.0059,-.0028,0,.4,.55,1.5)]);
  return {pielT,shortT,pielS,shortS,caraT,caraS,pielTf,bikiniTf,pielSf,bikiniSf,cabeza,pelo,peloLT,peloLS,somB,telaA:gajos(0),toalla}})();
+if(!window.LITE)Object.assign(GPL,banistasReales());   // bañistas realistas (edit_realista2)
 const TIPOS_P=Object.keys(GPL);let MAT_P=null;
 function matPlaya(){if(MAT_P)return MAT_P;MAT_P={};const sh=new THREE.MeshStandardMaterial({roughness:.6}),ro=new THREE.MeshStandardMaterial({roughness:.75});
  for(const t of TIPOS_P)MAT_P[t]=/^piel|cabeza/.test(t)?sh:ro;MAT_P.telaA=new THREE.MeshStandardMaterial({roughness:.8,side:THREE.DoubleSide});
- MAT_P.somB=new THREE.MeshStandardMaterial({color:0xfbf7f2,roughness:.7,side:THREE.DoubleSide});MAT_P.toalla=new THREE.MeshStandardMaterial({roughness:.9,vertexColors:true});MAT_P.caraT=MAT_P.caraS=new THREE.MeshStandardMaterial({roughness:.4,vertexColors:true});return MAT_P}
+ MAT_P.somB=new THREE.MeshStandardMaterial({color:0xfbf7f2,roughness:.7,side:THREE.DoubleSide});MAT_P.toalla=new THREE.MeshStandardMaterial({roughness:.9,vertexColors:true});MAT_P.caraT=MAT_P.caraS=MAT_P.caraTf=MAT_P.caraSf=new THREE.MeshStandardMaterial({roughness:.4,vertexColors:true});return MAT_P}
 // ropa de playa para la gente de crearGente: ellos con bañador y el pecho al aire, ellas con bañador entero
 function trajeBano(G,sem=0){const C=new THREE.Color();for(let i=0;i<G.N;i++){const h=(i*7+sem*13)%97,ella=h%2===0,piel=new THREE.Color(PIEL_C[(i*3+sem)%PIEL_C.length]),ba=BANO_C[(h*5+i)%BANO_C.length];
   for(const m of [G.pi,G.pd,G.bi,G.bd,G.ca])m.setColorAt(i,piel);G.cad.setColorAt(i,ba);G.to.setColorAt(i,ella?ba:piel)}
@@ -3119,6 +3120,7 @@ function vidaPlaya(root){root.updateMatrixWorld(true);const tris=[];let tot=0;co
  const pon=(ch,tipo,p,a,lx,ly,lz,ang,col,ex)=>{const cs=Math.cos(a),sn=Math.sin(a);V.set(p.x+lx*cs+lz*sn,p.y+ly,p.z-lx*sn+lz*cs);Q.setFromAxisAngle(Yv,a+ang);M4.compose(V,Q,S1);if(ex)M4.multiply(ex);ch.L[tipo].push([M4.clone(),col])};
  const rnd=L=>L[(Math.random()*L.length)|0];
  const persona=(ch,p,a,lx,lz,ang,sent)=>{const ella=Math.random()<.5,piel=new THREE.Color(rnd(PIEL_C)),ba=rnd(BANO_C),pe=new THREE.Color(rnd(PELO_C)),cs=Math.cos(ang),sn=Math.sin(ang);
+  if(GPL.peloCT){const K=sent?'S':'T',f=ella?'f':'';pon(ch,'piel'+K+f,p,a,lx,.0013,lz,ang,piel);pon(ch,(ella?'bikini':'short')+K+f,p,a,lx,.0013,lz,ang,ba);pon(ch,'cara'+K+f,p,a,lx,.0013,lz,ang,null);pon(ch,ella?(Math.random()<.6?'peloL':'peloC')+K:'pelo'+K,p,a,lx,.0013,lz,ang,pe);return}
   const rot=(x,z)=>[lx+x*cs+z*sn,lz-x*sn+z*cs];
   if(sent){const [hx,hz]=rot(-.0055,0);pon(ch,ella?'pielSf':'pielS',p,a,lx,.0013,lz,ang,piel);pon(ch,ella?'bikiniSf':'shortS',p,a,lx,.0013,lz,ang,ba);
    pon(ch,'cabeza',p,a,hx,.0368,hz,ang,piel);pon(ch,'caraS',p,a,hx,.0368,hz,ang,null);if(ella&&Math.random()<.75)pon(ch,'peloLS',p,a,hx,.0368,hz,ang,pe);else pon(ch,'pelo',p,a,hx,.0368,hz,ang,pe,RS)}
@@ -7827,71 +7829,177 @@ const P={x:0,y:0,a:0,v:0};window.P=P;let CAMC=0;try{const v_=+localStorage.getIt
 })();
 let MODO='coche';window.modo=()=>MODO;window.__estadoJuego=()=>({driving:!!driving,x:P.x,y:P.y,a:P.a,modo:MODO});window.__volverEmpezar=(x,y)=>{let b=null,bd=1e9;for(const q of ZMETA.zonas){const d=zonaDist(q,x,y);if(d<bd){bd=d;b=q}}if(b)empezarEn(b,[x,y])};
 const MS=c=>new THREE.MeshStandardMaterial({color:c,roughness:.55});
-function mkPersona(){const g=new THREE.Group();   // protagonista (edit_muneco.py): cartoon pulido · camiseta blanca, vaqueros, zapatillas, ojos de punto y pelo rapado castaño
- // mira hacia +x · pies en y=0 · userData.piernas/brazos con dos hijos cada uno (los usan andar, nadar y la moto)
- const C={PIEL:0xf0bf94,PIEL2:0xe2a47c,ROPA:0xf6f5f1,ROPA2:0xdcdad4,PANT:0x2f5596,PANT2:0x4a74b8,ZAP:0xf4f3ee,SUELA:0x2a2c33,FRANJA:0x2b8fd6,PELO:0x6a4c38,PELO2:0x7a4e2c,OJO:0x3b2414,BLANCO:0xffffff,CORDON:0xf2efe8};
+function mkPersona(){return mkPersonaR({})}   // protagonista (edit_realista.py)
+// persona realista (edit_realista.py): proporciones de adulto (7,5 cabezas), cabeza esculpida con ojos, cejas, nariz, labios y orejas, pelo con volumen
+// mira hacia +x · pies en y=0 · él mide .083 (1,80 m), ella 1,68 m · userData.piernas/brazos con dos hijos cada uno (los usan andar, nadar, la moto, el skate, el basket y las palas)
+// se mide en metros y se pasa a unidades del juego con S. Por defecto, los colores de siempre del protagonista (el taxi, el skate y el basket los recolorean)
+// o: {mujer, nino (cabeza algo mayor), esc, ropa:'calle'|'bikini'|'banador', peinado:'corto'|'melena'|'coleta'|'calvo', gafas (de sol en la cabeza), c:{colores}}
+function mkPersonaR(o){o=o||{};const g=new THREE.Group(),F=!!o.mujer,ropa=o.ropa||'calle',PEI=o.peinado||(F?'melena':'corto');
+ const S=.083/1.8*(F?.935:1)*(o.esc||1),C=Object.assign({PIEL:0xf0bf94,PIEL2:0xe2a47c,ROPA:0xf6f5f1,ROPA2:0xdcdad4,PANT:0x2f5596,PANT2:0x4a74b8,ZAP:0xf4f3ee,SUELA:0x2a2c33,FRANJA:0x2b8fd6,PELO:0x6a4c38,PELO2:0x7a4e2c,CORDON:0xf2efe8,
+  LABIO:F?0xc25a62:0xc27a6a,ESCLERA:0xf2eee6,IRIS:0x5a3a22,PUPILA:0x120c08,BANO:0xd23b5c,CHANCLA:0xff7aa8},o.c||{});
+ for(const k in C)if(typeof C[k]!=='number')C[k]=new THREE.Color(C[k]).getHex();
+ if(o.c&&o.c.PIEL!=null&&o.c.PIEL2==null)C.PIEL2=new THREE.Color(C.PIEL).multiplyScalar(.92).getHex();
  const MC={};const M=(c,r=.62,x={})=>{const k=c+'|'+r+'|'+JSON.stringify(x);return MC[k]||(MC[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:0},x)))};
- const add=(par,geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.scale.set(sx,sy,sz);par.add(m);return m};
- const CAP=(r,l,s=10)=>new THREE.CapsuleGeometry(r,l,4,s),ESF=(r,a=14,b=10)=>new THREE.SphereGeometry(r,a,b),CIL=(a,b,h,s=14)=>new THREE.CylinderGeometry(a,b,h,s);
- // ---- piernas: cadera → rodilla → tobillo, con dobladillo y zapatilla redondeada
- const piernas=new THREE.Group();piernas.position.y=.03;g.add(piernas);
- for(const z of[-.0049,.0049]){const pv=new THREE.Group();pv.position.z=z;piernas.add(pv);
-  add(pv,CAP(.0044,.0085),M(C.PANT,.8),0,-.0068,0);                         // muslo
-  const rod=new THREE.Group();rod.position.y=-.0136;pv.add(rod);pv.userData.rod=rod;
-  add(rod,CAP(.0039,.0075),M(C.PANT,.8),0,-.0052,0);                        // espinilla
-  add(rod,CIL(.0043,.0042,.0026),M(C.PANT2,.8),0,-.0092,0);                 // dobladillo vuelto
-  const pie=new THREE.Group();pie.position.y=-.0136;rod.add(pie);            // zapatilla (suelo en y=-.03 respecto a la cadera)
-  add(pie,CAP(.0034,.0068,12),M(C.ZAP,.45),.0022,-.0007,0,0,0,Math.PI/2,1,.86,1.08);
-  add(pie,CAP(.0036,.0072,12),M(C.SUELA,.7),.0022,-.0034,0,0,0,Math.PI/2,.62,.98,1.12);
-  add(pie,CAP(.0035,.0066,12),M(C.FRANJA,.45),.0021,-.0019,0,0,0,Math.PI/2,.28,1.01,1.1);
-  add(pie,ESF(.0016,8,6),M(C.CORDON,.5),.0045,.0017,0,0,0,0,1.3,.6,1.3)}   // lengüeta/cordones
- g.userData.piernas=piernas;
+ const T=(geo,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{if(rx||ry||rz)geo.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz)));geo.scale(sx,sy,sz);geo.translate(x,y,z);return geo};   // en metros: gira, escala (ejes finales) y coloca
+ const J=(...gs)=>{const L=gs.map(q=>{const n=q.index?q.toNonIndexed():q;for(const k in n.attributes)if(k!=='position'&&k!=='normal'&&k!=='uv')n.deleteAttribute(k);if(!n.attributes.uv)n.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(n.attributes.position.count*2),2));return n});const r=L.length>1?mergeGeometries(L):L[0];r.scale(S,S,S);return r};
+ const add=(par,geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x*S,y*S,z*S);par.add(m);return m};
+ const grp=(par,x=0,y=0,z=0)=>{const q=new THREE.Group();q.position.set(x*S,y*S,z*S);par.add(q);return q};
+ const L=!!o.ligero,ESF=(r,a=16,b=12,...x)=>new THREE.SphereGeometry(r,L?Math.min(a,7):a,L?Math.min(b,5):b,...x),CAP=(r,l,s=12)=>new THREE.CapsuleGeometry(r,l,L?1:5,L?Math.min(s,5):s),CIL=(a,b,h,s=16)=>new THREE.CylinderGeometry(a,b,h,L?Math.min(s,7):s);
+ // miembro torneado: perfil [y, radio] de arriba abajo, cerrado en los extremos
+ const TOR=(pf,seg=16)=>{if(L)seg=Math.min(seg,6);const p=[new THREE.Vector2(0,pf[pf.length-1][0])];for(let i=pf.length-1;i>=0;i--)p.push(new THREE.Vector2(pf[i][1],pf[i][0]));p.push(new THREE.Vector2(0,pf[0][0]));return new THREE.LatheGeometry(p,seg)};
+ // tubo entre dos puntos (tiras del bikini y de las chanclas)
+ const tira=(a,b,r)=>{const A=new THREE.Vector3(...a),d=new THREE.Vector3(...b).sub(A),L=d.length(),q=CIL(r,r,L,5);q.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize())));q.translate(A.x+d.x/2,A.y+d.y/2,A.z+d.z/2);return q};
+ const CALLE=ropa==='calle',mP=M(C.PIEL,.55),mPant=CALLE?M(C.PANT,.85):ropa==='banador'?M(C.BANO,.7):mP;
+ // ---- piernas: cadera (y=.93) → rodilla → tobillo; vaqueros rectos con el bajo vuelto y zapatillas (o piernas y pies descalzos con chanclas)
+ const HIP=.93;const piernas=grp(g,0,HIP,0);
+ for(const s of[-1,1]){const pv=grp(piernas,0,0,s*(F?.085:.094));
+  if(CALLE)add(pv,J(T(TOR(F?[[.05,.09],[0,.096],[-.12,.086],[-.28,.07],[-.42,.056],[-.47,.054]]:[[.05,.088],[0,.093],[-.12,.085],[-.28,.072],[-.42,.06],[-.47,.057]]),0,0,0,0,0,0,1.05,1,1)),mPant);   // muslo
+  else{add(pv,J(T(TOR(F?[[.05,.088],[0,.094],[-.12,.083],[-.28,.066],[-.4,.05],[-.46,.046]]:[[.05,.085],[0,.09],[-.12,.082],[-.28,.068],[-.4,.053],[-.46,.049]]),0,0,0,0,0,0,1.05,1,1)),mP);
+   if(ropa==='banador')add(pv,J(T(TOR([[.04,.098],[-.08,.094],[-.2,.088],[-.22,.087]]),0,0,0,0,0,0,1.05,1,1)),mPant)}   // pernera del bañador
+  const rod=grp(pv,0,-.44,0);pv.userData.rod=rod;
+  if(CALLE){add(rod,J(TOR([[.03,.058],[-.06,.057],[-.22,.055],[-.38,.054]])),mPant);                       // pierna del pantalón (el basket la pinta de piel)
+   add(rod,J(T(CIL(.057,.058,.04,18),0,-.385,0)),M(C.PANT2,.85))}                                           // bajo vuelto (en el basket, calcetín)
+  else add(rod,J(T(ESF(.046,10,8),0,0,0),TOR([[0,.045],[-.07,.05],[-.16,.046],[-.3,.032],[-.4,.028]])),mP);   // rodilla, gemelo y tobillo
+  const pie=grp(rod,0,-.43,0);                                                                               // tobillo a .06 del suelo
+  if(CALLE){add(pie,J(T(CAP(.046,.16,14),.065,-.022,0,0,0,Math.PI/2,1,.8,1.05),T(ESF(.04,14,10),-.005,.005,0,0,0,0,1.1,1.2,1.15)),M(C.ZAP,.5));   // empeine y talón
+   add(pie,J(T(CAP(.05,.18,14),.065,-.052,0,0,0,Math.PI/2,1,.3,1.12)),M(C.SUELA,.8));                      // suela
+   add(pie,J(T(CAP(.048,.17,14),.066,-.036,0,0,0,Math.PI/2,1.01,.16,1.08)),M(C.FRANJA,.5));                // franja de color
+   add(pie,J(T(CAP(.016,.07,8),.075,.006,0,0,0,Math.PI/2-.35,1,.45,1.5)),M(C.CORDON,.6))}                   // cordones
+  else{add(pie,J(T(CAP(.034,.15,10),.06,-.032,0,0,0,Math.PI/2,1,.72,1.15),T(ESF(.032,10,8),-.004,-.01,0,0,0,0,1.1,1.25,1),...(L?[]:[0,1,2,3,4].map(k=>T(ESF(.0105-k*.0012,6,5),.145,-.04,(k-1.6)*.017)))),mP);   // pie con dedos
+   add(pie,J(T(CAP(.042,.17,10),.06,-.057,0,0,0,Math.PI/2,1,.18,1.2)),M(C.CHANCLA,.6));                    // chancla
+   add(pie,J(tira([.11,-.05,0],[.06,-.03,.035],.006),tira([.11,-.05,0],[.06,-.03,-.035],.006)),M(C.CHANCLA,.6))}}   // tiras en V
+ g.userData.piernas=piernas;mkPersona.CAD=HIP*.083/1.8;
  // ---- tronco (pivota en la cadera para inclinarse y girar al andar)
- const T0=.031,tronco=new THREE.Group();tronco.position.y=T0;g.add(tronco);g.userData.tronco=tronco;
- add(tronco,CAP(.0058,.0098),M(C.PANT,.8),0,.0004,0,Math.PI/2,0,0,.82,1,1);  // cadera
- const perfil=[[.0001,.0012],[.0099,.0012],[.0109,.0045],[.0115,.011],[.0117,.017],[.0114,.0225],[.0101,.0258],[.0076,.0281],[.0045,.0293],[.0001,.0296]].map(([r,y])=>new THREE.Vector2(r,y));
- add(tronco,new THREE.LatheGeometry(perfil,20),M(C.ROPA,.75),0,0,0,0,0,0,.68,1,1);                 // camiseta
- add(tronco,CIL(.0104,.0101,.003,20),M(C.ROPA2,.8),0,.0026,0,0,0,0,.7,1,1);                       // bajo de la camiseta
- add(tronco,new THREE.TorusGeometry(.0042,.0009,8,20),M(C.ROPA2,.8),0,.0287,0,Math.PI/2,0,0,.95,1.15,1);   // cuello redondo
- // ---- brazos: hombro → codo → puño con mano redonda y pulgar
- const brazos=new THREE.Group();tronco.add(brazos);
- for(const z of[-.0128,.0128]){const b=new THREE.Group();b.position.set(0,.0247,z);b.rotation.x=z<0?.13:-.13;brazos.add(b);
-  add(b,ESF(.0041,18,12),M(C.ROPA,.75),0,-.0004,0);                          // hombro
-  add(b,CAP(.0039,.0036),M(C.ROPA,.75),0,-.0036,0);                         // manga corta
-  add(b,CIL(.004,.0041,.0016),M(C.ROPA2,.8),0,-.0072,0);                    // borde de la manga
-  add(b,CAP(.0029,.0072),M(C.PIEL,.55),0,-.0068,0);                         // brazo
-  const codo=new THREE.Group();codo.position.y=-.0108;b.add(codo);b.userData.codo=codo;
-  add(codo,CAP(.0027,.0062),M(C.PIEL,.55),0,-.0046,0);                      // antebrazo
-  add(codo,ESF(.0031,12,8),M(C.PIEL,.55),.0002,-.0125,0,0,0,0,.92,1.08,.88);   // mano
-  add(codo,ESF(.0012,8,6),M(C.PIEL,.55),.0024,-.0113,z<0?.0011:-.0011)}     // pulgar
+ const tronco=grp(g,0,HIP,0);g.userData.tronco=tronco;
+ const CAD=F?[[.14,.13],[.11,.15],[.05,.18],[-.02,.176],[-.06,.14],[-.08,.06]]:[[.13,.15],[.1,.158],[.04,.17],[-.02,.168],[-.06,.14],[-.075,.06]];
+ add(tronco,J(T(TOR(CAD,22),0,0,0,0,0,0,F?.63:.62,1,1.07)),CALLE||ropa==='banador'?mPant:mP);                // cadera (vaqueros, bañador o piel)
+ const TRO=F?[[.585,.06],[.56,.11],[.52,.165],[.47,.17],[.40,.158],[.32,.138],[.24,.128],[.17,.14],[.10,.158],[.03,.166],[.005,.166]]
+  :[[.585,.07],[.56,.13],[.52,.188],[.47,.196],[.40,.188],[.32,.176],[.24,.165],[.17,.167],[.10,.174],[.03,.182],[.005,.184]];
+ if(CALLE){add(tronco,J(T(TOR(F?TRO.map(([y,r])=>[y,y<.12?Math.max(r*1.04,.19):r*1.04]):TRO,22),0,0,0,0,0,0,.6,1,1),...(F?[-1,1].map(k=>T(ESF(.058,14,10),.062,.385,k*.056,0,0,0,.72,.86,1)):[])),M(C.ROPA,.82));   // camiseta
+  add(tronco,J(T(CIL(F?.188:.186,F?.188:.186,.022,22),0,.012,0,0,0,0,.61,1,1)),M(C.ROPA2,.85));          // bajo de la camiseta
+  add(tronco,J(T(new THREE.TorusGeometry(.066,.011,8,22),0,.583,0,Math.PI/2,0,0,.72,1.25,1)),M(C.ROPA2,.85))}   // cuello redondo
+ else{add(tronco,J(T(TOR(TRO,22),0,0,0,0,0,0,.6,1,1),...(F?[-1,1].map(k=>T(ESF(.055,14,10),.06,.385,k*.055,0,0,0,.7,.85,1)):[
+   ...[-1,1].map(k=>T(ESF(.07,12,8),.05,.43,k*.075,0,0,0,.45,.55,1))])),mP);                              // torso desnudo (pecho)
+  if(ropa==='bikini'){const mB=M(C.BANO,.42);
+   add(tronco,J(T(TOR([[.07,.142],[.04,.162],[0,.178],[-.03,.178],[-.06,.15],[-.083,.07]],22),0,0,0,0,0,0,.65,1,1.09),
+    ...[-1,1].map(k=>T(ESF(.012,6,5),0,.055,k*.19))),mB);                                                  // braguita con lazos
+   add(tronco,J(...[-1,1].map(k=>T(ESF(.058,14,10),.0605,.385,k*.055,0,0,0,.72,.87,1.03)),
+    T(new THREE.TorusGeometry(.13,.007,6,24),0,.335,0,Math.PI/2,0,0,.66,1,1.04),
+    ...[-1,1].flatMap(k=>[tira([.098,.43,k*.052],[.09,.5,k*.058],.005),tira([.09,.5,k*.058],[.05,.578,k*.055],.005),tira([.05,.578,k*.055],[-.04,.585,k*.045],.005)])),mB)}}                                  // copas, banda y tiras al cuello
+ // ---- brazos: hombro (y=.50 sobre la cadera) → codo → mano con dedos y pulgar
+ const brazos=grp(tronco),ZA=F?.176:.2;
+ for(const s of[-1,1]){const b=grp(brazos,0,.5,s*ZA);b.rotation.x=s<0?.07:-.07;
+  if(CALLE){add(b,J(T(ESF(F?.052:.058,16,12),0,-.016,0,0,0,0,.92,1,1)),M(C.ROPA,.82));                    // hombro (deltoides)
+   add(b,J(TOR(F?[[.01,.045],[0,.056],[-.09,.054],[-.15,.05]]:[[.01,.05],[0,.064],[-.09,.062],[-.165,.058]],16)),M(C.ROPA,.82));   // manga corta
+   add(b,J(T(CIL(F?.052:.06,F?.052:.06,.022,16),0,F?-.152:-.168,0)),M(C.ROPA2,.85))}                     // borde de la manga
+  else add(b,J(T(ESF(F?.046:.054,14,10),0,-.03,0,0,0,0,.95,1.25,.8)),mP);                                     // hombro
+  add(b,J(TOR(F?[[CALLE?-.1:0,.04],[-.2,.037],[-.28,.032],[-.32,.031]]:[[CALLE?-.11:0,.046],[-.2,.044],[-.28,.039],[-.32,.037]],14)),mP);   // brazo
+  if(o.mangas)add(b,J(TOR([[-.15,F?.054:.06],[-.25,F?.05:.056],[-.33,F?.048:.054]],14)),M(C.ROPA,.82));      // manga larga
+  const codo=grp(b,0,-.31,0);b.userData.codo=codo;const k_=F?.85:1;
+  if(o.mangas){add(codo,J(T(ESF(.052*k_,12,8),0,0,0),TOR([[0,.052*k_],[-.12,.05*k_],[-.23,.045*k_]],14)),M(C.ROPA,.82));add(codo,J(T(CIL(.05*k_,.05*k_,.03,14),0,-.235,0)),M(C.ROPA2,.9))}
+  add(codo,J(T(ESF(.037*k_,12,8),0,0,0),TOR([[0,.037*k_],[-.06,.04*k_],[-.16,.033*k_],[-.245,.026*k_]],14)),mP);   // antebrazo
+  // mano relajada: palma de canto (pulgar hacia delante), cuatro dedos algo doblados
+  const dedos=[];if(!L)for(let k=0;k<4;k++){const dx=.022-k*.015,l=[.042,.05,.047,.038][k];
+   dedos.push(T(CAP(.0085,l*.8,6),dx-.004,-.338-l*.36,s*-.011,s*.55,0,.12,1,1,1))}
+  add(codo,J(T(ESF(.046,12,10),0,-.3,0,0,0,0,.95,1.1,.48),T(ESF(.028,10,8),0,-.262,0,0,0,0,1,1,.8),...dedos,
+   T(CAP(.011,.04,6),.034,-.29,s*-.012,s*.4,0,-.3,1,1,1)),mP)}
  g.userData.brazos=brazos;
- // ---- cabeza (pivota en el cuello): grande y redonda, dos puntos negros de ojos, nariz, boca y pelo rapado
- add(tronco,CIL(.0031,.0034,.005,12),M(C.PIEL,.55),0,.03,0);                 // cuello
- const cab=new THREE.Group();cab.position.y=.0315;tronco.add(cab);g.userData.cabeza=cab;const H=.0094;   // centro de la cara en y=H (relativo al cuello)
- add(cab,ESF(.0098,22,16),M(C.PIEL,.55),0,H,0,0,0,0,.96,1,1);
- for(const s of[-1,1]){const z=s*.0034;
-  add(cab,ESF(.00125,10,8),M(0x14110f,.3),.0088,H+.0012,z,0,0,0,.6,1.15,1);   // ojo: punto negro
-  add(cab,ESF(.0022,10,8),M(C.PIEL,.55),-.0004,H,s*.0094,0,0,0,.65,1,.5);    // oreja
-  add(cab,ESF(.0011,8,6),M(C.PIEL2,.6),.0001,H,s*.0101,0,0,0,.5,.8,.4)}
- add(cab,ESF(.0016,10,8),M(C.PIEL,.55),.0099,H-.001,0,0,0,0,1,.9,1);                              // nariz
- // pelo rapado: capa finísima con textura de pelo cortito (puntitos) y el borde difuminado, frente bien despejada
- if(!mkPersona.texPelo){const cv=document.createElement('canvas');cv.width=128;cv.height=64;const x=cv.getContext('2d');
-  x.fillStyle='#5a3e2c';x.fillRect(0,0,128,64);
-  for(let k=0;k<900;k++){const v=Math.random();x.fillStyle=v<.5?'rgba(52,34,22,.55)':'rgba(150,112,84,.35)';x.fillRect(Math.random()*128,Math.random()*64,1,1)}
-  const gr=x.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.86,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');
-  x.globalCompositeOperation='destination-out';x.fillStyle=gr;x.fillRect(0,0,128,64);
-  mkPersona.texPelo=new THREE.CanvasTexture(cv);mkPersona.texPelo.colorSpace=THREE.SRGBColorSpace}
- add(cab,new THREE.SphereGeometry(.01003,32,16,0,Math.PI*2,0,Math.PI*.53),new THREE.MeshStandardMaterial({map:mkPersona.texPelo,transparent:true,roughness:1,depthWrite:false}),-.0002,H,0,0,0,.47);
- // boca: sonrisa fina y oscura, pegada a la cara
- add(cab,new THREE.TorusGeometry(.0019,.00038,6,16,Math.PI*.8),M(0x3a2018,.6),.0084,H-.0034,0,0,Math.PI/2,Math.PI*1.1,1,1,.5);
- g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
-// animación al andar (o quieto, respirando): piernas con rodilla, brazos con codo, tronco y cabeza
+ // ---- cuello y cabeza (pivota en la nuca); la cara mira a +x
+ add(tronco,J(T(CIL(F?.044:.05,F?.05:.058,.12,14),.004,.6,0,0,0,-.08,1,1,1.05)),mP);
+ const cab=grp(tronco,.006,F?.595:.605,0);g.userData.cabeza=cab;if(o.nino)cab.scale.setScalar(1.14);
+ add(cab,J(geoCabeza(()=>1,true,L?13:0,L?10:0,F),...[-1,1].map(k=>T(ESF(.031,12,8),-.01,.12,k*.078,0,0,0,.6,F?.9:1,.27))),mP);   // cara y orejas
+ add(cab,J(...[-1,1].map(k=>T(ESF(.0123,14,10),.078,.122,k*.033))),M(C.ESCLERA,.25));                    // blanco del ojo
+ add(cab,J(...[-1,1].map(k=>T(ESF(.0064,12,8),.0878,.1215,k*.0335,0,0,0,.42,1,1))),M(C.IRIS,.18));         // iris
+ if(!L)add(cab,J(...[-1,1].map(k=>T(ESF(.003,8,6),.0903,.1215,k*.0335,0,0,0,.4,1,1))),M(C.PUPILA,.1));           // pupila
+ if(!L)add(cab,J(...[-1,1].map(k=>T(ESF(.0131,12,6,0,Math.PI*2,0,Math.PI*.26),.0782,.1222,k*.033,0,0,-.5,1,1,1.06))),M(C.PIEL2,.6));   // párpados
+ if(F&&!L)add(cab,J(...[-1,1].map(k=>T(CAP(.0022,.022,5),.0905,.1295,k*.034,Math.PI/2,k*.1,0,.6,1,1))),M(0x1a1210,.5));   // pestañas (raya)
+ add(cab,J(...[-1,1].map(k=>T(CAP(F?.0026:.0036,.032,6),.0875,F?.149:.147,k*.035,Math.PI/2,k*(F?.35:.25),0,.55,1,1))),M(C.PELO,.9));   // cejas (mismo color que el pelo)
+ add(cab,J(T(CAP(F?.0068:.0058,.026,6),.0785,.061,0,Math.PI/2,0,0,.7,.85,.8),T(CAP(F?.0068:.0056,.022,6),.0768,.0515,0,Math.PI/2,0,0,.75,.9,.75)),M(C.LABIO,.45));   // labios
+ // pelo: corto con volumen, melena suelta o coleta; por debajo de la línea del pelo se esconde dentro del cráneo
+ const mH=M(C.PELO,.9);
+ const HA=L?11:0,HB=L?8:0;
+ if(PEI==='corto')add(cab,J(geoCabeza(relPelo,false,HA,HB)),mH);
+ else if(PEI==='melena')add(cab,J(geoCabeza(relMelena,false,HA,HB),...(o.tumbada?[T(ESF(.1,10,8),-.07,.2,0,0,0,0,.4,1.15,1.35)]:[T(new THREE.SphereGeometry(.1,L?9:16,L?7:12,Math.PI*.12,Math.PI*1.76,Math.PI*.3,Math.PI*.7),-.024,.06,0,0,0,0,.98,1.75,1.2)])),mH);   // tumbada: abierta sobre la toalla   // y la caída hasta los hombros
+ else if(PEI==='coleta'){add(cab,J(geoCabeza(relRecogido,false,HA,HB),T(CAP(.03,.12,8),-.15,.12,0,0,0,-.35,1,1,1.1),T(CAP(.022,.08,8),-.17,.0,0,0,0,-.1,1,1,1.1)),mH);
+  add(cab,J(T(new THREE.TorusGeometry(.026,.008,6,12),-.13,.19,0,0,Math.PI/2,-.35+Math.PI/2)),M(C.CHANCLA,.6))}   // coleta y goma
+ if(o.gafas){const mG=M(0x15171c,.2,{metalness:.4});add(cab,J(...[-1,1].map(k=>T(ESF(.022,10,8),.07,.235,k*.034,0,0,-.6,.4,1,1)),T(CAP(.004,.03,5),.08,.24,0,Math.PI/2)),mG)}   // gafas de sol en la cabeza
+ // barba (y bigote), sobre la cara: la misma cabeza un poco más grande por la mandíbula; larga, con una caída bajo la barbilla
+ if(o.barba!=null){const mB=M(o.barba,.95);add(cab,J(geoCabeza(relBarba,false,L?14:32,L?10:24),T(CAP(.009,.05,6),.087,.072,0,Math.PI/2,0,0,.9,1,1.05),
+   ...(o.barbaL?[T(ESF(.06,12,10),.06,-.005,0,0,0,-.3,.75,1.25,.95)]:[])),mB)}
+ // túnica larga (Reyes) o abrigo de Papá Noel: falda desde la cintura que tapa las piernas, con ribete abajo
+ if(o.tunica!=null){const lar=o.tunicaL||.86,mT=M(o.tunica,.75);
+  add(tronco,J(T(TOR([[.14,.175],[.0,.2],[-lar*.5,.25],[-lar,.29]],20),0,0,0,0,0,0,.7,1,1)),mT);
+  if(o.ribete!=null)add(tronco,J(T(new THREE.TorusGeometry(.29,.03,6,22),0,-lar,0,Math.PI/2,0,0,.7,1,1)),M(o.ribete,.95))}
+ if(o.capa!=null)add(tronco,J(T(new THREE.CylinderGeometry(.2,.31,.95,18,1,true,Math.PI*1.1,Math.PI*.8),-.02,.1,0,0,0,0,1,1,1.05)),M(o.capa,.85,{side:THREE.DoubleSide}));
+ if(o.cinto){add(tronco,J(T(CIL(.19,.19,.05,20),0,.14,0,0,0,0,.66,1,1)),M(0x16171c,.5));add(tronco,J(T(new THREE.BoxGeometry(.025,.06,.07),.128,.14,0)),M(0xf5c84a,.25,{metalness:.9}))}
+ // gorro de Papá Noel, corona o turbante (con su corona pequeña)
+ if(o.gorro){const ORO=M(0xf5c84a,.22,{metalness:.9}),R_=new THREE.Euler();
+  if(o.gorro==='noel'){const mR=M(o.gorroC||0xc21f2a,.75),mW=M(0xf6f4ee,.95);
+   add(cab,J(T(new THREE.ConeGeometry(.1,.2,16),-.04,.29,0,0,0,.55),T(ESF(.06,12,8),-.14,.3,0,0,0,0,1,.8,1)),mR);
+   add(cab,J(T(new THREE.TorusGeometry(.098,.026,8,22),-.01,.2,0,Math.PI/2,0,.15,1,1,.95),T(ESF(.03,10,8),-.1,.375,0)),mW)}
+  else{const tur=o.gorro==='turbante',cy=tur?.255:.225,cr=tur?.07:.094;
+   if(tur)add(cab,J(T(ESF(.115,18,12),-.012,.195,0,0,0,0,1,.68,.92),...[0,1,2].map(k=>T(new THREE.TorusGeometry(.1-k*.012,.018,6,18),-.012,.16+k*.032,0,Math.PI/2,0,0,1,1,.92))),M(o.turb||0xf3efe4,.9));
+   add(cab,J(T(CIL(cr,cr*.92,.06,18),-.01,cy,0),...[0,1,2,3,4,5,6].flatMap(k=>{const a=k/7*Math.PI*2;return[T(new THREE.ConeGeometry(.018,.06,5),-.01+Math.cos(a)*cr*.96,cy+.055,Math.sin(a)*cr*.96),T(ESF(.011,6,5),-.01+Math.cos(a)*cr*.96,cy+.088,Math.sin(a)*cr*.96)]})),ORO);
+   add(cab,J(T(ESF(.02,10,8),-.01+cr,cy,0,0,0,0,.6,1,1)),M(o.gema||0xd51f1f,.2,{emissive:o.gema||0xd51f1f,emissiveIntensity:.5}));
+   if(!tur)add(cab,J(T(ESF(.088,14,10,0,Math.PI*2,0,Math.PI*.5),-.01,cy+.01,0,0,0,0,1,.7,1)),M(o.forro||0x8e1a2a,.9))}}
+ g.traverse(q=>{if(q.isMesh)q.castShadow=true});return g}
+// animación al andar (o quieto, respirando): piernas con rodilla, brazos con codo, tronco, cadera y cabeza
 function animPersona(p,t,amp){const ud=p.userData,ph=t*14,s=Math.sin(ph),c=Math.cos(ph);
- const pl=ud.piernas.children;for(let i=0;i<2;i++){const sg=i?-1:1,L=pl[i];L.rotation.z=sg*s*.62*amp;if(L.userData.rod)L.userData.rod.rotation.z=-Math.max(0,sg*c)*1.0*amp-.05*amp}
- if(ud.brazos){const ba=ud.brazos.children;for(let i=0;i<2;i++){const sg=i?1:-1,B=ba[i];B.rotation.z=sg*s*.55*amp;if(B.userData.codo)B.userData.codo.rotation.z=.25+.35*amp+Math.max(0,sg*s)*.3*amp}}
+ const pl=ud.piernas.children;for(let i=0;i<2;i++){const sg=i?-1:1,L=pl[i];L.rotation.z=sg*s*.5*amp;if(L.userData.rod)L.userData.rod.rotation.z=-Math.max(0,sg*c)*.9*amp-.06*amp}
+ if(ud.brazos){const ba=ud.brazos.children;for(let i=0;i<2;i++){const sg=i?1:-1,B=ba[i];B.rotation.z=sg*s*.42*amp;if(B.userData.codo)B.userData.codo.rotation.z=.18+.25*amp+Math.max(0,sg*s)*.3*amp}}
  const res=Math.sin(t*2.2);
- if(ud.tronco){ud.tronco.rotation.y=s*.13*amp;ud.tronco.rotation.z=-.07*amp;ud.tronco.scale.y=1+res*.012*(1-amp)}
- if(ud.cabeza){ud.cabeza.rotation.y=-s*.1*amp+Math.sin(t*.7)*.18*(1-amp);ud.cabeza.rotation.z=.05*amp+res*.02*(1-amp)}}
+ if(ud.tronco){ud.tronco.rotation.y=s*.09*amp;ud.tronco.rotation.z=-.05*amp;ud.tronco.rotation.x=s*.025*amp;ud.tronco.scale.y=1+res*.006*(1-amp)}
+ if(ud.cabeza){ud.cabeza.rotation.y=-s*.07*amp+Math.sin(t*.7)*.18*(1-amp);ud.cabeza.rotation.z=.03*amp+res*.015*(1-amp)}}
+// cabeza esculpida (en metros, la barbilla en y≈.012 y la cara mirando a +x): una esfera deformada con cráneo, mandíbula, cuencas de los ojos,
+// cejas, pómulos, nariz, boca y barbilla, lisa y sin costuras. rel(dx,dy,dz) escala el radio en cada dirección (el pelo la usa).
+// La usan el protagonista (mkPersona) y la gente de la calle (GEO_G).
+function geoCabeza(rel,sculpt,a,b,fem){const HC=.125,q=new THREE.SphereGeometry(1,a||(sculpt?48:40),b||(sculpt?36:28)),pa=q.attributes.position,f=fem?1:0;
+  const Gs=(y,z,yy,zz,sy,sz)=>Math.exp(-(((y-yy)/sy)**2)-(((z-zz)/sz)**2));
+  for(let i=0;i<pa.count;i++){const dx=pa.getX(i),dy=pa.getY(i),dz=pa.getZ(i);let x=dx*.1,y=dy*.113,z=dz*.077;
+   if(dy<0){const j=-dy;z*=1-(.24+.08*f)*j*j;x*=dx>0?1-.03*j:1-.32*j*j}                 // mandíbula más estrecha y nuca que baja al cuello
+   if(dx<0)x*=1.07;if(dy>0)z*=1+.06*dy;                                           // cráneo más ancho detrás y arriba
+   if(sculpt){const fr=Math.max(0,dx)**1.5,az=Math.abs(z);
+    x+=fr*((.03-.008*f)*Gs(y,z,-.022,0,.022,.0095)+(.01-.002*f)*Gs(y,z,-.043,0,.009,.012)          // nariz: tabique y punta
+     +(.0075-.004*f)*Gs(y,az,.024,.03,.0085,.022)                                           // arco de las cejas
+     -.008*Gs(y,az,-.002,.034,.015,.016)                                         // cuencas de los ojos
+     +(.0055+.002*f)*Gs(y,az,-.03,.05,.015,.013)                                            // pómulos
+     +.003*Gs(y,z,-.066,0,.017,.024)                                              // boca
+     -.003*Gs(y,z,-.083,0,.0045,.016)                                              // hoyo bajo el labio
+     +(.0095-.0035*f)*Gs(y,z,-.098,0,.012,.018))                                               // barbilla
+     +(Math.max(0,dx)**.5)*(.003*Gs(y,az,-.048,.012,.006,.007))}                    // aletas de la nariz
+   const k=rel(dx,dy,dz);pa.setXYZ(i,x*k,y*k+HC,z*k)}
+  q.computeVertexNormals();return q}
+// pelo corto: grosor del pelo en cada dirección; por debajo de la línea del pelo (alta en la frente, baja en la nuca) queda dentro del cráneo
+function relPelo(dx,dy,dz){const thr=.17+.27*dx-(dx<0?.45*dx*dx:0),d=dy-thr;if(d<0)return .9;
+  const n=Math.sin(dx*31+dz*7)*Math.cos(dz*29-dy*9)*.012+Math.sin((dx+dz)*17+dy*23)*.008;return 1.05+Math.min(1,d*5)*(.04+.07*Math.max(0,dy)+n)}
+// melena: más gruesa y con la línea del pelo baja por los lados y la nuca (la caída hasta los hombros va aparte)
+function relMelena(dx,dy,dz){const thr=.2+.26*dx-(dx<0?.9:0),d=dy-thr;if(d<0)return .9;
+  const n=Math.sin(dx*23+dz*11)*Math.cos(dz*19-dy*7)*.015;return 1.06+Math.min(1,d*5)*(.05+.06*Math.max(0,dy)+n)}
+// pelo recogido (coleta): pegado a la cabeza, con la frente despejada
+function relRecogido(dx,dy,dz){const thr=.2+.24*dx-(dx<0?.5*dx*dx:0),d=dy-thr;if(d<0)return .9;return 1.035+Math.min(1,d*6)*(.02+.015*Math.max(0,dy)+Math.sin(dz*40+dy*12)*.004)}
+// barba: crece por la mandíbula, las mejillas y la barbilla (por delante y por debajo de las orejas); el resto queda dentro de la cara
+function relBarba(dx,dy,dz){const w=(-.24-dy)*3.5+(dx-.1)*.8;if(w<0||dx<-.3)return .93;return 1.03+Math.min(1,w)*(.1+.05*Math.sin(dz*30+dy*20))}
+// bañistas tumbados y sentados en la toalla (edit_realista.py): se posa una persona ligera (bañador o bikini), se hornea en su sitio
+// y se separa por partes para dibujarla con instancias: piel (tintada por persona), traje, pelo y cara (ojos, labios y pestañas con su color).
+// Tumbados boca arriba con la cabeza hacia +x y la cadera en x≈-.006; sentados mirando a +x, con las piernas estiradas y la cadera en x=0.
+function banistasReales(){const R={},V=new THREE.Vector3(),PIEL=0xf0bf94,PIEL2=0xe2a47c,BANO=0xd23b5c,PELO=0x6a4c38,CHANCLA=0xff7aa8;
+ const CARA={0xf2eee6:[.95,.94,.92],0x5a3a22:[.3,.2,.12],0x120c08:[.05,.04,.03],0xc25a62:[.72,.33,.36],0xc27a6a:[.72,.45,.4],0x1a1210:[.08,.06,.05]};
+ const limpio=(m)=>{let q=m.geometry.clone();q.applyMatrix4(m.matrixWorld);q=q.index?q.toNonIndexed():q;for(const k in q.attributes)if(k!=='position'&&k!=='normal')q.deleteAttribute(k);return q};
+ const hornea=(F,sent,pei)=>{const p=mkPersonaR({mujer:F,ropa:F?'bikini':'banador',peinado:pei,ligero:1,esc:.78,tumbada:!sent}),ud=p.userData,pl=ud.piernas.children,ba=ud.brazos.children;
+  if(sent){for(let i=0;i<2;i++){pl[i].rotation.z=Math.PI/2;pl[i].rotation.x=(i?-1:1)*.08;pl[i].userData.rod.rotation.z=-.12;ba[i].rotation.z=-.55;ba[i].rotation.x=(i?-1:1)*-.18;ba[i].userData.codo.rotation.z=.05}
+   ud.tronco.rotation.z=.32;ud.cabeza.rotation.z=-.2}
+  else{for(let i=0;i<2;i++){pl[i].rotation.x=(i?-1:1)*.06;ba[i].rotation.x=(i?-1:1)*.2;ba[i].userData.codo.rotation.z=.05}
+   p.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,1,0),new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,-1)))}
+  p.updateMatrixWorld(true);const P={piel:[],traje:[],pelo:[],cara:[]};
+  p.traverse(m=>{if(!m.isMesh)return;const c=m.material.color.getHex();if(c===CHANCLA)return;const q=limpio(m);
+   if(c===PIEL||c===PIEL2)P.piel.push(q);else if(c===BANO)P.traje.push(q);else if(c===PELO)P.pelo.push(q);
+   else if(CARA[c]){const n=q.attributes.position.count,a=new Float32Array(n*3),k=CARA[c];for(let i=0;i<n;i++)a.set(k,i*3);q.setAttribute('color',new THREE.BufferAttribute(a,3));P.cara.push(q)}});
+  ud.tronco.getWorldPosition(V);let mn=1e9;for(const q of P.piel){const pa=q.attributes.position;for(let i=0;i<pa.count;i++)mn=Math.min(mn,pa.getY(i))}
+  const dx=(sent?0:-.006)-V.x,dz=-V.z;const out={};for(const k in P){if(!P[k].length)continue;const g=mergeGeometries(P[k]);g.translate(dx,-mn,dz);out[k]=g}return out};
+ for(const sent of[false,true]){const K=sent?'S':'T',h=hornea(false,sent,'corto'),m=hornea(true,sent,'melena'),c=hornea(true,sent,'coleta');
+  R['piel'+K]=h.piel;R['short'+K]=h.traje;R['pelo'+K]=h.pelo;R['cara'+K]=h.cara;
+  R['piel'+K+'f']=m.piel;R['bikini'+K+'f']=m.traje;R['peloL'+K]=m.pelo;R['cara'+K+'f']=m.cara;R['peloC'+K]=c.pelo}
+ return R}
 function mkMoto(conPiloto){const g=new THREE.Group();   // moto de agua: casco con proa afilada, cubierta, sillín, manillar, estribos y chorro
  const BLA=MS(0xf6f4ef),ROJ=MS(0xe0553a),AZU=MS(0x22244f),NEG=MS(0x1a1b20),GRI=MS(0x8e939a),CRI=new THREE.MeshStandardMaterial({color:0x2a3a55,roughness:.15,metalness:.2,transparent:true,opacity:.75});
  const ext=(pts,h,mat,y)=>{const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))sh.lineTo(p[0],p[1]);const ge=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:true,bevelThickness:.002,bevelSize:.002,bevelSegments:2});ge.rotateX(-Math.PI/2);const m=new THREE.Mesh(ge,mat);m.position.y=y;g.add(m);return m};
@@ -7909,8 +8017,8 @@ function mkMoto(conPiloto){const g=new THREE.Group();   // moto de agua: casco c
  bx(.012,.008,.03,-.062,.012,0,GRI);bx(.004,.006,.012,-.068,.01,0,NEG); // popa y tobera
  for(const z of[.023,-.023])bx(.06,.004,.003,0,.016,z,MS(0x15171c));    // defensas laterales
  bx(.003,.004,.008,.07,.026,0,MS(0xfff6dc));                              // luz
- if(conPiloto){const p=mkPersona();p.scale.setScalar(.95);p.position.set(-.018,.018,0);p.userData.piernas.scale.y=.55;p.userData.piernas.position.y=.026;
-  const ch=new THREE.Mesh(new THREE.BoxGeometry(.018,.02,.03),MS(0xf2c230));ch.position.set(0,.046,0);p.add(ch);   // chaleco salvavidas
+ if(conPiloto){const p=mkPersona();p.scale.setScalar(.95);p.position.set(-.018,.018,0);p.userData.piernas.scale.y=.55;p.userData.piernas.position.y=mkPersona.CAD*.87;
+  const ch=new THREE.Mesh(new THREE.BoxGeometry(.013,.019,.02),MS(0xf2c230));ch.position.set(.0005,.056,0);p.add(ch);   // chaleco salvavidas
   if(p.userData.brazos)for(const b of p.userData.brazos.children)b.rotation.z=1.0;g.add(p)}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.scale.setScalar(.85);return g}
 function mkHeli(){return OFJ.heli(OFJ.nHeli++?Math.random()*3|0:OF_SEL.heli)}
@@ -8279,31 +8387,70 @@ function paseoTick(t){const vis=driving||cam.zoom>4;for(const g of PASEO){const 
 
 // gente: piernas y brazos por separado (se balancean al andar), torso con ropa variada, cabeza con tono de piel y pelo
 const ROPA_C=[0xe0553a,0x2c347f,0x3d8a55,0xe8c547,0xf4f4f2,0x9b59d0,0x5d7fb0,0x2b2f3a,0xd98a4a,0xc8456a,0x6b4a3a,0x8fb5d8],PANT_C=[0x2c4a7f,0x22232a,0x4a4d55,0x6b5a45,0x8a8f99,0x1f3a5f],PIEL_C=[0xf3c9a8,0xe8b48a,0xd9a072,0xb98060,0x8a5a3c],PELO_C=[0x2a1d16,0x3a2a20,0x6b4a2a,0xc9a15a,0x15171c,0x9a9a9a,0x8a3a22];
-const GEO_G=(()=>{const vc=(g,c)=>{const n=g.attributes.position.count,a=new Float32Array(n*3),C=new THREE.Color(c);for(let i=0;i<n;i++){a[i*3]=C.r;a[i*3+1]=C.g;a[i*3+2]=C.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));return g.toNonIndexed?g.toNonIndexed():g};
- const leg=new THREE.CylinderGeometry(.0034,.0028,.022,7);leg.translate(0,-.011,0);const zap=new THREE.BoxGeometry(.009,.0035,.0055);zap.translate(.0015,-.0225,0);
- const pierna=mergeGeometries([vc(leg.toNonIndexed(),0xffffff),vc(zap.toNonIndexed(),0x303036)]);
- const tor=new THREE.CylinderGeometry(.0092,.0078,.018,9);tor.scale(.62,1,1);tor.translate(0,.036,0);const hom=new THREE.SphereGeometry(.0093,9,4,0,Math.PI*2,0,Math.PI/2);hom.scale(.62,.4,1);hom.translate(0,.045,0);
- const cad=new THREE.BoxGeometry(.009,.006,.016);cad.translate(0,.025,0);
- const torso=mergeGeometries([vc(tor.toNonIndexed(),0xffffff),vc(hom.toNonIndexed(),0xffffff)]);
- const brazo=new THREE.CylinderGeometry(.0026,.0022,.018,6);brazo.translate(0,-.009,0);const mano=new THREE.SphereGeometry(.0024,6,4);mano.translate(0,-.0195,0);
- const brz=mergeGeometries([vc(brazo.toNonIndexed(),0xffffff),vc(mano.toNonIndexed(),0xe8b48a)]);
- const cab=new THREE.SphereGeometry(.0068,10,8);cab.scale(1,1.1,.95);cab.translate(0,.0535,0);const cue=new THREE.CylinderGeometry(.0024,.0026,.004,6);cue.translate(0,.0465,0);
- const ojos=[-1,1].map(k=>{const o=new THREE.SphereGeometry(.0012,6,4);o.scale(.55,1.2,1);o.translate(.0063,.0548,k*.0025);return vc(o,0x000000)});   // ojos: dos puntos negros (edit_ojos)
- const cabeza=mergeGeometries([vc(cab,0xffffff),vc(cue,0xffffff),...ojos]);
- const pelo=new THREE.SphereGeometry(.0072,10,6,0,Math.PI*2,0,Math.PI*.55);pelo.rotateZ(.35);pelo.translate(-.001,.0552,0);
- return {pierna,torso,brz,cabeza,pelo,cad}})();
-function crearGente(N,nombre){const mk=(geo,vcol,c)=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({roughness:.7,vertexColors:vcol,color:c||0xffffff}),N);m.frustumCulled=false;m.castShadow=true;m.name=nombre;return m};
- const G={pi:mk(GEO_G.pierna,true),pd:mk(GEO_G.pierna,true),cad:mk(GEO_G.cad,false),to:mk(GEO_G.torso,true),bi:mk(GEO_G.brz,true),bd:mk(GEO_G.brz,true),ca:mk(GEO_G.cabeza,true),pe:mk(GEO_G.pelo,false),N};
- G.all=[G.pi,G.pd,G.cad,G.to,G.bi,G.bd,G.ca,G.pe];
- for(let i=0;i<N;i++){const pc=new THREE.Color(PANT_C[(i*5+1)%PANT_C.length]),rc=new THREE.Color(ROPA_C[(i*7+3)%ROPA_C.length]);
+function mkGeoGente(L){   // gente de la calle y de la playa con proporciones de adulto (edit_realista.py): mide .066 (1,78 m), cabeza esculpida con ojos, cejas, nariz y labios, pelo corto o melena
+ const S=.066/1.78,HIP=.92,SH=.5,ZL=.09,ZA=.2;   // en metros: cadera, hombro sobre la cadera, separación de piernas y de brazos
+ const T=(geo,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{if(rx||ry||rz)geo.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz)));geo.scale(sx,sy,sz);geo.translate(x,y,z);return geo};
+ const vc=(g,c)=>{g=g.index?g.toNonIndexed():g;for(const k in g.attributes)if(k!=='position'&&k!=='normal')g.deleteAttribute(k);const n=g.attributes.position.count,a=new Float32Array(n*3),C=new THREE.Color(c);for(let i=0;i<n;i++){a[i*3]=C.r;a[i*3+1]=C.g;a[i*3+2]=C.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
+ const J=(...gs)=>{const r=mergeGeometries(gs);r.scale(S,S,S);return r};
+ const TOR=(pf,seg=L?6:9)=>{const p=[new THREE.Vector2(0,pf[pf.length-1][0])];for(let i=pf.length-1;i>=0;i--)p.push(new THREE.Vector2(pf[i][1],pf[i][0]));p.push(new THREE.Vector2(0,pf[0][0]));return new THREE.LatheGeometry(p,seg)};
+ const ESF=(r,a=8,b=6)=>new THREE.SphereGeometry(r,a,b),CAP=(r,l,s=6)=>new THREE.CapsuleGeometry(r,l,2,s);
+ // pierna entera desde la cadera (pantalón, tintado por persona) y zapato oscuro
+ const pierna=J(vc(TOR(L?[[.03,.07],[0,.078],[-.42,.058],[-.86,.05]]:[[.03,.084],[0,.088],[-.15,.08],[-.42,.06],[-.5,.056],[-.8,.051],[-.86,.05]]),0xffffff),
+  vc(T(CAP(.045,.13,L?5:6),.05,-.9,0,0,0,Math.PI/2,1,.78,1.04),0x24242a));
+ // cadera (pantalón)
+ const cad=J(vc(T(TOR([[.13,.15],[.1,.158],[.04,.17],[-.02,.168],[-.06,.14],[-.075,.06]],L?8:10),0,HIP,0,0,0,0,.62,1,1.07),0xffffff));
+ // tronco con camiseta (ropa) y hombros
+ const torso=J(vc(T(TOR(L?[[.585,.07],[.53,.165],[.46,.192],[.32,.176],[.17,.167],[.005,.186]]:[[.585,.07],[.56,.12],[.52,.172],[.47,.192],[.40,.188],[.32,.176],[.24,.165],[.17,.167],[.10,.174],[.03,.182],[.005,.184]],L?8:10),0,HIP,0,0,0,0,.6,1,1),0xffffff),
+  ...(L?[]:[-1,1]).map(k=>vc(T(ESF(.056,7,5),0,HIP+SH-.016,k*ZA,0,0,0,.92,1,1),0xffffff)));
+ // brazo: manga corta (ropa) desde el hombro; antebrazo y mano aparte (piel)
+ const brz=J(vc(TOR([[.01,.05],[0,.064],[-.09,.062],[-.17,.058],[-.19,.057]],L?6:7),0xffffff));
+ const ante=J(vc(TOR(L?[[-.15,.046],[-.33,.038],[-.56,.027]]:[[-.15,.046],[-.28,.04],[-.33,.038],[-.42,.04],[-.52,.031],[-.56,.027]],L?5:7),0xffffff),vc(T(ESF(.045,6,4),0,-.62,0,0,0,0,.95,1.2,.5),0xffffff));
+ // cabeza esculpida, orejas, cuello, ojos, cejas y labios (los colores de la cara se multiplican por el tono de piel)
+ const CY=HIP+.605,cab=geoCabeza(()=>1,true,L?10:18,L?7:13).toNonIndexed();for(const k in cab.attributes)if(k!=='position'&&k!=='normal')cab.deleteAttribute(k);cab.translate(.006,CY,0);
+ const cabeza=J(vc(cab,0xffffff),...(L?[]:[-1,1].map(k=>vc(T(ESF(.031,6,4),-.004,CY+.12,k*.078,0,0,0,.6,1,.27),0xffffff))),
+  vc(T(new THREE.CylinderGeometry(.05,.058,.13,7,1,true),.004,HIP+.6,0,0,0,-.08,1,1,1.05),0xffffff),
+  ...[-1,1].map(k=>vc(T(ESF(.011,5,4),.08,CY+.1215,k*.0335,0,0,0,.6,1,1),0x14100c)),                 // ojos
+  ...[-1,1].map(k=>vc(T(CAP(.005,.03,4),.09,CY+.147,k*.035,Math.PI/2,k*.25,0,.55,1,1),0x3a2a20)),     // cejas
+  ...(L?[]:[vc(T(CAP(.0068,.024,4),.083,CY+.056,0,Math.PI/2,0,0,.7,1,1),0xc07a6c)]));                              // labios
+ // pelo corto y melena
+ const pc=geoCabeza(relPelo,false,L?10:13,L?7:9).toNonIndexed();for(const k in pc.attributes)if(k!=='position'&&k!=='normal')pc.deleteAttribute(k);pc.translate(.006,CY,0);
+ const pelo=J(pc);
+ const pm=geoCabeza((dx,dy,dz)=>{const thr=.2+.26*dx-(dx<0?.9:0),d=dy-thr;if(d<0)return .9;const n=Math.sin(dx*23+dz*11)*Math.cos(dz*19-dy*7)*.015;return 1.06+Math.min(1,d*5)*(.05+.06*Math.max(0,dy)+n)},false,L?10:13,L?7:9).toNonIndexed();
+ for(const k in pm.attributes)if(k!=='position'&&k!=='normal')pm.deleteAttribute(k);pm.translate(.006,CY,0);
+ const melena=J(pm,T(new THREE.SphereGeometry(.1,L?7:9,L?5:6,Math.PI*.15,Math.PI*1.7,Math.PI*.3,Math.PI*.7),-.022,CY+.06,0,0,0,0,.95,1.55,1.18).toNonIndexed().deleteAttribute('uv'));   // caída por detrás y a los lados, hasta los hombros
+ return {pierna,torso,brz,ante,cabeza,pelo,melena,cad,S,HIP,SH,ZL,ZA}}
+// peatones con más detalle (en el móvil LITE, el ligero); la gente de la playa y del paseo, que puede ser mucha, siempre con el ligero
+const GEO_G=mkGeoGente(!!window.LITE);let GEO_GL=null;
+function crearGente(N,nombre){const GG=nombre==='peatones'?GEO_G:(GEO_GL||(GEO_GL=mkGeoGente(true)));const mk=(geo,vcol,c)=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({roughness:.7,vertexColors:vcol,color:c||0xffffff}),N);m.frustumCulled=false;m.castShadow=true;m.name=nombre;return m};
+ const G={pi:mk(GG.pierna,true),pd:mk(GG.pierna,true),cad:mk(GG.cad,true),to:mk(GG.torso,true),bi:mk(GG.brz,true),bd:mk(GG.brz,true),mi:mk(GG.ante,true),md:mk(GG.ante,true),ca:mk(GG.cabeza,true),pe:mk(GG.pelo,false),pl:mk(GG.melena,false),N};
+ G.pl.material.side=THREE.DoubleSide;G.pe.material.roughness=G.pl.material.roughness=.9;
+ G.all=[G.pi,G.pd,G.cad,G.to,G.bi,G.bd,G.mi,G.md,G.ca,G.pe,G.pl];G.larga=[];
+ for(let i=0;i<N;i++){const pc=new THREE.Color(PANT_C[(i*5+1)%PANT_C.length]),rc=new THREE.Color(ROPA_C[(i*7+3)%ROPA_C.length]),piel=new THREE.Color(PIEL_C[(i*3)%PIEL_C.length]),pelo=new THREE.Color(PELO_C[(i*11+2)%PELO_C.length]);
   G.pi.setColorAt(i,pc);G.pd.setColorAt(i,pc);G.cad.setColorAt(i,pc);G.to.setColorAt(i,rc);G.bi.setColorAt(i,rc);G.bd.setColorAt(i,rc);
-  G.ca.setColorAt(i,new THREE.Color(PIEL_C[(i*3)%PIEL_C.length]));G.pe.setColorAt(i,new THREE.Color(PELO_C[(i*11+2)%PELO_C.length]))}
+  G.mi.setColorAt(i,piel);G.md.setColorAt(i,piel);G.ca.setColorAt(i,piel);G.pe.setColorAt(i,pelo);G.pl.setColorAt(i,pelo);G.larga[i]=(i*13+5)%5<2}   // dos de cada cinco, con melena
+ const E=GG.S,HIP=GG.HIP*E,SH=(GG.HIP+GG.SH)*E,ZL=GG.ZL*E,ZA=GG.ZA*E;
  const qT=new THREE.Quaternion(),MB=new THREE.Matrix4(),ML=new THREE.Matrix4(),MR=new THREE.Matrix4(),Z0=new THREE.Matrix4().makeScale(0,0,0),q=new THREE.Quaternion(),V=new THREE.Vector3(),S1=new THREE.Vector3(1,1,1),Y=new THREE.Vector3(0,1,0),Zx=new THREE.Vector3(0,0,1);
- G.set=(i,x,z,y,ang,sw,esc=1,tilt=0)=>{q.setFromAxisAngle(Y,ang);if(tilt){qT.setFromAxisAngle(Zx,tilt);q.multiply(qT)}MB.compose(V.set(x,z,y),q,S1.set(esc,esc,esc));G.cad.setMatrixAt(i,MB);G.to.setMatrixAt(i,MB);G.ca.setMatrixAt(i,MB);G.pe.setMatrixAt(i,MB);
-  for(const [m,zz,h,sg] of [[G.pi,-.0038,.0225,1],[G.pd,.0038,.0225,-1],[G.bi,-.0105,.0435,-1],[G.bd,.0105,.0435,1]]){ML.makeTranslation(0,h,zz);MR.makeRotationAxis(Zx,sw*sg*(m===G.bi||m===G.bd?.8:1));ML.multiply(MR);ML.premultiply(MB);m.setMatrixAt(i,ML)}};
+ const PART=[[G.pi,-ZL,HIP,1,1],[G.pd,ZL,HIP,-1,1],[G.bi,-ZA,SH,-1,.7],[G.bd,ZA,SH,1,.7],[G.mi,-ZA,SH,-1,.7],[G.md,ZA,SH,1,.7]];
+ G.set=(i,x,z,y,ang,sw,esc=1,tilt=0)=>{q.setFromAxisAngle(Y,ang);if(tilt){qT.setFromAxisAngle(Zx,tilt);q.multiply(qT)}MB.compose(V.set(x,z,y),q,S1.set(esc,esc,esc));G.cad.setMatrixAt(i,MB);G.to.setMatrixAt(i,MB);G.ca.setMatrixAt(i,MB);
+  if(G.larga[i]){G.pl.setMatrixAt(i,MB);G.pe.setMatrixAt(i,Z0)}else{G.pe.setMatrixAt(i,MB);G.pl.setMatrixAt(i,Z0)}
+  for(const [m,zz,h,sg,k] of PART){ML.makeTranslation(0,h,zz);MR.makeRotationAxis(Zx,sw*sg*k);ML.multiply(MR);ML.premultiply(MB);m.setMatrixAt(i,ML)}};
  G.hide=i=>{for(const m of G.all)m.setMatrixAt(i,Z0)};
  G.vis=on=>{for(const m of G.all)m.visible=on};G.done=()=>{for(const m of G.all)m.instanceMatrix.needsUpdate=true};G.count=n=>{for(const m of G.all)m.count=n};
  return G}
+// público de la carrera (edit_realista.py): muy ligero porque son muchos (cuerpo, cabeza y brazos en alto con instancias; mide .0465 sin escalar)
+function geoPublico(){const S=.0465/1.78,HIP=.92;
+ const vc=(g,c)=>{g=g.index?g.toNonIndexed():g;for(const k in g.attributes)if(k!=='position'&&k!=='normal')g.deleteAttribute(k);const n=g.attributes.position.count,a=new Float32Array(n*3),C=new THREE.Color(c);for(let i=0;i<n;i++)a.set([C.r,C.g,C.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
+ const T=(g,x,y,z,sx=1,sy=1,sz=1)=>{g.scale(sx,sy,sz);g.translate(x,y,z);return g};
+ const tor=(pf,seg)=>{const p=[new THREE.Vector2(0,pf[pf.length-1][0])];for(let i=pf.length-1;i>=0;i--)p.push(new THREE.Vector2(pf[i][1],pf[i][0]));p.push(new THREE.Vector2(0,pf[0][0]));return new THREE.LatheGeometry(p,seg)};
+ const J=(...gs)=>{const r=mergeGeometries(gs);r.scale(S,S,S);return r};
+ const pierna=z=>vc(T(tor([[HIP+.02,.085],[HIP-.42,.06],[.06,.048]],5),0,0,z),0x34343c),zap=z=>vc(T(new THREE.CapsuleGeometry(.045,.12,1,5).rotateZ(Math.PI/2),.05,.03,z,1,.75,1),0x1c1c20);
+ const cuerpo=J(pierna(-.09),pierna(.09),zap(-.09),zap(.09),vc(T(tor([[HIP+.585,.07],[HIP+.5,.19],[HIP+.3,.175],[HIP+.1,.17],[HIP-.02,.18]],6),0,0,0,.6,1,1),0xffffff));
+ const cab=geoCabeza(()=>1,true,10,8).translate(.006,HIP+.6,0),pel=geoCabeza(relPelo,false,9,7).translate(.006,HIP+.6,0);
+ const cabeza=J(vc(cab,0xffffff),vc(pel,0x3a2a20),vc(T(new THREE.CylinderGeometry(.05,.056,.12,5),.004,HIP+.6,0),0xffffff));
+ const brazo=s=>{const A=new THREE.Vector3(0,HIP+.48,s*.2),B=new THREE.Vector3(.04,HIP+.98,s*.31),d=B.clone().sub(A),q=new THREE.CapsuleGeometry(.045,d.length(),1,5);
+  q.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize()));q.translate((A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2);return vc(q,0xffffff)};
+ const brazos=J(brazo(-1),brazo(1));
+ return {cuerpo,cabeza,brazos}}
 const PEA=[];window.PEA=PEA;let PEA_G=null;const PCOL=[0xe0553a,0x2c347f,0x3d8a55,0xe8c547,0xf4f4f2,0x9b59d0,0x5d7fb0,0x2b2f3a,0xd98a4a];
 function crearPeatones(){const N=window.LITE?14:matchMedia('(pointer:coarse)').matches?60:96;
  PEA_G=crearGente(N,'peatones');for(const m of PEA_G.all)scene.add(m);PEA_G.vis(false);
@@ -9253,7 +9400,7 @@ function sgVestir(){const S=SG.sf,T=SG_TABLAS[SGD.tabla]||SG_TABLAS[0];S.bm.colo
 function sgPose(p,pose,t,x={}){const ud=p.userData,pl=ud.piernas.children,ba=ud.brazos?ud.brazos.children:[];p.rotation.set(0,0,0);p.position.set(0,0,0);
  for(const L of pl){L.rotation.set(0,0,0);if(L.userData.rod)L.userData.rod.rotation.set(0,0,0)}for(const B of ba){B.rotation.set(0,0,0);if(B.userData.codo)B.userData.codo.rotation.set(0,0,0)}
  if(ud.tronco)ud.tronco.rotation.set(0,0,0);if(ud.cabeza)ud.cabeza.rotation.set(0,0,0);
- if(pose==='sentado'){p.position.set(-.004,.0022-.0215+Math.sin(t*1.7)*.0006,0);for(let i=0;i<2;i++){pl[i].rotation.z=1.45;pl[i].rotation.x=(i?-1:1)*.25;if(pl[i].userData.rod)pl[i].userData.rod.rotation.z=-1.5+Math.sin(t*2+i)*.15}
+ if(pose==='sentado'){p.position.set(-.004,.0022-.0215*mkPersona.CAD/.03+Math.sin(t*1.7)*.0006,0);for(let i=0;i<2;i++){pl[i].rotation.z=1.45;pl[i].rotation.x=(i?-1:1)*.25;if(pl[i].userData.rod)pl[i].userData.rod.rotation.z=-1.5+Math.sin(t*2+i)*.15}
   for(let i=0;i<ba.length;i++){ba[i].rotation.z=.25;ba[i].rotation.x=(i?-1:1)*.25;if(ba[i].userData.codo)ba[i].userData.codo.rotation.z=.5}if(ud.cabeza)ud.cabeza.rotation.y=Math.sin(t*.6)*.3}
  else if(pose==='rema'){p.rotation.z=-Math.PI/2;p.position.set(-.031,.0022+.0052,0);for(let i=0;i<2;i++){pl[i].rotation.z=Math.sin(t*9+i*3)*.12}
   for(let i=0;i<ba.length;i++){ba[i].rotation.z=Math.PI+(t*(x.v||7)+i*Math.PI);ba[i].rotation.x=(i?-1:1)*.25}if(ud.cabeza)ud.cabeza.rotation.z=.6}
@@ -11066,9 +11213,9 @@ function publico(objs){const n=CIR.n,P_=[];const R_=(a,b)=>a+Math.random()*(b-a)
   for(let k=0;k<nn;k++){const o=W[i]+R_(.03,.075);const x=CIR.X[i]-CIR.TY[i]*o*lado+R_(-.03,.03),y=CIR.Y[i]+CIR.TX[i]*o*lado+R_(-.03,.03);const t=cell(x,y).t;if(t!==1&&t!==5)continue;
    P_.push({x,y,a:Math.atan2(CIR.TY[i]*lado,-CIR.TX[i]*lado)+Math.PI/2})}}
  if(!P_.length)return;
- const cuerpo=new THREE.CylinderGeometry(.0065,.008,.03,6);cuerpo.translate(0,.019,0);const cabeza=new THREE.SphereGeometry(.0065,7,5);cabeza.translate(0,.04,0);
- const brazos=mergeGeometries([new THREE.BoxGeometry(.003,.016,.003).translate(0,.045,.009),new THREE.BoxGeometry(.003,.016,.003).translate(0,.045,-.009)]);
- const mB=new THREE.MeshStandardMaterial({roughness:.8});animaPub(mB,false);const mC=new THREE.MeshStandardMaterial({roughness:.7});animaPub(mC,false);const mA=new THREE.MeshStandardMaterial({roughness:.8});animaPub(mA,true);
+ const{cuerpo,cabeza,brazos}=geoPublico();   // público realista (edit_realista2)
+
+ const mB=new THREE.MeshStandardMaterial({roughness:.8,vertexColors:true});animaPub(mB,false);const mC=new THREE.MeshStandardMaterial({roughness:.7,vertexColors:true});animaPub(mC,false);const mA=new THREE.MeshStandardMaterial({roughness:.8});animaPub(mA,true);
  const iB=new THREE.InstancedMesh(cuerpo,mB,P_.length),iC=new THREE.InstancedMesh(cabeza,mC,P_.length),iA=new THREE.InstancedMesh(brazos,mA,P_.length);
  const CAM=[0xe0553a,0x1f6fd0,0xf2c230,0x2fa84f,0xf4f4f2,0x15171c,0x9b59d0,0x58a8d8,0xd23b2c,0xff7a1a],PIEL=[0xf1c9a5,0xd9a47c,0xa86f4c,0x6e4630],c=new THREE.Color();
  const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),S=new THREE.Vector3(1,1,1),UP=new THREE.Vector3(0,1,0);
@@ -12380,12 +12527,13 @@ function carroza(g,tipo,pint,bx,ruedas4,luces){
   if(o.ribete!=null){cil(.0118,.0118,.0026,MV(o.ribete,.95),x,.035,0,0,0,0,14);caja(.0016,.024,.0034,MV(o.ribete,.95),x+.0108,.047,0,0,0,.08)}
   if(o.cinto){cil(.0114,.0114,.0024,NEGRO,x,.0425,0,0,0,0,14);caja(.0012,.0036,.0046,ORO,x+.0114,.0425,0)}
   if(o.pechera!=null)caja(.0012,.012,.006,MV(o.pechera,.5,.6),x+.0098,.049,0,0,0,.12);
-  esf(.0066,PIEL,x+.001,.0655,0);                                                                                                         // cabeza
-  for(const z of[-.0024,.0024])esf(.0011,NEGRO,x+.0068,.0672,z,.55,1.2,1,8);                                                               // ojos
-  esf(.0015,MV(o.nariz??0xe39a7c,.7),x+.0076,.065,0,1,1,1,8);
-  if(BAR){esf(.0058,BAR,x+.0044,.0598,0,1,1.25,1.08);esf(.0036,BAR,x+.0058,.0535,0,1,1.45,1);if(o.barbaL)esf(.0026,BAR,x+.0062,.0485,0,1,1.5,1);
-   for(const z of[-.0022,.0022])esf(.0021,BAR,x+.0072,.0628,z,.7,.55,1.25,8)}                                                             // bigote
-  if(o.pelo!=null)esf(.0067,MV(o.pelo,.95),x-.0012,.0662,0,.95,1,1.02);
+  {const K=.06,H=q=>{q.scale(K,K,K);q.translate(x+.0008,.0655-.125*K,0);return q},EZ=(r,a,b,px,py,pz,sx=1,sy=1,sz=1)=>{const q=new THREE.SphereGeometry(r,a,b);q.scale(sx,sy,sz);q.translate(px,py,pz);return H(q)};   // cabeza esculpida (edit_realista2)
+   put(H(geoCabeza(()=>1,true,26,20)),PIEL);for(const k of[-1,1]){put(EZ(.031,8,6,-.01,.12,k*.078,.6,1,.27),PIEL);put(EZ(.0123,8,6,.078,.122,k*.033),MV(0xf2eee6,.3));put(EZ(.0064,8,6,.0878,.1215,k*.0335,.42,1,1),MV(0x2a1a10,.25))}
+   const pel=o.pelo!=null?MV(o.pelo,.95):BAR;
+   if(pel)for(const k of[-1,1]){const c=new THREE.CapsuleGeometry(.0045,.03,2,5);c.rotateX(Math.PI/2);c.scale(.55,1,1);c.translate(.0875,.147,k*.035);put(H(c),pel)}
+   if(BAR){put(H(geoCabeza(relBarba,false,22,16)),BAR);const bi=new THREE.CapsuleGeometry(.009,.05,2,6);bi.rotateX(Math.PI/2);bi.translate(.087,.072,0);put(H(bi),BAR);if(o.barbaL)put(EZ(.06,10,8,.06,-.005,0,.75,1.25,.95),BAR)}
+   if(o.pelo!=null)put(H(geoCabeza(o.barbaL?relMelena:relPelo,false,22,16)),MV(o.pelo,.95));else if(o.gorro==='noel'&&BAR)put(H(geoCabeza(relPelo,false,22,16)),BAR)}
+  
   // brazos al volante
   lado(s=>{tubo([[x+.001,.0565,s*.0095],[x+.008,.0505,s*.0102],[x+.016,.0492,s*.0068]],.0027,T,10,6);esf(.0026,o.guante!=null?MV(o.guante,.7):PIEL,x+.0172,.0492,s*.006,1,1,1,8);
    if(o.ribete!=null)aro(.0029,.0012,MV(o.ribete,.95),x+.0142,.0495,s*.0074,0,PI/2-.4,0,2*PI,10)});
@@ -13409,22 +13557,17 @@ function introFin(salto){const I=INTRO;if(!I.on)return;I.on=false;I.anim=null;fo
  setTimeout(()=>{if(REP.on&&!REP.fin)mostrar('▲ acelera · ◀ ▶ gira · sigue el GPS: cada entrega te lleva a la siguiente')},2200)}
 const BUC={on:false};window.__BUC=BUC;
 // figura de Papá Noel o del Rey Mago (mira hacia +x), con brazos y piernas articulados
-function figNav(spec){const g=new THREE.Group(),t=spec.t,M=(c,r_=.7)=>new THREE.MeshStandardMaterial({color:c,roughness:r_});
- const C={sleigh:[0xc4161f,0xf0c8a8,0xffffff,0x161414],aurum:[0x8e1a2a,0xf0c8a8,0xf2f2ee,0xf5c84a],mirra:[0x2a4fa8,0xe8bf9a,0x8a4a22,0xf5c84a],esmeralda:[0x0f6a3c,0x6b4226,0x1a1a1a,0xf5c84a]}[t]||[0xc4161f,0xf0c8a8,0xffffff,0x161414];
- const ROPA=M(C[0]),PIEL=M(C[1]),BAR=M(C[2],.9),FAJ=M(C[3],t==='sleigh'?.4:.25),BL=M(0xffffff,.9),BOT=M(0x1a1612,.5),ORO=new THREE.MeshStandardMaterial({color:0xf5c84a,roughness:.25,metalness:.9});
- const add=(geo,mat,x,y,z,par=g)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);par.add(m);return m};
- add(new THREE.CylinderGeometry(.011,.0145,.03,12),ROPA,0,.046,0);add(new THREE.CylinderGeometry(.0148,.0148,.004,12),t==='sleigh'?BL:ORO,0,.032,0);add(new THREE.CylinderGeometry(.0128,.0128,.004,12),FAJ,0,.047,0);
- if(t==='sleigh')add(new THREE.BoxGeometry(.004,.005,.004),ORO,.013,.047,0);else{const ca=add(new THREE.BoxGeometry(.004,.034,.03),M(spec.col[0],.5),-.012,.046,0);ca.rotation.z=-.08}
- add(new THREE.SphereGeometry(.0095,12,9),PIEL,.001,.069,0);add(new THREE.SphereGeometry(.0092,10,8),BAR,.006,.063,0).scale.set(.9,1.2,1.15);
- for(const z of[.0035,-.0035])add(new THREE.SphereGeometry(.0014,6,5),BOT,.0088,.071,z);
- if(t==='sleigh'){const h=add(new THREE.ConeGeometry(.0095,.024,12),ROPA,-.002,.086,0);h.rotation.z=.45;add(new THREE.TorusGeometry(.0088,.0026,6,14),BL,.0,.077,0).rotation.x=Math.PI/2;add(new THREE.SphereGeometry(.0033,8,6),BL,-.009,.093,0)}
- else{add(new THREE.CylinderGeometry(.0092,.0085,.009,12,1,true),ORO,.001,.08,0);for(let k=0;k<6;k++){const a=k/6*6.283;add(new THREE.ConeGeometry(.0018,.006,5),ORO,.001+Math.cos(a)*.009,.087,Math.sin(a)*.009)}add(new THREE.SphereGeometry(.0018,6,5),M(0xc81830,.3),.0098,.081,0)}
- const br=[],pi=[];for(const z of[.0145,-.0145]){const pv=new THREE.Group();pv.position.set(0,.057,z);g.add(pv);add(new THREE.CylinderGeometry(.0042,.0036,.022,8),ROPA,0,-.011,0,pv);add(new THREE.SphereGeometry(.0042,8,6),t==='sleigh'?BOT:PIEL,0,-.023,0,pv);br.push(pv)}
- for(const z of[.0062,-.0062]){const pv=new THREE.Group();pv.position.set(0,.032,z);g.add(pv);add(new THREE.CylinderGeometry(.0048,.0042,.026,8),t==='sleigh'?ROPA:M(0x2a2420),0,-.013,0,pv);add(new THREE.BoxGeometry(.011,.006,.007),BOT,.002,-.028,0,pv);pi.push(pv)}
- g.userData={br,pi};g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+// figura de Papá Noel o del Rey Mago (edit_realista.py): la persona realista con su traje (abrigo con ribete y cinturón y gorro; túnica, capa y corona o turbante)
+// mira hacia +x; userData.br/pi = brazos y piernas articulados (como antes)
+function figNav(spec){const t=spec.t,cap=spec.col&&spec.col[0],BOT={ZAP:0x16171c,SUELA:0x0e0e10,FRANJA:0x16171c,CORDON:0x16171c,PANT2:0x16171c},A=(a,b)=>Object.assign({},a,b);
+ const O={sleigh:{c:A(BOT,{ROPA:0xc21f2a,ROPA2:0xf6f4ee,PANT:0xc21f2a,PIEL:0xf0c8a8,PELO:0xf2f2ee}),barba:0xf6f4ee,barbaL:1,gorro:'noel',tunica:0xc21f2a,tunicaL:.36,ribete:0xf6f4ee,cinto:1,mangas:1},
+  aurum:{c:A(BOT,{ROPA:0x8e1a2a,ROPA2:0xd9a32a,PANT:0x8e1a2a,PIEL:0xf0c8a8,PELO:0xf2f2ee}),peinado:'melena',barba:0xf2f2ee,barbaL:1,tunica:0x8e1a2a,capa:cap||0xd9a32a,ribete:0xf5c84a,gorro:'corona',gema:0xd51f1f,mangas:1},
+  mirra:{c:A(BOT,{ROPA:0x2a4fa8,ROPA2:0xdfe3ea,PANT:0x2a4fa8,PIEL:0xe8bf9a,PELO:0x8a4a22}),barba:0x8a4a22,tunica:0x2a4fa8,capa:cap||0x9fb6e8,ribete:0xf5c84a,gorro:'corona',gema:0x3f7fff,forro:0x1b2a4a,mangas:1},
+  esmeralda:{c:A(BOT,{ROPA:0x6a2a8a,ROPA2:0xf5c84a,PANT:0x6a2a8a,PIEL:0x5a3a28,PELO:0x1a1a1a}),barba:0x1a1a1a,tunica:0x6a2a8a,capa:cap||0x0f8a4f,ribete:0xf5c84a,gorro:'turbante',gema:0x2fe07a,mangas:1}};
+ const p=mkPersonaR(O[t]||O.sleigh);p.userData.br=p.userData.brazos.children;p.userData.pi=p.userData.piernas.children;return p}
 // la moto de agua del reparto: piloto navideño sentado y regalos atados detrás
 function motoNavPon(extra){motoNavQuita();vestirMoto(false);const sp=REP.spec||{t:'sleigh',col:[0xc4161f]};const pil=moto.children.find(c=>c.userData&&c.userData.piernas);if(pil)pil.visible=false;
- const g=new THREE.Group();g.name='motoNav';const f=figNav(sp);f.position.set(-.02,.01,0);f.userData.pi.forEach(p=>p.rotation.z=1.25);f.userData.br.forEach(p=>p.rotation.z=1.15);g.add(f);
+ const g=new THREE.Group();g.name='motoNav';const f=figNav(sp);f.position.set(-.02,-.002,0);f.userData.pi.forEach(p=>p.rotation.z=1.25);f.userData.br.forEach(p=>p.rotation.z=1.15);g.add(f);
  const CR=[0xd51f1f,0x1fae4a,0xf2c230,0x1f6fd0,0xc23fd0],O=new THREE.MeshStandardMaterial({color:0xffd24a,emissive:0x8a6000,emissiveIntensity:.4,roughness:.4});
  const caja=(x,y,z,sz,c)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(sz,sz,sz),new THREE.MeshStandardMaterial({color:c,roughness:.5}));b.position.set(x,y,z);g.add(b);for(const[a,bb,cc]of[[sz*1.04,sz*1.04,sz*.22],[sz*.22,sz*1.04,sz*1.04]]){const q=new THREE.Mesh(new THREE.BoxGeometry(a,bb,cc),O);q.position.copy(b.position);g.add(q)}};
  caja(-.052,.038,.008,.018,CR[0]);caja(-.052,.038,-.011,.015,CR[1]);caja(-.054,.055,0,.014,CR[2]);caja(-.064,.03,0,.012,CR[3]);if(extra)caja(-.03,.06,0,.02,CR[4]);moto.add(g)}
@@ -13883,8 +14026,7 @@ function casaConstruye(){const C=CASM,G=new THREE.Group();G.name='casaDentro';co
  C.salida=new THREE.Mesh(new THREE.RingGeometry(.05,.07,20),new THREE.MeshBasicMaterial({color:0x3fe07a,transparent:true,opacity:.8,depthWrite:false}));C.salida.rotation.x=-Math.PI/2;C.salida.position.set(ox+CASA_PUERTA[0],b+.008,oz+CASA_PUERTA[1]+.08);C.salida.visible=false;G.add(C.salida);
  // los de la casa: cuerpo, cabeza y cono de visión
  const gente=[{n:'Papá',col:0x2a4fa8,ruta:[[.14,.88],[.6,.88],[.6,.7],[.14,.7]],v:.085,esp:1},{n:'Mamá',col:0xc23f6a,ruta:[[.86,.92],[1.66,.92]],v:.075,esp:1.4},{n:'Niño',col:0x2fa84f,fijo:[.98,.3],mira:Math.PI/2,barre:1.25,per:6.5,peq:1}];
- C.gente=gente.map(g=>{const o=new THREE.Group(),s_=g.peq?.75:1;const cu=new THREE.Mesh(new THREE.CylinderGeometry(.013*s_,.016*s_,.05*s_,10),M(g.col,.7));cu.position.y=.032*s_;o.add(cu);
-  const ca=new THREE.Mesh(new THREE.SphereGeometry(.011*s_,10,8),M(0xf0c8a8,.7));ca.position.y=.068*s_;o.add(ca);for(const k of[-1,1]){const ojo=new THREE.Mesh(new THREE.SphereGeometry(.0019*s_,8,6),M(0x111111,.4));ojo.scale.set(.55,1.2,1);ojo.position.set(.0102*s_,.07*s_,k*.0042*s_);o.add(ojo)}
+ C.gente=gente.map(g=>{const o=new THREE.Group(),s_=g.peq?.75:1;{const p=mkPersonaR(g.n==='Mamá'?{mujer:1,c:{ROPA:g.col,PANT:0x22232a,PELO:0x3a2a20,PIEL:0xf0c8a8}}:g.peq?{nino:1,c:{ROPA:g.col,PELO:0x6b4a2a,PIEL:0xf0c8a8}}:{c:{ROPA:g.col,PANT:0x4a4d55,PELO:0x2a1d16,PIEL:0xe8b48a}});p.scale.setScalar(.95*s_);o.add(p);o.userData.p=p}   // persona realista (edit_realista2)
   const RG=.4,AN=.62,cg=new THREE.CircleGeometry(RG,28,-AN,AN*2);cg.rotateX(-Math.PI/2);const cono=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.22,depthWrite:false}));cono.position.y=.006;cono.renderOrder=3;
   const cw=new THREE.Group();cw.add(cono);G.add(cw);G.add(o);return Object.assign({},g,{o,cw,cono,RG,AN,i:0,x:0,z:0,a:0,p:0,al:0})});
  // ---------- decoración navideña y detalles
@@ -13958,7 +14100,7 @@ function updateCasa(dt){const C=CASM;if(!REP.on||!C.on){casaSale(false);return}c
   // ¿te ve?
   const dx=C.px-g.x,dz=C.pz-g.z,d=Math.hypot(dx,dz);let ve=false;if(d<g.RG&&C.pz<CASA_D+.05){let da=Math.atan2(-dz,dx)-g.a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<g.AN&&casaVista(g.x,g.z,C.px,C.pz))ve=true}
   g.al=Math.max(0,Math.min(1,g.al+(ve?dt*(d<.15?4:2.4):-dt*.8)));visto=Math.max(visto,g.al);
-  g.o.position.set(C.ox+g.x,C.base+(g.ruta&&g.p<=0?Math.abs(Math.sin(tn*10))*.004:0),C.oz+g.z);g.o.rotation.y=g.a;g.cw.position.set(C.ox+g.x,C.base,C.oz+g.z);g.cw.rotation.y=g.a;
+  g.o.position.set(C.ox+g.x,C.base+(g.ruta&&g.p<=0?Math.abs(Math.sin(tn*10))*.004:0),C.oz+g.z);g.o.rotation.y=g.a;if(g.o.userData.p)animPersona(g.o.userData.p,tn,g.ruta&&g.p<=0?.8:0);g.cw.position.set(C.ox+g.x,C.base,C.oz+g.z);g.cw.rotation.y=g.a;
   g.cono.material.color.setRGB(1,.88-.7*g.al,.4-.3*g.al);g.cono.material.opacity=.2+.25*g.al}
  if(visto>=1&&!C.pillado){C.pillado=1.6;try{bip(220,.35,.12);setTimeout(()=>bip(160,.4,.12),180)}catch(e){}aviso('😱 ¡Te han visto! Vuelve a empezar',1.6,'cuenta');padVibra(.6,.8,300)}
  else if(visto>.35&&!C.pillado&&(!C.avV||tn-C.avV>2.5)){C.avV=tn;repPop('❓ ¿Qué ha sido eso?','aviso')}
@@ -14390,76 +14532,12 @@ function mkPala(){const g=new THREE.Group(),M=(c,r)=>new THREE.MeshStandardMater
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 // la chica: muñeca cartoon propia (misma articulación que el protagonista para andar y golpear), figura de reloj de arena,
 // bikini de triángulo con tiras, chanclas, pelo largo suelto o coleta, pestañas, labios y colorete; a veces gafas de sol en la cabeza
-function mkChica(){const g=new THREE.Group(),R=a=>a[(Math.random()*a.length)|0];
- const piel=new THREE.Color(R(PIEL_C)),bik=R(BANO_C),pc=R([0x2a1d16,0x3a2a20,0x6b4a2a,0xc9a15a,0x8a3a22,0xe0c27a,0x15171c]),pelo=new THREE.Color(pc);
- const MC={},M=(c,r=.55,x={})=>{const k=new THREE.Color(c).getHex()+'|'+r+'|'+JSON.stringify(x);return MC[k]||(MC[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:0},x)))};
- const mP=M(piel,.5),mB=M(bik,.42),mH=M(pelo,.65),mC=M(R([0xff7aa8,0xf2c230,0x14a3a3,0xffffff,0x1d4fa8]),.6),mN=M(0x1a1412,.4);
- const add=(par,geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.scale.set(sx,sy,sz);par.add(m);return m};
- const CAP=(r,l,s=12)=>new THREE.CapsuleGeometry(r,l,4,s),ESF=(r,a=16,b=12)=>new THREE.SphereGeometry(r,a,b),CIL=(a,b,h,s=14)=>new THREE.CylinderGeometry(a,b,h,s);
- const palo=(par,a,b,r,mat)=>{const A=new THREE.Vector3(...a),d=new THREE.Vector3(...b).sub(A),L=d.length();const m=add(par,CIL(r,r,L,6),mat);m.position.copy(A).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m};
- // ---- piernas largas: muslo, rodilla, pantorrilla y pie con chancla
- const piernas=new THREE.Group();piernas.position.y=.033;g.add(piernas);
- for(const z of[-.0043,.0043]){const pv=new THREE.Group();pv.position.z=z;piernas.add(pv);
-  add(pv,CAP(.0045,.0082),mP,0,-.0068,0,0,0,0,.95,1,1);
-  const rod=new THREE.Group();rod.position.y=-.0152;pv.add(rod);pv.userData.rod=rod;
-  add(rod,ESF(.0032,12,8),mP,0,0,0);
-  add(rod,CAP(.0031,.0092),mP,0,-.0064,0);
-  add(rod,ESF(.0031,12,8),mP,-.0007,-.0045,0,0,0,0,.9,1.35,.95);   // gemelo
-  const pie=new THREE.Group();pie.position.y=-.0161;rod.add(pie);
-  add(pie,CAP(.0017,.0056,10),mP,.0021,-.0006,0,0,0,Math.PI/2,1,1,1.05);
-  add(pie,new THREE.BoxGeometry(.0102,.0009,.0045),mC,.0021,-.0019,0);
-  palo(pie,[.0042,-.0014,0],[.0006,.0002,z<0?-.0019:.0019],.00045,mC)}
- g.userData.piernas=piernas;
- // ---- tronco: cadera ancha, cintura estrecha, pecho y hombros finos
- const T0=.033,tronco=new THREE.Group();tronco.position.y=T0;g.add(tronco);g.userData.tronco=tronco;
- add(tronco,ESF(.0088,20,14),mP,0,.0012,0,0,0,0,.7,.62,1);
- const perfil=[[.0001,.0006],[.0083,.0006],[.0088,.0035],[.0072,.0085],[.0064,.0115],[.0068,.014],[.0079,.0175],[.0084,.0205],[.0079,.024],[.0058,.0268],[.003,.0284],[.0001,.0288]].map(([r,y])=>new THREE.Vector2(r,y));
- add(tronco,new THREE.LatheGeometry(perfil,24),mP,0,0,0,0,0,0,.64,1,1);
- // braguita de bikini con lazos a los lados
- add(tronco,new THREE.SphereGeometry(.0091,22,10,0,Math.PI*2,Math.PI*.42,Math.PI*.58),mB,.0001,.0012,0,0,0,0,.72,.66,1.03);
- for(const s of[-1,1]){add(tronco,ESF(.0011,8,6),mB,0,.0026,s*.009);palo(tronco,[0,.0026,s*.009],[.0008,-.0004,s*.0096],.0004,mB)}
- // parte de arriba: dos triángulos (copas), banda y tiras al cuello
- for(const s of[-1,1]){add(tronco,ESF(.0036,14,10),mB,.0039,.0182,s*.0037,0,s*.15,0,.72,.92,.98);
-  palo(tronco,[.0057,.0203,s*.0037],[.0053,.0241,s*.0032],.00042,mB);palo(tronco,[.0053,.0241,s*.0032],[.0031,.0279,s*.0025],.00042,mB)}
- add(tronco,new THREE.TorusGeometry(.0077,.00055,6,24),mB,0,.0158,0,Math.PI/2,0,0,.66,1,1);
- // ---- brazos finos: hombro, codo, mano
- const brazos=new THREE.Group();tronco.add(brazos);
- for(const z of[-.0104,.0104]){const b=new THREE.Group();b.position.set(-.0004,.0238,z);b.rotation.x=z<0?.1:-.1;brazos.add(b);
-  add(b,ESF(.0031,14,10),mP,0,-.0002,0);
-  add(b,CAP(.0024,.0068),mP,0,-.0048,0);
-  const codo=new THREE.Group();codo.position.y=-.0104;b.add(codo);b.userData.codo=codo;
-  add(codo,CAP(.0021,.0064),mP,0,-.0043,0);
-  add(codo,ESF(.0024,12,8),mP,.0002,-.0104,0,0,0,0,.8,1.15,.72);
-  add(codo,ESF(.001,8,6),mP,.0021,-.0094,z<0?.001:-.001)}
- g.userData.brazos=brazos;
- // ---- cuello y cabeza
- add(tronco,CIL(.0023,.0027,.0055,12),mP,0,.0293,0);
- const cab=new THREE.Group();cab.position.y=.0315;tronco.add(cab);g.userData.cabeza=cab;const H=.0088;
- add(cab,ESF(.0088,24,18),mP,0,H,0,0,0,0,.95,1.04,.92);
- add(cab,ESF(.0052,16,10),mP,.0034,H-.0045,0,0,0,0,.9,.7,1.05);       // barbilla suave
- // cara: ojos de punto negro (como el protagonista) con pestaña, cejas, colorete, orejas, nariz y boca sonriente
- for(const s of[-1,1]){const z=s*.0033;
-  add(cab,ESF(.00135,10,8),mN,.0083,H+.0008,z,0,0,0,.6,1.18,1);                           // ojo: punto negro
-  add(cab,new THREE.BoxGeometry(.0004,.001,.0007),mN,.0082,H+.0024,z+s*.0012,s*.6,0,0);    // pestaña
-  add(cab,CAP(.00035,.0026,6),M(new THREE.Color(pc).multiplyScalar(.8),.7),.0081,H+.0044,z,Math.PI/2+s*.15,0,0);   // ceja
-  add(cab,ESF(.0016,10,8),M(0xf08a8a,.6,{transparent:true,opacity:.45}),.0073,H-.0018,s*.0052,0,0,0,.4,.8,1);   // colorete
-  add(cab,ESF(.0018,10,8),mP,-.0004,H,s*.0086,0,0,0,.6,.95,.45)}                           // oreja
- add(cab,ESF(.0009,8,6),mP,.0089,H-.0012,0,0,0,0,1,.8,.9);                                  // nariz
- const mL=M(0xc8404f,.35);
- add(cab,ESF(.0014,12,8),mL,.0082,H-.0035,0,0,0,0,.55,.4,1.7);                             // labio de arriba
- add(cab,ESF(.0013,12,8),mL,.0081,H-.0045,0,0,0,0,.6,.5,1.45);                             // labio de abajo
- add(cab,new THREE.TorusGeometry(.0021,.00025,6,14,Math.PI*.8),M(0x5a1a20,.5),.00845,H-.0034,0,0,Math.PI/2,Math.PI*1.1,1,1,.45);   // sonrisa
- for(const s of[-1,1])add(cab,ESF(.0004,6,4),M(0x8a2a30,.5),.0082,H-.0036,s*.0024);         // comisuras
- // pelo: casquete, flequillo y melena suelta o coleta
- add(cab,new THREE.SphereGeometry(.0092,26,14,0,Math.PI*2,0,Math.PI*.62),mH,-.0004,H+.0002,0,0,0,.8,.97,1.05,.97);
- add(cab,ESF(.006,14,10),mH,.0052,H+.0058,.0016,0,0,-.35,.55,.45,1.45);
- if(Math.random()<.55){add(cab,CAP(.0068,.0145,14),mH,-.0058,H-.0105,0,0,0,.1,.55,1,1.2);
-  for(const s of[-1,1])add(cab,CAP(.0021,.0115,8),mH,-.0016,H-.0062,s*.0089,s*.1,0,.1)}
- else{add(cab,ESF(.0094,16,10),mH,-.0032,H-.0012,0,0,0,0,.72,.82,1.02);add(cab,CAP(.0034,.0115,10),mH,-.0124,H-.0045,0,0,0,-.35);
-  add(cab,new THREE.TorusGeometry(.0029,.0008,6,12),mC,-.0108,H+.0024,0,0,Math.PI/2,-.35+Math.PI/2)}
- if(Math.random()<.4){const mG=M(0x15171c,.2,{metalness:.4});for(const s of[-1,1])add(cab,ESF(.0024,12,8),mG,.0036,H+.0086,s*.0032,0,0,-.5,.4,1,1);add(cab,CAP(.0004,.003,6),mG,.0043,H+.0089,0,Math.PI/2)}
- const pala=mkPala();brazos.children[1].userData.codo.add(pala);g.userData.pala=pala;
- g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.scale.setScalar(.76);g.name='chica_palas';return g}
+// la chica de las palas (edit_realista.py): la persona realista en bikini y chanclas, melena suelta o coleta y a veces gafas de sol en la cabeza
+function mkChica(){const R=a=>a[(Math.random()*a.length)|0];
+ const g=mkPersonaR({mujer:1,ropa:'bikini',peinado:Math.random()<.55?'melena':'coleta',gafas:Math.random()<.4,
+  c:{PIEL:R(PIEL_C),PELO:R([0x2a1d16,0x3a2a20,0x6b4a2a,0xc9a15a,0x8a3a22,0xe0c27a,0x15171c]),BANO:R(BANO_C),CHANCLA:R([0xff7aa8,0xf2c230,0x14a3a3,0xffffff,0x1d4fa8])}});
+ const pala=mkPala();pala.position.y=.001;g.userData.brazos.children[1].userData.codo.add(pala);g.userData.pala=pala;
+ g.scale.setScalar(.8);g.name='chica_palas';return g}
 function palasObjetos(){if(PAL.bola)return;
  PAL.bola=new THREE.Mesh(new THREE.SphereGeometry(.0034,12,8),new THREE.MeshStandardMaterial({color:0xf2e14a,roughness:.4,emissive:0x2a2400}));PAL.bola.castShadow=true;scene.add(PAL.bola);
  PAL.sombra=new THREE.Mesh(new THREE.CircleGeometry(.004,12),new THREE.MeshBasicMaterial({color:0x1d1c33,transparent:true,opacity:.3,depthWrite:false}));PAL.sombra.rotation.x=-Math.PI/2;PAL.sombra.renderOrder=3;scene.add(PAL.sombra);
