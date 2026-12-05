@@ -7311,6 +7311,10 @@ function pesqCrea(){const LT=!!window.LITE,S=.083/1.8;
 // · Casa de Ceta (torre gótica del s. XV, el edificio civil más antiguo de Vigo) y Casa de Pazos Figueroa (plateresca,
 //   ventanas de arco conopial y escudos) en la Praza de Almeida, al final de la Rúa Real.
 // · Escaleira de granito con pasamáns en la Baixada á Fonte.
+// · Suelo pisable del casco: el enlosado de la primera pasada (piezas) queda en muchas rúas por encima del terreno y
+//   contaba como obstáculo, no como suelo: la gente y el jugador se hundían por debajo y las celdas de edificio mal
+//   rasterizadas en las rúas estrechas se volvían barreras invisibles (edifReal veía el enlosado como «algo encima»).
+//   Se calcula una malla invisible a la altura del enlosado (sin los muebles: puestos, mesas, bancos) y entra en GROUND.
 // Datos: fuente/herramientas/casco_hornear.py (ejes de las rúas, de vigo_calles.json).
 const CVD={"ruas":[["Rúa Real",[[83.107,17.922],[83.133,17.729],[83.242,17.498],[83.29,17.447],[83.852,16.993],[84.031,16.885],[84.298,16.597],[84.611,16.384],[84.781,16.23],[84.985,16.152],[85.316,16.125],[85.639,16.037],[86.008,15.991]]],["Rúa da Palma",[[87.348,15.785],[86.916,15.869],[86.411,15.989],[86.293,15.983]]],["Rúa Méndez Núñez",[[85.805,16.023],[85.798,16.195],[85.695,16.406],[85.634,16.458],[85.618,16.569],[85.67,16.736],[85.769,16.931],[85.798,17.116],[85.832,17.16]]],["Rúa Joaquín Yáñez",[[86.698,16.709],[87.066,16.707]]],["Rúa Joaquín Yáñez",[[87.02,16.945],[87.066,16.707],[87.348,15.785],[87.442,15.592]]],["Rúa Triunfo",[[86.411,15.989],[86.432,16.313],[86.489,16.619]]],["Rúa Cesteiros",[[86.25,16.702],[86.131,16.712],[86.091,16.544],[86.091,16.248],[85.975,16.196],[85.904,16.202],[85.799,16.18]]],["Rua da Pescadería",[[86.447,14.781],[86.844,14.735],[87.171,14.662]]],["Rúa San Bernardo",[[86.903,15.191],[87.137,15.049]]],["Rúa San Bernardo",[[86.722,15.468],[86.75,15.373],[86.789,15.308],[86.876,15.239],[86.903,15.191],[86.844,14.735]]],["Rúa do Cárcere Vello",[[86.224,14.953],[86.32,15.161],[86.417,15.138],[86.441,15.615]]],["Rúa dos Sombrereiros",[[85.798,17.116],[85.688,17.236],[85.492,17.52]]],["Rúa dos Sombrereiros",[[86.081,17.107],[85.832,17.16]]],["Rúa Alta",[[85.009,17.626],[84.926,17.68],[84.595,17.835],[84.382,17.98],[83.66,17.15]]],["Rúa Chao",[[84.164,17.744],[84.954,17.063],[85.184,16.84],[85.28,16.8],[85.469,16.785],[85.67,16.736]]],["Travesía da Esperanza",[[85.119,16.36],[85.03,16.523],[84.956,16.623],[84.849,16.648],[84.728,16.783]]],["Travesía da Esperanza",[[84.954,17.063],[84.728,16.783],[84.54,16.767],[84.291,16.833],[84.128,16.783]]],["Rúa Oliva",[[86.249,15.646],[87.127,15.465],[87.548,15.614]]],["Rúa San Vicente",[[85.444,17.54],[85.354,17.422],[85.078,17.651],[85.009,17.626],[85.369,17.311],[85.549,17.185],[85.769,16.931]]],["Rúa de Xuanelo",[[87.137,15.049],[87.281,15.037],[87.695,15.125]]],["Baixada á Fonte",[[87.255,14.044],[87.137,15.049]]],["Baixada á Fonte",[[87.128,15.219],[87.127,15.465]]],["Rúa do Funil",[[85.634,16.458],[85.374,16.48],[85.124,16.547],[85.03,16.523]]],["Rúa do Caracol",[[85.469,16.785],[85.398,17.135],[85.465,17.255]]],["Rúa da Misericordia",[[85.832,17.16],[85.865,17.565]]]]};
 const CV={hecha:0};window.__CV=CV;
@@ -7371,7 +7375,7 @@ function cvCrea(){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group(
  const cub=(a,b,c)=>new THREE.BoxGeometry(a,b,c),cil=(a,b,h,s=8)=>new THREE.CylinderGeometry(a,b,h,s);
  const RAW=new Map(),raw=(mat,arr,uv)=>{if(!RAW.has(mat))RAW.set(mat,{p:[],u:[]});const R=RAW.get(mat);R.p.push(...arr);R.u.push(...uv)};
  // cinta sobre el suelo (losas): pts en el plano, ancho w, uv en metros/3
- const cinta=(pts,w,mat,h=.0022,uvk=1/m(3))=>{let acc=0;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-6)continue;const n=Math.max(1,Math.ceil(L/.008)),nx=-(b[1]-a[1])/L*w/2,ny=(b[0]-a[0])/L*w/2;
+ const cinta=(pts,w,mat,h=.0016,uvk=1/m(3))=>{let acc=0;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-6)continue;const n=Math.max(1,Math.ceil(L/.008)),nx=-(b[1]-a[1])/L*w/2,ny=(b[0]-a[0])/L*w/2;
    for(let k=0;k<n;k++){const p=[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n],q=[a[0]+(b[0]-a[0])*(k+1)/n,a[1]+(b[1]-a[1])*(k+1)/n];const A=[p[0]+nx,p[1]+ny],B=[p[0]-nx,p[1]-ny],C=[q[0]-nx,q[1]-ny],Dd=[q[0]+nx,q[1]+ny];const u0=acc*uvk,u1=(acc+L/n)*uvk;acc+=L/n;
     // altura del eje en cada sección (el enlosado no siempre llega de pared a pared; la rúa casi no tiene pendiente transversal)
     const yp=gy(p[0],p[1])+h,yq=gy(q[0],q[1])+h,Y=r=>(r===A||r===B)?yp:yq;raw(mat,[A[0],Y(A),A[1],C[0],Y(C),C[1],B[0],Y(B),B[1],A[0],Y(A),A[1],Dd[0],Y(Dd),Dd[1],C[0],Y(C),C[1]],[0,u0,w*uvk,u1,w*uvk,u0,0,u0,0,u1,w*uvk,u1])}}};
@@ -7492,7 +7496,41 @@ function cvCrea(){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group(
   // geometrías con y sin uv no se pueden juntar: se separan
   const con=gs.filter(g=>g.attributes.uv),sin=gs.filter(g=>!g.attributes.uv);for(const L_ of[con,sin]){if(!L_.length)continue;const mm=new THREE.Mesh(mergeGeometries(L_),mat);mm.name='casco2';mm.castShadow=!LT;mm.receiveShadow=true;G.add(mm);if(sol)try{colaBVH(mm)}catch(e){}
   if(mat===LUZ)mm.onBeforeRender=()=>{const nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0;LUZ.emissiveIntensity=.05+nf*2.4}}}
+ try{cvSuelo(G,PZ,gy0)}catch(e){console.warn('casco suelo',e);CV.errS=String(e)}
  scene.add(G);CV.G=G;CV.n={balcones:nB,galerias:nG,macetas:nP,ropa:nT,luces_letreros:nL,murales:nM};CV.ms=Math.round(performance.now()-t0)}
+// malla de suelo del casco a la altura del enlosado de la primera pasada (se hace en trozos para no parar el juego)
+function cvSuelo(G,PZ,gy0){const X0=83.0,X1=88.0,Z0=13.95,Z1=18.4,D=.012,NX=Math.round((X1-X0)/D)+1,NZ=Math.round((Z1-Z0)/D)+1,K=.0139;
+ const H=new Float32Array(NX*NZ),T=new Float32Array(NX*NZ),PV=new Uint8Array(NX*NZ);const rc=new THREE.Raycaster(),dn=new THREE.Vector3(0,-1,0),o=new THREE.Vector3(),nm=new THREE.Matrix3();
+ let j=0;const t0=performance.now();CV.suelo='calculando';
+ const fila=()=>{const tf=performance.now()+(window.__CVSLICE||6);for(;j<NZ&&performance.now()<tf;j++){const z=Z0+j*D;for(let i=0;i<NX;i++){const x=X0+i*D,k=j*NX+i,t=gy0(x,z);T[k]=t;H[k]=t;
+   o.set(x,t+.12,z);rc.set(o,dn);rc.far=.13;const h=rc.intersectObjects(PZ,false);let best=null;
+   for(const q of h){if(!q.face||q.point.y<t+.001||q.point.y>t+.045||!/^piezas_[14]$/.test(q.object.name))continue;nm.getNormalMatrix(q.object.matrixWorld);const n=q.face.normal.clone().applyMatrix3(nm).normalize();if(n.y<.8)continue;if(best==null||q.point.y>best)best=q.point.y}
+   if(best!=null){H[k]=best;PV[k]=1}}}
+  CV.sj=j+'/'+NZ;if(j<NZ){setTimeout(fila,0);return}fin()};
+ const fin=()=>{// fuera muebles y puestos: lo que sobresale más de ~0,5 m del percentil 25 de su entorno (7×7 celdas, ~5 m)
+  const F=H.slice(),R=3,buf=[];for(let jj=0;jj<NZ;jj++)for(let ii=0;ii<NX;ii++){const k=jj*NX+ii;if(!PV[k])continue;buf.length=0;
+   for(let b=-R;b<=R;b++){const y=jj+b;if(y<0||y>=NZ)continue;for(let a=-R;a<=R;a++){const x=ii+a;if(x<0||x>=NX)continue;const q=y*NX+x;if(PV[q])buf.push(H[q])}}
+   if(buf.length<6)continue;buf.sort((a,b)=>a-b);const p=buf[(buf.length*.25)|0];if(H[k]-p>K*.5)F[k]=p}
+  const pos=[];const V=(i,jj)=>{const k=jj*NX+i;return[X0+i*D,(PV[k]?F[k]:T[k])+.0015,Z0+jj*D]};let nq=0;
+  for(let jj=0;jj<NZ-1;jj++)for(let ii=0;ii<NX-1;ii++){const k=jj*NX+ii;if(!(PV[k]||PV[k+1]||PV[k+NX]||PV[k+NX+1]))continue;const a=V(ii,jj),b=V(ii+1,jj),c=V(ii+1,jj+1),d=V(ii,jj+1);pos.push(...a,...d,...c,...a,...c,...b);nq++}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xff00ff}));m.name='suelo_casco';m.visible=false;G.add(m);m.updateMatrixWorld(true);
+  const espera=()=>{if(m.parent&&!G.parent){setTimeout(espera,200);return}try{colaBVH(m,true)}catch(e){}
+   // en cuanto entra en GROUND se olvidan las barreras calculadas con el suelo de antes
+   const vigila=()=>{if(GROUND.includes(m)){try{EDR.clear()}catch(e){}CV.suelo={celdas:nq,ms:Math.round(performance.now()-t0)};return}setTimeout(vigila,250)};vigila()};espera()};
+ fila()}
+// barreras del casco: en las rúas estrechas el mapa marca como edificio celdas que son calle (las celdas son más anchas
+// que media rúa) y edifReal las daba por macizas porque mira también a ~1,3 m a cada lado, donde ya está la casa.
+// Dentro del casco se mira solo justo debajo del punto: si allí hay casa, pilar o puesto a la altura del cuerpo, bloquea;
+// si no, se pasa.
+{const orig=edifReal,CB=new Map(),rcB=new THREE.Raycaster(),oB=new THREE.Vector3(),dB=new THREE.Vector3(0,-1,0);let nOB=-1;
+ edifReal=function(x,y){if(!(x>83&&x<88&&y>13.95&&y<18.4)||!CV.suelo||!CV.suelo.celdas)return orig(x,y);const OB=window.OBST;if(!OB||!OB.length)return orig(x,y);
+  if(OB.length!==nOB){CB.clear();nOB=OB.length}const k=Math.round(x*400)*100000+Math.round(y*400);let v=CB.get(k);if(v!==undefined)return v;
+  const g=groundY(x,y);oB.set(x,9,y);rcB.set(oB,dB);rcB.far=12;v=false;for(const h of rcB.intersectObjects(OB,false)){const d=h.point.y-g,nm=h.object.name;
+   // casas: bloquean siempre; el enlosado de la primera pasada: solo un escalón de más de ~2 m; lo demás (pilares, puestos,
+   // terrazas): solo si está a la altura del cuerpo, no lo que pasa por encima de la rúa (arcos, letreros, cables)
+   if(/^edificios/.test(nm)){if(d>.008){v=true;break}}else if(/^piezas_[14]$/.test(nm)){if(d>.03&&d<.06){v=true;break}}else if(d>.008&&d<.06){v=true;break}}if(CB.size>200000)CB.clear();CB.set(k,v);return v};
+ window.edifReal=edifReal}
 // en el GPS, en «📍 Direcciones frecuentes»: la Casa de Ceta, la Baixada á Fonte y la rúa das ostras
 setTimeout(()=>{try{if(typeof DESTINOS!=='undefined'&&!DESTINOS.some(d=>/Casa de Ceta/.test(d[0])))DESTINOS.push(...[["🏰 Casa de Ceta e Pazos Figueroa (Praza de Almeida)",85.82,16.06],["🪜 Baixada á Fonte (Casco Vello)",87.14,15.3],["🦪 Rúa da Pescadería (ostras)",86.8,14.75]])}catch(e){}},0);
 // ---------- fin de casco.js
