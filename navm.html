@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GT Vigo">
 <title>GT Vigo · Navidad Móvil</title>
+<script>/* edit_escala.py */(function(){var a=/[?&]escala=antes/.test(location.search);window.ESC_PJ=a?1:.68;window.ESC_VEH=a?1:.8;window.ESC_GENTE=a?1:.8*.68})();</script>
 <script id="gtvAnalitica">
 // Analíticas con GoatCounter (gtvigo.goatcounter.com): sin cookies, no necesita aviso de cookies.
 // gtvEv('zona/samil','Zona Samil') cuenta un evento una sola vez por partida (no repite si vuelves a la misma zona).
@@ -8712,7 +8713,7 @@ const car=new THREE.Group();
  for(const[x,z]of[[.046,.04],[.046,-.04],[-.046,.04],[-.046,-.04]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.012,12),M(0x1a1a22));w.rotation.x=Math.PI/2;w.position.set(x,.016,z);car.add(w);
   const t=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.013,10),M(0xc9ccd2,.3,.7));t.rotation.x=Math.PI/2;t.position.set(x,.016,z);car.add(t)}
  car.traverse(o=>{if(o.isMesh)o.castShadow=true});car.add(manchaSombra(.09,.17));{const h=hazFaros(.085);h.scale.set(1.6,1,1.6);car.add(h)}}
-car.scale.setScalar(.6);const VSC=.78;window.VSC=VSC;
+car.scale.setScalar(.6);const VSC=.78*window.ESC_VEH;window.VSC=VSC;
 const LIMS=[30,50,90,120,0];let LIM=0;try{const v=+localStorage.getItem('gtvigo_lim');if(LIMS.includes(v))LIM=v}catch(e){}
 function pintaLim(){const b=document.getElementById('lim');if(!b)return;b.textContent=LIM||'';b.classList.toggle('libre',!LIM);b.setAttribute('aria-label',LIM?'Límite '+LIM+' km/h':'Sin límite')}
 function cambiaLim(){LIM=LIMS[(LIMS.indexOf(LIM)+1)%LIMS.length];try{localStorage.setItem('gtvigo_lim',LIM)}catch(e){}pintaLim();mostrar(LIM?'🚦 Límite '+LIM+' km/h':'🚦 Sin límite')}
@@ -8942,7 +8943,7 @@ function relBarba(dx,dy,dz){const w=(-.24-dy)*3.5+(dx-.1)*.8;if(w<0||dx<-.3)retu
 function banistasReales(){const R={},V=new THREE.Vector3(),PIEL=0xf0bf94,PIEL2=0xe2a47c,BANO=0xd23b5c,PELO=0x6a4c38,CHANCLA=0xff7aa8;
  const CARA={0xf2eee6:[.95,.94,.92],0x5a3a22:[.3,.2,.12],0x120c08:[.05,.04,.03],0xc25a62:[.72,.33,.36],0xc27a6a:[.72,.45,.4],0x1a1210:[.08,.06,.05]};
  const limpio=(m)=>{let q=m.geometry.clone();q.applyMatrix4(m.matrixWorld);q=q.index?q.toNonIndexed():q;for(const k in q.attributes)if(k!=='position'&&k!=='normal')q.deleteAttribute(k);return q};
- const hornea=(F,sent,pei)=>{const p=mkPersonaR({mujer:F,ropa:F?'bikini':'banador',peinado:pei,ligero:1,esc:.78,tumbada:!sent}),ud=p.userData,pl=ud.piernas.children,ba=ud.brazos.children;
+ const hornea=(F,sent,pei)=>{const p=mkPersonaR({mujer:F,ropa:F?'bikini':'banador',peinado:pei,ligero:1,esc:.78*window.ESC_PJ,tumbada:!sent}),ud=p.userData,pl=ud.piernas.children,ba=ud.brazos.children;
   if(sent){for(let i=0;i<2;i++){pl[i].rotation.z=Math.PI/2;pl[i].rotation.x=(i?-1:1)*.08;pl[i].userData.rod.rotation.z=-.12;ba[i].rotation.z=-.55;ba[i].rotation.x=(i?-1:1)*-.18;ba[i].userData.codo.rotation.z=.05}
    ud.tronco.rotation.z=.32;ud.cabeza.rotation.z=-.2}
   else{for(let i=0;i<2;i++){pl[i].rotation.x=(i?-1:1)*.06;ba[i].rotation.x=(i?-1:1)*.2;ba[i].userData.codo.rotation.z=.05}
@@ -8990,7 +8991,7 @@ function mkHeli(){const g=new THREE.Group();
  const rcola=new THREE.Group();rcola.position.set(-.17,.09,.008);const pc=new THREE.Mesh(new THREE.BoxGeometry(.05,.008,.002),MS(0x2b2f3a));rcola.add(pc);g.add(rcola);
  g.userData={rotor,rcola};g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 const heli=mkHeli();heli.visible=false;scene.add(heli);
-const persona=mkPersona();persona.scale.setScalar(.8);persona.visible=false;scene.add(persona);
+const persona=mkPersona();persona.scale.setScalar(.8*window.ESC_PJ);persona.visible=false;scene.add(persona);
 const sombraPie=new THREE.Mesh(new THREE.CircleGeometry(.016,16),new THREE.MeshBasicMaterial({color:0x1d1c33,transparent:true,opacity:.35,depthWrite:false}));sombraPie.rotation.x=-Math.PI/2;sombraPie.renderOrder=3;sombraPie.visible=false;scene.add(sombraPie);window.persona=persona;window.groundY=(x,y)=>groundY(x,y);window.groundMap=(x,y)=>groundMap(x,y);
 function mkLanchaM(piloto,estela){const g=new THREE.Group(),R=new THREE.Group();
  const mat=(c,x={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.82,metalness:.04,flatShading:true},x));
@@ -9398,7 +9399,7 @@ function crearGente(N,nombre){const GG=nombre==='peatones'?GEO_G:(GEO_GL||(GEO_G
  const E=GG.S,HIP=GG.HIP*E,SH=(GG.HIP+GG.SH)*E,ZL=GG.ZL*E,ZA=GG.ZA*E;
  const qT=new THREE.Quaternion(),MB=new THREE.Matrix4(),ML=new THREE.Matrix4(),MR=new THREE.Matrix4(),Z0=new THREE.Matrix4().makeScale(0,0,0),q=new THREE.Quaternion(),V=new THREE.Vector3(),S1=new THREE.Vector3(1,1,1),Y=new THREE.Vector3(0,1,0),Zx=new THREE.Vector3(0,0,1);
  const PART=[[G.pi,-ZL,HIP,1,1],[G.pd,ZL,HIP,-1,1],[G.bi,-ZA,SH,-1,.7],[G.bd,ZA,SH,1,.7],[G.mi,-ZA,SH,-1,.7],[G.md,ZA,SH,1,.7]];
- G.set=(i,x,z,y,ang,sw,esc=1,tilt=0)=>{q.setFromAxisAngle(Y,ang);if(tilt){qT.setFromAxisAngle(Zx,tilt);q.multiply(qT)}MB.compose(V.set(x,z,y),q,S1.set(esc,esc,esc));G.cad.setMatrixAt(i,MB);G.to.setMatrixAt(i,MB);G.ca.setMatrixAt(i,MB);
+ G.set=(i,x,z,y,ang,sw,esc=1,tilt=0)=>{q.setFromAxisAngle(Y,ang);if(tilt){qT.setFromAxisAngle(Zx,tilt);q.multiply(qT)}esc*=window.ESC_GENTE;MB.compose(V.set(x,z,y),q,S1.set(esc,esc,esc));G.cad.setMatrixAt(i,MB);G.to.setMatrixAt(i,MB);G.ca.setMatrixAt(i,MB);
   if(G.larga[i]){G.pl.setMatrixAt(i,MB);G.pe.setMatrixAt(i,Z0)}else{G.pe.setMatrixAt(i,MB);G.pl.setMatrixAt(i,Z0)}
   for(const [m,zz,h,sg,k] of PART){ML.makeTranslation(0,h,zz);MR.makeRotationAxis(Zx,sw*sg*k);ML.multiply(MR);ML.premultiply(MB);m.setMatrixAt(i,ML)}};
  G.hide=i=>{for(const m of G.all)m.setMatrixAt(i,Z0)};
@@ -13317,7 +13318,7 @@ function buceoSalta(){const B=BUC;B.WY=moto.position.y;if(!B.W)buceoMundo(B.D,B.
  setTimeout(()=>{if(BUC.on&&BUC.fase==='nado')mostrar(document.body.classList.contains('pad')?'Joystick derecho: ↓ bucea · ↑ sube · joystick izquierdo para nadar · busca el regalo que brilla':'⤓ Z bucea · ⤒ Q sube · ▲ nada · busca el regalo que brilla en el fondo')},700)}
 // ---------- nado libre: meterse al mar desde cualquier orilla, nadar y bucear (edit_nadolibre.py)
 function nadoEntra(x,y){const B=BUC;Object.assign(B,{on:true,libre:true,fase:'libre',t:0,tiene:true,aire:1,W:null,D:[x,y],moto:null,reg:null,boya:null,WY:-.03});
- const nad=new THREE.Group(),piv=new THREE.Group(),f=mkPersona();f.scale.setScalar(.8);f.position.y=-.026;piv.add(f);piv.rotation.z=-1.2;nad.add(piv);
+ const nad=new THREE.Group(),piv=new THREE.Group(),f=mkPersona();f.scale.setScalar(.8*window.ESC_PJ);f.position.y=-.026;piv.add(f);piv.rotation.z=-1.2;nad.add(piv);
  piv.userData.br=f.userData.brazos?f.userData.brazos.children:[];piv.userData.pi=f.userData.piernas?f.userData.piernas.children:[];
  const lz=new THREE.PointLight(0xa8ecff,0,.9,1.5);lz.position.set(.05,.02,0);nad.add(lz);nad.userData.luz=lz;nad.userData.f=piv;nad.position.set(x,B.WY-.012,y);scene.add(nad);B.nad=nad;
  cambiarModo('nado');document.body.classList.add('heli');P.x=x;P.y=y;P.z=B.WY-.012;P.v=Math.min(Math.max(P.v,0),.12);P.vz=0;camInit=false;document.getElementById('aire').hidden=false;

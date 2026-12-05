@@ -43,3 +43,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_pesquero.py (pesquero de cerco en el Berbés y otro navegando por la ría: lee pesquero.js)
 # y al final de todo, en las siete páginas, después de edit_pesquero.py: python3 /home/claude/work/carrera/nav/edit_casco.py (Casco Vello de Vigo, segunda pasada: lee casco.js; datos con herramientas/casco_hornear.py)
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_gvdetalle.py (Gran Vía de Praza de España a Urzaiz con detalle: marcas viales y tejados; lee gvdetalle.js)
+# y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_escala.py (personas x0,68 y vehículos del mundo abierto x0,8 para que no parezcan más altos que las casas; ?escala=antes compara)
