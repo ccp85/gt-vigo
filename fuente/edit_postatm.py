@@ -3,8 +3,8 @@
 # rayos de sol con brétema y atardecer dorado, y gradación de color según la hora y el clima (tono ACES).
 # Profundidad de campo (enfoca al vehículo, lo lejano con bokeh suave) y desenfoque de movimiento de la cámara.
 # window.__AO_OFF=true quita la oclusión; window.__RAYOS_OFF=true, los rayos; window.__DOF_OFF=true, la profundidad de
-# campo (window.__DOF_BK, tamaño del bokeh, 2,2 por defecto); window.__MB_OFF=true, el desenfoque de movimiento
-# (window.__MB_K, fuerza, 0,6 por defecto).
+# campo (window.__DOF_BK, tamaño del bokeh, 1,4 por defecto); window.__MB_OFF=true, el desenfoque de movimiento
+# (window.__MB_K, fuerza, 0,45 por defecto).
 import sys,os
 D=os.path.dirname(os.path.abspath(__file__))
 FILES=sys.argv[1:] or [f for f in ['index.html','gpu.html'] if os.path.exists(f)]

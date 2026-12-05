@@ -13449,9 +13449,10 @@ function postInit(){if(POST.comp||POST.cargando||POST.fallo)return;POST.cargando
    const ao=at.sample(s0).r.mul(2).add(at.sample(s0.add(px)).r).add(at.sample(s0.sub(px)).r).add(at.sample(s0.add(T.vec2(px.x,px.y.negate()))).r).add(at.sample(s0.add(T.vec2(px.x.negate(),px.y))).r).div(6);
    const d=vz(dep.sample(s0).r),lejos=T.smoothstep(U.uFn,U.uFf,d);
    base=base.mul(T.mix(T.float(1),ao,U.uAO.mul(lejos.oneMinus()).mul(T.smoothstep(.12,.5,d))));POST.ao=A}   // ni pegado a la cámara (suelo rasante)
-  // 2) profundidad de campo: enfoca al vehículo (uFoc, distancia de la cámara a él) y lo lejano se va desenfocando poco
-  //    a poco con bokeh (uFl: a qué distancia del foco ya está del todo desenfocado; uBk: tamaño del bokeh, 0 = apagada)
-  if(df&&df.dof){const D=df.dof(T.vec4(base,1),T.logarithmicDepthToViewZ(dep.sample(T.uv()).r,T.reference('near','float',pcam),T.reference('far','float',pcam)),U.uFoc,U.uFl,U.uBk);
+  // 2) profundidad de campo solo en el fondo: todo lo que está más cerca de uFoc (unas 8 veces la distancia al vehículo:
+  //    el vehículo, la calle y las casas de alrededor) queda nítido, y desde ahí lo lejano se va desenfocando poco a poco
+  //    con bokeh (uFl: cuánto más lejos ya está del todo desenfocado; uBk: tamaño del bokeh, 0 = apagada)
+  if(df&&df.dof){const D=df.dof(T.vec4(base,1),T.min(T.logarithmicDepthToViewZ(dep.sample(T.uv()).r,T.reference('near','float',pcam),T.reference('far','float',pcam)),U.uFoc.negate()),U.uFoc,U.uFl,U.uBk);
    const dT=D.getTextureNode(),img=D.rgb;POST.dof=D;
    // 3) desenfoque de movimiento de la cámara: cada píxel se reproyecta con la cámara de la imagen anterior (uRep) y se
    //    difumina a lo largo de ese recorrido (más rápido = más estela). El vehículo y lo pegado a la cámara (uMn) no se
@@ -13460,7 +13461,7 @@ function postInit(){if(POST.comp||POST.cargando||POST.fallo)return;POST.cargando
     T.If(U.uMB.greaterThan(.001),()=>{const d=vz(dep.sample(s0).r),ndc=T.vec2(s0.x.mul(2).sub(1),T.float(1).sub(s0.y.mul(2)));
      const pc=U.uRep.mul(T.vec4(ndc.x.mul(d).div(U.uP00),ndc.y.mul(d).div(U.uP11),d.negate(),1)),
       pu=T.vec2(pc.x.div(pc.w).mul(.5).add(.5),T.float(.5).sub(pc.y.div(pc.w).mul(.5)));
-     const v0=s0.sub(pu).mul(U.uMB).mul(T.smoothstep(U.uMn,U.uMn.mul(1.6),d)).mul(T.step(0,pc.w)),L=T.length(v0.mul(T.vec2(U.uAsp,1))),
+     const v0=s0.sub(pu).mul(U.uMB).mul(T.smoothstep(U.uMn,U.uMn.mul(3),d)).mul(T.step(0,pc.w)),L=T.length(v0.mul(T.vec2(U.uAsp,1))),
       v=v0.mul(T.min(1,T.float(.03).div(T.max(L,1e-5))));   // como mucho un 3 % de la pantalla
      T.If(L.greaterThan(.0012),()=>{const ac=c0.mul(.6).toVar(),w=T.float(.6).toVar(),j=T.interleavedGradientNoise(T.screenCoordinate);
       T.Loop(10,({i})=>{const q=T.clamp(s0.add(v.mul(T.float(i).add(j).div(10).sub(.5))),0,1),k=T.step(U.uMn.mul(1.3),vz(dep.sample(q).r));
@@ -13504,13 +13505,13 @@ function postRender(){postInit();if(!POST.comp){R.render(scene,pcam);return}
  {const now=performance.now(),dt=Math.min(.1,Math.max(.001,(now-(POST.tAnt||now-16.7))/1000));POST.tAnt=now;
   const cab=typeof CAB!=='undefined'&&CAB.on,yv=MODO==='heli'?(P.z||0):UCUT.uCar.value.y;_poV.set(P.x,yv,P.y);
   const f=Math.max(.02,pcam.position.distanceTo(_poV));POST.foc=POST.foc?POST.foc+(f-POST.foc)*Math.min(1,dt*6):f;
-  U.uFoc.value=POST.foc;U.uFl.value=Math.max(.25,POST.foc*6);
-  U.uBk.value=window.__DOF_OFF||cab?0:(window.__DOF_BK||2.2)*Math.min(1.4,R.domElement.height/900);
+  U.uFoc.value=POST.foc*8;U.uFl.value=Math.max(.5,POST.foc*16);
+  U.uBk.value=window.__DOF_OFF||cab?0:(window.__DOF_BK||1.4)*Math.min(1.4,R.domElement.height/900);
   U.uMn.value=cab?.06:POST.foc*1.15;
   const e=pcam.projectionMatrix.elements;U.uP00.value=e[0];U.uP11.value=e[5];pcam.updateMatrixWorld();pcam.getWorldDirection(_poD);
   // un corte de cámara (cambio de vista, teletransporte, menú) no deja estela
   const salto=!POST.vpAnt||pcam.position.distanceTo(POST.pAnt)>Math.max(.4,POST.foc*3)||_poD.dot(POST.dAnt)<.8;
-  U.uMB.value=window.__MB_OFF||salto?0:(window.__MB_K||.6)*Math.min(1,Math.max(.4,1/60/dt));
+  U.uMB.value=window.__MB_OFF||salto?0:(window.__MB_K||.45)*Math.min(1,Math.max(.4,1/60/dt));
   if(!salto)U.uRep.value.multiplyMatrices(POST.vpAnt,pcam.matrixWorld);
   POST.vpAnt=(POST.vpAnt||new THREE.Matrix4()).multiplyMatrices(pcam.projectionMatrix,pcam.matrixWorldInverse);
   POST.pAnt=(POST.pAnt||new THREE.Vector3()).copy(pcam.position);POST.dAnt=(POST.dAnt||new THREE.Vector3()).copy(_poD)}
