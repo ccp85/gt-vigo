@@ -45,3 +45,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_gvdetalle.py (Gran Vía de Praza de España a Urzaiz con detalle: marcas viales y tejados; lee gvdetalle.js)
 # y justo después de edit_casco.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_berbes.py (O Berbés: soportais, ribeira, dornas y Praza do Berbés; lee berbes.js)
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_farosuelo.py (el haz de los faros sigue el relieve y no se hunde en el suelo)
+# y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_escala.py (personas x0,68 y vehículos del mundo abierto x0,8 para que no parezcan más altos que las casas; ?escala=antes compara)
