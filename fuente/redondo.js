@@ -10,6 +10,9 @@
 // · Tapas de registro, espejos convexos en las curvas cerradas, contenedores en los cruces, señal de 30 al entrar desde
 //   la avenida y ceda el paso al llegar a San Paio; portales de hierro con pilares de granito donde los marca OSM;
 //   la hilera de cipreses de las primeras casas y el grupo de árboles junto a la avenida.
+// · Segunda pasada: las piscinas de las casas del primer tramo subiendo desde Samil, en su sitio y con su forma de la
+//   ortofoto (rectangulares, con media luna, en riñón y una desmontable redonda), con playa de losas, albardilla, escalera,
+//   tumbonas y sombrilla; la de la casa grande, en terraza alzada con muro, escalera y caseta. De noche se iluminan.
 // Datos (coordenadas del juego): fuente/herramientas/redondo_hornear.py a partir de redondo_osm.txt (© colaboradores de OSM).
 const RDD=__REDONDO_DATOS__;
 const RD={hecha:0,root:null};window.__RD=RD;
@@ -96,12 +99,66 @@ function rdCrea(root){const t0=performance.now(),LT=!!window.LITE,D=RDD,G=new TH
   for(const s of[-1,1]){const px=x+ux*W/2*s,pz=z+uz*W/2*s;add(cub(m(.5),m(2),m(.5)),GRA,px,gy(px,pz)+m(1),pz,-a,true);add(cub(m(.62),m(.12),m(.62)),GRA,px,gy(px,pz)+m(2.06),pz,-a)}
   add(cub(m(.06),m(.08),W-m(.5)),HIER,x,y+m(1.65),z,-a);add(cub(m(.06),m(.08),W-m(.5)),HIER,x,y+m(.25),z,-a);
   for(let k=0;k<17;k++){const o=-W/2+m(.35)+k*(W-m(.7))/16,px=x+ux*o,pz=z+uz*o;add(cub(m(.03),m(1.5),m(.03)),HIER,px,y+m(.95),pz,-a)}}
+ // ===================== 10) piscinas de las casas del primer tramo (medidas en la ortofoto) =====================
+ // rect: rectangular; rectRedonda: con un extremo en media luna; rinon: en riñón; redonda + elevada: piscina desmontable
+ // sobre el césped. 'alta': en una terraza alzada con muro de contención y caseta de la depuradora.
+ const AGUA=new THREE.MeshStandardMaterial({color:0x39b8d6,emissive:0x0f6f8a,emissiveIntensity:.12,roughness:.06,metalness:.15}),
+  BAL=M(0xd9d2c3,{roughness:.8}),COR=M(0xf1eee6,{roughness:.6}),ENL=M(0xe9e4d8,{roughness:.9}),CRO=M(0xd8dde2,{roughness:.2,metalness:.9}),
+  LON=M(0xf4f4f0,{roughness:.5}),TEL=M(0xefe6d2,{roughness:.9,side:THREE.DoubleSide}),PVC=M(0x2b6fb4,{roughness:.5}),TEC=M(0x5c5a56,{roughness:.7});
+ const contorno=(forma,L,W)=>{const P=[],N=48;
+  if(forma==='redonda'||forma==='rinon'){for(let i=0;i<N;i++){const t=i/N*Math.PI*2;let u=L/2*Math.cos(t),v=W/2*Math.sin(t);if(forma==='rinon'&&v>0)v-=W*.42*Math.exp(-(Math.cos(t)**2)/.06)*Math.sin(t);P.push([u,v])}}
+  else if(forma==='rectRedonda'){const R=W/2,u1=L/2-R;P.push([-L/2,-W/2],[u1,-W/2]);for(let i=1;i<16;i++){const t=-Math.PI/2+i/16*Math.PI;P.push([u1+R*Math.cos(t),R*Math.sin(t)])}P.push([u1,W/2],[-L/2,W/2])}
+  else{const r=m(.3);for(const[cu,cv,a0]of[[L/2-r,-W/2+r,-Math.PI/2],[L/2-r,W/2-r,0],[-L/2+r,W/2-r,Math.PI/2],[-L/2+r,-W/2+r,Math.PI]])for(let i=0;i<=4;i++){const t=a0+i/4*Math.PI/2;P.push([cu+r*Math.cos(t),cv+r*Math.sin(t)])}}
+  return P};
+ const ensancha=(P,d)=>P.map((p,i)=>{const a=P[(i+P.length-1)%P.length],b=P[(i+1)%P.length];let tx=b[0]-a[0],tv=b[1]-a[1];const l=Math.hypot(tx,tv)||1;// normal hacia fuera (contorno en sentido antihorario)
+  return[p[0]+tv/l*d,p[1]-tx/l*d]});
+ const area=P=>{let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2};
+ const forma2=(ext,huecos=[])=>{const sh=new THREE.Shape(ext.map(p=>new THREE.Vector2(p[0],-p[1])));for(const h of huecos)sh.holes.push(new THREE.Path(h.map(p=>new THREE.Vector2(p[0],-p[1]))));const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);return g};
+ const PIS=[];
+ for(const[forma,cx,cz,ang,L,W,extra]of D.piscinas||[]){const ux=Math.cos(ang),uz=Math.sin(ang),vx=-uz,vz=ux;const at=(u,v)=>[cx+ux*u+vx*v,cz+uz*u+vz*v];
+  let P=contorno(forma,L,W);if(area(P)<0)P.reverse();
+  const elev=extra==='elevada',alta=extra==='alta',estrecha=forma==='rinon';
+  // márgenes de la playa de la piscina: más ancha del lado de las tumbonas (+v)
+  const mU0=m(estrecha?.7:1.2),mU1=m(estrecha?.7:alta?1.6:1.2),mV0=m(estrecha?.6:1),mV1=m(estrecha?.9:alta?3:2.6);
+  let ymax=-9,ymin=9;for(let a=-1;a<=1.001;a+=.25)for(let b=-1;b<=1.001;b+=.25){const[x,z]=at(a*(L/2+mU1),b*(W/2+mV1));const y=gy(x,z);ymax=Math.max(ymax,y);ymin=Math.min(ymin,y)}
+  const Y=ymax+(alta?m(1):m(.22));
+  if(elev){// piscina desmontable redonda: pared azul, borde blanco, agua y escalera por fuera
+   const R=L/2,h=m(1.2),y0=gy(cx,cz);add(new THREE.CylinderGeometry(R,R,h,28,1,true),PVC,cx,y0+h/2,cz,0,true);add(new THREE.TorusGeometry(R,m(.07),5,28).rotateX(Math.PI/2),COR,cx,y0+h,cz);
+   add(new THREE.CircleGeometry(R-m(.03),28).rotateX(-Math.PI/2),AGUA,cx,y0+h-m(.15),cz);
+   for(let k=0;k<6;k++){const t=k/6*Math.PI*2;add(cub(m(.12),h,m(.08)),COR,cx+Math.cos(t)*(R+m(.03)),y0+h/2,cz+Math.sin(t)*(R+m(.03)),-t)}
+   const ex=cx+ux*(R+m(.45)),ez=cz+uz*(R+m(.45));for(const s of[-1,1])add(cub(m(.04),m(1.5),m(.04)),CRO,ex+vx*m(.25)*s,y0+m(.75),ez+vz*m(.25)*s,-ang);for(let k=1;k<4;k++)add(cub(m(.3),m(.04),m(.55)),CRO,ex,y0+k*m(.35),ez,-ang);
+   PIS.push([cx,cz]);continue}
+  // playa (losas), con el hueco de la piscina y su albardilla
+  const B0=[[-L/2-mU0,-W/2-mV0],[L/2+mU1,-W/2-mV0],[L/2+mU1,W/2+mV1],[-L/2-mU0,W/2+mV1]],Pc=ensancha(P,m(.35));
+  const pon=(g,mat,y,sol)=>{const g2=g.clone();g2.rotateY(-ang);g2.translate(cx,y,cz);add(g2,mat,0,0,0,0,sol)};
+  pon(forma2(B0,[Pc]),BAL,Y,false);pon(forma2(Pc,[P]),COR,Y+m(.05),false);pon(forma2(P),AGUA,Y-m(.08),false);
+  // canto de la albardilla y faldón de la playa hasta el suelo (o muro de la terraza alzada)
+  for(let i=0;i<4;i++){const a=B0[i],b=B0[(i+1)%4],mx=(a[0]+b[0])/2,mv=(a[1]+b[1])/2,lx=Math.hypot(b[0]-a[0],b[1]-a[1]);const[x,z]=at(mx,mv);const h=Y-Math.min(ymin,gy(x,z))+m(.3);
+   const ea=Math.atan2(b[1]-a[1],b[0]-a[0]);add(cub(lx,h,m(alta?.3:.12)),alta?ENL:BAL,x,Y-h/2,z,-(ang+ea),true);if(alta)add(cub(lx+m(.1),m(.08),m(.38)),COR,x,Y+m(.04),z,-(ang+ea))}
+  for(let i=0;i<Pc.length;i++){const a=Pc[i],b=Pc[(i+1)%Pc.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1e-4)continue;const[x,z]=at((a[0]+b[0])/2,(a[1]+b[1])/2);add(cub(l,m(.05),m(.04)),COR,x,Y+m(.025),z,-(ang+Math.atan2(b[1]-a[1],b[0]-a[0])))}
+  // escalera de acero en el extremo -u
+  {const u0=P.reduce((s,p)=>Math.min(s,p[0]),9)+m(.05);for(const s of[-1,1]){const[x,z]=at(u0,s*m(.3));add(cub(m(.04),m(.9),m(.04)),CRO,x,Y+m(.3),z,-ang);const[x2,z2]=at(u0-m(.25),s*m(.3));add(cub(m(.28),m(.04),m(.04)),CRO,(x+x2)/2,Y+m(.75),(z+z2)/2,-ang);add(cub(m(.04),m(.75),m(.04)),CRO,x2,Y+m(.38),z2,-ang)}}
+  // tumbonas y sombrilla en la playa ancha (+v)
+  if(!estrecha){const vL=W/2+m(.35)+m(1.25);const nT=Math.max(2,Math.min(3,Math.floor(L/m(2.6))));
+   for(let k=0;k<nT;k++){const u=-L/2+m(1.2)+k*m(1.5);const[x,z]=at(u,vL);const ry=-(ang+Math.PI/2);
+    add(cub(m(1.9),m(.08),m(.66)),LON,x,Y+m(.32),z,ry);for(const[a,b]of[[.8,.25],[-.8,.25],[.8,-.25],[-.8,-.25]]){const[px,pz]=at(u+b*K,vL+a*K);add(cub(m(.05),m(.3),m(.05)),TEC,px,Y+m(.15),pz)}
+    const[bx,bz]=at(u,vL+m(.75));const g=cub(m(.06),m(.75),m(.64));g.rotateZ(.0);add(g,LON,bx,Y+m(.62),bz,ry)}
+   {const[x,z]=at(-L/2+m(1.2)+nT*m(1.5)-m(.2),vL);add(new THREE.CylinderGeometry(m(.03),m(.03),m(2.4),6),TEC,x,Y+m(1.2),z);add(new THREE.ConeGeometry(m(1.4),m(.45),10,1,true),TEL,x,Y+m(2.3),z)}}
+  // terraza alzada: escalera hasta el jardín y caseta de la depuradora al fondo (-u)
+  if(alta){const[x,z]=at(-L/2-mU0-m(1.9),-W/2+m(.4));add(cub(m(3.6),m(2.5),m(2.6)),ENL,x,gy(x,z)+m(1.25),z,-ang,true);add(cub(m(3.9),m(.15),m(2.9)),COR,x,gy(x,z)+m(2.55),z,-ang);
+   const[dx,dz]=at(-L/2-mU0-m(1.9),-W/2+m(.4)+m(1.31));add(cub(m(.9),m(1.9),m(.04)),TEC,dx,gy(x,z)+m(.95),dz,-ang);
+   const nE=Math.max(2,Math.round((Y-ymin)/m(.18)));for(let k=0;k<nE;k++){const[sx,sz]=at(L/2+mU1+m(.35)+k*m(.28),W/2+mV1-m(.7));add(cub(m(.3),Y-ymin-k*m(.18),m(1.1)),COR,sx,ymin+(Y-ymin-k*m(.18))/2,sz,-ang,true)}}
+  PIS.push([cx,cz])}
+ RD.piscinas=PIS.length;
+ if(AGUA)AGUA.userData.noMate=true;
  // ===================== juntar por material =====================
  const junta=(P_,solido)=>{for(const[mat,gs]of P_){if(!gs.length)continue;const g=mergeGeometries(gs);g.computeVertexNormals();const mm=new THREE.Mesh(g,mat);mm.name=solido?'piezas_redondo_solidas':'piezas_redondo';
-   const plano=mat===HOR||mat===JUN||mat===TIE||mat===HIE||mat===TAP;mm.castShadow=!LT&&!plano;mm.receiveShadow=true;G.add(mm);if(solido)try{colaBVH(mm)}catch(e){}
-   if(mat===LUZ)mm.onBeforeRender=()=>{const nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0;LUZ.emissiveIntensity=.05+nf*2.4}}};
+   const plano=mat===HOR||mat===JUN||mat===TIE||mat===HIE||mat===TAP||mat===AGUA||mat===BAL;mm.castShadow=!LT&&!plano;mm.receiveShadow=true;G.add(mm);if(solido)try{colaBVH(mm)}catch(e){}
+   if(mat===LUZ)mm.onBeforeRender=()=>{const nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0;LUZ.emissiveIntensity=.05+nf*2.4};
+   // de noche la piscina se ilumina por dentro
+   if(mat===AGUA)mm.onBeforeRender=()=>{const nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0;AGUA.emissiveIntensity=.12+nf*1.1}}};
  junta(PARTS,false);junta(SOLID,true);
  // el detalle cuelga de la zona: se va con ella cuando se descarga
  root.add(G);RD.G=G;RD.ms=Math.round(performance.now()-t0);RD.hecha=1;
- RD.n={postes:D.postes.length,tapas:D.tapas.length,cipreses:D.cipreses.length,arboles:D.arboles.length,portales:D.portales.length}}
+ RD.n={piscinas:RD.piscinas,postes:D.postes.length,tapas:D.tapas.length,cipreses:D.cipreses.length,arboles:D.arboles.length,portales:D.portales.length}}
 // ---------- fin de redondo.js

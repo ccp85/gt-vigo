@@ -157,7 +157,32 @@ for k, p in PO:
         best = min(((np.hypot(a - x, b - z), a, b) for c in CALLES for a, b in zip(c[0::4], c[1::4])))
         PORT.append([x, z, round(float(np.arctan2(best[2] - z, best[1] - x)), 3)])
 HORM = [i for i, c in enumerate(CALLES) if min(c[0::4]) > 29.5]
-out = dict(calles=CALLES, postes=POSTES, cables=CABLES, tapas=TAPAS, cont=CONT, cipreses=CIPR, espejos=ESP, senal=SENAL, hormigon=HORM, pista=PISTA, portales=PORT, ceda=CEDA, arboles=ARB)
+# piscinas (Q| en redondo_osm.txt, medidas en la ortofoto): al juego, y si la calle del juego (más ancha que la real) o una
+# casa pisa la piscina con su borde, se aparta lo justo hacia el jardín
+PISC = []
+for l in open(OSM, encoding='utf8'):
+    if not l.startswith('Q|'): continue
+    _, forma, p, Lm, Wm, rot, extra = l.rstrip('\n').split('|')
+    c = tf(tuple(map(float, p.split(',')))); r = np.radians(float(rot))
+    dv = A[:, :2] @ np.array([np.cos(r), np.sin(r)]); ang = float(np.arctan2(dv[1], dv[0]))
+    L, Wd = float(Lm) * K, float(Wm) * K; m2 = 2.2 * K; u = np.array([np.cos(ang), np.sin(ang)]); v = np.array([-u[1], u[0]])
+    def malos(cx, cz):
+        n = 0
+        for a in np.linspace(-.5, .5, 9):
+            for b in np.linspace(-.5, .5, 7):
+                q = np.array([cx, cz]) + u * a * (L + m2) + v * b * (Wd + m2)
+                if cl(q[0], q[1]) in (0, 6, 7, 8): n += 1
+        return n
+    best = (malos(*c), 0, c)
+    for rr in np.arange(.01, .13, .01):
+        for t in np.linspace(0, 6.283, 24, endpoint=False):
+            q = (c[0] + np.cos(t) * rr, c[1] + np.sin(t) * rr); n = malos(*q)
+            if (n, rr) < best[:2]: best = (n, rr, q)
+        if best[0] == 0: break
+    n, rr, q = best
+    print('piscina', forma, 'movida %.1f m' % (rr / K), 'quedan', n, 'puntos fuera de jardín')
+    PISC.append([forma, round(float(q[0]), 4), round(float(q[1]), 4), round(ang, 3), round(L, 4), round(Wd, 4), extra])
+out = dict(calles=CALLES, postes=POSTES, cables=CABLES, tapas=TAPAS, cont=CONT, cipreses=CIPR, espejos=ESP, senal=SENAL, hormigon=HORM, pista=PISTA, portales=PORT, ceda=CEDA, arboles=ARB, piscinas=PISC)
 open(OUT, 'w').write(json.dumps(out, separators=(',', ':')))
 print({k: len(v) for k, v in out.items()})
 # 4) postes del jardín pegados a la calle: fuera (y sus cables)
@@ -169,8 +194,30 @@ n0 = len(J['postes']); J['postes'] = [J['postes'][i] for i in keep]
 J['cables'] = [[mp[a], mp[b]] for a, b in J['cables'] if a in mp and b in mp]
 # árboles y arbustos del jardín que caen en la pista de tierra, junto a los árboles de OSM o en los portales
 pis = np.array([q for t in PISTA for q in densP([tuple(v) for v in t], .01)]) if PISTA else np.zeros((0, 2))
-lib = lambda x, z: (not len(pis) or np.hypot(pis[:, 0] - x, pis[:, 1] - z).min() > .035) and all(np.hypot(a[0] - x, a[1] - z) > .05 for a in ARB + PORT + CIPR)
-for k in ('arboles', 'palmeras', 'arbustos'):
+def enPisc(x, z):
+    for f_, px, pz, a_, L_, W_, e_ in PISC:
+        u_ = (np.cos(a_), np.sin(a_)); dx, dz = x - px, z - pz
+        if abs(dx * u_[0] + dz * u_[1]) < L_ / 2 + 3.5 * K and abs(-dx * u_[1] + dz * u_[0]) < W_ / 2 + 3.5 * K: return True
+    return False
+lib = lambda x, z: not enPisc(x, z) and (not len(pis) or np.hypot(pis[:, 0] - x, pis[:, 1] - z).min() > .035) and all(np.hypot(a[0] - x, a[1] - z) > .05 for a in ARB + PORT + CIPR)
+# muros y sebes entre parcelas que cruzan una piscina: se cortan
+for k in ('muros', 'lindes'):
+    nuevo = []
+    for w in J[k]:
+        t0 = w[0]; pts = [w[i:i + 3] for i in range(1, len(w), 3)]
+        if not any(enPisc(p[0], p[1]) for p in pts) and not any(enPisc((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(pts, pts[1:])):
+            nuevo.append(w); continue
+        d_ = []
+        for a, b in zip(pts, pts[1:]):
+            n_ = max(1, int(np.hypot(b[0] - a[0], b[1] - a[1]) / .01))
+            d_ += [[a[j] + (b[j] - a[j]) * i / n_ for j in range(3)] for i in range(n_)]
+        d_.append(pts[-1]); run = []
+        for p in d_ + [None]:
+            if p is not None and not enPisc(p[0], p[1]): run.append([round(v, 4) for v in p]); continue
+            if len(run) >= 2: nuevo.append([t0] + [v for q in run for v in q])
+            run = []
+    print(k, len(J[k]), '->', len(nuevo)); J[k] = nuevo
+for k in ('arboles', 'palmeras', 'arbustos', 'parras'):
     n1 = len(J[k]); J[k] = [a for a in J[k] if lib(a[0], a[1])]; print(k, n1, '->', len(J[k]))
 open(jf, 'w').write(json.dumps(J, separators=(',', ':')))
 print('postes del jardín', n0, '->', len(J['postes']))
