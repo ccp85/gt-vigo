@@ -8751,9 +8751,26 @@ const HAZC_TEX=(()=>{const c=document.createElement('canvas');c.width=128;c.heig
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
 const HAZC_MAT=new THREE.MeshBasicMaterial({map:HAZC_TEX,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4,toneMapped:false,fog:true});
 const HAZ_GEO_C=(()=>{const g=new THREE.PlaneGeometry(.26,.15);g.rotateX(-Math.PI/2);g.translate(.13,0,0);return g})();
-function hazFaros(x0,ancho=1){const m=new THREE.Mesh(HAZ_GEO_C,HAZC_MAT);m.name='haz';m.position.set(x0,.005,0);m.scale.set(1,1,ancho);m.renderOrder=4;m.frustumCulled=false;return m}
+function hazFaros(x0,ancho=1){const m=new THREE.Mesh(HAZ_GEO_C,HAZC_MAT);m.name='haz';m.position.set(x0,.005,0);m.scale.set(1,1,ancho);m.renderOrder=4;m.frustumCulled=false;m.onBeforeRender=hazSuelo;return m}
 const FAROMATS=new Set();
-function farosTick(){const nf=THREE.MathUtils.smoothstep(Math.max(CIELO.nf,(TIEMPO?.W?.fog||0)*.8),.25,.7);HAZC_MAT.opacity=nf*.75;HAZC_MAT.visible=nf>.01;
+// ---------- haz de los faros pegado al suelo (edit_farosuelo.py) ----------
+const HAZS={N:7,f:0,usados:0,st:new WeakMap()};
+function hazGeoSuelo(){const g=new THREE.PlaneGeometry(.26,.15,HAZS.N-1,1);g.rotateX(-Math.PI/2);g.translate(.13,0,0);return g}
+function hazSuelo(r,sc){const S=HAZS;if(sc!==scene||!HAZC_MAT.visible||HAZC_MAT.opacity<.01||!this.visible)return;
+ let st=S.st.get(this);if(!st){st={f:-1,g:null};S.st.set(this,st)}if(st.f===S.f)return;st.f=S.f;
+ const e=this.matrixWorld.elements,jug=this.parent===car;let fx,fz;
+ try{fx=driving?P.x:ctl.target.x;fz=driving?P.y:ctl.target.z}catch(_){fx=e[12];fz=e[14]}
+ const R=window.LITE?2.5:4,d2=(e[12]-fx)**2+(e[14]-fz)**2;
+ if(!jug&&d2>R*R){if(st.g&&d2>R*R*1.7){if(this.geometry===st.g)this.geometry=HAZ_GEO_C;st.g.dispose();st.g=null}return}
+ const N=S.N;if(!jug){if(S.usados+N>(window.LITE?35:84))return;S.usados+=N}
+ if(!st.g||this.geometry!==st.g){if(st.g&&this.geometry!==st.g)st.g.dispose();st.g=hazGeoSuelo();this.geometry=st.g}
+ const pos=st.g.attributes.position,ky=e[5]>1e-6?e[5]:1;
+ for(let k=0;k<N;k++){const x=pos.getX(k),wx=e[0]*x+e[12],wy=e[1]*x+e[13],wz=e[2]*x+e[14];let h;
+  try{h=sueloVeh(wx,wz,wy)}catch(_){h=wy}
+  let dy=h+.0015-wy;if(!(dy>-.06&&dy<.09))dy=Math.min(.09,Math.max(-.06,dy||0));
+  const ly=dy/ky;pos.setY(k,ly);pos.setY(k+N,ly)}
+ pos.needsUpdate=true}
+function farosTick(){HAZS.f++;HAZS.usados=0;const nf=THREE.MathUtils.smoothstep(Math.max(CIELO.nf,(TIEMPO?.W?.fog||0)*.8),.25,.7);HAZC_MAT.opacity=nf*.75;HAZC_MAT.visible=nf>.01;
  for(const m of FAROMATS){m.emissiveIntensity=m.userData.faro==='f'?.3+2.6*nf:.15+1.8*nf}}
 // ---------- reflejos: la pintura de los coches lleva barniz y refleja el cielo del momento (se rehace cada pocos segundos)
 const REFLEJAN=new Set();
@@ -9292,7 +9309,7 @@ function polVigo(g,pint,K){const R=new THREE.Group();
  const S=.105/LARGO;R.scale.setScalar(S);R.rotation.y=Math.PI/2;R.updateMatrixWorld(true);
  for(const m of [...R.children]){const q=new THREE.Mesh(m.geometry.clone().applyMatrix4(m.matrixWorld),m.material);q.name=m.name;g.add(q)}}
 function vestirCoche(src,tipo){const k=(src.userData.vsc?src.scale.x/VSC:src.scale.x)/.6;for(const c of [...car.children])car.remove(c);let body=null;
- for(const c of src.children){if(!c.isMesh)continue;const m=c.clone();if(c.name==="haz"){m.material=HAZC_MAT}else if(c.name==='sombra'){m.material=SOMB_MAT;m.visible=driving}else{m.material=c.material.clone();if(m.material.userData.faro)FAROMATS.add(m.material);if(m.material.userData.sirena!=null)SIRMATS.add(m.material);if(c.name==='carroceria'){if(!body)body=m.material;m.material=body}if(m.material.userData&&(m.material.userData.pintura||REFLEJAN.has(c.material)))REFLEJAN.add(m.material);}
+ for(const c of src.children){if(!c.isMesh)continue;const m=c.clone();if(c.name==="haz"){m.material=HAZC_MAT;m.onBeforeRender=hazSuelo}else if(c.name==='sombra'){m.material=SOMB_MAT;m.visible=driving}else{m.material=c.material.clone();if(m.material.userData.faro)FAROMATS.add(m.material);if(m.material.userData.sirena!=null)SIRMATS.add(m.material);if(c.name==='carroceria'){if(!body)body=m.material;m.material=body}if(m.material.userData&&(m.material.userData.pintura||REFLEJAN.has(c.material)))REFLEJAN.add(m.material);}
   m.position.multiplyScalar(k);m.scale.multiplyScalar(k);car.add(m);if(c.name==='sombra')SOMBRAS.push(m)}
  car.userData.body=body||new THREE.MeshStandardMaterial({color:0x888888});car.userData.tipo=tipo||src.userData.tipo;
  const ghost=new THREE.MeshBasicMaterial({color:0xf08a6a,depthTest:true,depthFunc:THREE.GreaterDepth,depthWrite:false});const gg=new THREE.Group();
