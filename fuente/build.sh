@@ -41,3 +41,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y justo después de edit_castro3.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_matama.py (Matamá con detalle: lee matama.js y herramientas/matama_datos.json; datos con herramientas/matama_hornear.py) y edit_bouzas.py con 'sur' en PARC (sur_jardin.json, sur_suelo.png)
 # y justo después de edit_matama.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_cies.py (Illas Cíes con detalle: lee cies.js; datos con herramientas/cies_hornear.py)
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_pesquero.py (pesquero de cerco en el Berbés y otro navegando por la ría: lee pesquero.js)
+# y justo después de edit_matama.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_navia.py (Navia con detalle: lee navia.js y herramientas/navia_datos.json; datos con herramientas/navia_hornear.py)
