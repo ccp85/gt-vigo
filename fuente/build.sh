@@ -47,3 +47,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_farosuelo.py (el haz de los faros sigue el relieve y no se hunde en el suelo)
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_escala.py (personas x0,68 y vehículos del mundo abierto x0,8 para que no parezcan más altos que las casas; ?escala=antes compara)
 # y justo después de edit_berbes.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_padredonrua.py (Rúa Padre Don Rúa; lee padredonrua.js)
+# y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_mercedes.py (Mercedes-AMG GT, cuarto coche oficial: lee mercedesAMGGT.js y mercedes_of.js)
