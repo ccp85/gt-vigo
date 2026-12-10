@@ -48,3 +48,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_escala.py (personas x0,68 y vehículos del mundo abierto x0,8 para que no parezcan más altos que las casas; ?escala=antes compara)
 # y justo después de edit_berbes.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_padredonrua.py (Rúa Padre Don Rúa; lee padredonrua.js)
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_mercedes.py (Mercedes-AMG GT, cuarto coche oficial: lee mercedesAMGGT.js y mercedes_of.js)
+# y al final de todo, en las cuatro páginas del mundo abierto: python3 /home/claude/work/carrera/nav/edit_toon.py (prueba de look cartoon en el puerto con ?toon=1: lee toon.js y mete la tinta en el posprocesado WebGPU)
