@@ -52,3 +52,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las cuatro páginas del mundo abierto: python3 /home/claude/work/carrera/nav/edit_detalle.py (prueba de look «sencillo pero detallado» en el puerto con ?detalle=1: lee detalle.js)
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_amanecer.py (amanecer sin parón de sombras ni brétema automática; el crepúsculo de la mañana pasa más rápido)
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_eucalipto.py (eucaliptos de Monteferro: lee eucalipto.js; datos con herramientas/nigran_hornear.py y después volver a empaquetar baiona_inst_json.png)
+# y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_barcos2.py (pesqueros, planeadoras y remolcadores del puerto, lanchas, lanchas de batea y ferris con casco por cuadernas: lee barcos2.js)
