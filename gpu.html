@@ -4180,6 +4180,108 @@ window.GPU_INFO={motor:'…',fps:0};
  const movil=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820;if(!movil)return;
  void 0})();</script>
 <script type="module">
+// ===== Vida en las calles del centro (edit_vidacentro.py) =====
+// Más gente en el centro de Vigo (de Praza de España al puerto y del Casco Vello a Urzaiz):
+//  - peatones más juntos alrededor del jugador cuando está en el centro (más gente a la vista, no más lejos)
+//  - gente sentada en las terrazas de bar y en los bancos de las calles peatonales (terrazas y bancos a escala real)
+//  - corrillos de gente charlando de pie en las calles anchas y gente esperando en las paradas de bus
+//  Todo según la hora (terrazas llenas a mediodía y por la tarde, vacías de madrugada) y el tiempo (con lluvia se vacían).
+//  Se dibuja con instancias, solo lo cercano. window.__VC guarda el estado; con window.__VC_OFF=true no se pone nada;
+//  con window.__VC.forzar=1 (o 0) se llena (o vacía) todo sin mirar la hora, para probar.
+window.VCU=.066/1.78*window.ESC_GENTE;   // un metro en unidades del juego, a la escala de la gente
+window.__VC={B:[84.5,10.5,101.5,30],en:false,fo:1,asientos:[],corros:[],hecho:0,t:0,rain:0,n:{sent:0,pie:0}};
+function vcEnCentro(x,y){const V=window.__VC;return x>V.B[0]&&x<V.B[2]&&y>V.B[1]&&y<V.B[3]}
+// radio de los peatones: en el centro, más cerca del jugador (la misma gente se ve mucho más junta)
+function vcRp(r){const V=window.__VC;V.en=driving&&!window.__VC_OFF&&vcEnCentro(F.x,F.y);return V.en?Math.min(r,MODO==='pie'?1.7:2.5):r}
+// ocupación según la hora (0-24) para terrazas, bancos y corrillos
+const VC_TAB={ter:[[0,.35],[1.5,.05],[3,0],[8.5,0],[9.5,.25],[11,.35],[13,.8],[16,.55],[18,.6],[20,.85],[23,.6],[24,.35]],
+ ban:[[0,.05],[2,0],[8,0],[9,.3],[12,.55],[15,.45],[18,.6],[21,.3],[22.5,.05],[24,.05]],
+ cor:[[0,.3],[2,.05],[7,.05],[9,.5],[13,.8],[17,.7],[20,.9],[23,.5],[24,.3]],
+ bus:[[0,.2],[1,0],[6,0],[7,.6],[9,.8],[14,.6],[20,.5],[23,.25],[24,.2]]};
+function vcOcu(k){if(window.__VC.forzar!=null)return window.__VC.forzar;const T=VC_TAB[k],h=(((CIELO.h||0)%24)+24)%24;
+ for(let i=1;i<T.length;i++)if(h<=T[i][0]){const a=T[i-1],b=T[i];return a[1]+(b[1]-a[1])*(h-a[0])/((b[0]-a[0])||1)}return T[0][1]}
+// persona sentada (en metros, mirando a +x, pies en el suelo; la cadera a .52 y el asiento a .44), con las piezas de la gente de la calle
+function vcGeoSentado(){const S=.066/1.78,HIP=.92,HS=.52,SH=.5,ZL=.09,ZA=.2,GG=GEO_GL||(GEO_GL=mkGeoGente(true));
+ const T=(geo,x=0,y=0,z=0,rz=0,sx=1,sy=1,sz=1)=>{if(rz)geo.rotateZ(rz);geo.scale(sx,sy,sz);geo.translate(x,y,z);return geo};
+ const vc=(g,c)=>{g=g.index?g.toNonIndexed():g;for(const k in g.attributes)if(k!=='position'&&k!=='normal')g.deleteAttribute(k);const n=g.attributes.position.count,a=new Float32Array(n*3),C=new THREE.Color(c);for(let i=0;i<n;i++){a[i*3]=C.r;a[i*3+1]=C.g;a[i*3+2]=C.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
+ const TOR=(pf,seg=6)=>{const p=[new THREE.Vector2(0,pf[pf.length-1][0])];for(let i=pf.length-1;i>=0;i--)p.push(new THREE.Vector2(pf[i][1],pf[i][0]));p.push(new THREE.Vector2(0,pf[0][0]));return new THREE.LatheGeometry(p,seg)};
+ const limpia=g=>{g=g.index?g.toNonIndexed():g.clone();for(const k in g.attributes)if(k!=='position'&&k!=='normal'&&k!=='color')g.deleteAttribute(k);return g};
+ const J=gs=>mergeGeometries(gs.map(limpia));
+ const LEAN=-.07,piv=new THREE.Vector3(0,HS*S,0),inclina=g=>{g.translate(-piv.x,-piv.y,0);g.rotateZ(LEAN);g.translate(piv.x,piv.y,0);return g};   // tronco un poco echado hacia delante
+ const D=(HIP-HS)*S,baja=g=>limpia(g).translate(0,-D,0);
+ // piernas: muslo hacia delante, rodilla, espinilla hacia abajo y zapato (pantalón tintado, zapato oscuro)
+ const pierna=z=>[vc(T(TOR([[.03,.07],[0,.076],[-.44,.058]]),0,HS,z,Math.PI/2),0xffffff),vc(T(new THREE.SphereGeometry(.058,6,4),.44,HS,z),0xffffff),
+  vc(T(TOR([[0,.056],[-.44,.048]]),.44,HS,z),0xffffff),vc(T(new THREE.CapsuleGeometry(.045,.13,2,5),.49,HS-.48,z,Math.PI/2,1,.78,1.04),0x24242a)];
+ const piernas=mergeGeometries([...pierna(-ZL),...pierna(ZL)]);piernas.scale(S,S,S);
+ const pant=J([inclina(baja(GG.cad)),piernas]);   // la cadera se inclina con el tronco (si no, asoma por la espalda)
+ // brazo: hombro adelantado, codo doblado (mesa: antebrazos sobre la mesa; banco: manos sobre las piernas)
+ const brazo=(z,ho,co)=>{const sup=limpia(GG.brz).rotateZ(ho).translate(0,(HS+SH)*S,z*S);
+  const ant=vc(mergeGeometries([TOR([[0,.044],[-.12,.04],[-.27,.028]],5).toNonIndexed(),new THREE.SphereGeometry(.045,6,4).scale(.95,1.2,.5).translate(0,-.32,0).toNonIndexed()].map(g=>{for(const k in g.attributes)if(k!=='position'&&k!=='normal')g.deleteAttribute(k);return g})),0xffffff);
+  ant.rotateZ(co);ant.translate(0,-.29,0);ant.rotateZ(ho);ant.translate(0,HS+SH,z);ant.scale(S,S,S);return[sup,ant]};
+ const brazos=(ho,co)=>{const a=brazo(-ZA,ho,co),b=brazo(ZA,ho,co);return{ropa:[a[0],b[0]],piel:[a[1],b[1]]}};
+ const bm=brazos(.32,1.45),bb=brazos(.22,1.05);
+ const ropa=inclina(J([baja(GG.torso),...bm.ropa]));   // las mangas casi igual en los dos gestos
+ const cab=baja(GG.cabeza);
+ const pielM=inclina(J([cab,...bm.piel])),pielB=inclina(J([cab.clone(),...bb.piel]));
+ const pelo=inclina(baja(GG.pelo)),melena=inclina(baja(GG.melena));
+ return{pant,ropa,pielM,pielB,pelo,melena}}
+// personas sentadas con instancias: 6 mallas para toda la gente (cada persona usa la piel de la mesa o la del banco y pelo corto o melena)
+function vcSentados(N){const GS=vcGeoSentado(),LT=!!window.LITE;
+ const mk=(g,vcol)=>{const m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({roughness:.7,vertexColors:vcol}),N);m.frustumCulled=false;m.castShadow=!LT;m.receiveShadow=true;m.name='vida_centro_sentados';m.count=N;
+  const z=new THREE.Matrix4().makeScale(0,0,0);for(let i=0;i<N;i++){m.setMatrixAt(i,z);m.setColorAt(i,new THREE.Color(1,1,1))}return m};
+ const G={pant:mk(GS.pant,true),ropa:mk(GS.ropa,true),pielM:mk(GS.pielM,true),pielB:mk(GS.pielB,true),pelo:mk(GS.pelo,false),melena:mk(GS.melena,false),N};
+ G.pelo.material.roughness=G.melena.material.roughness=.9;G.melena.material.side=THREE.DoubleSide;
+ G.all=[G.pant,G.ropa,G.pielM,G.pielB,G.pelo,G.melena];
+ const Z0=new THREE.Matrix4().makeScale(0,0,0),MB=new THREE.Matrix4(),q=new THREE.Quaternion(),V=new THREE.Vector3(),SC=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),C=new THREE.Color();
+ G.set=(i,s)=>{const e=window.ESC_GENTE;q.setFromAxisAngle(Y,s.a);MB.compose(V.set(s.x,s.z,s.y),q,SC.set(e,e,e));
+  const k=s.id;G.pant.setMatrixAt(i,MB);G.ropa.setMatrixAt(i,MB);
+  (s.mesa?G.pielM:G.pielB).setMatrixAt(i,MB);(s.mesa?G.pielB:G.pielM).setMatrixAt(i,Z0);
+  const larga=(k*13+5)%5<2;(larga?G.melena:G.pelo).setMatrixAt(i,MB);(larga?G.pelo:G.melena).setMatrixAt(i,Z0);
+  G.pant.setColorAt(i,C.setHex(PANT_C[(k*5+1)%PANT_C.length]));G.ropa.setColorAt(i,C.setHex(ROPA_C[(k*7+3)%ROPA_C.length]));
+  C.setHex(PIEL_C[(k*3)%PIEL_C.length]);G.pielM.setColorAt(i,C);G.pielB.setColorAt(i,C);
+  C.setHex(PELO_C[(k*11+2)%PELO_C.length]);G.pelo.setColorAt(i,C);G.melena.setColorAt(i,C)};
+ G.hide=i=>{for(const m of G.all)m.setMatrixAt(i,Z0)};
+ G.done=()=>{for(const m of G.all){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}};
+ G.vis=on=>{for(const m of G.all)m.visible=on};
+ return G}
+// sitios de pie junto a las paradas de bus del centro: en la acera más cercana, mirando a la calzada
+function vcParadas(){const V=window.__VC,out=[];if(typeof PARAD==='undefined')return out;const anda=(x,y)=>{const t=cell(x,y).t;return t===1||t===5};
+ for(const L of PARAD.values())for(const[x,y]of L){if(!vcEnCentro(x,y))continue;if(out.some(p=>Math.abs(p.x-x)<.06&&Math.abs(p.y-y)<.06))continue;
+  let best=null;for(let r=0;r<=.06&&!best;r+=.01)for(let k=0;k<12&&!best;k++){const a=k*Math.PI/6,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(anda(px,py))best=[px,py]}
+  if(!best)continue;let ca=0,cs=0;for(let k=0;k<12;k++){const a=k*Math.PI/6,t=cell(best[0]+Math.cos(a)*.03,best[1]+Math.sin(a)*.03).t;if(t===2){ca+=Math.cos(a);cs+=Math.sin(a)}}
+  if(!ca&&!cs)continue;const fa=Math.atan2(cs,ca),tx=-Math.sin(fa),ty=Math.cos(fa),n=2+((x*97+y*31)|0)%3,m=[];
+  for(let j=0;j<n;j++){const o=(j-(n-1)/2)*.016+((j*7)%3-1)*.002,px=best[0]+tx*o-Math.cos(fa)*((j%2)*.008),py=best[1]+ty*o-Math.sin(fa)*((j%2)*.008);if(!anda(px,py))continue;
+   m.push({x:px,y:py,a:Math.atan2(-Math.sin(fa),Math.cos(fa))+((j*37)%9-4)*.06,ph:j*1.7+x})}
+  if(m.length)out.push({x:best[0],y:best[1],m,bus:1,u:((x*131+y*71)%1+1)%1})}
+ return out}
+function vcCrea(){const V=window.__VC;if(V.hecho)return;V.hecho=1;
+ try{const LT=!!window.LITE,tactil=matchMedia('(pointer:coarse)').matches;
+  V.capS=LT?(window.GAMA_BAJA?0:28):tactil?80:150;V.capP=LT?(window.GAMA_BAJA?0:16):tactil?36:64;
+  V.corros.push(...vcParadas());
+  if(V.capS){V.GS=vcSentados(V.capS);for(const m of V.GS.all)scene.add(m);V.GS.vis(false)}
+  if(V.capP){V.GP=crearGente(V.capP,'vida_centro');for(const m of V.GP.all){m.castShadow=!LT;scene.add(m)}for(let i=0;i<V.capP;i++)V.GP.hide(i);V.GP.done();V.GP.vis(false);V.slP=[]}
+  V.n.asientos=V.asientos.length;V.n.corros=V.corros.length}catch(e){console.warn('vida centro',e);V.err=String(e)}}
+// cada imagen: visibilidad; cada medio segundo: quién está y dónde (solo lo cercano); cada imagen: los de pie se mueven un poco al hablar
+function vcTick(dt){const V=window.__VC;if(!V||!V.hecho||V.err||window.__VC_OFF){if(V&&V.hecho&&window.__VC_OFF){V.GS&&V.GS.vis(false);V.GP&&V.GP.vis(false)}return}
+ const vis=F.vida&&!(driving&&MODO==='heli'&&P.z-groundY(P.x,P.y)>.5)&&Math.hypot(F.x-(V.B[0]+V.B[2])/2,F.y-(V.B[1]+V.B[3])/2)<16;
+ V.GS&&V.GS.vis(vis);V.GP&&V.GP.vis(vis);if(!vis)return;
+ V.t-=dt;const R=driving?(MODO==='pie'?1.6:2.4):Math.min(3,F.R),R2=R*R,llueve=Math.min(1,(window.__VCR||0)*2);
+ if(V.t<=0){V.t=.5;
+  // sentados: terrazas (con lluvia casi nadie, solo bajo sombrilla) y bancos (con lluvia, nadie)
+  if(V.GS){const oT=vcOcu('ter')*(1-llueve*.85),oB=vcOcu('ban')*(1-llueve),L=[];
+   for(const s of V.asientos){const dx=s.x-F.x,dy=s.y-F.y,d=dx*dx+dy*dy;if(d>R2)continue;if(s.u<(s.mesa?oT:oB))L.push([d,s])}
+   L.sort((a,b)=>a[0]-b[0]);const n=Math.min(L.length,V.capS);for(let i=0;i<n;i++)V.GS.set(i,L[i][1]);for(let i=n;i<V.GS.N;i++)V.GS.hide(i);V.GS.done();V.n.sent=n}
+  // de pie: corrillos y paradas
+  if(V.GP){const oC=vcOcu('cor')*(1-llueve*.7),oP=vcOcu('bus')*(1-llueve*.3),L=[];
+   for(const c of V.corros){const dx=c.x-F.x,dy=c.y-F.y,d=dx*dx+dy*dy;if(d>R2)continue;if(c.u<(c.bus?oP:oC))L.push([d,c])}
+   L.sort((a,b)=>a[0]-b[0]);const sl=[];for(const[,c]of L){const k=c.bus?Math.max(1,Math.round(c.m.length*Math.min(1,.4+oP))):c.m.length;for(let j=0;j<k&&sl.length<V.capP;j++)sl.push(c.m[j]);if(sl.length>=V.capP)break}
+   V.slP=sl;for(let i=sl.length;i<V.GP.N;i++)V.GP.hide(i);V.n.pie=sl.length;for(const m of sl)m.z=null}}
+ if(V.GP&&V.slP){const t=performance.now()/1000;
+  for(let i=0;i<V.slP.length;i++){const m=V.slP[i];if(m.z==null)m.z=sueloRap(m.x,m.y)??groundY(m.x,m.y);
+   const habla=Math.sin(t*.45+m.ph*2.3)>.2,sw=habla?Math.sin(t*2.6+m.ph)*.11:Math.sin(t*.9+m.ph)*.02;
+   V.GP.set(i,m.x,m.z,m.y,m.a+Math.sin(t*.37+m.ph)*.18,sw,m.e||(m.e=.93+((i*37+(m.ph*10|0))%15)/100))}
+  V.GP.done()}}
+setInterval(()=>{const V=window.__VC;if(!V.hecho&&typeof CTR!=='undefined'&&CTR.lista&&typeof scene!=='undefined')vcCrea()},2000);
 const ZONA='vigo';let START=[48.0,42.75],START_A=null;const ANG=Math.PI/2;
 const PZA_ESP=[94.22,29.45],PZA_ESP_A=1.15;   // salida del coche: Praza de España, mirando Gran Vía arriba
 const ZONAS=['bouzas','samil','puerto','centro','oeste','este','sur','teis','rande'];
@@ -7566,11 +7668,14 @@ function ctrCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='centro_cal
   MAD=M(0x7a5434),VER=M(0x3f7a35),FLO=[M(0xd8436b),M(0xf2c14e),M(0xe8e4f0)],MES=M(0xe9e6df,{metalness:.3,roughness:.5}),SIL=M(0xa7abae,{metalness:.15,roughness:.5}),
   TOL=[M(0xf3efe4),M(0xb23a3a),M(0x2f6b4f),M(0xe9d9a8),M(0x2c4a7a)],ALC=M(0x34383b,{metalness:.4,roughness:.6}),PAP=M(0x3d5a3a,{metalness:.3,roughness:.6});
  const PARTS=new Map(),add=(geo,mat,x,y,z,ry=0)=>{const g=geo.index?geo.toNonIndexed():geo.clone();if(g.attributes.uv)g.deleteAttribute('uv');g.rotateY(ry);g.translate(x,y,z);if(!PARTS.has(mat))PARTS.set(mat,[]);PARTS.get(mat).push(g)};
+ const U=window.VCU||.0202,VC=window.__VC,hsh=(x,y)=>{const v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)};let nS=0;
+ const mg_=(...gs)=>mergeGeometries(gs.map(g=>{g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');return g}));
  const GEO={poste:new THREE.CylinderGeometry(.0008,.0013,.046,6),base:new THREE.CylinderGeometry(.0022,.0026,.006,8),farol:new THREE.CylinderGeometry(.0034,.0018,.007,6),
-  tapa:new THREE.ConeGeometry(.0042,.003,6),banco:new THREE.BoxGeometry(.022,.0016,.006),resp:new THREE.BoxGeometry(.022,.005,.0012),pata:new THREE.BoxGeometry(.0012,.004,.005),
+  tapa:new THREE.ConeGeometry(.0042,.003,6),banco:new THREE.BoxGeometry(1.8*U,.05*U,.45*U),resp:new THREE.BoxGeometry(1.8*U,.36*U,.04*U),pata:new THREE.BoxGeometry(.07*U,.42*U,.45*U),
   jard:new THREE.BoxGeometry(.03,.007,.012),mata:new THREE.IcosahedronGeometry(1,0),flor:new THREE.BoxGeometry(.026,.0022,.008),
-  mesa:new THREE.CylinderGeometry(.0045,.0045,.0007,10),pie:new THREE.CylinderGeometry(.0004,.0004,.0055,4),silla:new THREE.BoxGeometry(.0042,.0055,.0042),
-  palo:new THREE.CylinderGeometry(.0004,.0004,.026,4),toldo:new THREE.ConeGeometry(.017,.006,8),alc:new THREE.BoxGeometry(.014,.0012,.014),alto:new THREE.CylinderGeometry(.0009,.0015,.07,6),brazo:new THREE.BoxGeometry(.018,.0012,.0012),foco:new THREE.BoxGeometry(.008,.0018,.0035),pap:new THREE.CylinderGeometry(.0024,.0022,.009,8)};
+  mesa:mg_(new THREE.CylinderGeometry(.35*U,.35*U,.03*U,14).translate(0,.735*U,0),new THREE.CylinderGeometry(.025*U,.025*U,.72*U,5).translate(0,.36*U,0),new THREE.CylinderGeometry(.2*U,.22*U,.02*U,8).translate(0,.01*U,0)),
+  silla:mg_(new THREE.BoxGeometry(.42*U,.03*U,.42*U).translate(0,.425*U,0),new THREE.BoxGeometry(.03*U,.42*U,.4*U).translate(-.195*U,.66*U,0),...[[-1,-1],[-1,1],[1,-1],[1,1]].map(([a,b])=>new THREE.BoxGeometry(.025*U,.41*U,.025*U).translate(a*.18*U,.205*U,b*.18*U))),   // mira a +x, respaldo detrás
+  palo:new THREE.CylinderGeometry(.02*U,.02*U,2.3*U,5),toldo:new THREE.ConeGeometry(1.3*U,.35*U,8),alc:new THREE.BoxGeometry(.014,.0012,.014),alto:new THREE.CylinderGeometry(.0009,.0015,.07,6),brazo:new THREE.BoxGeometry(.018,.0012,.0012),foco:new THREE.BoxGeometry(.008,.0018,.0035),pap:new THREE.CylinderGeometry(.0024,.0022,.009,8)};
  // polilíneas densificadas cada d
  const dens=(l,d)=>{const P=[];for(let i=0;i+1<l.length;i+=2)P.push([l[i],l[i+1]]);if(P.length<2)return null;const Q=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L_=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L_/d));for(let k=1;k<=n;k++)Q.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}return Q};
  const dentro=(x,y)=>x>CTR.X0&&x<CTR.X1&&y>CTR.Y0&&y<CTR.Y1;
@@ -7596,17 +7701,23 @@ function ctrCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='centro_cal
     if(k%7===3){const sd=(nL%2)?1:-1,w_=sd>0?wa:wb,lx=x+nx*sd*(w_-.012),ly=y+ny*sd*(w_-.012),lz=gy(lx,ly);
      if(lz!=null&&w_>.025){add(GEO.base,FUN,lx,lz+.003,ly);add(GEO.poste,FUN,lx,lz+.029,ly);add(GEO.farol,LUZ,lx,lz+.0555,ly);add(GEO.tapa,FUN,lx,lz+.0605,ly);nL++}}
     if(k%11===6&&W>.07){const sd=(nB%2)?-1:1,w_=sd>0?wa:wb,bx_=x+nx*sd*(w_-.026),by_=y+ny*sd*(w_-.026),bz=gy(bx_,by_);
-     if(bz!=null&&w_>.04&&libre(bx_,by_)){add(GEO.banco,MAD,bx_,bz+.0045,by_,ang);add(GEO.resp,MAD,bx_+nx*sd*.003,bz+.007,by_+ny*sd*.003,ang);
-      for(const s_ of[-.009,.009])add(GEO.pata,FUN,bx_+tx*s_,bz+.002,by_+ty*s_,ang);nB++}}
+     if(bz!=null&&w_>.04&&libre(bx_,by_)){add(GEO.banco,MAD,bx_,bz+.42*U,by_,ang);add(GEO.resp,MAD,bx_+nx*sd*.205*U,bz+.66*U,by_+ny*sd*.205*U,ang);
+      for(const s_ of[-.75*U,.75*U])add(GEO.pata,FUN,bx_+tx*s_,bz+.21*U,by_+ty*s_,ang);
+      for(const o of[-.45*U,.45*U]){const px=bx_+tx*o,py=by_+ty*o;VC.asientos.push({x:px,y:py,z:bz,a:Math.atan2(sd*ny,-sd*nx),mesa:0,id:nS++,u:hsh(px,py)})}nB++}}   // gente sentada (edit_vidacentro.py)
     if(k%13===0&&W>.1){const cx=x+nx*(wa-wb)/2,cy=y+ny*(wa-wb)/2,cz=gy(cx,cy);
      if(cz!=null){add(GEO.jard,GRA,cx,cz+.0035,cy,ang);add(GEO.flor,FLO[nJ%3],cx,cz+.008,cy,ang);
       const mg=GEO.mata.clone().scale(.006,.008,.006);add(mg,VER,cx+tx*.008,cz+.012,cy+ty*.008);add(mg,VER,cx-tx*.008,cz+.011,cy-ty*.008);nJ++}}
+    if(k%17===8&&W>.1){const sd=(k%2)?1:-1,w_=sd>0?wa:wb,cx=x+nx*sd*w_*.3,cy=y+ny*sd*w_*.3,n_=2+(((x*53+y*29)|0)%3+3)%3,m_=[];   // corrillo charlando (edit_vidacentro.py)
+     for(let j=0;j<n_;j++){const f_=j*6.283/n_+hsh(y,x)*3,px=cx+Math.cos(f_)*.55*U,py=cy+Math.sin(f_)*.55*U;if(gy(px,py)!=null&&libre(px,py))m_.push({x:px,y:py,a:Math.PI-f_,ph:j*2.1+x*7})}
+     if(m_.length>1)VC.corros.push({x:cx,y:cy,m:m_,bus:0,u:hsh(cx,cy)})}
     // terrazas de bar: mesas con cuatro sillas y sombrilla, pegadas a una fachada
-    if(k%9===4&&W>(LT?.11:.085)&&rn()<.75){const sd=(nT%2)?1:-1,w_=sd>0?wa:wb;if(w_>.045){const n_=LT?1:2+((rn()*2)|0);
-     for(let m=0;m<n_;m++){const off=(m-(n_-1)/2)*.022,mx=x+nx*sd*(w_-.022)+tx*off,my=y+ny*sd*(w_-.022)+ty*off,mz=gy(mx,my);if(mz==null||!libre(mx,my))continue;
-      add(GEO.pie,SIL,mx,mz+.0028,my);add(GEO.mesa,MES,mx,mz+.0058,my);
-      for(let c=0;c<4;c++){const a=c*Math.PI/2+.4;add(GEO.silla,SIL,mx+Math.cos(a)*.0068,mz+.0028,my+Math.sin(a)*.0068,a)}
-      add(GEO.palo,MES,mx,mz+.013,my);add(GEO.toldo,TOL[(nT+m)%TOL.length],mx,mz+.0265,my)}nT++}}}
+    if(k%9===4&&W>(LT?.11:.085)&&rn()<.75){const sd=(nT%2)?1:-1,w_=sd>0?wa:wb;if(w_>.056){const n_=LT?1:2+((rn()*2)|0);
+     for(let m=0;m<n_;m++){const off=(m-(n_-1)/2)*.044,mx=x+nx*sd*(w_-.021)+tx*off,my=y+ny*sd*(w_-.021)+ty*off,mz=gy(mx,my);if(mz==null||!libre(mx,my))continue;
+      add(GEO.mesa,MES,mx,mz,my);
+      for(let c=0;c<4;c++){const a=c*Math.PI/2+.4,sx=mx+Math.cos(a)*.55*U,sy=my+Math.sin(a)*.55*U;if(!libre(sx,sy))continue;add(GEO.silla,SIL,sx,mz,sy,Math.PI-a);
+       VC.asientos.push({x:sx,y:sy,z:mz,a:Math.PI-a,mesa:1,id:nS++,u:hsh(sx,sy)})}   // gente sentada (edit_vidacentro.py)
+      
+      add(GEO.palo,MES,mx,mz+1.15*U,my);add(GEO.toldo,TOL[(nT+m)%TOL.length],mx,mz+2.2*U,my)}nT++}}}
   }
   if(pos.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
    const m=new THREE.Mesh(g,PAV);m.receiveShadow=true;m.name='enlosado';G.add(m)}
@@ -14988,8 +15099,8 @@ function burbujasTick(){const now=performance.now();let rc=null;for(const b of B
   rc=rc||R.domElement.getBoundingClientRect();b.el.style.display='block';b.el.style.left=(rc.left+(_vB.x*.5+.5)*rc.width)+'px';b.el.style.top=(rc.top+(-_vB.y*.5+.5)*rc.height)+'px';
   b.el.style.opacity=Math.min(1,(b.ttl-age)/300,age/120).toFixed(2)}}
 const F={x:0,y:0,a:0,vida:false,R:5,Rp:4.2};window.F=F;
-function foco(){if(driving){F.x=P.x;F.y=P.y;F.a=P.a;F.vida=true;F.R=window.AE_TRAF?3.2:5;F.Rp=4.2;return}
- F.x=ctl.target.x;F.y=ctl.target.z;const o=cam.position.clone().sub(ctl.target);F.a=Math.atan2(o.z,-o.x);F.vida=!primera&&cam.zoom>=7&&!!RUTAS;F.R=Math.min(6.5,(cam.top-cam.bottom)/cam.zoom*.8);F.Rp=Math.min(3.6,F.R)}
+function foco(){if(driving){F.x=P.x;F.y=P.y;F.a=P.a;F.vida=true;F.R=window.AE_TRAF?3.2:5;F.Rp=vcRp(4.2);return}
+ F.x=ctl.target.x;F.y=ctl.target.z;const o=cam.position.clone().sub(ctl.target);F.a=Math.atan2(o.z,-o.x);F.vida=!primera&&cam.zoom>=7&&!!RUTAS;F.R=Math.min(6.5,(cam.top-cam.bottom)/cam.zoom*.8);F.Rp=vcRp(Math.min(3.6,F.R))}
 PRIMERA.then(()=>fetch(ZONA+'_trafico.json')).then(r=>r.json()).then(j=>{RUTAS=j.map(r=>{const p=r.p;let L=0;const acc=[0];for(let i=1;i<p.length;i++){L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);acc.push(L)}return{...r,acc,L}}).filter(r=>r.L>.04);
  const W=r=>WRUTA(r)/Math.min(r.L,3);const tot=RUTAS.reduce((a,r)=>a+W(r)*r.L,0);
  const COL=[0xf4f4f2,0x2b2f3a,0x3a4a6a,0x9aa3b0,0xb8423a,0x5d7fb0,0xe8c547];
@@ -15136,15 +15247,16 @@ function geoPublico(){const S=.0465/1.78,HIP=.92;
  const brazos=J(brazo(-1),brazo(1));
  return {cuerpo,cabeza,brazos}}
 const PEA=[];window.PEA=PEA;let PEA_G=null;const PCOL=[0xe0553a,0x2c347f,0x3d8a55,0xe8c547,0xf4f4f2,0x9b59d0,0x5d7fb0,0x2b2f3a,0xd98a4a];
-function crearPeatones(){const N=window.LITE?14:matchMedia('(pointer:coarse)').matches?60:96;
+function crearPeatones(){const N0=window.LITE?14:matchMedia('(pointer:coarse)').matches?60:96,N=Math.round(N0*1.7);window.__VC.fo=N0/N;   // más gente para el centro (edit_vidacentro.py)
+
  PEA_G=crearGente(N,'peatones');for(const m of PEA_G.all)scene.add(m);PEA_G.vis(false);
  for(let i=0;i<N;i++){PEA.push({r:null,s:0,dir:1,v:.025+Math.random()*.015,side:Math.random()<.5?1:-1,x:1e5,y:1e5,a:0,z:0,ph:Math.random()*6,hu:0})}}
 const _M=new THREE.Matrix4(),_Q=new THREE.Quaternion(),_V=new THREE.Vector3(),_S=new THREE.Vector3(1,1,1),_Y=new THREE.Vector3(0,1,0);let frameN=0;
-function updatePeatones(dt){if(!PEA_G)return;const vis=F.vida&&!(driving&&MODO==='heli'&&P.z-groundY(P.x,P.y)>.5);PEA_G.vis(vis);if(!vis)return;
+function updatePeatones(dt){vcTick(dt);if(!PEA_G)return;const vis=F.vida&&!(driving&&MODO==='heli'&&P.z-groundY(P.x,P.y)>.5);PEA_G.vis(vis);if(!vis)return;
  const ANCH={T:.21,P:.16,S:.14,E:.11,m:.065,s:.035},ACW={T:.03,P:.09,S:.08,E:.06,m:.04,s:.025};
  for(let i=0;i<PEA.length;i++){const q=PEA[i];
   if(!q.r||Math.hypot(q.x-F.x,q.y-F.y)>F.Rp){if(!recolocar(q,CERCA_P,driving?.8:0,F.Rp*.9)){q.x=1e5;PEA_G.hide(i);continue}const[x0,y0]=posRuta(q.r,q.s);q.x=x0;q.y=y0;q.hu=0;q.z=null;q.ox=undefined;q.oxs=undefined;q.ex=q.ey=0;q.caido=0;q.esq=0;q.tilt=0;q.nuevo=true}
-  if(i>=PEA.length*QF*DENS.p){if(q.x<1e4){q.x=1e5;q.r=null;PEA_G.hide(i)}continue}
+  if(i>=PEA.length*QF*DENS.p*(window.__VC.en?1:window.__VC.fo)){if(q.x<1e4){q.x=1e5;q.r=null;PEA_G.hide(i)}continue}
   const dp=Math.hypot(q.x-P.x,q.y-P.y),huye=driving&&MODO!=='pie'&&MODO!=='heli'&&dp<.16&&Math.abs(P.v)>.08;
   if(huye)q.hu=Math.min(.08,q.hu+dt*.5);else q.hu=Math.max(0,q.hu-dt*.05);
   q.s+=q.dir*(huye||q.esq>0||q.caido>0?0:q.v*(q.cruza?2.5:1))*dt;if(q.s>q.r.L||q.s<0)siguiente(q,true);
@@ -17582,7 +17694,7 @@ const LLN=3500,LLpos=new Float32Array(LLN*6),LLv=new Float32Array(LLN);
 const LLgeo=new THREE.BufferGeometry();LLgeo.setAttribute('position',new THREE.BufferAttribute(LLpos,3));
 const LLUVIA=new THREE.LineSegments(LLgeo,new THREE.LineBasicMaterial({color:0xb8c4d8,transparent:true,opacity:0,depthWrite:false,fog:false}));
 LLUVIA.frustumCulled=false;LLUVIA.visible=false;LLUVIA.renderOrder=6;scene.add(LLUVIA);let LLc=null;
-function lluviaTick(dt,on){GPP.rain=on;if(GPP.on&&driving&&!RACE.on){LLUVIA.visible=false;return}LLUVIA.visible=on>.02;if(!LLUVIA.visible){LLc=null;return}
+function lluviaTick(dt,on){window.__VCR=on;GPP.rain=on;if(GPP.on&&driving&&!RACE.on){LLUVIA.visible=false;return}LLUVIA.visible=on>.02;if(!LLUVIA.visible){LLc=null;return}
  const c=driving?pcam.position:ctl.target,S=driving?2.6:(cam.top-cam.bottom)/cam.zoom*.9,H=driving?2.4:S*.7,L=driving?.2:S*.03,vy=driving?9:S*.9;
  const nuevo=!LLc||Math.abs(LLc.S-S)>S*.3;if(nuevo)LLc={S};const n=Math.floor(LLN*Math.min(1,on));
  for(let i=0;i<LLN;i++){const k=i*6;if(i>=n){LLpos[k+1]=LLpos[k+4]=-1e4;continue}
