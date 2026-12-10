@@ -4659,7 +4659,7 @@ function bretemaTick(dt){if(window.__BRETEMA_OFF){if(BRT.ini){scene.fogNode=null
  try{bretemaAntes(R,scene,driving?pcam:cam)}catch(e){}   // la cámara principal, ya para esta imagen
  // mañanas tranquilas: brétema sobre la ría que se levanta hacia media mañana
  const man=THREE.MathUtils.smoothstep(h,6.3,7.8)*(1-THREE.MathUtils.smoothstep(h,9.6,11.6))*(1-W.rain)*(1-.6*W.cov);
- const obj=BRT.forzar!=null?BRT.forzar*1.7:Math.max(1.7*W.fog,1.7*(W.bre||0),.42*man,.02+.06*W.cov);
+ const obj=BRT.forzar!=null?BRT.forzar*1.7:Math.max(1.7*W.fog,1.7*(W.bre||0),.02+.06*W.cov);
  BRT.b+=(obj-BRT.b)*Math.min(1,dt*.5);U.uB.value=BRT.b;
  U.uAm.value=.5-.15*CIELO.nf;
  // color de la brétema: lo que vería una pared blanca iluminada por el sol (desde arriba) y el cielo, como una nube baja
@@ -16787,7 +16787,7 @@ function aoPass(){const fq=new THREE.Mesh(new THREE.PlaneGeometry(2,2));fq.frust
 // ---------- sombras del sol al conducir por el mundo abierto (solo en calidad alta y de día)
 // el mapa del mundo es diminuto (1 u ≈ 40 m): la cámara de sombra se ciñe en profundidad y el sesgo se reduce para que farolas,
 // coches y árboles den sombra; y el suelo, fachadas y tejados, que antes no recibían sombra, pasan a recibirla mientras dure.
-let SOMB_ON=false,SOMB_F=0,SOMB_T=0,SOMB_OLD=null;const SOMB_RS=new Set();function sombrasRecv(){scene.traverse(o=>{if(!o.isMesh||o.receiveShadow||!o.visible)return;const m=o.material;if(!m||Array.isArray(m)||m.transparent||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial))return;o.receiveShadow=true;SOMB_RS.add(o)})}function sombrasSet(on){const c=sun.shadow.camera;if(on){SOMB_OLD={b:sun.shadow.bias,nb:sun.shadow.normalBias,n:c.near,f:c.far};sun.shadow.bias=-.00004;sun.shadow.normalBias=.004;sunFollow();Object.assign(c,{near:60,far:120});c.updateProjectionMatrix();sombrasRecv();SOMB_T=performance.now()}else{for(const o of SOMB_RS)o.receiveShadow=false;SOMB_RS.clear();if(SOMB_OLD){sun.shadow.bias=SOMB_OLD.b;sun.shadow.normalBias=SOMB_OLD.nb;Object.assign(c,{near:SOMB_OLD.n,far:SOMB_OLD.f});c.updateProjectionMatrix();SOMB_OLD=null}}}function sombrasTick(){if(window.LITE||!driving||RACE.on){if(SOMB_ON){SOMB_ON=false;sombrasSet(false);if(!RACE.on)R.shadowMap.autoUpdate=true}return}const want=POST.on&&!COMIC.on&&CIELO.nf<.6;if(want!==SOMB_ON){SOMB_ON=want;sun.castShadow=want;R.shadowMap.autoUpdate=!want;sombrasSet(want)}if(want){sunFollow();SOMB_F=(SOMB_F+1)%2;if(SOMB_F===0)R.shadowMap.needsUpdate=true;const t=performance.now();if(t-SOMB_T>2000){SOMB_T=t;sombrasRecv()}}}
+let SOMB_ON=false,SOMB_F=0,SOMB_T=0,SOMB_OLD=null;const SOMB_RS=new Set();function sombrasRecv(){scene.traverse(o=>{if(!o.isMesh||o.receiveShadow||!o.visible)return;const m=o.material;if(!m||Array.isArray(m)||m.transparent||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial))return;o.receiveShadow=true;SOMB_RS.add(o)})}function sombrasSet(on){const c=sun.shadow.camera;if(on){SOMB_OLD={b:sun.shadow.bias,nb:sun.shadow.normalBias,n:c.near,f:c.far};sun.shadow.bias=-.00004;sun.shadow.normalBias=.004;sunFollow();Object.assign(c,{near:60,far:120});c.updateProjectionMatrix();sombrasRecv();SOMB_T=performance.now()}else{for(const o of SOMB_RS)o.receiveShadow=false;SOMB_RS.clear();if(SOMB_OLD){sun.shadow.bias=SOMB_OLD.b;sun.shadow.normalBias=SOMB_OLD.nb;Object.assign(c,{near:SOMB_OLD.n,far:SOMB_OLD.f});c.updateProjectionMatrix();SOMB_OLD=null}}}function sombrasTick(){if(window.LITE||!driving||RACE.on){if(SOMB_ON){SOMB_ON=false;sombrasSet(false);if(!RACE.on)R.shadowMap.autoUpdate=true}return}const want=POST.on&&!COMIC.on;if(want!==SOMB_ON){SOMB_ON=want;sun.castShadow=want;R.shadowMap.autoUpdate=!want;sombrasSet(want)}if(want){sunFollow();SOMB_F=(SOMB_F+1)%2;if(SOMB_F===0&&CIELO.nf<.7)R.shadowMap.needsUpdate=true;const t=performance.now();if(t-SOMB_T>2000){SOMB_T=t;sombrasRecv()}}}
 // calidad alta en WebGPU: cadena de posprocesado en TSL (escena con MSAA → bloom → tono y sRGB → gradación de color → SMAA)
 // three/webgpu y three/tsl se cargan sin minificar para que el bloom de addons use los mismos nudos que el motor
 function postFallo(e){console.error('posprocesado WebGPU',e);POST.fallo=true;POST.on=false;POST.cargando=false;POST.comp=null;
@@ -17037,7 +17037,7 @@ function hacerNubes(){for(const n of NUBES)scene.remove(n.m);NUBES.length=0;cons
 const _c1=new THREE.Color(),_c2=new THREE.Color(),_sd=new THREE.Vector3();
 const lerpC=(a,b,t)=>_c1.set(a).lerp(_c2.set(b),t).clone();
 function cielo(dt){try{nocheTick(dt)}catch(e){if(!window.__nchE){window.__nchE=1;console.warn('noche',e)}}try{bretemaTick(dt)}catch(e){if(!window.__brE){window.__brE=1;console.warn('brétema',e)}}
- if(CIELO.modo==='auto'){const noche=CIELO.nf>.6;CIELO.h=(CIELO.h+dt*24/CIELO.dur*(noche?2.2:1))%24}
+ if(CIELO.modo==='auto'){const noche=CIELO.nf>.6||(CIELO.h<12&&CIELO.nf>.15);CIELO.h=(CIELO.h+dt*24/CIELO.dur*(noche?2.2:1))%24}
  const h=CIELO.h,th=(h-6.8)/(21.2-6.8)*Math.PI;           // sale ~6:50, se pone ~21:10 (verano en Vigo)
  let el;if(window.__CIELOFIS_OFF){el=Math.sin(th);_sd.set(Math.cos(th),Math.max(el,-.6)*.85,.5*Math.max(Math.sin(th),.2)).normalize()}else el=solVigo(h,_sd);
  const day=THREE.MathUtils.smoothstep(el,-.12,.22),dusk=Math.max(0,1-Math.abs(el-.05)/.28)*THREE.MathUtils.smoothstep(el,-.25,0),nf=1-day;
@@ -17074,7 +17074,7 @@ window.tiempoPreset=(n,inm)=>{if(n==='auto'){TIEMPO.modo='auto';return}if(!TOBJ[
 const TICO={auto:'🌦️',despejado:'☀️',nubes:'🌥️',bretema:'🌁',lluvia:'🌧️',dorado:'🌇',neboa:'🌫️'},TNOM={despejado:'Despejado',nubes:'Nublado',bretema:'Brétema',lluvia:'Chubasco',dorado:'Dorado',neboa:'Néboa'};
 // cambios de tiempo al azar, como en la ría (después de llover suele quedar nublado; la néboa entra más por la mañana)
 function tiempoSiguiente(){const a=TIEMPO.act,h=CIELO.h,r=Math.random();
- const man=h>5.5&&h<11,tar=h>18.3&&h<21.3;
+ const man=false,tar=h>18.3&&h<21.3;
  const P=a==='lluvia'?{nubes:.6,despejado:.22,lluvia:.18}:a==='neboa'?{despejado:.5,nubes:.4,bretema:man?.2:0}:a==='bretema'?{despejado:.6,nubes:.3,bretema:man?.15:0}:a==='dorado'?{despejado:.5,dorado:tar?.35:0,nubes:.25}:a==='nubes'?{despejado:.4,lluvia:.3,nubes:.12,neboa:.08,dorado:tar?.15:0}:{despejado:.3,nubes:.35,bretema:man?.25:0,neboa:man?.08:.03,lluvia:.1,dorado:tar?.35:0};
  let s=0,tot=Object.values(P).reduce((x,y)=>x+y,0);for(const k in P){s+=P[k]/tot;if(r<=s)return k}return 'despejado'}
 const FOGM=new THREE.Fog(0xcfe0f2,50,200);
@@ -17109,7 +17109,7 @@ function tiempoTick(dt,t){
  sun.intensity*=(1-.78*ov)*W.sol;hemi.intensity*=1+.12*ov+W.dif;hemi.color.lerp(_c2.set(0xc9ced8),ov*.55);
  const gris=_c1.set(0x9aa3b2).multiplyScalar(.25+.75*(1-CIELO.nf));SKYU.uZen.value.lerp(gris,ov*.75);SKYU.uHor.value.lerp(_c1.set(0xc4cad3).multiplyScalar(.2+.8*(1-CIELO.nf)),Math.max(ov*.6,fog*.85));
  {const dia=1-CIELO.nf;if(W.oro>.01){sun.color.lerp(_c2.set(0xffb15a),W.oro*.45*dia);hemi.color.lerp(_c2.set(0xffd6a6),W.oro*.22*dia);SKYU.uHor.value.lerp(_c1.set(0xf2c27a).multiplyScalar(.2+.8*dia),W.oro*.28*dia)}
-  const S=sun.shadow;S.radius=1+5*W.som;S.intensity=1-.5*W.som;if(window.CSMG&&CSMG.csm)for(const l of CSMG.csm.lights){l.shadow.radius=S.radius;l.shadow.intensity=S.intensity}}
+  const S=sun.shadow;S.radius=1+5*W.som;S.intensity=(1-.5*W.som)*(1-THREE.MathUtils.smoothstep(CIELO.nf,.45,.65));if(window.CSMG&&CSMG.csm)for(const l of CSMG.csm.lights){l.shadow.radius=S.radius;l.shadow.intensity=S.intensity}}
  R.toneMappingExposure=1.05*(1-.12*rain)*W.exp;lucesBrillo();NUBE_MAT.opacity=Math.min(.9,NUBE_MAT.opacity*(1+1.1*cov));NUBE_MAT.color.lerp(_c2.set(0x8d94a2),cov*.55*(1-CIELO.nf));
  const top='#'+SKYU.uZen.value.getHexString(),bot='#'+SKYU.uHor.value.getHexString(),bg=`linear-gradient(to bottom,${top},${bot})`;if(CIELO.bg!==bg){CIELO.bg=bg;document.body.style.background=bg}
  if(driving){if(!window.__BAJO)FOG.color.copy(SKYU.uHor.value);scene.fog=FOG}
