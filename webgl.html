@@ -11384,8 +11384,7 @@ TOON.probe2=()=>{const out={},b=new THREE.Box3(),c=new THREE.Vector3();scene.tra
 // ---------- fin de toon.js
 // ---------- Look sencillo pero detallado, prueba (detalle.js) ----------
 // Prueba de estilo en la zona del puerto (la misma de la prueba toon: O Berbés, Cánovas del Castillo, Estación Marítima
-// y A Laxe), para decidir si se pasa a todo el juego. Solo se activa con ?detalle=1 en la dirección; sin el parámetro el
-// juego queda exactamente igual. Mantiene el look de siempre (colores planos, sin texturas fotográficas) y añade detalle:
+// y A Laxe). Ya va siempre en el juego; con ?detalle=0 en la dirección se quita para comparar. Mantiene el look de siempre (colores planos, sin texturas fotográficas) y añade detalle:
 // · Edificios: cada manzana con un tono algo distinto (más cálido o más frío, más claro u oscuro) y las fachadas un poco
 //   más oscuras abajo que arriba. Va en un atributo por vértice (detC) en una copia del material, así que el sombreado
 //   de siempre (ventanas, luces de noche…) sigue igual y fuera de la zona no cambia nada.
@@ -11396,7 +11395,7 @@ TOON.probe2=()=>{const out={},b=new THREE.Box3(),c=new THREE.Vector3();scene.tra
 // Todo son piezas de pocos polígonos juntadas por material (unas pocas llamadas de dibujo en total).
 // Pruebas: &dx=..&dz=..&dr=.. mueven y agrandan la zona (en u); en la consola, __DET (cuántas piezas y cuánto tardó).
 const DET={on:false,hecha:0,n:{},err:null,t:0};window.__DET=DET;
-try{const q=new URLSearchParams(location.search);const v=q.get('detalle');if(v!=null&&v!=='0'){DET.on=true;
+try{const q=new URLSearchParams(location.search);const v=q.get('detalle');if(v!=='0'){DET.on=true;
  DET.C=[+(q.get('dx')||84.8),+(q.get('dz')||16.8)];DET.R=+(q.get('dr')||2.6)}}catch(e){}
 const DET_K=.0139;// u por metro (como berbes.js)
 function detChk(){if(!DET.on||DET.hecha)return;const ahora=performance.now();if(ahora-DET.t<700)return;DET.t=ahora;
