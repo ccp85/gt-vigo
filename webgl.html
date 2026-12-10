@@ -11393,10 +11393,13 @@ TOON.probe2=()=>{const out={},b=new THREE.Box3(),c=new THREE.Vector3();scene.tra
 //   bordillo, y solo donde hay acera libre (no encima de nada que ya esté).
 // · Muelles: norays (bolardos de amarre) a lo largo del cantil, postes con aro salvavidas y bancos mirando al mar.
 // Todo son piezas de pocos polígonos juntadas por material (unas pocas llamadas de dibujo en total).
-// Pruebas: &dx=..&dz=..&dr=.. mueven y agrandan la zona (en u); en la consola, __DET (cuántas piezas y cuánto tardó).
+// Las posiciones del mobiliario van horneadas en puerto_detalle.json (se cargan al instante, sin rayos); se hace con
+// herramientas/detalle_hornear.py, que abre el juego con ?detalle=calcular (busca con rayos) y guarda __DET.lista.
+// Sin el archivo, o con &dx=..&dz=..&dr=.. (mueven y agrandan la zona, en u), se vuelve a buscar con rayos.
+// En la consola, __DET (cuántas piezas, si van horneadas y cuánto tardó).
 const DET={on:false,hecha:0,n:{},err:null,t:0};window.__DET=DET;
 try{const q=new URLSearchParams(location.search);const v=q.get('detalle');if(v!=='0'){DET.on=true;
- DET.C=[+(q.get('dx')||84.8),+(q.get('dz')||16.8)];DET.R=+(q.get('dr')||2.6)}}catch(e){}
+ DET.C=[+(q.get('dx')||84.8),+(q.get('dz')||16.8)];DET.R=+(q.get('dr')||2.6);DET.porDefecto=!q.get('dx')&&!q.get('dz')&&!q.get('dr');DET.calcular=v==='calcular'}}catch(e){}
 const DET_K=.0139;// u por metro (como berbes.js)
 function detChk(){if(!DET.on||DET.hecha)return;const ahora=performance.now();if(ahora-DET.t<700)return;DET.t=ahora;
  if(typeof MAPA==='undefined'||!MAPA)return;const C=DET.C,R=DET.R;
@@ -11407,13 +11410,16 @@ function detChk(){if(!DET.on||DET.hecha)return;const ahora=performance.now();if(
  DET.hecha=1;setTimeout(()=>{detCrea().catch(e=>{console.warn('detalle',e);DET.err=String(e)+' '+String(e.stack).slice(0,600)})},600)}
 function detBB(o){let b=o.userData.detBB;if(!b){const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();b=o.userData.detBB=g.boundingBox.clone().applyMatrix4(o.matrixWorld)}return b}
 const detHash=(x,z,k)=>{const s=Math.sin(x*127.1+z*311.7+k*74.7)*43758.5453;return s-Math.floor(s)};
-async function detCrea(){const t0=performance.now();DET.edif=detEdificios();DET.msEdif=Math.round(performance.now()-t0);await detPiezas();DET.ms=Math.round(performance.now()-t0)}
+async function detCrea(){const t0=performance.now();
+ if(DET.porDefecto&&!DET.calcular)try{const r=await fetch('puerto_detalle.json');if(r.ok){const j=await r.json();if(j&&Array.isArray(j.piezas)&&j.piezas.length)DET.horno=j.piezas}}catch(e){}DET.horneado=!!DET.horno;
+const t1=performance.now();DET.edif=await detEdificios();DET.msEdif=Math.round(performance.now()-t1);await detPiezas();DET.ms=Math.round(performance.now()-t0)}
 
 // ---------- edificios: tono por manzana y degradado de abajo a arriba ----------
-function detEdificios(){const C=DET.C,R=DET.R,cache=new Map();let n=0;
- scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!/^edificios/.test(o.name)||o.userData.det)return;const bb=detBB(o);
-  if(bb.max.x<C[0]-R||bb.min.x>C[0]+R||bb.max.z<C[1]-R||bb.min.z>C[1]+R)return;
-  const g=o.geometry,P=g.attributes.position;if(!P||g.attributes.detC)return;o.userData.det=1;
+async function detEdificios(){const C=DET.C,R=DET.R,cache=new Map();let n=0,tp=performance.now();const L=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&/^edificios/.test(o.name)&&!o.userData.det)L.push(o)});
+ // por tandas de ~12 ms para no dar tirones
+ for(const o of L){if(performance.now()-tp>12){await new Promise(r=>setTimeout(r,0));tp=performance.now()}if(o.userData.det||!o.parent)continue;const bb=detBB(o);
+  if(bb.max.x<C[0]-R||bb.min.x>C[0]+R||bb.max.z<C[1]-R||bb.min.z>C[1]+R)continue;
+  const g=o.geometry,P=g.attributes.position;if(!P||g.attributes.detC)continue;o.userData.det=1;
   const N=P.count,ix=g.index,mw=o.matrixWorld,v=new THREE.Vector3(),W=new Float32Array(N*3);
   for(let i=0;i<N;i++){v.fromBufferAttribute(P,i).applyMatrix4(mw);W[i*3]=v.x;W[i*3+1]=v.y;W[i*3+2]=v.z}
   // manzanas: vértices unidos por triángulos o en la misma posición (soldadura a ~10 cm)
@@ -11429,7 +11435,7 @@ function detEdificios(){const C=DET.C,R=DET.R,cache=new Map();let n=0;
    const pared=ny<.6,alt=c.y1-c.y0,sube=pared&&alt>.02?Math.min(1,(W[i*3+1]-c.y0)/Math.min(alt,.25)):1,base=pared?.8+.2*sube:1;
    const k=pared?1:.45;A[i*3]=1+(tr*br*base-1)*k*zona;A[i*3+1]=1+(tg*br*base-1)*k*zona;A[i*3+2]=1+(tb*br*base-1)*k*zona}
   g.setAttribute('detC',new THREE.BufferAttribute(A,3));
-  o.userData.detAntes=o.material;o.material=Array.isArray(o.material)?o.material.map(m=>detMat(m,cache)):detMat(o.material,cache);n++});
+  o.userData.detAntes=o.material;o.material=Array.isArray(o.material)?o.material.map(m=>detMat(m,cache)):detMat(o.material,cache);n++}
  return n}
 function detMat(m,cache){if(!m)return m;let t=cache.get(m);if(t)return t;t=m.clone();t.name='det_'+(m.name||'');t.userData=m.userData;
  if(typeof TSL!=='undefined'&&typeof GT!=='undefined'){const at=TSL.attribute('detC','vec3');
@@ -11446,13 +11452,13 @@ function detMat(m,cache){if(!m)return m;let t=cache.get(m);if(t)return t;t=m.clo
 // ---------- mobiliario: farolas, árboles, bancos, papeleras, norays y salvavidas ----------
 async function detPiezas(){const C=DET.C,R=DET.R,K=DET_K,LT=!!window.LITE;
  // mallas de la zona contra las que se lanzan los rayos (suelo, edificios, lo que ya hay)
- const LST=[];scene.traverse(o=>{if(!o.isMesh||!o.visible||!o.geometry||!o.geometry.attributes.position)return;if(/cielo|sky|nube|halo|haz|luz|niebla|bretema|lluvia|nieve|particul|humo|toon_|det_/i.test(o.name||''))return;
+ const HORNO=DET.horno,LST=[];if(!HORNO)scene.traverse(o=>{if(!o.isMesh||!o.visible||!o.geometry||!o.geometry.attributes.position)return;if(/cielo|sky|nube|halo|haz|luz|niebla|bretema|lluvia|nieve|particul|humo|toon_|det_/i.test(o.name||''))return;
   const mm=[].concat(o.material);if(mm.every(m=>!m||m.visible!==false&&m.transparent&&m.opacity<.3))return;// las invisibles cuentan: en el móvil el suelo original no se dibuja (lo dibujan sus trozos) pero es el de los rayos
 
   const bb=detBB(o);if(!isFinite(bb.min.x)||bb.max.x<C[0]-R-.1||bb.min.x>C[0]+R+.1||bb.max.z<C[1]-R-.1||bb.min.z>C[1]+R+.1)return;
   if(Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)>40&&!/agua|mar|plano_base|calzada|acera|tierra|verde|muelle|lineas/.test(o.name||''))return;LST.push(o)});
  // árbol de búsqueda (BVH) a las que no lo tengan: sin él cada rayo recorre todos los triángulos
- let nbvh=0;for(const o of LST){const g=o.geometry;if(!o.isInstancedMesh&&!g.boundsTree&&typeof g.computeBoundsTree==='function'&&g.attributes.position.count>300){try{g.computeBoundsTree();nbvh++}catch(e){}await new Promise(r=>setTimeout(r,0))}}DET.bvh=nbvh;DET.lst=LST.length;
+ let nbvh=0;if(!HORNO)for(const o of LST){const g=o.geometry;if(!o.isInstancedMesh&&!g.boundsTree&&typeof g.computeBoundsTree==='function'&&g.attributes.position.count>300){try{g.computeBoundsTree();nbvh++}catch(e){}await new Promise(r=>setTimeout(r,0))}}DET.bvh=nbvh;DET.lst=LST.length;
  const RC=new THREE.Raycaster();RC.firstHitOnly=true;const o_=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);let nr=0;
  const nom=o=>{let s=o.name||'';if(o.parent&&o.parent!==scene)s+=' '+(o.parent.name||'');return s};
  // qué hay debajo de (x,z): r calzada, g suelo pisable, v césped, w agua, x algo encima (edificio, farola, árbol…), n nada
@@ -11472,12 +11478,12 @@ async function detPiezas(){const C=DET.C,R=DET.R,K=DET_K,LT=!!window.LITE;
  const pone=(lista,g,x,y,z,rot,hex,v)=>{g=lim(g);g.rotateY(rot);g.scale(K,K,K);g.translate(x,y,z);g.computeVertexNormals();lista.push(col(g,hex,v))};
  const caja=(w,h,d,dx,dy,dz)=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(dx||0,(dy||0)+h/2,dz||0);return g};
  const cil=(r0,r1,h,s,dx,dy,dz)=>{const g=new THREE.CylinderGeometry(r1,r0,h,s);g.translate(dx||0,(dy||0)+h/2,dz||0);return g};
- const nP={farola:0,arbol:0,banco:0,papelera:0,noray:0,salvavidas:0};
- const farola=(x,y,z,rot)=>{// poste de 8 m con brazo hacia la calzada (rot: dirección hacia la calzada)
+ const nP={farola:0,arbol:0,banco:0,papelera:0,noray:0,salvavidas:0},LIS=[],r5=v=>Math.round(v*1e5)/1e5,apunta=(t,x,y,z,r)=>LIS.push([t,r5(x),r5(y),r5(z),r5(r||0)]);
+ const farola=(x,y,z,rot)=>{apunta('f',x,y,z,rot);// poste de 8 m con brazo hacia la calzada (rot: dirección hacia la calzada)
   pone(PART.metal,cil(.2,.17,.6,8),x,y,z,rot,0x3b4045);pone(PART.metal,cil(.1,.07,8,7,0,.6),x,y,z,rot,0x3b4045);
   pone(PART.metal,caja(1.5,.09,.09,.7,8.25),x,y,z,rot,0x3b4045);pone(PART.metal,caja(.75,.16,.36,1.35,8.05),x,y,z,rot,0x30343a);
   pone(PART.luz,caja(.62,.03,.28,1.35,8.02),x,y,z,rot,0xfff1d0);nP.farola++};
- const arbol=(x,y,z,s)=>{const h1=detHash(x,z,7),h2=detHash(x,z,8),e=.85+.35*h1;
+ const arbol=(x,y,z,s)=>{apunta('a',x,y,z,s);const h1=detHash(x,z,7),h2=detHash(x,z,8),e=.85+.35*h1;
   pone(PART.piedra,caja(1.3,.06,.12,0,0,.59),x,y,z,0,0x8f8a80);pone(PART.piedra,caja(1.3,.06,.12,0,0,-.59),x,y,z,0,0x8f8a80);
   pone(PART.piedra,caja(.12,.06,1.06,.59,0,0),x,y,z,0,0x8f8a80);pone(PART.piedra,caja(.12,.06,1.06,-.59,0,0),x,y,z,0,0x8f8a80);
   pone(PART.tierra,caja(1.06,.03,1.06),x,y,z,0,0x4a3a2c);
@@ -11486,16 +11492,18 @@ async function detPiezas(){const C=DET.C,R=DET.R,K=DET_K,LT=!!window.LITE;
   const c1=new THREE.IcosahedronGeometry(1.9*e*s,0);c1.scale(1,1.12,1);c1.translate(0,2.6*e+1.5*e*s,0);pone(PART.copa,c1,x,y,z,h1*6,cv,(h1-.5)*.2);
   const c2=new THREE.IcosahedronGeometry(1.25*e*s,0);c2.translate(.9*e*s,2.6*e+2.4*e*s,.35);pone(PART.copa,c2,x,y,z,h2*6,cv,.08);
   const c3=new THREE.IcosahedronGeometry(1.1*e*s,0);c3.translate(-.8*e*s,2.6*e+1.1*e*s,-.4);pone(PART.copa,c3,x,y,z,h1*9,cv,-.06);nP.arbol++};
- const banco=(x,y,z,rot)=>{// rot: hacia donde mira el que se sienta
+ const banco=(x,y,z,rot)=>{apunta('b',x,y,z,rot);// rot: hacia donde mira el que se sienta
   pone(PART.metal,caja(.08,.45,.5,-.75,0,0),x,y,z,rot,0x2f3236);pone(PART.metal,caja(.08,.45,.5,.75,0,0),x,y,z,rot,0x2f3236);
   pone(PART.metal,caja(.08,.45,.06,-.75,.45,-.24),x,y,z,rot,0x2f3236);pone(PART.metal,caja(.08,.45,.06,.75,.45,-.24),x,y,z,rot,0x2f3236);
   for(let i=0;i<3;i++)pone(PART.madera,caja(1.8,.05,.13,0,.45,-.17+i*.16),x,y,z,rot,0x8a5a34,(i-1)*.05);
   for(let i=0;i<2;i++)pone(PART.madera,caja(1.8,.12,.04,0,.6+i*.17,-.26),x,y,z,rot,0x8a5a34,i*.05);nP.banco++};
- const papelera=(x,y,z)=>{pone(PART.metal,cil(.04,.04,.8,6),x,y,z,0,0x2f3236);pone(PART.verde,cil(.2,.22,.6,8,0,.25),x,y,z,0,0x2e5a3e);nP.papelera++};
- const noray=(x,y,z,rot)=>{pone(PART.noray,cil(.2,.17,.42,8),x,y,z,rot,0x2a2c30);pone(PART.noray,cil(.27,.27,.08,8,0,.42),x,y,z,rot,0x2a2c30);
+ const papelera=(x,y,z)=>{apunta('p',x,y,z,0);pone(PART.metal,cil(.04,.04,.8,6),x,y,z,0,0x2f3236);pone(PART.verde,cil(.2,.22,.6,8,0,.25),x,y,z,0,0x2e5a3e);nP.papelera++};
+ const noray=(x,y,z,rot)=>{apunta('n',x,y,z,rot);pone(PART.noray,cil(.2,.17,.42,8),x,y,z,rot,0x2a2c30);pone(PART.noray,cil(.27,.27,.08,8,0,.42),x,y,z,rot,0x2a2c30);
   pone(PART.noray,caja(.5,.06,.12,0,.2,0),x,y,z,rot,0x2a2c30);nP.noray++};
- const salvavidas=(x,y,z,rot)=>{pone(PART.metal,caja(.08,1.4,.08),x,y,z,rot,0x5e6268);pone(PART.metal,caja(.7,.06,.08,0,1.4),x,y,z,rot,0x5e6268);
+ const salvavidas=(x,y,z,rot)=>{apunta('s',x,y,z,rot);pone(PART.metal,caja(.08,1.4,.08),x,y,z,rot,0x5e6268);pone(PART.metal,caja(.7,.06,.08,0,1.4),x,y,z,rot,0x5e6268);
   const t=new THREE.TorusGeometry(.3,.07,5,10);t.translate(0,1.0,.07);pone(PART.naranja,t,x,y,z,rot,0xe2551f);nP.salvavidas++};
+ // posiciones horneadas (puerto_detalle.json): se ponen tal cual, sin lanzar ni un rayo
+ if(HORNO){const F={f:farola,a:arbol,b:banco,p:papelera,n:noray,s:salvavidas};for(const[t,x,y,z,r]of HORNO)if(F[t])F[t](x,y,z,r)}else{
  // 1) avenidas: farolas, árboles, bancos y papeleras a lo largo de las aceras
  let calles=[];try{calles=await (await fetch('vigo_calles.json')).json()}catch(e){}
  const AVS=/Beiramar|Cánovas del Castillo|Areal|Montero Ríos|Arenal/;
@@ -11528,13 +11536,14 @@ async function detPiezas(){const C=DET.C,R=DET.R,K=DET_K,LT=!!window.LITE;
   const x=ex-ux*.55*K,z=ez-uz*.55*K,y=libre(x,z,.3*K);if(y==null||cerca(x,z,2*K))continue;const rot=Math.atan2(ux,uz);
   if(nn%5===2){salvavidas(x,y,z,rot+Math.PI)}else noray(x,y,z,rot);pon(x,z);
   if(nn%4===1){const bx=ex-ux*3.2*K,bz=ez-uz*3.2*K,by=libre(bx,bz,1*K);if(by!=null&&!cerca(bx,bz,4*K)){banco(bx,by,bz,rot);pon(bx,bz)}}nn++}
+ }
  // 3) juntar por material
  const G=new THREE.Group();G.name='detalle';const MS=(o)=>new THREE.MeshStandardMaterial(Object.assign({vertexColors:true,roughness:.85,flatShading:true},o));
  const MAT={metal:MS({roughness:.55,metalness:.25}),luz:new THREE.MeshStandardMaterial({color:0xfff1d0,emissive:0xffd9a0,emissiveIntensity:.05,roughness:.4}),tronco:MS({roughness:.95}),
   copa:MS({roughness:.9}),madera:MS({roughness:.8}),piedra:MS({roughness:.95}),tierra:MS({roughness:1}),verde:MS({roughness:.6,metalness:.2}),naranja:MS({roughness:.6}),noray:MS({roughness:.7,metalness:.3})};
  for(const k in PART){const gs=PART[k];if(!gs.length)continue;const ms=new THREE.Mesh(mergeGeometries(gs),MAT[k]);ms.name='det_'+k;ms.castShadow=!LT&&k!=='tierra'&&k!=='luz';ms.receiveShadow=true;ms.matrixAutoUpdate=false;ms.updateMatrix();
   if(k==='luz')ms.onBeforeRender=()=>{const nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0;MAT.luz.emissiveIntensity=.05+nf*2.6};G.add(ms)}
- scene.add(G);DET.G=G;DET.n=nP;DET.rayos=nr}
+ scene.add(G);DET.G=G;DET.n=nP;DET.rayos=nr;DET.lista=LIS}
 // ---------- fin de detalle.js
 function subePaso(){const tA=performance.now();while(SUBE.cola.length&&performance.now()-tA<12)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,30)}
 function subeUno(){
