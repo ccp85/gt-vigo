@@ -1,5 +1,6 @@
 # Nigrán con detalle: zona 1 (Patos – Prado – Monteferro) y zona 2 (Panxón: puerto, Templo Votivo do Mar y barcas).
-# Hornea nigran_detalle.json y añade el pinar de Monteferro a baiona_inst.json.
+# Hornea nigran_detalle.json y añade el pinar y eucaliptal de Monteferro a baiona_inst.json (eucaliptos con a[6]=2, modelo en eucalipto.js).
+# Después hay que volver a empaquetar baiona_inst_json.png (es lo que carga el juego): JSON en bytes RGB de 2048 px de ancho con el largo en los 4 primeros bytes.
 # Referencias: Google Earth (satélite), Street View y fotos de la playa de Patos, Prado, el Monumento a la Marina Universal,
 # la batería J-3 y el Mirador de las Estelas (solo como referencia; todo lo que sale en el juego es geometría propia).
 # uso:
@@ -220,9 +221,9 @@ PAS.append([R4(x), R4(z), R4(hy(x - nx * .01, z - nz * .01)), R4(math.atan2(-nz,
 fi = os.path.join(RAIZ, 'baiona_inst.json'); I = json.load(open(fi))
 I['arboles'] = [a for a in I['arboles'] if not (len(a) > 7 and a[7] == 1)]
 nc = len(I['colores'])
-NUEVOS_COL = ['#5f7a5c', '#6b8263', '#2a4a2e', '#33532f', '#203d25', '#28462a', '#2e4b26']
+NUEVOS_COL = ['#5f7a5c', '#6b8263', '#2a4a2e', '#33532f', '#203d25', '#28462a', '#2e4b26', '#f4f2ea', '#e8ede4', '#eef0e2']
 I['colores'] = [c for c in I['colores'] if c not in NUEVOS_COL] + NUEVOS_COL
-CE1, CE2 = I['colores'].index('#5f7a5c'), I['colores'].index('#6b8263')
+EUC = [I['colores'].index(c) for c in ('#f4f2ea', '#e8ede4', '#eef0e2')]   # eucalipto: casi blanco, el color va en el modelo (EUCA_GEO)
 PINO = [I['colores'].index(c) for c in ('#2a4a2e', '#33532f', '#203d25', '#28462a', '#2e4b26', '#2f5a35', '#365e30')]
 exist = [(a[0], a[1]) for a in I['arboles'] if -48 < a[0] < -33 and 126 < a[1] < 141]
 # rejilla de ocupación para distancias mínimas
@@ -247,8 +248,10 @@ for _ in range(60000):
     if n < .26: continue                                    # claros con tojo y helecho
     if not libre(x, z, .085 - n * .025): continue
     ocupa(x, z); y = float(Y[j, i]) - .004
-    euca = ruido(x * 1.7 + 9, z * 1.7 - 4) > .62 and dmar[j, i] > .4      # eucaliptos en manchas, lejos del borde
-    if euca: NUEVOS.append([R4(x), R4(z), R4(y), R4(.04 + rn() * .02), R4(.3 + rn() * .12), [CE1, CE2][int(rn() * 2)], 1, 1])
+    # eucaliptos por toda la península, mezclados con el pinar en manchas; en el borde del mar, solo pino
+    euca = ruido(x * 1.7 + 9, z * 1.7 - 4) > .5 - min(.14, dmar[j, i] * .16) and dmar[j, i] > .25
+    # copa fina y altura media (a[6]=2 → modelo de eucalipto EUCA_GEO, eucalipto.js)
+    if euca: NUEVOS.append([R4(x), R4(z), R4(y), R4(.03 + rn() * .012), R4(.26 + rn() * .08), EUC[int(rn() * 3)], 2, 1])
     else:
         exp = min(1, dmar[j, i] / .8)                       # junto al mar, pinos más bajos y achaparrados
         redondo = 1 if rn() < .45 else 0                    # pino marítimo: muchos con la copa ya redondeada
