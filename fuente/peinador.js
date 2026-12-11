@@ -8,7 +8,7 @@
 // Datos: herramientas/peinador_hornear.py (sale peinador_datos.json, que se mete aquí en la línea "const PED=").
 const PED=__PEINADOR_DATOS__;
 const PEI={root:null,cel:null,G:null,fondo:null,rutas:false};window.__PEI=PEI;
-(async()=>{try{const r=await fetch('peinador_celdas.png?v=1');if(!r.ok)return;const b=await r.blob();
+(async()=>{try{const r=await fetch('peinador_celdas.png?v=2');if(!r.ok)return;const b=await r.blob();
   const bm=await createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'});const C=PED.celdas,c=document.createElement('canvas');c.width=C.w;c.height=C.h;
   const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bm,0,0);PEI.cel=g.getImageData(0,0,C.w,C.h).data;c.width=c.height=1}catch(e){console.warn('peinador celdas',e)}})();
 // celdas fuera de vigo_mapa: solo mientras la zona está puesta (si no, como antes: fuera del mapa)
