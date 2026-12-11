@@ -75,3 +75,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # campo de golf del Real Aero Club: va dentro de peinador.js (peiGolf) con herramientas/golf_datos.json; tras cambiar el trazado, volver a pasar edit_peinador.py y herramientas/golf_hornear.py (quita árboles de peinador_inst.json)
 # minijuego de golf: después de edit_basket.py y de edit_peinador.py, en index.html e indexm.html: python3 fuente/edit_golfjuego.py (lee golfjuego.js; se puede repetir)
 # y al final de todo, en las siete páginas: python3 fuente/edit_heliaero.py (helicóptero sale del aeropuerto y sube más)
+# y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_cochevisible.py (el coche no desaparece al bajarse con la vista interior)
