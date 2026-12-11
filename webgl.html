@@ -18727,8 +18727,8 @@ async function piezasExtra(url,nomb){let j;try{const r=await fetch(url);if(!r.ok
   const conif=a=>a[5]===0&&((Math.abs(a[0]*91.7+a[1]*53.3)%1)<.25);
   const tcA=[new THREE.Color(0x4a7a36),new THREE.Color(0x5b8a3e),new THREE.Color(0x6a9444),new THREE.Color(0x557f3a)];
   const ponP=(im,[x,y,z,r,h],i)=>{q.setFromAxisAngle(ax,(x*37.1+y*11.3)%6.283);M4.compose(v.set(x,z,y),q,sc.set(r,h,r));im.setMatrixAt(i,M4);im.setColorAt(i,tcA[Math.floor(Math.abs(x*13.7+y*7.1))%tcA.length])};
-  trocear(j.arboles.filter(a=>a[5]===0&&conif(a)),TREE_GEO,mt,ponT,'arboles',6);
-  trocear(j.arboles.filter(a=>(a[5]===0&&!conif(a))||a[5]===11||a[5]===12),TREE_R,mt,ponP,'arboles',6);
+  trocear(j.arboles.filter(a=>(a[5]===0&&conif(a))||a[5]===13),TREE_GEO,mt,ponT,'arboles',6);
+  trocear(j.arboles.filter(a=>(a[5]===0&&!conif(a))||a[5]===11||a[5]===12||a[5]===14),TREE_R,mt,ponP,'arboles',6);
   // bosque junto al circuito (Avenida de Europa, costa de Samil, Coia): pinos y frondosas, sin sombra propia y solo de cerca
   const n0=TROZOS.length;trocear(j.arboles.filter(a=>a[5]===9),TREE_GEO,mt,ponT,'bosque',6);trocear(j.arboles.filter(a=>a[5]===10),TREE_R,mt,ponT,'bosque',6);
   // suelo del bosque: mantillo y hierba oscura bajo las copas

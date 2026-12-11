@@ -71,3 +71,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas, después de edit_cochescalle.py: python3 /home/claude/work/carrera/nav/edit_cabestilo.py (interior propio de cada coche oficial en la vista interior: lee cabestilo.js)
 # y justo después de edit_vilaboa.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_areal.py (muelles del Areal y del Transversal: lee areal.js; datos con herramientas/areal_hornear.py)
 # y justo después de edit_areal.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_peinador.py (zona nueva Peinador: lee peinador.js; datos con herramientas/peinador_hornear.py)
+# y al final de todo, en las siete páginas, después de edit_areal.py: python3 /home/claude/work/carrera/nav/edit_arbolesosm.py (árboles de OpenStreetMap: tipos 13 conífera y 14 frondosa en el arbolado de vigo_mobiliario.json; datos con herramientas/arboles_osm_hornear.py)
