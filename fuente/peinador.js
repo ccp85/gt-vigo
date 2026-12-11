@@ -27,14 +27,13 @@ function peiFondo(on){try{if(typeof FONDO==='undefined'||!FONDO.m)return;const g
   p.needsUpdate=true;g.computeBoundingSphere()}catch(e){console.warn('peinador fondo',e)}}
 // tráfico y GPS: la avenida, la glorieta y los destinos
 function peiRutas(){if(PEI.rutas)return;try{if(typeof RUTAS==='undefined'||!RUTAS)return;PEI.rutas=true;
-  const nuevas=[];for(const p of PED.rutas){let L=0;const acc=[0];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<p.length;i++){if(i)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(i)acc.push(L);x0=Math.min(x0,p[i][0]);y0=Math.min(y0,p[i][1]);x1=Math.max(x1,p[i][0]);y1=Math.max(y1,p[i][1])}
-   const r={c:'P',b:false,u:1,p,acc,L,bb:[x0,y0,x1,y1],ring:false,ends:[p[0],p[p.length-1]]};RUTAS.push(r);nuevas.push(r)}
+  const nuevas=[];for(const p of [...PED.rutas.map(q=>({p:q,u:1})),...peiAccesos().map(q=>({p:q,u:0}))].map(o=>(o.p.u_=o.u,o.p))){let L=0;const acc=[0];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<p.length;i++){if(i)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(i)acc.push(L);x0=Math.min(x0,p[i][0]);y0=Math.min(y0,p[i][1]);x1=Math.max(x1,p[i][0]);y1=Math.max(y1,p[i][1])}
+   const r={c:'P',b:false,u:p.u_||undefined,p,acc,L,bb:[x0,y0,x1,y1],ring:false,ends:[p[0],p[p.length-1]]};RUTAS.push(r);nuevas.push(r)}
   // grafo del tráfico (NODOS, ya construido): se enganchan los extremos y se recalcula qué tramos acaban en nada
   try{if(typeof NODOS!=='undefined'&&NODOS.size){for(const r of nuevas)for(let e=0;e<2;e++){const k=kN(...r.ends[e]);if(!NODOS.has(k))NODOS.set(k,[]);NODOS.get(k).push([r,e])}
    const tocar=new Set(nuevas);for(const r of nuevas)for(const e of r.ends)for(const[q]of conexiones(...e))tocar.add(q);for(const r of tocar)if(r.ends)r.dead=[0,1].some(e=>!conexiones(...r.ends[e]).some(([q])=>q!==r))}}catch(e){console.warn('peinador grafo',e)}
   try{GG=null}catch(e){}}catch(e){console.warn('peinador rutas',e)}}
-setTimeout(()=>{try{if(typeof DESTINOS!=='undefined'&&!DESTINOS.some(d=>/Peinador/.test(d[0]))){const P_=(t,s)=>[PED.RC[0]+t*PED.D[0]+s*PED.E[0],PED.RC[1]+t*PED.D[1]+s*PED.E[1]];
- const a=P_(0,-6.16),b=P_(-10.2,-5.68);DESTINOS.push(['✈️ Aeroporto de Vigo (Peinador)',+a[0].toFixed(2),+a[1].toFixed(2)],['🛩️ Aeroclub de Vigo',+b[0].toFixed(2),+b[1].toFixed(2)])}}catch(e){}},0);
+setTimeout(()=>{try{if(typeof DESTINOS!=='undefined'&&!DESTINOS.some(d=>/Peinador/.test(d[0])))DESTINOS.push(...PEI_DEST())}catch(e){}},0);
 function peiCrea(root){const t0=performance.now(),LT=!!window.LITE,D=PED,G=new THREE.Group();G.name='peinador_detalle';
  const K=D.K,m=v=>v*K,HA=D.HA,YA=HA+.015,YV=HA+.006;
  const P=(t,s)=>[D.RC[0]+t*D.D[0]+s*D.E[0],D.RC[1]+t*D.D[1]+s*D.E[1]];
@@ -139,7 +138,14 @@ function peiCrea(root){const t0=performance.now(),LT=!!window.LITE,D=PED,G=new T
   pata(L*.87,0,Y-R-m(.5));for(const sd of[-1,1])pata(xw-m(S.root*.55),sd*(S.alta?R*1.4:m(3.8)),Y-R*.6-m(.5));
   return out}
  const PLANOS=[];   // guarda matriz y medidas para las pasarelas
- const ponAvion=(ty,col,x,z,y,ry,solid)=>{const mt=MX(x,y,z,ry);for(const[g,mat]of avionPiezas(ty,col))addM(g,mat,mt,solid);return mt};
+ // aviones aparcados que se pueden coger: un grupo por avión con sus piezas juntas por material (origen en el centro, ruedas en y = 0)
+ const grupo=(piezas,cx)=>{const by=new Map();for(const[g,mat]of piezas){const q=prep(g,!!mat.map);q.translate(-cx,0,0);if(!by.has(mat))by.set(mat,[]);by.get(mat).push(q)}
+  const G_=new THREE.Group();G_.name='peinador_avion';for(const[mat,gs]of by){const mm=new THREE.Mesh(mergeGeometries(gs),mat);mm.name='piezas_avion';mm.castShadow=!LT;mm.receiveShadow=true;G_.add(mm)}return G_};
+ PEI.grupo=grupo;PEI.piezas=(ty,col)=>avionPiezas(ty,col);
+ const aparca=(piezas,cx,x,z,ry,info)=>{const g=grupo(piezas,cx);g.visible=false;scene.add(g);const v=Object.assign({tipo:'avion',g,x,y:z,a:ry,z:YA},info);
+  g.position.set(x,YA,z);g.rotation.y=ry;g.traverse(o=>{if(o.isMesh)try{colaBVH(o,false)}catch(e){}});APARC.push(v);return v};
+ const ponAvion=(ty,col,x,z,y,ry,solid)=>{const mt=MX(x,y,z,ry);if(!PEI.aparcHecho){const L=m(SPEC[ty].L);
+   aparca(avionPiezas(ty,col),L/2,x+Math.cos(ry)*L/2,z-Math.sin(ry)*L/2,ry,{ty,col,r:L*.62,txt:ty==='ATR'?'Subir al ATR 72':'Subir al Airbus '+ty})}return mt};
  {const cols=['#1f4e8c','#0f7f7a','#c23a2a','#e07a1f','#5a2d82'],sn=D.ap[2]+.62+m(1.5),h=[-D.E[0],-D.E[1]],ry=-Math.atan2(h[1],h[0]);
   D.stands.forEach(([tc,ty],i)=>{const S=SPEC[ty],L=m(S.L),nose=P(tc,sn),o=[nose[0]-h[0]*L,nose[1]-h[1]*L];const mt=ponAvion(ty,cols[i%cols.length],o[0],o[1],YA,ry,true);PLANOS.push({ty,mt,tc,i});
    // vehículos de asistencia: tractor de empuje, cinta de equipajes y carritos
@@ -198,9 +204,18 @@ function peiCrea(root){const t0=performance.now(),LT=!!window.LITE,D=PED,G=new T
   const cab=cub(m(1.4),m(.7),m(1.15));cab.translate(L*.7,Y+R*.65,0);out.push([cab,CRIS]);
   const hel=cub(m(.06),m(1.9),m(.16));hel.translate(L+m(.05),Y,0);out.push([hel,NEG]);
   for(const[xx,zz]of[[L*.86,0],[L*.58,-m(1.25)],[L*.58,m(1.25)]]){const w=cil(m(.28),m(.28),m(.15),8);w.rotateX(Math.PI/2);w.translate(xx,m(.28),zz);out.push([w,GOM]);const p=cil(m(.04),m(.04),Y-m(.35),4);p.translate(xx,(Y-m(.35))/2+m(.28),zz);out.push([p,GRI])}
-  const mt=MX(x,YA,z,ry);for(const[g,mat]of out)addM(g,mat,mt,true)};
- {const cols=['#c23a2a','#1f4e8c','#e0a21f','#2f8a4a','#7a2d82','#14324f'];for(let k=0;k<6;k++){if(k===2)continue;const p=P(D.ga[0]+.5+k*.42,-3.35+.03),h=[-D.E[0],-D.E[1]];avioneta(p[0],p[1],-Math.atan2(h[1],h[0])+(k%2?.06:-.04),cols[k],k!==4)}
-  const p=P(-11.0,-4.2),h=[D.E[0],D.E[1]];avioneta(p[0],p[1],-Math.atan2(h[1],h[0]),'#e07a1f',true)}   // una dentro del hangar
+  return out};
+ PEI.avioneta=(col,alta)=>avioneta(0,0,0,col,alta);
+ {const cols=['#c23a2a','#1f4e8c','#e0a21f','#2f8a4a','#7a2d82','#14324f'];if(!PEI.aparcHecho)for(let k=0;k<6;k++){if(k===2)continue;const p=P(D.ga[0]+.5+k*.42,-3.35+.03),h=[-D.E[0],-D.E[1]],ry=-Math.atan2(h[1],h[0])+(k%2?.06:-.04),L=m(8.3);
+   aparca(avioneta(0,0,0,cols[k],k!==4),L*.55,p[0]+Math.cos(ry)*L*.55,p[1]-Math.sin(ry)*L*.55,ry,{ty:'avioneta',col:cols[k],alta:k!==4,r:.16,txt:'Subir a la avioneta'})}
+  const p=P(-11.0,-4.2),h=[D.E[0],D.E[1]],mt=MX(p[0],YA,p[1],-Math.atan2(h[1],h[0]));for(const[g,mat]of avioneta(0,0,0,'#e07a1f',true))addM(g,mat,mt,true)}   // una dentro del hangar
+ // helicópteros en la plataforma (con su H pintada) y en el aeroclub: se pueden coger como los demás
+ {const H_=M(0xf0c419,{roughness:.6,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+  for(const[t,s_]of[[-2.6,-4.45],[-2.55,-3.5],[D.ga[0]+.5+2*.42,-3.35]]){const p=P(t,s_);
+   const an=new THREE.RingGeometry(m(7.5),m(8.3),32);an.rotateX(-Math.PI/2);add(an,H_,p[0],YA+.0025,p[1]);
+   for(const[dx,w,dz]of[[-2.2,.9,6],[2.2,.9,6],[0,4.4,.9]]){const q=new THREE.PlaneGeometry(m(w),m(dz));q.rotateX(-Math.PI/2);q.rotateY(RYE);const o=[p[0]+D.E[0]*m(dx),p[1]+D.E[1]*m(dx)];add(q,H_,o[0],YA+.0026,o[1])}
+   if(!PEI.aparcHecho&&typeof mkHeli==='function'){const g=mkHeli();g.visible=false;scene.add(g);APARC.push({tipo:'heli',g,x:p[0],y:p[1],a:RYE+Math.PI,z:YA})}}}
+ PEI.aparcHecho=true;   // una dentro del hangar
  // ================================================================ 6) mangas de viento, luces y aproximación
  const manga=(t,s)=>{const p=P(t,s),y=gy(p[0],p[1]);add(cil(m(.12),m(.16),m(7),6),BLA,p[0],y+m(3.5),p[1]);const g=cil(m(.45),m(.18),m(3.6),10,1,true);g.rotateZ(Math.PI/2+.25);g.translate(m(1.8),0,0);add(g,MANGA,p[0],y+m(6.6),p[1],.9)};
  manga(-14.8,.9);manga(14.6,.9);manga(-9.0,-2.95);
@@ -255,4 +270,60 @@ function peiVuelos(G,piezas,P,m,YA){const D=PED,LT=!!window.LITE;const mk=(ty,co
   if(tt<LAND[LAND.length-1][0])pon(A,LAND,tt);else A.visible=false;
   const t2=tt-72;if(t2>=0&&t2<TOFF[TOFF.length-1][0])pon(B,TOFF,t2);else B.visible=false};
  tick()}
+// ================================================================ aviones manejables
+// Al lado de un avión o una avioneta aparcados, «Subir». Va en el modo helicóptero (zonas, niebla, GPS en línea recta), pero
+// con su propio vuelo: ↑ acelera (en tierra, ↓ frena y da marcha atrás despacio), ← → gira en tierra y alabea en el aire,
+// Espacio/Q tira del morro (despega al pasar la velocidad de rotación), Z/Mayús lo baja. Se aterriza en cualquier suelo
+// llano bajando despacio; parado en tierra, «Bajar» lo deja aparcado allí.
+const AVT={A320:{vr:.95,vmax:2.6,acc:.2,giro:.32,cam:1.05,frena:.35},A321:{vr:1.0,vmax:2.6,acc:.18,giro:.3,cam:1.15,frena:.35},
+ ATR:{vr:.7,vmax:1.9,acc:.2,giro:.42,cam:.85,frena:.4},avioneta:{vr:.42,vmax:1.15,acc:.2,giro:.8,cam:.42,frena:.5}};
+const AVI={on:false,v:null,pt:0,rl:0,suelo:true};window.__AVI=AVI;
+function aviSubir(v){const i=APARC.indexOf(v);if(i>=0)APARC.splice(i,1);
+ try{const ms=[];v.g.traverse(o=>{if(o.isMesh)ms.push(o)});if(window.OBST)window.OBST=window.OBST.filter(o=>!ms.includes(o));for(let k=BVHQ.length-1;k>=0;k--)if(ms.includes(BVHQ[k]))BVHQ.splice(k,1)}catch(e){}
+ try{EDR.clear()}catch(e){}
+ Object.assign(AVI,{on:true,v,pt:0,rl:0,suelo:true});v.g.visible=true;Object.assign(P,{x:v.x,y:v.y,a:v.a,v:0,vz:0,z:groundY(v.x,v.y)});
+ cambiarModo('heli');heli.visible=false;HELI.posado=true;HELI.suelo=true;camInit=false;
+ mostrar(v.ty==='avioneta'?'🛩️ ¡A los mandos! ↑ acelera · Espacio/Q despega':'✈️ ¡A los mandos! ↑ acelera · ↓ marcha atrás · Espacio/Q despega')}
+function aviAparca(){const v=AVI.v;if(!v)return;AVI.on=false;AVI.v=null;const gy=groundY(P.x,P.y);
+ Object.assign(v,{x:P.x,y:P.y,a:P.a,z:gy});v.g.rotation.set(0,P.a,0);v.g.position.set(P.x,gy,P.y);APARC.push(v);v.g.traverse(o=>{if(o.isMesh)try{colaBVH(o,false)}catch(e){}})}
+setInterval(()=>{try{if(AVI.on&&(MODO!=='heli'||!driving)){P.z=groundY(P.x,P.y);aviAparca()}}catch(e){}},500);
+function aviUpdate(dt){const v=AVI.v,S=AVT[v.ty]||AVT.A320,g=v.g;heli.visible=false;g.visible=true;dt=Math.min(dt,.05);
+ const steer=(keys.left?1:0)-(keys.right?1:0);let nx,ny;
+ if(AVI.suelo){
+  if(keys.up)P.v+=S.acc*dt*(P.v<0?3:1);else if(keys.down)P.v-=(P.v>.01?S.frena:.05)*dt;else P.v*=Math.pow(P.v>.3?.9:.6,dt);
+  P.v=Math.max(-.07,Math.min(S.vmax*.75,P.v));
+  const k=Math.min(1,Math.abs(P.v)/.12)*(P.v<0?-1:1)/(1+Math.abs(P.v)*2.5);P.a+=steer*S.giro*2.4*k*dt;
+  AVI.rl+=(0-AVI.rl)*Math.min(1,dt*4);AVI.pt+=(0-AVI.pt)*Math.min(1,dt*3);
+  if(keys.alt_up){if(P.v>=S.vr){AVI.suelo=false;AVI.pt=.1;mostrar('¡Despegue!')}else if(!AVI.av||performance.now()-AVI.av>2500){AVI.av=performance.now();mostrar('Aún no: hace falta más velocidad')}}
+  nx=P.x+Math.cos(P.a)*P.v*dt;ny=P.y-Math.sin(P.a)*P.v*dt;const t=cell(nx,ny).t;
+  if(t===-1||t===6||t===0||(t===3&&edifReal(nx,ny))){P.v=0;if(!AVI.ch||performance.now()-AVI.ch>2000){AVI.ch=performance.now();mostrar(t===0?'Al agua no':'¡Cuidado!')}}else{P.x=nx;P.y=ny}
+  P.z=groundY(P.x,P.y)}
+ else{
+  const vt=keys.up?S.vmax:keys.down?S.vr*.7:S.vmax*.62;P.v+=(vt-P.v)*Math.min(1,dt*.35);P.v-=Math.sin(AVI.pt)*dt*.35;P.v=Math.max(S.vr*.45,P.v);
+  const pt=keys.alt_up?.3:keys.alt_dn?-.26:0;AVI.pt+=(pt-AVI.pt)*Math.min(1,dt*1.6);
+  if(P.v<S.vr*.8){AVI.pt-=dt*.35*(1-P.v/(S.vr*.8));if(!AVI.ent||performance.now()-AVI.ent>3000){AVI.ent=performance.now();mostrar('⚠️ Poca velocidad: acelera (↑)')}}
+  AVI.pt=Math.max(-.45,Math.min(.4,AVI.pt));AVI.rl+=(steer*.65-AVI.rl)*Math.min(1,dt*2);P.a+=AVI.rl*S.giro*2.2*dt;
+  // borde de la maqueta: media vuelta como el helicóptero
+  const la=.6,tla=cell(P.x+Math.cos(P.a)*la,P.y-Math.sin(P.a)*la).t;if(tla===-1&&!AVI.vuelta){AVI.vuelta=1;mostrar('Fin del mapa: media vuelta')}if(AVI.vuelta){P.a+=dt*1.2;AVI.rl=.5;AVI.vuelta+=dt*1.2;if(AVI.vuelta>Math.PI+1)AVI.vuelta=0}
+  P.x+=Math.cos(P.a)*Math.cos(AVI.pt)*P.v*dt;P.y-=Math.sin(P.a)*Math.cos(AVI.pt)*P.v*dt;P.z+=Math.sin(AVI.pt)*P.v*dt;P.z=Math.min(P.z,9);
+  const gs=sueloHeli(P.x,P.y);
+  if(P.z<=gs+.002){const llano=Math.abs(gs-groundY(P.x+.05,P.y))<.03&&Math.abs(gs-groundY(P.x,P.y+.05))<.03;
+   if(AVI.pt>-.2&&llano){AVI.suelo=true;P.z=gs;P.v=Math.min(P.v,S.vmax*.7);AVI.pt=0;AVI.rl=0;mostrar(AVI.pt<-.12?'Aterrizaje duro, pero entero':'Aterrizaje 👍')}
+   else{P.z=gs+.03;AVI.pt=.12;P.v*=.7;mostrar('¡Uf! Morro arriba')}}}
+ HELI.posado=AVI.suelo&&Math.abs(P.v)<.02;HELI.suelo=AVI.suelo;HELI.techo=P.z;
+ g.rotation.order='YXZ';g.position.set(P.x,P.z,P.y);g.rotation.set(-AVI.rl,P.a,AVI.pt);
+ // cámara: detrás y por encima, más lejos cuanto más grande el avión
+ const dx=Math.cos(P.a),dz=-Math.sin(P.a),dist=S.cam*(1+.25*Math.min(1,Math.abs(P.v)/S.vmax)),hgt=S.cam*(AVI.suelo?.32:.26);
+ const want=new THREE.Vector3(P.x-dx*dist,P.z+hgt,P.y-dz*dist);want.y=Math.max(want.y,groundY(want.x,want.z)+.06);
+ if(!camInit){pcam.position.copy(want);camInit=true}else pcam.position.lerp(want,Math.min(1,dt*(AVI.suelo?5:3)));
+ look.set(P.x+dx*S.cam*.45,P.z+S.cam*.06,P.y+dz*S.cam*.45);pcam.lookAt(look)}
+// accesos de la terminal y del aeroclub (tráfico y GPS) y destinos: las rutas se suman en cuanto el tráfico está listo
+function peiAccesos(){const P_=(t,s)=>{const x=PED.RC[0]+t*PED.D[0]+s*PED.E[0],z=PED.RC[1]+t*PED.D[1]+s*PED.E[1];return[+x.toFixed(4),+z.toFixed(4)]};
+ const rb=PED.rb,e0=[+(rb[0]+.29*PED.E[0]).toFixed(4),+(rb[1]+.29*PED.E[1]).toFixed(4)];
+ const J=P_(.5,-6.16),A=P_(-2.85,-6.16),B=P_(2.85,-6.16),C=P_(-10.15,-6.16),Cl=P_(-10.15,-5.72);
+ return[[e0,P_(.5,-8.3),P_(.5,-7.2),J],[J,P_(-1.2,-6.16),A],[J,P_(1.7,-6.16),B],[A,P_(-6.5,-6.16),C],[C,Cl]]}
+const PEI_DEST=()=>{const P_=(t,s)=>[+(PED.RC[0]+t*PED.D[0]+s*PED.E[0]).toFixed(2),+(PED.RC[1]+t*PED.D[1]+s*PED.E[1]).toFixed(2)];const a=P_(0,-6.16),b=P_(-10.15,-5.75);
+ return[['✈️ Aeroporto de Vigo (Peinador)',a[0],a[1]],['🛩️ Aeroclub de Vigo (Peinador)',b[0],b[1]]]};
+const peiRutasT=setInterval(()=>{try{if(PEI.rutas){clearInterval(peiRutasT);return}if(typeof RUTAS==='undefined'||!RUTAS||typeof NODOS==='undefined'||!NODOS.size)return;peiRutas()}catch(e){}},1500);
+setTimeout(()=>{try{const sel=document.getElementById('sLugar');if(sel&&!sel.querySelector('option[data-pei]'))for(const[n,x,z]of PEI_DEST()){const o=document.createElement('option');o.value=x+','+z+',40,pe';o.textContent=n;o.dataset.pei=1;sel.appendChild(o)}}catch(e){}},0);
 // ---------- fin de peinador.js
