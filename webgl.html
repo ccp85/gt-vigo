@@ -16394,7 +16394,11 @@ function semPostes(){const n=SEMA.list.length;if(!n)return;
  const mP=new THREE.InstancedMesh(gP,new THREE.MeshLambertMaterial({color:0x2c2f35}),n),mC=new THREE.InstancedMesh(gC,new THREE.MeshLambertMaterial({color:0x15171a}),n);
  mP.name='semaforos_postes';mC.name='semaforos_cajas';for(const m of [mP,mC]){m.frustumCulled=false;m.castShadow=false;m.receiveShadow=false;scene.add(m)}
  SEMA.postes=mP;SEMA.cajas=mC;SEMA.visKey='';semPostesPon()}
-function semPostesPon(vis){const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),Sc=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
+function semAcera(vis){/*semacera*/const anda=(x,y)=>{const t=cell(x,y).t;return t===1||t===5};
+ SEMA.list.forEach((e,i)=>{if(vis&&!vis[i])return;const s=e.s;if(anda(s[0],s[1])){e.fijo=1;return}
+  let b=null,bd=1e9;for(let a=-30;a<=30;a++)for(let c=-30;c<=30;c++){const d=a*a+c*c;if(d>900||d>=bd)continue;const x=s[0]+a*.01,y=s[1]+c*.01;if(anda(x,y)){bd=d;b=[x,y]}}
+  if(b){s[0]=b[0];s[1]=b[1];s[2]=groundMap(b[0],b[1])+.065;e.fijo=1}})}
+function semPostesPon(vis){try{semAcera(vis)}catch(e){}const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),Sc=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
  SEMA.list.forEach((e,i)=>{const s=e.s,dl=Math.hypot(s[3],s[4])||1,dx=s[3]/dl,dz=s[4]/dl,ok=!vis||vis[i];
   // la luz mira a los coches que llegan; la caja y el poste quedan detrás de ella
   Q.setFromAxisAngle(Y,Math.atan2(dx,dz));
