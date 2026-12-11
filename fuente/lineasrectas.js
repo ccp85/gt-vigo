@@ -9,6 +9,8 @@
 //  - en los cruces las líneas se cortan donde empieza la otra calle y en las entradas hay línea de detención (continua si
 //    cruza una avenida, de ceda el paso discontinua si no);
 //  - los pasos de cebra se rehacen donde estaban: perpendiculares a la calle, de bordillo a bordillo, bandas de 50 cm;
+//    al hornear, donde hay datos de OpenStreetMap (herramientas/cebras_juego.json) se ponen en su sitio real y se quitan las cebras viejas
+//    a menos de ~50 m de uno real;
 //  - las marcas que no son de calle (aparcamientos, explanadas, muelles...) se conservan tal cual.
 // Todo va en la misma malla y material que antes (desgaste, mojado, versión WebGPU y móvil siguen igual).
 // window.__LINEAS_VIEJAS=true antes de cargar deja las marcas de antes.
@@ -127,6 +129,11 @@ async function construir(tris,ways,viejas){
  await pausa();
  // ---- pasos de cebra (donde estaban): bandas anchas de las marcas viejas agrupadas
  const cebras=[];
+ // pasos de cebra reales (OpenStreetMap, herramientas/cebras_juego.json): donde los hay mandan y las cebras viejas de alrededor se quitan
+ const reales=viejas&&viejas.reales,COB=.9;let RG=null;
+ if(reales&&reales.length){RG=new Map();for(let k=0;k<reales.length;k+=2){const key=Math.floor(reales[k]/COB)+','+Math.floor(reales[k+1]/COB);let L=RG.get(key);if(!L)RG.set(key,L=[]);L.push(k)}}
+ const cubierto=(x,z)=>{if(!RG)return false;const i0=Math.floor(x/COB),j0=Math.floor(z/COB);
+  for(let j=j0-1;j<=j0+1;j++)for(let i=i0-1;i<=i0+1;i++){const L=RG.get(i+','+j);if(!L)continue;for(const k of L)if(Math.hypot(reales[k]-x,reales[k+1]-z)<COB)return true}return false};
  if(viejas&&viejas.comps){const cand=viejas.comps.filter(c=>c.nt===2&&c.W>.006&&c.W<.022&&c.L>.018&&c.L<.09&&c.fill>.6);
   const usados=new Set(),CG=.04,G=new Map();cand.forEach((c,i)=>{const k=Math.floor(c.cx/CG)+','+Math.floor(c.cz/CG);let L=G.get(k);if(!L)G.set(k,L=[]);L.push(i)});
   for(let a=0;a<cand.length;a++){if(usados.has(a))continue;const g=[a];usados.add(a);
@@ -135,23 +142,30 @@ async function construir(tris,ways,viejas){
     if(Math.abs(A.ux*B.ux+A.uz*B.uz)<.9)continue;const dx=B.cx-A.cx,dz=B.cz-A.cz;const lat=Math.abs(dx*A.uz-dz*A.ux),lon=Math.abs(dx*A.ux+dz*A.uz);
     if(lat<.035&&lon<.012){g.push(b);usados.add(b)}}}}
    if(g.length<3)continue;let cx=0,cz=0;for(const k of g){cx+=cand[k].cx;cz+=cand[k].cz}cx/=g.length;cz/=g.length;
+   if(cubierto(cx,cz))continue;
    cebras.push({cx,cz,n:g.length,ids:g.map(k=>cand[k].id),pts:g.map(k=>[cand[k].cx,cand[k].cz])})}}
+ if(RG)for(let k=0;k<reales.length;k+=2)cebras.push({cx:reales[k],cz:reales[k+1],n:1,ids:[],real:true});
  // calle de cada paso de cebra
  const ceb=[];
  RS.ok=wi=>info[wi].ok;
  for(const C of cebras){const bb=RS.mas(C.cx,C.cz);const best=bb.b,bd=bb.d;
-  if(!best||bd>.25)continue;const I=info[best[0]],p=I.w.p,a=p[best[1]-1],b=p[best[1]];
+  if(!best||bd>(C.real?.2:.25))continue;const I=info[best[0]],p=I.w.p,a=p[best[1]-1],b=p[best[1]];
+  if(C.real&&!I.ok)continue;
   const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;
   let t=((C.cx-a[0])*ux+(C.cz-a[1])*uz);const s=I.P.a[best[1]-1]+Math.max(0,Math.min(l,t));
-  const y=R.alt(C.cx,C.cz,NaN);if(isNaN(y))continue;
+  let y=R.alt(C.cx,C.cz,NaN);
+  if(isNaN(y)&&C.real){const px=a[0]+ux*Math.max(0,Math.min(l,t)),pz=a[1]+uz*Math.max(0,Math.min(l,t));y=R.alt(px,pz,NaN);if(!isNaN(y)){C.cx=px;C.cz=pz}} // real fuera del asfalto: al eje
+  if(isNaN(y))continue;
   // de bordillo a bordillo a lo largo de la normal, sin pasar de donde estaban las bandas viejas (+1 m)
-  const nx=-uz,nz=ux;let p0=-1e9,p1=1e9;for(const q of C.pts){const o=(q[0]-C.cx)*nx+(q[1]-C.cz)*nz;p0=Math.max(p0,o);p1=Math.min(p1,o)}
+  const nx=-uz,nz=ux;let p0=-1e9,p1=1e9;
+  if(C.real){p0=p1=Math.max(I.wl,I.wr)+.3*U;p1=-p1}        // real: de bordillo a bordillo, como mucho el ancho de la calle
+  else for(const q of C.pts){const o=(q[0]-C.cx)*nx+(q[1]-C.cz)*nz;p0=Math.max(p0,o);p1=Math.min(p1,o)}
   const lim0=p0+ZEB_W/2+1*U,lim1=-p1+ZEB_W/2+1*U;let e0=0,e1=0;const st=.25*U;
   for(;e0<lim0;e0+=st){const yy=R.alt(C.cx+nx*(e0+st),C.cz+nz*(e0+st),y);if(isNaN(yy)||Math.abs(yy-y)>.02)break}
   for(;e1<lim1;e1+=st){const yy=R.alt(C.cx-nx*(e1+st),C.cz-nz*(e1+st),y);if(isNaN(yy)||Math.abs(yy-y)>.02)break}
   e0=Math.min(e0,lim0-.8*U);e1=Math.min(e1,lim1-.8*U);
   if(e0+e1<3*U)continue;
-  ceb.push({wi:best[0],s,cx:C.cx,cz:C.cz,ux,uz,e0,e1,y,ids:C.ids})}
+  ceb.push({wi:best[0],s,cx:C.cx,cz:C.cz,ux,uz,e0,e1,y,ids:C.ids,real:!!C.real})}
  // pasos de cebra repetidos (dos grupos de bandas del mismo paso): se juntan
  for(let i=0;i<ceb.length;i++){const A=ceb[i];if(!A)continue;for(let j=i+1;j<ceb.length;j++){const B=ceb[j];if(!B||Math.abs(A.ux*B.ux+A.uz*B.uz)<.95)continue;
   const nx=-A.uz,nz=A.ux;const ob=(B.cx-A.cx)*nx+(B.cz-A.cz)*nz,lon=(B.cx-A.cx)*A.ux+(B.cz-A.cz)*A.uz;if(Math.abs(lon)>ZEB_L*.9)continue;
@@ -220,7 +234,7 @@ async function construir(tris,ways,viejas){
   if(!isNaN(R.alt(c.cx,c.cz,NaN)))continue;                                   // sobre el asfalto de una calle: la rehacemos nosotros
   const I=info[m.b[0]];if(I&&I.ok&&m.d<Math.max(I.wl,I.wr)+1*U)continue;      // fuera de la calzada pero pegada al eje: sobra
   keep.push(c.id)}
- return {rects:new Float32Array(rects),keep,n:{calles:info.filter(i=>i.ok).length,cebras:ceb.length,viejas:keep.length}}}
+ return {rects:new Float32Array(rects),keep,n:{calles:info.filter(i=>i.ok).length,cebras:ceb.length,reales:ceb.filter(c=>c.real).length,osm:RG?reales.length/2:0,viejas:keep.length}}}
 
 // componentes conexas de la malla vieja de marcas (en coordenadas del mundo)
 function compsViejas(P,I){const n=P.length/3,par=new Int32Array(n);for(let i=0;i<n;i++)par[i]=i;

@@ -1,6 +1,7 @@
 // Hornea las marcas viales rectas de cada zona (lineasrectas.js) en <zona>_lineas.bin.
 // Uso, desde la carpeta del juego:  node fuente/herramientas/lineas_hornear.mjs [zona ...]
-// Lee <zona>_partes.json + <zona>_glb_N.png (GLB dentro de un PNG), vigo_trafico.json y escribe <zona>_lineas.bin.
+// Lee <zona>_partes.json + <zona>_glb_N.png (GLB dentro de un PNG), vigo_trafico.json y herramientas/cebras_juego.json (pasos de cebra
+// reales de OSM, si existe) y escribe <zona>_lineas.bin.
 // Necesita el decodificador de meshopt:  npm i meshoptimizer  (en cualquier carpeta del camino)
 // Volver a hornear si cambian las calles (vigo_trafico.json), la calzada o las marcas de una zona.
 import fs from 'fs';import zlib from 'zlib';import path from 'path';import {fileURLToPath} from 'url';
@@ -33,6 +34,8 @@ function mallas(g){const jl=g.readUInt32LE(12);const j=JSON.parse(g.subarray(20,
    res.push({nombre:n.name||'',mat:(j.materials[p.material]||{}).name||'',P:Float32Array.from(P),I})}}
  return res}
 const TRAF=JSON.parse(fs.readFileSync('vigo_trafico.json'));
+// pasos de cebra reales de OpenStreetMap (herramientas/cebras_hornear.py); sin el archivo, las cebras se rehacen donde estaban
+const FCEB=path.join(AQUI,'cebras_juego.json'),CEB=fs.existsSync(FCEB)?JSON.parse(fs.readFileSync(FCEB)).p:null;
 const ids=process.argv.slice(2).length?process.argv.slice(2):fs.readdirSync('.').filter(f=>/_partes\.json$/.test(f)).map(f=>f.replace('_partes.json',''));
 for(const id of ids){const t0=Date.now();let M;try{M=mallas(glbZona(id))}catch(e){console.log(id,'sin GLB:',e.message);continue}
  const cal=M.filter(m=>/^calzada/.test(m.nombre)||(/^puente/.test(m.nombre)&&m.mat==='calzada'));const lin=M.filter(m=>/^lineas/.test(m.nombre));
@@ -45,7 +48,8 @@ for(const id of ids){const t0=Date.now();let M;try{M=mallas(glbZona(id))}catch(e
  const ways=[];for(const w of TRAF){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of w.p){a=Math.min(a,q[0]);c=Math.max(c,q[0]);b=Math.min(b,q[1]);d=Math.max(d,q[1])}
   if(c<x0-.1||a>x1+.1||d<z0-.1||b>z1+.1)continue;ways.push({c:w.c,u:w.u,p:w.p,bb:[a,b,c,d]})}
  const L=lin[0],comps=window.__lineasComps(L.P,L.I);
- const r=await window.__lineasConstruir(tris,ways,{comps});
+ let reales=null;if(CEB){reales=[];for(let k=0;k<CEB.length;k+=2)if(CEB[k]>x0-.1&&CEB[k]<x1+.1&&CEB[k+1]>z0-.1&&CEB[k+1]<z1+.1)reales.push(CEB[k],CEB[k+1])}
+ const r=await window.__lineasConstruir(tris,ways,{comps,reales});
  const keep=[];for(const cid of r.keep)for(const t of comps[cid].ts)for(let j=0;j<3;j++){const v=L.I[t+j]*3;keep.push(L.P[v],L.P[v+1],L.P[v+2])}
  const buf=window.__lineasCodifica(r.rects,keep);fs.writeFileSync(id+'_lineas.bin',Buffer.from(buf));
  console.log(id,JSON.stringify(r.n),'rect',r.rects.length/7,'kB',(buf.byteLength/1024).toFixed(0),'s',((Date.now()-t0)/1000).toFixed(1))}
