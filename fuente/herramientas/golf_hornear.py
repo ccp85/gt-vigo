@@ -20,7 +20,12 @@ def fuera(p):
     r=G['campo_practicas']
     if min(r['t'])-.12<p[0]<max(r['t'])+.12 and min(r['s'])-.12<p[1]<max(r['s'])+.12:return False
     for c in (G['casa_club'],G['aparcamiento']):
-        if c[1]-.15<p[0]<c[0]+.15 and c[3]-.25<p[1]<c[2]+.1:return False
+        if c[1]-.15<p[0]<c[0]+.15 and c[3]-.15<p[1]<c[2]+.15:return False
+    q=G.get('carretera')or[]
+    if q and min(dseg(p,q[i],q[i+1]) for i in range(len(q)-1))<.12:return False                       # carretera de acceso
+    for b in G.get('bunker_calle',[]):
+        if math.dist(p,b[:2])<b[2]+.06:return False
+    if G.get('piscina') and abs(p[0]-G['piscina'][0])<G['piscina'][2]+.15 and abs(p[1]-G['piscina'][1])<G['piscina'][3]+.15:return False
     pu=G['putting']
     if math.dist(p,pu[:2])<pu[2]+.12:return False
     return True
