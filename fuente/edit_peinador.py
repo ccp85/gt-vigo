@@ -8,6 +8,7 @@ FILES=sys.argv[1:] or [f for f in ['index.html','webgl.html','indexm.html','gpu.
 DAT=open(os.path.join(D,'herramientas','peinador_datos.json'),encoding='utf8').read().strip()
 JS=open(os.path.join(D,'peinador.js'),encoding='utf8').read().strip('\n')+'\n'
 JS=JS.replace('__PEINADOR_DATOS__',DAT)
+JS=JS.replace('__GOLF_DATOS__',open(os.path.join(D,'herramientas','golf_datos.json'),encoding='utf8').read().strip())   # campo de golf (herramientas/golf_datos.json)
 INI='// ---------- Aeropuerto de Peinador y aeroclub (peinador.js)'
 FIN='// ---------- fin de peinador.js\n'
 # parches del juego (cada uno se aplica una sola vez): celdas, caché de edifReal y aviones manejables (modo helicóptero con vuelo propio)

@@ -13589,7 +13589,7 @@ function peiRutas(){if(PEI.rutas)return;try{if(typeof RUTAS==='undefined'||!RUTA
   try{if(typeof NODOS!=='undefined'&&NODOS.size){for(const r of nuevas)for(let e=0;e<2;e++){const k=kN(...r.ends[e]);if(!NODOS.has(k))NODOS.set(k,[]);NODOS.get(k).push([r,e])}
    const tocar=new Set(nuevas);for(const r of nuevas)for(const e of r.ends)for(const[q]of conexiones(...e))tocar.add(q);for(const r of tocar)if(r.ends)r.dead=[0,1].some(e=>!conexiones(...r.ends[e]).some(([q])=>q!==r))}}catch(e){console.warn('peinador grafo',e)}
   try{GG=null}catch(e){}}catch(e){console.warn('peinador rutas',e)}}
-setTimeout(()=>{try{if(typeof DESTINOS!=='undefined'&&!DESTINOS.some(d=>/Peinador/.test(d[0])))DESTINOS.push(...PEI_DEST())}catch(e){}},0);
+setTimeout(()=>{try{if(typeof DESTINOS!=='undefined')for(const d of PEI_DEST())if(!DESTINOS.some(q=>q[0]===d[0]))DESTINOS.push(d)}catch(e){}},0);
 function peiCrea(root){const t0=performance.now(),LT=!!window.LITE,D=PED,G=new THREE.Group();G.name='peinador_detalle';
  const K=D.K,m=v=>v*K,HA=D.HA,YA=HA+.015,YV=HA+.006;
  const P=(t,s)=>[D.RC[0]+t*D.D[0]+s*D.E[0],D.RC[1]+t*D.D[1]+s*D.E[1]];
@@ -13803,6 +13803,8 @@ function peiCrea(root){const t0=performance.now(),LT=!!window.LITE,D=PED,G=new T
   const coche=(x,z,ry,mat)=>{add(cub(m(4.3),m(.9),m(1.8)),mat,x,YA+m(.75),z,ry,true);add(cub(m(2.3),m(.6),m(1.6)),VI,x-Math.cos(ry)*m(.2),YA+m(1.45),z+Math.sin(ry)*m(.2),ry)};
   for(const[ta,tb]of[[.85,3.2],[-3.2,.15]])for(const sr of[-8.7,-7.9,-7.55,-6.75]){let t=ta+.0675;while(t<tb-.05){if(rn()<(LT?.35:.62)){const p=P(t,sr);coche(p[0],p[1],RYE+(rn()-.5)*.05,CC[Math.floor(rn()*CC.length)])}t+=2.5*K}}
   for(let k=0;k<6;k++){if(rn()<.3)continue;const p=P(-10.85+k*.25,-5.68);coche(p[0],p[1],RYE+Math.PI/2*0,CC[Math.floor(rn()*CC.length)])}}
+ // ================================================================ 9) campo de golf del Real Aero Club (peiGolf, más abajo)
+ try{peiGolf({G,P,m,gy,M,add,addM,cil,cub,cajaUV,cajaTS,lienzo,cartel,cuatroAguas,MX,barra,LT,RYE,RYD,rn,BLA,GRI,GRO,NEG,GOM,CRIS,TEJ,HOR2,tMURO})}catch(e){console.warn('golf',e);PEI.errGolf=String(e)+' '+String(e.stack).slice(0,600)}
  // ===================== juntar por material
  const junta=(P_,solido)=>{for(const[mat,gs]of P_){if(!gs.length)continue;const mm=new THREE.Mesh(mergeGeometries(gs),mat);mm.name=solido?'piezas_peinador_solidas':'piezas_peinador';mm.castShadow=!LT&&mat!==VALLA;mm.receiveShadow=true;G.add(mm);if(solido)try{colaBVH(mm)}catch(e){}
    if(mat===LB||mat===LV||mat===LR||mat===LA||mat===LBA)mm.onBeforeRender=()=>{const nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0;mat.emissiveIntensity=.08+nf*3};
@@ -13884,10 +13886,154 @@ function peiAccesos(){const P_=(t,s)=>{const x=PED.RC[0]+t*PED.D[0]+s*PED.E[0],z
  const rb=PED.rb,e0=[+(rb[0]+.29*PED.E[0]).toFixed(4),+(rb[1]+.29*PED.E[1]).toFixed(4)];
  const J=P_(.5,-6.16),A=P_(-2.85,-6.16),B=P_(2.85,-6.16),C=P_(-10.15,-6.16),Cl=P_(-10.15,-5.72);
  return[[e0,P_(.5,-8.3),P_(.5,-7.2),J],[J,P_(-1.2,-6.16),A],[J,P_(1.7,-6.16),B],[A,P_(-6.5,-6.16),C],[C,Cl]]}
-const PEI_DEST=()=>{const P_=(t,s)=>[+(PED.RC[0]+t*PED.D[0]+s*PED.E[0]).toFixed(2),+(PED.RC[1]+t*PED.D[1]+s*PED.E[1]).toFixed(2)];const a=P_(0,-6.16),b=P_(-10.15,-5.75);
- return[['✈️ Aeroporto de Vigo (Peinador)',a[0],a[1]],['🛩️ Aeroclub de Vigo (Peinador)',b[0],b[1]]]};
+const PEI_DEST=()=>{const P_=(t,s)=>[+(PED.RC[0]+t*PED.D[0]+s*PED.E[0]).toFixed(2),+(PED.RC[1]+t*PED.D[1]+s*PED.E[1]).toFixed(2)];const a=P_(0,-6.16),b=P_(-10.15,-5.75),c=P_(...GOLF.destino);
+ return[['✈️ Aeroporto de Vigo (Peinador)',a[0],a[1]],['🛩️ Aeroclub de Vigo (Peinador)',b[0],b[1]],['⛳ Golf do Real Aero Club (Peinador)',c[0],c[1]]]};
 const peiRutasT=setInterval(()=>{try{if(PEI.rutas){clearInterval(peiRutasT);return}if(typeof RUTAS==='undefined'||!RUTAS||typeof NODOS==='undefined'||!NODOS.size)return;peiRutas()}catch(e){}},1500);
 setTimeout(()=>{try{const sel=document.getElementById('sLugar');if(sel&&!sel.querySelector('option[data-pei]'))for(const[n,x,z]of PEI_DEST()){const o=document.createElement('option');o.value=x+','+z+',40,pe';o.textContent=n;o.dataset.pei=1;sel.appendChild(o)}}catch(e){}},0);
+// ================================================================ campo de golf del Real Aero Club de Vigo
+// 9 hoyos (par 35 a una vuelta, 70 a dos), al oeste del aeroclub, entre la valla del aeropuerto y el monte. Distancias de las
+// barras amarillas de la tarjeta real; el trazado es aproximado. El césped (rough, calle, antegreen, greens, salidas, búnkeres,
+// lago, caminos, cancha de prácticas y aparcamiento) va pintado en una textura que se tiende sobre el terreno; aquí se
+// ponen además banderas, marcas de salida y carteles, la cancha de prácticas con 12 puestos cubiertos y redes, la casa club
+// con su terraza y los buggies. Datos en herramientas/golf_datos.json (el mismo archivo quita los árboles de las calles con
+// herramientas/golf_hornear.py). En la consola, __PEI.golf.
+const GOLF={"nota":"Campo de golf del Real Aero Club de Vigo (9 hoyos, par 35 a una vuelta y 70 a dos; distancias de las barras amarillas). Coordenadas (t, s) en el marco del aeropuerto de peinador.js: t a lo largo de la pista (hacia el norte), s de través (hacia el este), en u.","caja":[-16.0,-3.3,-15.4,-6.35],"hoyos":[{"n":1,"par":5,"m":487,"p":[[-6.25,-7.25],[-10.0,-7.35],[-12.85,-7.95]],"b":[[-9.2,-6.95,0.09],[-13.05,-7.68,0.07],[-12.62,-8.25,0.06]],"g":0.18},{"n":2,"par":3,"m":167,"p":[[-13.45,-7.2],[-15.2,-8.5]],"b":[[-14.95,-8.82,0.07],[-15.12,-8.17,0.05]],"g":0.16},{"n":3,"par":4,"m":318,"p":[[-15.3,-9.45],[-10.95,-9.75]],"b":[[-12.6,-9.42,0.08],[-10.78,-10.02,0.06],[-11.12,-9.47,0.05]],"g":0.16},{"n":4,"par":4,"m":313,"p":[[-10.4,-10.45],[-14.7,-11.2]],"b":[[-13.0,-11.1,0.08],[-14.9,-10.92,0.06]],"g":0.16},{"n":5,"par":4,"m":388,"p":[[-15.2,-12.05],[-11.55,-12.35],[-10.2,-13.3]],"b":[[-11.3,-11.95,0.09],[-10.0,-13.05,0.06],[-10.38,-13.6,0.05]],"g":0.17},{"n":6,"par":4,"m":259,"p":[[-9.6,-12.65],[-6.05,-12.6]],"b":[[-7.4,-12.9,0.07],[-5.84,-12.32,0.06]],"g":0.15},{"n":7,"par":4,"m":304,"p":[[-5.5,-11.6],[-9.7,-11.35]],"b":[[-7.7,-11.15,0.07],[-9.92,-11.6,0.06]],"g":0.16},{"n":8,"par":4,"m":256,"p":[[-9.65,-10.25],[-6.15,-9.65]],"b":[[-7.4,-9.62,0.07],[-5.97,-9.92,0.05]],"g":0.15},{"n":9,"par":3,"m":143,"p":[[-7.6,-8.95],[-5.8,-8.1]],"b":[[-5.92,-7.82,0.06],[-5.6,-8.32,0.05]],"g":0.16}],"lago":[[-11.75,-7.05,0.36,0.22],[-11.35,-7.3,0.2,0.16]],"campo_practicas":{"t":[-3.62,-4.98],"s":[-6.98,-10.6],"marquesina_s":[-6.72,-6.98],"puestos":12,"dianas":[[-4.1,-7.95,100],[-4.5,-8.65,150],[-4.0,-9.35,200],[-4.55,-9.95,250]]},"casa_club":[-5.12,-5.62,-6.72,-7.08],"aparcamiento":[-4.95,-6.05,-6.3,-6.66],"putting":[-5.27,-7.55,0.14],"destino":[-5.45,-6.2]};
+function peiGolf(c){const{G,P,m,gy,M,add,addM,cil,cub,cajaUV,lienzo,cartel,cuatroAguas,MX,barra,LT,RYE,RYD,rn,BLA,GRI,GRO,NEG,GOM,CRIS,TEJ,HOR2}=c;
+ const D=PED,GF=GOLF,[T0,T1,S0,S1]=GF.caja,t0=performance.now();
+ const len=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+ const sobre=(t,s)=>{const p=P(t,s);return[p[0],gy(p[0],p[1]),p[1]]};
+ // punto a una distancia d (en u) desde el principio de una polilínea (t, s), y su dirección
+ const enLinea=(pts,d)=>{for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],L=len(a,b);if(d<=L||i===pts.length-2){const f=Math.min(1,Math.max(0,d/L));return[[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],[(b[0]-a[0])/L,(b[1]-a[1])/L]]}d-=L}};
+ const largo=pts=>{let L=0;for(let i=1;i<pts.length;i++)L+=len(pts[i-1],pts[i]);return L};
+ // ---------------- textura del campo: x = s (oeste→este), y = t (norte arriba)
+ const PPU=LT?72:150,W=Math.round((S1-S0)*PPU),H=Math.round((T1-T0)*PPU);
+ const X=s=>(s-S0)*PPU,Y=t=>(T1-t)*PPU,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const capa=()=>{const k=document.createElement('canvas');k.width=W;k.height=H;return[k,k.getContext('2d')]};
+ const camino=(g,pts)=>{g.beginPath();g.moveTo(X(pts[0][1]),Y(pts[0][0]));for(const p of pts.slice(1))g.lineTo(X(p[1]),Y(p[0]))};
+ const trazo=(g,pts,ancho,col)=>{g.lineCap='round';g.lineJoin='round';g.strokeStyle=col;g.lineWidth=ancho*PPU;camino(g,pts);g.stroke()};
+ const disco=(g,t,s,r,col,ry=1)=>{g.fillStyle=col;g.beginPath();g.ellipse(X(s),Y(t),r*PPU,r*PPU*ry,0,0,Math.PI*2);g.fill()};
+ const manchas=(g,n,cols,tam)=>{for(let k=0;k<n;k++){g.fillStyle=cols[k%cols.length];const r=(.3+Math.random())*tam;g.beginPath();g.arc(Math.random()*W,Math.random()*H,r,0,Math.PI*2);g.fill()}};
+ // bandas de corte a lo largo de cada tramo de la calle (dentro de la capa ya pintada)
+ const bandas=(g,pts,paso,c1,c2)=>{g.save();g.globalCompositeOperation='source-atop';for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],L=len(a,b),ang=Math.atan2(-(b[0]-a[0]),b[1]-a[1]);
+   g.save();g.translate(X(a[1]),Y(a[0]));g.rotate(ang);for(let k=-2,j=0;k*paso<L+.6;k++,j++){g.fillStyle=j%2?c1:c2;g.fillRect(k*paso*PPU,-PPU,paso*PPU,2*PPU)}g.restore()}g.restore()};
+ const hoyos=GF.hoyos,R=GF.campo_practicas,CC=GF.casa_club,AP=GF.aparcamiento,PU=GF.putting;
+ // 1) rough (lo que se ve del campo): pasillo ancho de cada hoyo, cancha, casa club y aparcamiento
+ {const[k,g]=capa();for(const h of hoyos){trazo(g,h.p,1.12,'#5c8b41');disco(g,...h.p[h.p.length-1],h.g+.42,'#5c8b41')}
+  g.fillStyle='#5c8b41';g.fillRect(X(R.s[1])-.12*PPU,Y(R.t[0])-.12*PPU,(R.s[0]-R.s[1]+.24)*PPU,(R.t[0]-R.t[1]+.24)*PPU);
+  g.fillRect(X(Math.min(CC[3],AP[3],PU[1]-PU[2]))-.1*PPU,Y(Math.max(CC[0],AP[0]))-.08*PPU,(Math.max(AP[2],CC[2])-Math.min(CC[3],AP[3],PU[1]-PU[2])+.2)*PPU,(Math.max(CC[0],AP[0])-Math.min(CC[1],AP[1],PU[0]-PU[2])+.18)*PPU);
+  for(const l of GF.lago)disco(g,l[0],l[1],l[3]+.2,'#5c8b41',l[2]/l[3]);
+  // caminos de buggies: del green a la salida siguiente
+  g.globalCompositeOperation='source-atop';manchas(g,LT?900:2600,['rgba(40,70,30,.10)','rgba(120,150,70,.10)','rgba(90,120,50,.08)'],PPU*.09);x.drawImage(k,0,0)}
+ // 2) semirough, calles con bandas de corte y antegreens
+ for(const h of hoyos){const pts=h.p,L=largo(pts),par3=h.par===3,ini=par3?Math.max(.2,L-.7):Math.min(1.55,L*.35),fin=L;
+  const sub=[enLinea(pts,ini)[0]];{let d=0;for(let i=1;i<pts.length-1;i++){d+=len(pts[i-1],pts[i]);if(d>ini)sub.push(pts[i])}}sub.push(pts[pts.length-1]);
+  const[k,g]=capa();trazo(g,sub,par3?.36:.6,'#699a44');g.globalCompositeOperation='source-atop';manchas(g,LT?120:400,['rgba(50,80,30,.08)','rgba(140,170,80,.08)'],PPU*.07);x.drawImage(k,0,0);
+  const[k2,g2]=capa();trazo(g2,sub,par3?.24:.44,'#78ad4f');disco(g2,...pts[pts.length-1],h.g+.07,'#78ad4f');bandas(g2,sub,.16,'#80b655','#70a548');x.drawImage(k2,0,0)}
+ // 3) lago (del hoyo 1): orilla, agua y reflejo
+ for(const l of GF.lago){disco(x,l[0],l[1],l[3]+.035,'#4f6b3a',l[2]/l[3]);disco(x,l[0],l[1],l[3],'#3b6a7d',l[2]/l[3])}
+ {const l=GF.lago[0],gr=x.createRadialGradient(X(l[1]),Y(l[0]),2,X(l[1]),Y(l[0]),l[2]*PPU);gr.addColorStop(0,'rgba(120,170,190,.35)');gr.addColorStop(1,'rgba(30,60,70,0)');x.fillStyle=gr;x.beginPath();x.ellipse(X(l[1]),Y(l[0]),l[3]*PPU,l[2]*PPU,0,0,Math.PI*2);x.fill()}
+ // 4) salidas (amarillas y rojas), greens con su antegreen y el hoyo, búnkeres
+ const salida=(t,s,dir,col)=>{x.save();x.translate(X(s),Y(t));x.rotate(Math.atan2(-dir[0],dir[1]));x.fillStyle='#5e8f40';x.fillRect(-.075*PPU,-.045*PPU,.15*PPU,.09*PPU);x.fillStyle=col;x.fillRect(-.065*PPU,-.037*PPU,.13*PPU,.074*PPU);
+  x.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<4;i+=2)x.fillRect((-.065+i*.0325)*PPU,-.037*PPU,.0325*PPU,.074*PPU);x.restore()};
+ const HOYO=[];
+ for(const h of hoyos){const pts=h.p,[a,dir]=enLinea(pts,0),gT=pts[pts.length-1];salida(a[0],a[1],dir,'#84bf58');const[r]=enLinea(pts,h.par===3?.25:.55);salida(r[0],r[1],dir,'#7fb955');
+  disco(x,gT[0],gT[1],h.g+.04,'#76ad4d',.92);{const gr=x.createRadialGradient(X(gT[1]),Y(gT[0]),2,X(gT[1]),Y(gT[0]),h.g*PPU);gr.addColorStop(0,'#94d36a');gr.addColorStop(1,'#84c35c');x.fillStyle=gr;x.beginPath();x.ellipse(X(gT[1]),Y(gT[0]),h.g*PPU,h.g*.88*PPU,(h.n*.7)%3,0,Math.PI*2);x.fill()}
+  const ag=h.n*2.3,hp=[gT[0]+Math.cos(ag)*h.g*.4,gT[1]+Math.sin(ag)*h.g*.4];HOYO.push({h,hp,tee:a,teeR:r,dir});
+  x.fillStyle='#f4f4f0';x.beginPath();x.arc(X(hp[1]),Y(hp[0]),Math.max(1.5,.012*PPU),0,Math.PI*2);x.fill();x.fillStyle='#1d2a18';x.beginPath();x.arc(X(hp[1]),Y(hp[0]),Math.max(1,.007*PPU),0,Math.PI*2);x.fill();
+  for(const b of h.b){const[bt,bs,br]=b,ry=.62+((h.n*7+bt*3)%1+1)%1*.3,an=bt*5%Math.PI;x.save();x.translate(X(bs),Y(bt));x.rotate(an);
+   x.fillStyle='#c9b483';x.beginPath();x.ellipse(0,0,br*PPU+2,br*ry*PPU+2,0,0,Math.PI*2);x.fill();
+   const gr=x.createLinearGradient(0,-br*ry*PPU,0,br*ry*PPU);gr.addColorStop(0,'#d9c799');gr.addColorStop(.45,'#efe3c0');gr.addColorStop(1,'#e6d6ae');x.fillStyle=gr;x.beginPath();x.ellipse(0,0,br*PPU,br*ry*PPU,0,0,Math.PI*2);x.fill();
+   x.fillStyle='rgba(150,120,80,.18)';for(let i=0;i<14;i++)x.fillRect((Math.random()-.5)*br*PPU*1.4,(Math.random()-.5)*br*ry*PPU*1.2,1.2,1.2);x.restore()}}
+ // 5) caminos de buggies (sauló): del green a la salida siguiente, y de la casa club a la salida del 1 y desde el green del 9
+ {const cc=[(CC[0]+CC[1])/2,CC[3]-.06];const tramos=[[cc,hoyos[0].p[0]],[hoyos[8].p[1],cc]];for(let i=0;i<8;i++){const a=hoyos[i].p[hoyos[i].p.length-1],b=hoyos[i+1].p[0],ga=hoyos[i].g+.06,d=len(a,b),sa=[a[0]+(b[0]-a[0])*ga/d,a[1]+(b[1]-a[1])*ga/d];
+   const mid=[(sa[0]+b[0])/2+(b[1]-sa[1])*.12,(sa[1]+b[1])/2-(b[0]-sa[0])*.12];tramos.push([sa,mid,b])}
+  for(const t of tramos){trazo(x,t,.052,'#b5a079');trazo(x,t,.036,'#cdb98f')}}
+ // 6) cancha de prácticas: hierba con bandas, dianas con su green y zona de golpeo; putting green; aparcamiento y terraza
+ {const[k,g]=capa();g.fillStyle='#74aa4d';g.fillRect(X(R.s[1]),Y(R.t[0]),(R.s[0]-R.s[1])*PPU,(R.t[0]-R.t[1])*PPU);bandas(g,[[(R.t[0]+R.t[1])/2,R.s[0]],[(R.t[0]+R.t[1])/2,R.s[1]]],.22,'#7db455','#6ea248');x.drawImage(k,0,0);
+  for(const[dt,ds]of R.dianas){disco(x,dt,ds,.1,'#86c45d');x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=2;x.beginPath();x.arc(X(ds),Y(dt),.1*PPU,0,Math.PI*2);x.stroke()}
+  x.fillStyle='#a9a69c';x.fillRect(X(R.marquesina_s[1]),Y(R.t[0]),(R.marquesina_s[0]-R.marquesina_s[1])*PPU,(R.t[0]-R.t[1])*PPU);
+  x.fillStyle='#2f6b38';const n=R.puestos,dt=(R.t[0]-R.t[1])/n;for(let i=0;i<n;i++){const tc=R.t[0]-dt*(i+.5);x.fillRect(X(R.marquesina_s[1]+.02),Y(tc+dt*.32),.07*PPU,dt*.64*PPU)}}
+ {const gr=x.createRadialGradient(X(PU[1]),Y(PU[0]),2,X(PU[1]),Y(PU[0]),PU[2]*PPU);gr.addColorStop(0,'#95d46b');gr.addColorStop(1,'#82c15a');disco(x,PU[0],PU[1],PU[2]+.03,'#76ad4d',.8);x.fillStyle=gr;x.beginPath();x.ellipse(X(PU[1]),Y(PU[0]),PU[2]*PPU,PU[2]*.8*PPU,.4,0,Math.PI*2);x.fill();
+  for(let i=0;i<6;i++){const a=i*1.05,r=PU[2]*.55;x.fillStyle='#1d2a18';x.beginPath();x.arc(X(PU[1]+Math.sin(a)*r*.8),Y(PU[0]+Math.cos(a)*r),Math.max(1,.006*PPU),0,Math.PI*2);x.fill()}}
+ {x.fillStyle='#55575a';x.fillRect(X(AP[3]),Y(AP[0]),(AP[2]-AP[3])*PPU,(AP[0]-AP[1])*PPU);x.fillStyle='rgba(255,255,255,.75)';const n=Math.floor((AP[0]-AP[1])/m(2.6));
+  for(let i=0;i<=n;i++){const t=AP[0]-i*m(2.6);x.fillRect(X(AP[3]),Y(t),m(5)*PPU,1.5);x.fillRect(X(AP[2])-m(5)*PPU,Y(t),m(5)*PPU,1.5)}
+  x.fillStyle='#cfc8b8';x.fillRect(X(CC[3])-.06*PPU,Y(CC[0])-.04*PPU,(CC[2]-CC[3]+.06)*PPU,(CC[0]-CC[1]+.08)*PPU)}
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;
+ const alfa=x.getImageData(0,0,W,H).data,hay=(t,s)=>{const i=Math.round(X(s)),j=Math.round(Y(t));return i>=0&&j>=0&&i<W&&j<H&&alfa[(j*W+i)*4+3]>8};
+ const GOLFM=new THREE.MeshStandardMaterial({map:tex,alphaTest:.5,roughness:.93,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ // ---------------- césped tendido sobre el terreno (las alturas se piden por tandas para no dar tirones)
+ {const st=LT?.1:.06,nt=Math.ceil((T1-T0)/st),ns=Math.ceil((S1-S0)/st),NV=(nt+1)*(ns+1),pos=new Float32Array(NV*3),uv=new Float32Array(NV*2),usa=new Uint8Array(NV),idx=[];
+  for(let i=0;i<nt;i++)for(let j=0;j<ns;j++){const tc=T0+(i+.5)*st,sc=S0+(j+.5)*st;let v=false;for(const[a,b]of[[0,0],[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]])if(hay(tc+a*st,sc+b*st)){v=true;break}
+   if(!v)continue;const a=i*(ns+1)+j,b=a+1,cc=a+ns+1,d=cc+1;idx.push(a,cc,b,b,cc,d);usa[a]=usa[b]=usa[cc]=usa[d]=1}
+  const lista=[];for(let k=0;k<NV;k++)if(usa[k])lista.push(k);let q=0;
+  const paso=()=>{if(!G.parent)return;const fin=Math.min(lista.length,q+(LT?900:1800));for(;q<fin;q++){const k=lista[q],i=Math.floor(k/(ns+1)),j=k%(ns+1),t=T0+i*st,s=S0+j*st,p=P(t,s);
+    pos[k*3]=p[0];pos[k*3+1]=gy(p[0],p[1])+.0018;pos[k*3+2]=p[1];uv[k*2]=(s-S0)/(S1-S0);uv[k*2+1]=(t-T0)/(T1-T0)}
+   if(q<lista.length){setTimeout(paso,16);return}
+   {const k0=lista[0];for(let k=0;k<NV;k++)if(!usa[k]){pos[k*3]=pos[k0*3];pos[k*3+1]=pos[k0*3+1];pos[k*3+2]=pos[k0*3+2]}}   // los vértices sin usar, encima de uno usado (caja y esfera ajustadas)
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+   const mm=new THREE.Mesh(g,GOLFM);mm.name='piezas_peinador_golf';mm.receiveShadow=true;G.add(mm);if(PEI.golf)PEI.golf.cesped=mm};
+  setTimeout(paso,50)}
+ // lago: lámina de agua con brillo, apenas por encima del césped
+ {const WAT=M(0x2f5f72,{roughness:.08,metalness:.25,transparent:true,opacity:.88,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+  for(const l of GF.lago){const p=P(l[0],l[1]),g=new THREE.CircleGeometry(1,LT?20:36);g.rotateX(-Math.PI/2);g.scale(l[3],1,l[2]);add(g,WAT,p[0],gy(p[0],p[1])+.003,p[1],RYE)}}
+ // ---------------- banderas, marcas de salida y carteles de cada hoyo
+ const AMA_=M(0xf3d21a,{roughness:.6,side:THREE.DoubleSide}),ROJO=M(0xd23a2a,{roughness:.6}),AMAm=M(0xf3d21a,{roughness:.5}),MAD=M(0x7a5634,{roughness:.85});
+ const tCART=lienzo(1024,768,(g,w,h)=>{const cw=w/4,ch=h/3;for(let i=0;i<12;i++){const ox=(i%4)*cw,oy=Math.floor(i/4)*ch;g.fillStyle='#1f4a2c';g.fillRect(ox,oy,cw,ch);g.strokeStyle='#e9e2c9';g.lineWidth=6;g.strokeRect(ox+8,oy+8,cw-16,ch-16);
+   g.fillStyle='#f3efe2';g.textAlign='center';g.textBaseline='middle';if(i<9){const ho=hoyos[i];g.font='bold 30px Arial';g.fillText('HOIO',ox+cw/2,oy+44);g.font='bold 96px Arial';g.fillText(String(ho.n),ox+cw/2,oy+118);
+    g.font='bold 34px Arial';g.fillText('PAR '+ho.par+' · '+ho.m+' m',ox+cw/2,oy+200)}else if(i===9){g.font='bold 30px Arial';g.fillText('REAL AERO CLUB',ox+cw/2,oy+70);g.fillText('DE VIGO',ox+cw/2,oy+110);g.font='bold 54px Arial';g.fillText('GOLF',ox+cw/2,oy+180)}}});
+ const CART=M(0xffffff,{map:tCART,roughness:.6});CART.map.wrapS=CART.map.wrapT=THREE.ClampToEdgeWrapping;
+ const placa=(i,w,h)=>{const g=new THREE.PlaneGeometry(w,h),u=g.attributes.uv,c=i%4,r=Math.floor(i/4);for(let k=0;k<u.count;k++)u.setXY(k,(c+u.getX(k))/4,1-(r+1-u.getY(k))/3);return g};
+ for(const{h,hp,tee,teeR,dir}of HOYO){
+  // bandera: palo blanco con la bandera amarilla
+  {const p=sobre(...hp);add(cil(m(.025),m(.025),m(2.3),5),BLA,p[0],p[1]+m(1.15),p[2]);const f=new THREE.PlaneGeometry(m(.55),m(.36));f.translate(m(.275),0,0);add(f,AMA_,p[0],p[1]+m(2.1),p[2],rn()*6.28)}
+  // marcas de salida (amarillas y rojas) y cartel con el número, el par y los metros
+  const w0=-(D.D[0]*dir[0]+D.E[0]*dir[1]),w1=-(D.D[1]*dir[0]+D.E[1]*dir[1]),ry=Math.atan2(w0,w1);
+  for(const[pt,mat]of[[tee,AMAm],[teeR,ROJO]])for(const sd of[-1,1]){const tt=pt[0]-dir[1]*sd*.04,ss=pt[1]+dir[0]*sd*.04,p=sobre(tt,ss);add(new THREE.SphereGeometry(m(.16),8,6),mat,p[0],p[1]+m(.14),p[2])}
+  {const tt=tee[0]-dir[0]*.07-dir[1]*.085,ss=tee[1]-dir[1]*.07+dir[0]*.085,p=sobre(tt,ss);add(cil(m(.06),m(.06),m(1.1),5),MAD,p[0],p[1]+m(.55),p[2]);
+   add(cub(m(.95),m(.72),m(.06)),MAD,p[0],p[1]+m(1.35),p[2],ry);add(placa(h.n-1,m(.86),m(.64)),CART,p[0]+w0*m(.04),p[1]+m(1.35),p[2]+w1*m(.04),ry);
+   if(!LT){const bx=Math.cos(ry),bz=-Math.sin(ry);add(cub(m(1.6),m(.08),m(.4)),MAD,p[0]+bx*m(1.6),p[1]+m(.45),p[2]+bz*m(1.6),ry);
+    for(const sd of[-1,1])add(cub(m(.08),m(.45),m(.36)),GRO,p[0]+bx*(m(1.6)+sd*m(.65)),p[1]+m(.22),p[2]+bz*(m(1.6)+sd*m(.65)),ry)}}}
+ // ---------------- cancha de prácticas: marquesina con 12 puestos, separadores, redes altas y carteles de distancia
+ {const[ta,tb]=R.t,[se,sw]=R.marquesina_s,Lt=ta-tb,hR=m(3.4),hF=m(2.7),n=R.puestos;
+  const cen=P((ta+tb)/2,(se+sw)/2),y0=gy(cen[0],cen[1]);
+  c.cajaTS(tb,ta,se-.012,se,y0,hR,M(0xe9e4d6,{map:c.tMURO}),true);                                 // muro del fondo (este)
+  {const sh=new THREE.Shape(),Wd=(se-sw)+.03;sh.moveTo(-Wd/2,hF);sh.lineTo(Wd/2,hR);sh.lineTo(Wd/2,hR+m(.25));sh.lineTo(-Wd/2,hF+m(.25));sh.closePath();
+   const g=new THREE.ExtrudeGeometry(sh,{depth:Lt+.02,bevelEnabled:false});g.translate(0,0,-(Lt+.02)/2);const p=P((ta+tb)/2,(se+sw)/2);add(g,GRO,p[0],y0,p[1],RYE,false)}
+  for(let i=0;i<=n;i++){const tc=ta-i*Lt/n,p=P(tc,sw+.008);add(cil(m(.12),m(.12),hF,6),BLA,p[0],y0+hF/2,p[1],0,true);
+   if(i>0&&i<n){const q=P(tc,(se+sw)/2+.02);add(cub((se-sw)*.7,m(1.3),m(.06)),GRI,q[0],y0+m(.65),q[1],RYE)}}
+  {const g=placa(9,m(5),m(3.75));const p=P((ta+tb)/2,se-.014);g.rotateY(RYE-Math.PI/2);add(g,CART,p[0],y0+hR-m(1.4),p[1])}
+  // redes: postes de 16 m a los lados y al fondo, malla verde muy transparente
+  const RED=new THREE.MeshStandardMaterial({color:0x2c4a33,roughness:.8,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}),hN=m(16),pos=[];
+  const lado=(A,B)=>{const a=P(...A),b=P(...B),L=len(A,B),k=Math.max(1,Math.round(L/.5));for(let i=0;i<k;i++){const f0=i/k,f1=(i+1)/k,x0=a[0]+(b[0]-a[0])*f0,z0=a[1]+(b[1]-a[1])*f0,x1=a[0]+(b[0]-a[0])*f1,z1=a[1]+(b[1]-a[1])*f1,y_0=gy(x0,z0),y_1=gy(x1,z1);
+    pos.push(x0,y_0,z0,x1,y_1,z1,x1,y_1+hN,z1,x0,y_0,z0,x1,y_1+hN,z1,x0,y_0+hN,z0);add(cil(m(.15),m(.18),hN,6),GRI,x0,y_0+hN/2,z0)}
+   add(cil(m(.15),m(.18),hN,6),GRI,b[0],gy(b[0],b[1])+hN/2,b[1])};
+  lado([ta,sw-.3],[ta,R.s[1]]);lado([tb,R.s[1]],[tb,sw-.3]);lado([ta,R.s[1]],[tb,R.s[1]]);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();const mm=new THREE.Mesh(g,RED);mm.name='piezas_peinador_golf_red';G.add(mm);
+  // carteles de distancia (100, 150, 200, 250 m) con su bandera
+  const tDIS=lienzo(512,128,(g,w,h)=>{const v=[100,150,200,250];for(let i=0;i<4;i++){g.fillStyle=['#ffffff','#f3d21a','#2a5aa0','#d23a2a'][i];g.fillRect(i*128,0,128,128);g.fillStyle=i===2||i===3?'#ffffff':'#1d2024';g.font='bold 62px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(String(v[i]),i*128+64,66)}});
+  tDIS.wrapS=tDIS.wrapT=THREE.ClampToEdgeWrapping;const DIS=M(0xffffff,{map:tDIS,roughness:.6});
+  R.dianas.forEach(([dt,ds,v],i)=>{const p=sobre(dt,ds);add(cil(m(.025),m(.025),m(2.3),5),BLA,p[0],p[1]+m(1.15),p[2]);const f=new THREE.PlaneGeometry(m(.55),m(.36));f.translate(m(.275),0,0);add(f,AMA_,p[0],p[1]+m(2.1),p[2],1.2);
+   const q=sobre(dt+.13,ds+.03),gg=new THREE.PlaneGeometry(m(2.4),m(2.4)),u=gg.attributes.uv;for(let k=0;k<u.count;k++)u.setX(k,(i+u.getX(k))/4);gg.rotateY(RYE+Math.PI/2);add(gg,DIS,q[0],q[1]+m(1.6),q[2]);
+   const bb=cub(m(2.5),m(2.5),m(.1));bb.rotateY(RYE-Math.PI/2);add(bb,GRO,q[0]-D.E[0]*m(.06),q[1]+m(1.6),q[2]-D.E[1]*m(.06));add(cil(m(.08),m(.08),m(1.6),5),GRO,q[0]-D.E[0]*m(.06),q[1]+m(.8),q[2]-D.E[1]*m(.06))})}
+ // ---------------- casa club: dos plantas, planta baja acristalada hacia el campo, tejado a cuatro aguas, terraza y cartel
+ {const[ta,tb,se,sw]=CC,cen=P((ta+tb)/2,(se+sw)/2),y0=gy(cen[0],cen[1]),h1=m(3.6),h2=m(3.3),MUR=M(0xf3efe6,{map:c.tMURO});
+  c.cajaTS(tb,ta,sw,se,y0,h1,MUR,true);c.cajaTS(tb+.02,ta-.02,sw+.02,se-.02,y0+h1,h2,MUR,true);
+  c.cajaTS(tb+.03,ta-.03,sw-.004,sw+.01,y0+m(.4),h1-m(.9),CRIS,false);                            // cristalera al campo (oeste)
+  for(let k=0;k<7;k++){const tc=tb+.06+k*(ta-tb-.12)/6;for(const sx of[sw+.019,se-.019]){const p=P(tc,sx);add(cub(m(.14),m(1.4),m(1.6)),CRIS,p[0],y0+h1+m(1.7),p[1],RYE)}}
+  {const g=cuatroAguas((ta-tb)-.04,(se-sw)-.04,m(2.6),m(.6));const p=P((ta+tb)/2,(se+sw)/2);add(g,TEJ,p[0],y0+h1+h2,p[1],RYD)}
+  {const g=cartel('REAL AERO CLUB DE VIGO','GOLF · CLUB SOCIAL','#14324f','#f4f1e8');const mt=M(0xffffff,{map:g,roughness:.5});const p=P((ta+tb)/2,se+.004),pl=new THREE.PlaneGeometry(m(16),m(16)*160/1024);add(pl,mt,p[0],y0+h1-m(.5),p[1],RYE+Math.PI/2)}
+  // terraza al oeste: tarima, barandilla, mesas con sombrillas
+  {const p=P((ta+tb)/2,sw-.12);add(cub((ta-tb),m(.3),.2),M(0x9c7a56,{roughness:.8}),p[0],y0+m(.15),p[1],RYD);if(!LT)for(let k=0;k<4;k++){const q=P(tb+.08+k*(ta-tb-.16)/3,sw-.13);
+    add(cil(m(.5),m(.5),m(.06),10),BLA,q[0],y0+m(1.05),q[1]);add(cil(m(.04),m(.04),m(2.4),5),GRI,q[0],y0+m(1.5),q[1]);add(new THREE.ConeGeometry(m(1.4),m(.5),10),k%2?M(0xf3efe6):M(0x1f4a2c),q[0],y0+m(2.7),q[1])}}
+  // buggies junto a la casa club y alguno en el campo
+  const BUG=M(0xf2f2ee,{roughness:.4}),TEC=M(0x1f4a2c,{roughness:.6});
+  const buggy=(t,s,ry)=>{const p=sobre(t,s);add(cub(m(2.4),m(.6),m(1.2)),BUG,p[0],p[1]+m(.55),p[2],ry);add(cub(m(2.2),m(.06),m(1.25)),TEC,p[0],p[1]+m(1.95),p[2],ry);
+   for(const dx of[-.9,.6])for(const dz of[-.5,.5]){const o=[Math.cos(ry)*m(dx)+Math.sin(ry)*m(dz),-Math.sin(ry)*m(dx)+Math.cos(ry)*m(dz)];if(dx>0||!LT)add(cil(m(.03),m(.03),m(1.1),4),GRI,p[0]+o[0],p[1]+m(1.4),p[2]+o[1]);
+    const w=cil(m(.22),m(.22),m(.16),8);w.rotateX(Math.PI/2);add(w,GOM,p[0]+o[0],p[1]+m(.22),p[2]+o[1],ry)}};
+  for(let k=0;k<(LT?3:5);k++)buggy(ta+.05+k*.05,se+.04,RYE+Math.PI);
+  if(!LT)for(const i of[1,4,7]){const h=hoyos[i],a=h.p[0];buggy(a[0]+.12,a[1]-.12,RYE+i)}}
+ PEI.golf={ms:Math.round(performance.now()-t0),tex,W,H};
+}
 // ---------- fin de peinador.js
 function subePaso(){const tA=performance.now();while(SUBE.cola.length&&performance.now()-tA<12)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,30)}
 function subeUno(){
