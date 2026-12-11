@@ -2,8 +2,8 @@
 # (arboles_osm_filas.csv) de OSM al juego y los mete en el arbolado de calle de vigo_mobiliario.json, con a[5]=13 (conífera)
 # o a[5]=14 (frondosa); los dibuja el cargador del mobiliario (edit_arbolesosm.py añade esos dos tipos).
 #
-# - Ajuste lat/lon -> juego: el mismo de cebras_hornear.py (afín local con los semáforos de OSM como puntos de control,
-#   ~0,4 m de error mediano). Los árboles a más de 1,5 km del semáforo más cercano se dejan fuera.
+# - Ajuste lat/lon -> juego: afín local con los semáforos de OSM (como cebras_hornear.py) y las calles de OSM emparejadas con
+#   las del juego (ajuste_calles_pares.csv, de ajuste_calles.py). Los árboles a más de 1,5 km de un punto de control se dejan fuera.
 # - Cada árbol tiene que caer en suelo libre del mapa (celda t=1: acera, plaza, parque); si cae en calzada, edificio o agua
 #   se prueba en las celdas de alrededor (~5 m; una celda mide ~3,6 m) y, si no hay ninguna libre, se deja fuera. La altura es la del mapa (como el resto
 #   del arbolado de calle).
@@ -38,16 +38,20 @@ A, b = np.array(g['A']), np.array(g['b'])
 for th in (3, 1, .3):
     d, i = TG.query(SM @ A.T + b); k = d < th
     sol, *_ = np.linalg.lstsq(np.c_[SM[k], np.ones(k.sum())], SG[i[k]], rcond=None); A, b = sol[:2].T, sol[2]
-def local(Q, CM, CG, k=12):
+def local(Q, CM, CG, k=12, c=30):
     t = cKDTree(CM); dd, ii = t.query(Q, k=k); out = np.zeros((len(Q), 2))
     for n in range(len(Q)):
-        w = 1 / (dd[n] + 30)
+        w = 1 / (dd[n] + c)
         sol, *_ = np.linalg.lstsq(np.c_[CM[ii[n]], np.ones(k)] * w[:, None], CG[ii[n]] * w[:, None], rcond=None)
         out[n] = np.r_[Q[n], 1] @ sol
     return out
 d, i = TG.query(SM @ A.T + b); k = d < .3; CM, CG = SM[k], SG[i[k]]
 for th in (.15, .08, .05, .04):
     d, i = TG.query(local(SM, CM, CG)); k = d < th; CM, CG = SM[k], SG[i[k]]
+# además de los semáforos, las calles de OSM emparejadas con las del juego (ajuste_calles.py): sin ellas, donde hay pocos
+# semáforos (Teis, Chapela...) el ajuste se iba cientos de metros
+PC = leer('ajuste_calles_pares.csv', 4); CM = np.r_[CM, metros(PC[:, :2])]; CG = np.r_[CG, PC[:, 2:]]
+_local = local; local = lambda Q, CM, CG: _local(Q, CM, CG, k=24, c=15)
 print('puntos de control', len(CM))
 
 # ---------- árboles de OSM ----------
