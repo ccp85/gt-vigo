@@ -15964,7 +15964,7 @@ function espuma(dt,on,x,y,a,v){if(on){espAcc+=dt*(30+v*60);while(espAcc>1){espAc
   const k=d.t/d.L,r=d.r*(1+k*2.6);_M.compose(_V.set(d.x,-.026+k*.001,d.y),_EQ,_S.set(r,r,r));ESP.setMatrixAt(i,_M);const c=.6*(1-k)*(1-k);ESP.instanceColor.setXYZ(i,c,c,c)}
  ESP.instanceMatrix.needsUpdate=true;ESP.instanceColor.needsUpdate=true;ESP.material.blending=THREE.AdditiveBlending;_S.set(1,1,1)}
 const APARC=[];window.APARC=APARC;   // vehículos aparcados (coches que dejas y motos de agua)
-function copiaCoche(col){const g=car.clone(true);g.userData={modelo:car.userData.tipo,vsc:car.scale.x<.59};g.children=g.children.filter(c=>c.isMesh);g.traverse(o=>{if(o.isMesh)o.material=o.material.clone()});const pm=new THREE.MeshStandardMaterial({color:col,roughness:.35,metalness:.15});g.children.forEach(c=>{if(c.name==='carroceria')c.material=pm});g.visible=true;scene.add(g);return g}
+function copiaCoche(col){try{if(typeof window.cabOff==='function')window.cabOff()}catch(_){}/* edit_cochevisible.py */const g=car.clone(true);g.userData={modelo:car.userData.tipo,vsc:car.scale.x<.59};g.children=g.children.filter(c=>c.isMesh);g.traverse(o=>{if(o.isMesh)o.material=o.material.clone()});const pm=new THREE.MeshStandardMaterial({color:col,roughness:.35,metalness:.15});g.children.forEach(c=>{if(c.name==='carroceria')c.material=pm});g.visible=true;scene.add(g);return g}
 let motosListas=false;
 function ponerMotos(){if(motosListas||!MAPA)return;motosListas=true;
  const semillas=[[47.6,42.2],[46.4,40.6],[24.3,62.8],[23.6,67.5],[-0.6,88.4],[34.9,41.2],[29.4,47.2],[88.8,14.4],[104,11.8],[57.5,38.4],[8.5,82.6],[111.6,-11.8],[137.4,-22.8],[127,-15],[164,-45],[134,-41],[158,-34],[170,-39]];
