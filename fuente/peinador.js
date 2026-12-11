@@ -214,7 +214,7 @@ function peiCrea(root){const t0=performance.now(),LT=!!window.LITE,D=PED,G=new T
   for(const[t,s_]of[[-2.6,-4.45],[-2.55,-3.5],[D.ga[0]+.5+2*.42,-3.35]]){const p=P(t,s_);
    const an=new THREE.RingGeometry(m(7.5),m(8.3),32);an.rotateX(-Math.PI/2);add(an,H_,p[0],YA+.0025,p[1]);
    for(const[dx,w,dz]of[[-2.2,.9,6],[2.2,.9,6],[0,4.4,.9]]){const q=new THREE.PlaneGeometry(m(w),m(dz));q.rotateX(-Math.PI/2);q.rotateY(RYE);const o=[p[0]+D.E[0]*m(dx),p[1]+D.E[1]*m(dx)];add(q,H_,o[0],YA+.0026,o[1])}
-   if(!PEI.aparcHecho&&typeof mkHeli==='function'){const g=mkHeli();g.visible=false;scene.add(g);APARC.push({tipo:'heli',g,x:p[0],y:p[1],a:RYE+Math.PI,z:YA})}}}
+   if(!PEI.aparcHecho&&typeof mkHeli==='function'&&!(window.__HELI_INI&&Math.hypot(p[0]-__HELI_INI[0],p[1]-__HELI_INI[1])<.2)){const g=mkHeli();g.visible=false;scene.add(g);APARC.push({tipo:'heli',g,x:p[0],y:p[1],a:RYE+Math.PI,z:YA})}}}
  PEI.aparcHecho=true;   // una dentro del hangar
  // ================================================================ 6) mangas de viento, luces y aproximación
  const manga=(t,s)=>{const p=P(t,s),y=gy(p[0],p[1]);add(cil(m(.12),m(.16),m(7),6),BLA,p[0],y+m(3.5),p[1]);const g=cil(m(.45),m(.18),m(3.6),10,1,true);g.rotateZ(Math.PI/2+.25);g.translate(m(1.8),0,0);add(g,MANGA,p[0],y+m(6.6),p[1],.9)};
