@@ -56,3 +56,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las cuatro páginas del mundo abierto (index, indexm, webgl y gpu): python3 /home/claude/work/carrera/nav/edit_vidacentro.py (más vida en el centro: más peatones, terrazas y bancos a escala real con gente sentada, corrillos y gente en las paradas: lee vidacentro.js)
 # y después, en las mismas cuatro páginas: python3 /home/claude/work/carrera/nav/edit_vidabarrios.py (más gente en los barrios y ropa de verano en Samil, Nigrán y Baiona y las Cíes: lee vidabarrios.js)
 # y después: python3 /home/claude/work/carrera/nav/edit_crucero.py (trasatlántico del muelle de cruceros: lee crucero.js)
+# y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_cochesmejor.py (coches del tráfico con carrocería por secciones: lee cochesmejor.js)
