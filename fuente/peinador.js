@@ -482,6 +482,6 @@ function peiGolf(c){const{G,P,m,gy,M,add,addM,cil,cub,cajaUV,lienzo,cartel,cuatr
     const w=cil(m(.22),m(.22),m(.16),8);w.rotateX(Math.PI/2);add(w,GOM,p[0]+o[0],p[1]+m(.22),p[2]+o[1],ry)}};
   for(let k=0;k<(LT?3:5);k++)buggy(ta+.05+k*.05,se+.04,RYE+Math.PI);
   if(!LT)for(const i of[1,4,7]){const h=hoyos[i],a=h.p[0];buggy(a[0]+.12,a[1]-.12,RYE+i)}}
- PEI.golf={ms:Math.round(performance.now()-t0),tex,W,H};
+ PEI.golf={ms:Math.round(performance.now()-t0),tex,W,H,alfa,PPU,T1,S0,listo:true};   // alfa, PPU, T1, S0: el minijuego (golfjuego.js) mira ahí qué es campo y qué es fuera de límites
 }
 // ---------- fin de peinador.js
