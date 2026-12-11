@@ -329,14 +329,16 @@ function aviUpdate(dt){const v=AVI.v,S=AVT[v.ty]||AVT.A320,g=v.g;heli.visible=fa
 function peiAccesos(){const P_=(t,s)=>{const x=PED.RC[0]+t*PED.D[0]+s*PED.E[0],z=PED.RC[1]+t*PED.D[1]+s*PED.E[1];return[+x.toFixed(4),+z.toFixed(4)]};
  const rb=PED.rb,e0=[+(rb[0]+.29*PED.E[0]).toFixed(4),+(rb[1]+.29*PED.E[1]).toFixed(4)];
  const J=P_(.5,-6.16),A=P_(-2.85,-6.16),B=P_(2.85,-6.16),C=P_(-10.15,-6.16),Cl=P_(-10.15,-5.72);
- return[[e0,P_(.5,-8.3),P_(.5,-7.2),J],[J,P_(-1.2,-6.16),A],[J,P_(1.7,-6.16),B],[A,P_(-6.5,-6.16),C],[C,Cl]]}
+ const R=[[e0,P_(.5,-8.3),P_(.5,-7.2),J],[J,P_(-1.2,-6.16),A],[J,P_(1.7,-6.16),B],[A,P_(-6.5,-6.16),C],[C,Cl]];
+ if(typeof GOLF!=='undefined'&&GOLF.carretera)R.push([e0,...GOLF.carretera.slice(1).map(q=>P_(q[0],q[1]))]);return R}
 const PEI_DEST=()=>{const P_=(t,s)=>[+(PED.RC[0]+t*PED.D[0]+s*PED.E[0]).toFixed(2),+(PED.RC[1]+t*PED.D[1]+s*PED.E[1]).toFixed(2)];const a=P_(0,-6.16),b=P_(-10.15,-5.75),c=P_(...GOLF.destino);
  return[['✈️ Aeroporto de Vigo (Peinador)',a[0],a[1]],['🛩️ Aeroclub de Vigo (Peinador)',b[0],b[1]],['⛳ Golf do Real Aero Club (Peinador)',c[0],c[1]]]};
 const peiRutasT=setInterval(()=>{try{if(PEI.rutas){clearInterval(peiRutasT);return}if(typeof RUTAS==='undefined'||!RUTAS||typeof NODOS==='undefined'||!NODOS.size)return;peiRutas()}catch(e){}},1500);
 setTimeout(()=>{try{const sel=document.getElementById('sLugar');if(sel&&!sel.querySelector('option[data-pei]'))for(const[n,x,z]of PEI_DEST()){const o=document.createElement('option');o.value=x+','+z+',40,pe';o.textContent=n;o.dataset.pei=1;sel.appendChild(o)}}catch(e){}},0);
 // ================================================================ campo de golf del Real Aero Club de Vigo
-// 9 hoyos (par 35 a una vuelta, 70 a dos), al oeste del aeroclub, entre la valla del aeropuerto y el monte. Distancias de las
-// barras amarillas de la tarjeta real; el trazado es aproximado. El césped (rough, calle, antegreen, greens, salidas, búnkeres,
+// 9 hoyos (par 35 a una vuelta, 70 a dos), al norte de la terminal, entre la valla del aeropuerto y el Camiño Retorta, como el
+// real. Greens, búnkeres, casa club, piscina, Laguna de Mol, cancha y aparcamiento salen de la vista de satélite (estirados un 35 %
+// para que quepan las distancias de la tarjeta); salidas y orden de los hoyos, aproximados. Carretera de acceso desde la glorieta. El césped (rough, calle, antegreen, greens, salidas, búnkeres,
 // lago, caminos, cancha de prácticas y aparcamiento) va pintado en una textura que se tiende sobre el terreno; aquí se
 // ponen además banderas, marcas de salida y carteles, la cancha de prácticas con 12 puestos cubiertos y redes, la casa club
 // con su terraza y los buggies. Datos en herramientas/golf_datos.json (el mismo archivo quita los árboles de las calles con
@@ -366,6 +368,7 @@ function peiGolf(c){const{G,P,m,gy,M,add,addM,cil,cub,cajaUV,lienzo,cartel,cuatr
   g.fillStyle='#5c8b41';g.fillRect(X(R.s[1])-.12*PPU,Y(R.t[0])-.12*PPU,(R.s[0]-R.s[1]+.24)*PPU,(R.t[0]-R.t[1]+.24)*PPU);
   g.fillRect(X(Math.min(CC[3],AP[3],PU[1]-PU[2]))-.1*PPU,Y(Math.max(CC[0],AP[0]))-.08*PPU,(Math.max(AP[2],CC[2])-Math.min(CC[3],AP[3],PU[1]-PU[2])+.2)*PPU,(Math.max(CC[0],AP[0])-Math.min(CC[1],AP[1],PU[0]-PU[2])+.18)*PPU);
   for(const l of GF.lago)disco(g,l[0],l[1],l[3]+.2,'#5c8b41',l[2]/l[3]);
+  if(GF.carretera)trazo(g,GF.carretera,.3,'#5c8b41');if(GF.piscina)disco(g,GF.piscina[0],GF.piscina[1],.35,'#5c8b41');
   // caminos de buggies: del green a la salida siguiente
   g.globalCompositeOperation='source-atop';manchas(g,LT?900:2600,['rgba(40,70,30,.10)','rgba(120,150,70,.10)','rgba(90,120,50,.08)'],PPU*.09);x.drawImage(k,0,0)}
  // 2) semirough, calles con bandas de corte y antegreens
@@ -384,10 +387,13 @@ function peiGolf(c){const{G,P,m,gy,M,add,addM,cil,cub,cajaUV,lienzo,cartel,cuatr
   disco(x,gT[0],gT[1],h.g+.04,'#76ad4d',.92);{const gr=x.createRadialGradient(X(gT[1]),Y(gT[0]),2,X(gT[1]),Y(gT[0]),h.g*PPU);gr.addColorStop(0,'#94d36a');gr.addColorStop(1,'#84c35c');x.fillStyle=gr;x.beginPath();x.ellipse(X(gT[1]),Y(gT[0]),h.g*PPU,h.g*.88*PPU,(h.n*.7)%3,0,Math.PI*2);x.fill()}
   const ag=h.n*2.3,hp=[gT[0]+Math.cos(ag)*h.g*.4,gT[1]+Math.sin(ag)*h.g*.4];HOYO.push({h,hp,tee:a,teeR:r,dir});
   x.fillStyle='#f4f4f0';x.beginPath();x.arc(X(hp[1]),Y(hp[0]),Math.max(1.5,.012*PPU),0,Math.PI*2);x.fill();x.fillStyle='#1d2a18';x.beginPath();x.arc(X(hp[1]),Y(hp[0]),Math.max(1,.007*PPU),0,Math.PI*2);x.fill();
-  for(const b of h.b){const[bt,bs,br]=b,ry=.62+((h.n*7+bt*3)%1+1)%1*.3,an=bt*5%Math.PI;x.save();x.translate(X(bs),Y(bt));x.rotate(an);
+  for(const b of [...h.b,...(h.n===1?(GF.bunker_calle||[]):[])]){const[bt,bs,br]=b,ry=.62+((h.n*7+bt*3)%1+1)%1*.3,an=bt*5%Math.PI;x.save();x.translate(X(bs),Y(bt));x.rotate(an);
    x.fillStyle='#c9b483';x.beginPath();x.ellipse(0,0,br*PPU+2,br*ry*PPU+2,0,0,Math.PI*2);x.fill();
    const gr=x.createLinearGradient(0,-br*ry*PPU,0,br*ry*PPU);gr.addColorStop(0,'#d9c799');gr.addColorStop(.45,'#efe3c0');gr.addColorStop(1,'#e6d6ae');x.fillStyle=gr;x.beginPath();x.ellipse(0,0,br*PPU,br*ry*PPU,0,0,Math.PI*2);x.fill();
    x.fillStyle='rgba(150,120,80,.18)';for(let i=0;i<14;i++)x.fillRect((Math.random()-.5)*br*PPU*1.4,(Math.random()-.5)*br*ry*PPU*1.2,1.2,1.2);x.restore()}}
+ // carretera de acceso al club (desde la glorieta de la terminal) y piscina del club social
+ if(GF.carretera){trazo(x,GF.carretera,.12,'#4f5154');trazo(x,GF.carretera,.104,'#5d5f62');x.setLineDash([.04*PPU,.05*PPU]);trazo(x,GF.carretera,.006,'rgba(255,255,255,.8)');x.setLineDash([])}
+ if(GF.piscina){const[pt,ps,pa,pb]=GF.piscina;x.fillStyle='#e4e0d6';x.fillRect(X(ps-pb-.06),Y(pt+pa+.06),(pb+.06)*2*PPU,(pa+.06)*2*PPU);const gr=x.createLinearGradient(X(ps-pb),0,X(ps+pb),0);gr.addColorStop(0,'#3fa9d6');gr.addColorStop(1,'#62c4e6');x.fillStyle=gr;x.fillRect(X(ps-pb),Y(pt+pa),pb*2*PPU,pa*2*PPU)}
  // 5) caminos de buggies (sauló): del green a la salida siguiente, y de la casa club a la salida del 1 y desde el green del 9
  {const cc=[(CC[0]+CC[1])/2,CC[3]-.06];const tramos=[[cc,hoyos[0].p[0]],[hoyos[8].p[1],cc]];for(let i=0;i<8;i++){const a=hoyos[i].p[hoyos[i].p.length-1],b=hoyos[i+1].p[0],ga=hoyos[i].g+.06,d=len(a,b),sa=[a[0]+(b[0]-a[0])*ga/d,a[1]+(b[1]-a[1])*ga/d];
    const mid=[(sa[0]+b[0])/2+(b[1]-sa[1])*.12,(sa[1]+b[1])/2-(b[0]-sa[0])*.12];tramos.push([sa,mid,b])}
