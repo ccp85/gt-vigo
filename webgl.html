@@ -4191,7 +4191,32 @@ window.VCU=.066/1.78*window.ESC_GENTE;   // un metro en unidades del juego, a la
 window.__VC={B:[84.5,10.5,101.5,30],en:false,fo:1,asientos:[],corros:[],hecho:0,t:0,rain:0,n:{sent:0,pie:0}};
 function vcEnCentro(x,y){const V=window.__VC;return x>V.B[0]&&x<V.B[2]&&y>V.B[1]&&y<V.B[3]}
 // radio de los peatones: en el centro, más cerca del jugador (la misma gente se ve mucho más junta)
-function vcRp(r){const V=window.__VC;V.en=driving&&!window.__VC_OFF&&vcEnCentro(F.x,F.y);return V.en?Math.min(r,MODO==='pie'?1.7:2.5):r}
+// ===== Más gente en los barrios y ropa de verano en las playas (edit_vidabarrios.py) =====
+// Como en el centro, en los barrios los peatones salen todos y más cerca del jugador, así que se ve más gente;
+// en Samil, Nigrán y Baiona y las Cíes van con ropa de verano (pantalón corto o falda, camisetas claras, alguna de tirantes).
+// Por zona (vigo_zonas.json): [radio en vehículo, radio a pie, verano]. Fuera de estas zonas, como antes.
+const VB_ZON={centro:[3,2],puerto:[2.8,1.9],samil:[2.4,1.6,1],baiona:[2.6,1.7,1],cies:[3,2,1],bouzas:[2.8,1.9],oeste:[3,2],sur:[3,2],
+ teis:[3,2],este:[3.2,2.1],cangas:[2.9,1.9],moana:[3.1,2],hueco1:[3,2],hueco2:[3,2]};
+let VB_CEL=null,VB_K='',VB_Z=null;
+function vcZona(x,y){if(!VB_CEL){if(typeof ZMETA==='undefined'||!ZMETA)return null;VB_CEL=new Map();for(const z of ZMETA.zonas){const c=z.celdas;for(let i=0;i<c.length;i+=2)VB_CEL.set(c[i]+','+c[i+1],z.id)}}
+ const g=ZMETA.g,k=Math.floor(x/g)+','+Math.floor(y/g);if(k!==VB_K){VB_K=k;VB_Z=VB_CEL.get(k)||null}return VB_Z}
+function vcRp(r){const V=window.__VC;let rr=r;V.en=false;let ver=false;
+ if(driving&&!window.__VC_OFF){if(vcEnCentro(F.x,F.y)){V.en=true;rr=Math.min(r,MODO==='pie'?1.7:2.5)}
+  else{const c=VB_ZON[vcZona(F.x,F.y)];if(c){V.en=true;rr=Math.min(r,MODO==='pie'?c[1]:c[0]);ver=!!c[2]}}}
+ vbRopa(ver);V.zona=VB_Z;return rr}
+// ropa de los peatones: la de siempre o la de verano (se cambia al entrar o salir de una zona de playa)
+const VB_ROPA=[0xf4f4f2,0x9fd0ef,0xf2d34f,0xf08a6c,0x9be0c0,0xf3a6c4,0x3fb8c4,0xc9b3ea,0xe9e3d5,0xe2483a,0x5aa0e0,0xffffff,0xf6c28b,0x2f6db5],
+ VB_CORTO=[0xd9c7a2,0x7fa3c8,0x2c3e66,0xbfa57a,0xf2f0ea,0xe58a6b,0x6f8f5a,0x4f78b0,0xe8d36a],VB_LARGO=[0xece6da,0xd8cdb5,0xf4f4f2,0x6f93c4];
+let VB_VER=null;
+function vbRopa(on){if(on===VB_VER||typeof PEA_G==='undefined'||!PEA_G)return;VB_VER=on;const G=PEA_G,C=new THREE.Color(),P=new THREE.Color();
+ for(let i=0;i<G.N;i++){P.setHex(PIEL_C[(i*3)%PIEL_C.length]);
+  if(!on){C.setHex(PANT_C[(i*5+1)%PANT_C.length]);G.pi.setColorAt(i,C);G.pd.setColorAt(i,C);G.cad.setColorAt(i,C);C.setHex(ROPA_C[(i*7+3)%ROPA_C.length]);G.to.setColorAt(i,C);G.bi.setColorAt(i,C);G.bd.setColorAt(i,C);continue}
+  const h=(i*7+3)%20;
+  if(h<12){C.setHex(VB_CORTO[(i*5+2)%VB_CORTO.length]);G.cad.setColorAt(i,C);G.pi.setColorAt(i,P);G.pd.setColorAt(i,P)}   // pantalón corto o falda: piernas al aire
+  else{C.setHex(VB_LARGO[(i*3+1)%VB_LARGO.length]);G.cad.setColorAt(i,C);G.pi.setColorAt(i,C);G.pd.setColorAt(i,C)}   // pantalón largo claro
+  C.setHex(VB_ROPA[(i*11+5)%VB_ROPA.length]);G.to.setColorAt(i,C);
+  if((i*13+1)%4===0){G.bi.setColorAt(i,P);G.bd.setColorAt(i,P)}else{G.bi.setColorAt(i,C);G.bd.setColorAt(i,C)}}   // una de cada cuatro, de tirantes
+ for(const m of G.all)if(m.instanceColor)m.instanceColor.needsUpdate=true}
 // ocupación según la hora (0-24) para terrazas, bancos y corrillos
 const VC_TAB={ter:[[0,.35],[1.5,.05],[3,0],[8.5,0],[9.5,.25],[11,.35],[13,.8],[16,.55],[18,.6],[20,.85],[23,.6],[24,.35]],
  ban:[[0,.05],[2,0],[8,0],[9,.3],[12,.55],[15,.45],[18,.6],[21,.3],[22.5,.05],[24,.05]],
@@ -4255,7 +4280,7 @@ function vcParadas(){const V=window.__VC,out=[];if(typeof PARAD==='undefined')re
  return out}
 function vcCrea(){const V=window.__VC;if(V.hecho)return;V.hecho=1;
  try{const LT=!!window.LITE,tactil=matchMedia('(pointer:coarse)').matches;
-  V.capS=LT?(window.GAMA_BAJA?0:28):tactil?80:150;V.capP=LT?(window.GAMA_BAJA?0:16):tactil?36:64;
+  V.capS=LT?(window.GAMA_BAJA?0:28):tactil?80:220;V.capP=LT?(window.GAMA_BAJA?0:16):tactil?36:96;
   V.corros.push(...vcParadas());
   if(V.capS){V.GS=vcSentados(V.capS);for(const m of V.GS.all)scene.add(m);V.GS.vis(false)}
   if(V.capP){V.GP=crearGente(V.capP,'vida_centro');for(const m of V.GP.all){m.castShadow=!LT;scene.add(m)}for(let i=0;i<V.capP;i++)V.GP.hide(i);V.GP.done();V.GP.vis(false);V.slP=[]}
@@ -13783,7 +13808,7 @@ function geoPublico(){const S=.0465/1.78,HIP=.92;
  const brazos=J(brazo(-1),brazo(1));
  return {cuerpo,cabeza,brazos}}
 const PEA=[];window.PEA=PEA;let PEA_G=null;const PCOL=[0xe0553a,0x2c347f,0x3d8a55,0xe8c547,0xf4f4f2,0x9b59d0,0x5d7fb0,0x2b2f3a,0xd98a4a];
-function crearPeatones(){const N0=window.LITE?14:matchMedia('(pointer:coarse)').matches?60:96,N=Math.round(N0*1.7);window.__VC.fo=N0/N;   // más gente para el centro (edit_vidacentro.py)
+function crearPeatones(){const N0=window.LITE?14:matchMedia('(pointer:coarse)').matches?60:96,N=Math.round(N0*(window.LITE||matchMedia('(pointer:coarse)').matches?1.7:2.2));window.__VC.fo=N0/N;   // más gente para el centro (edit_vidacentro.py)
 
  PEA_G=crearGente(N,'peatones');for(const m of PEA_G.all)scene.add(m);PEA_G.vis(false);
  for(let i=0;i<N;i++){PEA.push({r:null,s:0,dir:1,v:.025+Math.random()*.015,side:Math.random()<.5?1:-1,x:1e5,y:1e5,a:0,z:0,ph:Math.random()*6,hu:0})}}
