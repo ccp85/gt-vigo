@@ -13612,17 +13612,31 @@ setInterval(costuras,3000);
 const SOMBRAS=[];const SOMB_MAT=new THREE.MeshBasicMaterial({color:0x14132a,transparent:true,opacity:.42,depthWrite:false,map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,4,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.55,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})()});
 function manchaSombra(w,l){const m=new THREE.Mesh(new THREE.PlaneGeometry(l,w),SOMB_MAT);m.name='sombra';m.rotation.x=-Math.PI/2;m.position.y=.003;m.renderOrder=3;m.visible=false;SOMBRAS.push(m);return m}
 // faros de los vehículos: de noche (o con niebla) se encienden y proyectan un haz de luz en la calzada
-const HAZC_TEX=(()=>{const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d');
- const gr=g.createLinearGradient(0,0,128,0);gr.addColorStop(0,'rgba(255,240,200,.95)');gr.addColorStop(.55,'rgba(255,235,190,.45)');gr.addColorStop(1,'rgba(255,230,180,0)');
- g.fillStyle=gr;g.beginPath();g.moveTo(0,26);g.lineTo(128,0);g.lineTo(128,64);g.lineTo(0,38);g.closePath();g.fill();
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+// ---------- luz de los faros suave (edit_farosuaves.py) ----------
+const HAZC_TEX=(()=>{const W=256,H=160,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),img=g.createImageData(W,H),d=img.data;
+ const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+ // u: de los faros (0) al fondo (1); v: a lo ancho, 0 izquierda, .5 centro, 1 derecha (fila de abajo del lienzo = lado derecho del coche)
+ for(let j=0;j<H;j++){const v=(j+.5)/H;for(let i=0;i<W;i++){const u=(i+.5)/W;
+  const ab=.035+.26*Math.pow(u,.85);                       // apertura del haz
+  const sep=.2*(1-ss(0,.75,u));                            // los dos haces se juntan al alejarse
+  const a=Math.exp(-Math.pow((v-(.5-sep))/ab,2)*1.6),b=Math.exp(-Math.pow((v-(.5+sep))/ab,2)*1.6);
+  let lat=Math.min(1,(a+b)*.78);
+  const lado=v-.5,fin=.8+.16*ss(-.1,.25,lado);             // corte de cruce: llega algo más lejos por la derecha
+  const nace=ss(.0,.14,u),largo=1/(1+Math.pow(u*2.6,2))*.75+.25,corte=1-ss(fin-.32,fin,u);
+  const borde=ss(0,.14,v)*ss(0,.14,1-v);
+  let I=lat*nace*largo*corte*borde;
+  I=Math.pow(Math.max(0,I),1.12);
+  const k=(j*W+i)*4,cal=Math.min(1,Math.abs(lado)*2.2+u*.5);  // centro blanco, bordes y fondo más cálidos
+  d[k]=255;d[k+1]=Math.round(246-22*cal);d[k+2]=Math.round(228-60*cal);
+  d[k+3]=Math.max(0,Math.min(255,Math.round(I*250+(Math.random()-.5)*2.2*(I>.004))))}}
+ g.putImageData(img,0,0);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t})();
 const HAZC_MAT=new THREE.MeshBasicMaterial({map:HAZC_TEX,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4,toneMapped:false,fog:true});
-const HAZ_GEO_C=(()=>{const g=new THREE.PlaneGeometry(.26,.15);g.rotateX(-Math.PI/2);g.translate(.13,0,0);return g})();
+const HAZ_GEO_C=(()=>{const g=new THREE.PlaneGeometry(.3,.2);g.rotateX(-Math.PI/2);g.translate(.14,0,0);return g})();
 function hazFaros(x0,ancho=1){const m=new THREE.Mesh(HAZ_GEO_C,HAZC_MAT);m.name='haz';m.position.set(x0,.005,0);m.scale.set(1,1,ancho);m.renderOrder=4;m.frustumCulled=false;m.onBeforeRender=hazSuelo;return m}
 const FAROMATS=new Set();
 // ---------- haz de los faros pegado al suelo (edit_farosuelo.py) ----------
 const HAZS={N:7,f:0,usados:0,st:new WeakMap()};
-function hazGeoSuelo(){const g=new THREE.PlaneGeometry(.26,.15,HAZS.N-1,1);g.rotateX(-Math.PI/2);g.translate(.13,0,0);return g}
+function hazGeoSuelo(){const g=new THREE.PlaneGeometry(.3,.2,HAZS.N-1,1);g.rotateX(-Math.PI/2);g.translate(.14,0,0);return g}
 function hazSuelo(r,sc){const S=HAZS;if(sc!==scene||!HAZC_MAT.visible||HAZC_MAT.opacity<.01||!this.visible)return;
  let st=S.st.get(this);if(!st){st={f:-1,g:null};S.st.set(this,st)}if(st.f===S.f)return;st.f=S.f;
  const e=this.matrixWorld.elements,jug=this.parent===car;let fx,fz;
@@ -13637,7 +13651,7 @@ function hazSuelo(r,sc){const S=HAZS;if(sc!==scene||!HAZC_MAT.visible||HAZC_MAT.
   let dy=h+.0015-wy;if(!(dy>-.06&&dy<.09))dy=Math.min(.09,Math.max(-.06,dy||0));
   const ly=dy/ky;pos.setY(k,ly);pos.setY(k+N,ly)}
  pos.needsUpdate=true}
-function farosTick(){HAZS.f++;HAZS.usados=0;const nf=THREE.MathUtils.smoothstep(Math.max(CIELO.nf,(TIEMPO?.W?.fog||0)*.8),.25,.7);HAZC_MAT.opacity=nf*.75;HAZC_MAT.visible=nf>.01;
+function farosTick(){HAZS.f++;HAZS.usados=0;const nf=THREE.MathUtils.smoothstep(Math.max(CIELO.nf,(TIEMPO?.W?.fog||0)*.8),.25,.7);HAZC_MAT.opacity=nf*.9;HAZC_MAT.visible=nf>.01;
  for(const m of FAROMATS){m.emissiveIntensity=m.userData.faro==='f'?.3+2.6*nf:.15+1.8*nf}}
 // ---------- reflejos: la pintura de los coches lleva barniz y refleja el cielo del momento (se rehace cada pocos segundos)
 const REFLEJAN=new Set();
