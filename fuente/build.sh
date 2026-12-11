@@ -58,3 +58,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y después: python3 /home/claude/work/carrera/nav/edit_crucero.py (trasatlántico del muelle de cruceros: lee crucero.js)
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_cochesmejor.py (coches del tráfico con carrocería por secciones: lee cochesmejor.js)
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_semaforosreales.py (poste y caja a los semáforos; las posiciones reales salen de OSM con herramientas/semaforos_hornear.py y herramientas/semaforos_osm.csv, que reescriben vigo_mobiliario.json y vigo_mobiliario_json.png)
+# y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_ap9liso.py (AP-9 lisa: sin baches ni inclinación de lado, desmonte/terraplén a los lados y hierba seca; lee ap9liso.js; datos vigo_ap9liso.png/.json con herramientas/ap9liso_hornear.py; ?ap9=antes compara)
