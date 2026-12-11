@@ -79,6 +79,16 @@ function turismo(d,o={}){
  if(d.matF!==false){const y=d.matF||(bot(d.xF)+top(d.xF))/2-.04;caja(.012,.11,.52,mat,d.xF+.004,y,0);caja(.014,.11,.05,azul,d.xF+.006,y,.235)}
  {const y=d.matR||(bot(d.xR)+top(d.xR))/2;caja(.012,.11,.52,mat,d.xR-.004,y,0);caja(.014,.11,.05,azul,d.xR-.006,y,-.235)}
  if(d.extra)d.extra(K);
+ // interior (se ve por los cristales): salpicadero, volante, asientos delanteros con reposacabezas y banqueta trasera
+ if(C&&d.int){const I=d.int,sal=T('otro',I.sal,{roughness:.7}),as=T('otro',I.as,{roughness:.75}),L=C.x0-C.x1;
+  const xd=C.x0-.2,yd=top(xd);caja(.34,.14,anc(xd)*1.55,sal,xd,yd-.02,0);caja(.3,.02,anc(xd)*1.5,T('negro',0x0d0f13,{roughness:.5}),xd-.02,yd+.055,0);
+  const zv=-anc(xd)*.4,vol=ad(new THREE.TorusGeometry(.17,.024,8,24),T('negro',I.vol??0x16171b,{roughness:.6}),xd-.24,yd+.08,zv,0,Math.PI/2,0);vol.rotation.x=0;vol.rotation.z=-.45;
+  caja(.04,.04,.24,T('negro',0x16171b,{roughness:.6}),xd-.24,yd+.08,zv,0,0,0);
+  const xs=C.x0-L*.45,ys=top(xs);
+  [-1,1].forEach(s=>{const z=anc(xs)*.4*s;caja(.46,.11,.46,as,xs,ys-.33,z);caja(.13,.58,.46,as,xs-.28,ys-.02,z,0,0,.18);caja(.1,.16,.26,as,xs-.33,ys+.37,z,0,0,.12)});
+  if(L>2.2&&!I.sinAtras){const xr=C.x0-L*.76,yr=top(xr);caja(.44,.11,anc(xr)*1.45,as,xr,yr-.33,0);caja(.13,.52,anc(xr)*1.45,as,xr-.25,yr-.03,0,0,0,.2);
+   [-1,0,1].forEach(s=>caja(.09,.13,.24,as,xr-.3,yr+.3,anc(xr)*.45*s,0,0,.15))}
+  caja(.5,.16,.2,sal,xd-.45,top(xd-.45)-.28,0)}
  if(o.piloto&&C){const P2=T('otro',0x1e293b,{roughness:.86}),PIEL=T('otro',0xe8b48a,{roughness:.7}),xs=C.x0-(C.x0-C.x1)*.42,z=-anc(xs)*.38,ys=top(xs);
   caja(.3,.42,.32,P2,xs,ys+.08,z);bola(PIEL,xs+.02,ys+.42,z,.1,.12,.1)}
  g.userData.wheels=wheels;return g}
@@ -92,7 +102,7 @@ function yaris(o){return turismo({col:0xb5121b,xF:1.97,xR:-1.97,n:5,
  top:[[1.97,.6],[1.86,.72],[1.5,.82],[1.0,.9],[.68,.95],[0,.98],[-.8,1.0],[-1.5,1.02],[-1.85,1.0],[-1.97,.9]],
  anc:[[1.97,.55],[1.86,.72],[1.5,.84],[1.0,.87],[0,.86],[-1.0,.87],[-1.6,.85],[-1.9,.76],[-1.97,.62]],
  cab:{x0:.72,x1:-1.9,top:[[.72,.96],[.3,1.24],[-.1,1.43],[-.5,1.49],[-1.2,1.48],[-1.62,1.42],[-1.84,1.24],[-1.9,1.02]],w:.82,t:.26,c:.3,b:.44},
- pil:'negro',techoCol:0x111216,rd:{xf:1.19,xr:-1.37,r:.32,z:.74,a:.2,radios:10,llanta:0x9aa0a8},puertas:[.62,-.38],tiradores:[.1,-.9],
+ int:{sal:0x2e3034,as:0x3d3f45},pil:'negro',techoCol:0x111216,rd:{xf:1.19,xr:-1.37,r:.32,z:.74,a:.2,radios:10,llanta:0x9aa0a8},puertas:[.62,-.38],tiradores:[.1,-.9],
  extra(K){const {caja,bola,faro,piloto,plastico,chrome,luz,top}=K;
   // parrilla inferior grande en trapecio, con malla
   caja(.05,.24,1.1,plastico,1.95,.36,0);for(let k=-5;k<=5;k++)caja(.02,.2,.01,T('negro',0x2a2c31,{roughness:.5}),1.98,.36,k*.09);
@@ -138,7 +148,7 @@ function tesla(o){return turismo({col:0xeef0f2,xF:2.35,xR:-2.35,n:5,
  top:[[2.35,.56],[2.2,.68],[1.8,.78],[1.2,.87],[.9,.91],[0,.95],[-1.2,.98],[-1.9,1.0],[-2.25,.96],[-2.35,.82]],
  anc:[[2.35,.6],[2.2,.8],[1.8,.9],[1.4,.93],[0,.92],[-1.4,.94],[-1.9,.9],[-2.25,.8],[-2.35,.66]],
  cab:{x0:.98,x1:-1.95,top:[[.98,.92],[.55,1.18],[.1,1.37],[-.4,1.44],[-1.0,1.42],[-1.5,1.3],[-1.95,1.0]],w:.8,t:.3,c:.2,b:.5},
- techo:'cristal',pil:'negro',espejoNegro:false,rd:{xf:1.51,xr:-1.365,r:.34,z:.8,a:.24,radios:5,tapa:true,llanta:0x2b2e35},puertas:[.9,-.4],tiradores:[.25,-.85],tiradorCol:0xd8dbe0,
+ int:{sal:0x1a1b1d,as:0xeeeeec},techo:'cristal',pil:'negro',espejoNegro:false,rd:{xf:1.51,xr:-1.365,r:.34,z:.8,a:.24,radios:5,tapa:true,llanta:0x2b2e35},puertas:[.9,-.4],tiradores:[.25,-.85],tiradorCol:0xd8dbe0,
  extra(K){const {caja,faro,piloto,plastico,luz}=K;
   caja(.03,.08,.9,plastico,2.33,.34,0);
   [-1,1].forEach(s=>{tira(K,faro(),2.17,.64,.66*s,.16,.028,.11,-.55*s,-.2);
@@ -152,7 +162,7 @@ function atto3(o){return turismo({col:0x5a86a3,xF:2.23,xR:-2.23,n:6,
  top:[[2.23,.78],[2.1,.9],[1.7,.98],[1.0,1.05],[.72,1.08],[0,1.1],[-1.2,1.13],[-1.9,1.15],[-2.18,1.08],[-2.23,.96]],
  anc:[[2.23,.62],[2.1,.82],[1.7,.92],[1.3,.94],[0,.93],[-1.3,.94],[-1.9,.9],[-2.18,.8],[-2.23,.66]],
  cab:{x0:.74,x1:-2.06,top:[[.74,1.09],[.32,1.36],[-.1,1.55],[-.6,1.61],[-1.4,1.6],[-1.85,1.52],[-2.03,1.3],[-2.06,1.16]],w:.84,t:.22,c:.24,b:.44},
- pil:'negro',techoCol:0x101114,arco:'negro',rd:{xf:1.43,xr:-1.29,r:.36,z:.81,a:.24,radios:6,llanta:0x3c4048},puertas:[.66,-.42],tiradores:[.12,-.95],
+ int:{sal:0x2b3a48,as:0x2f6f8f},pil:'negro',techoCol:0x101114,arco:'negro',rd:{xf:1.43,xr:-1.29,r:.36,z:.81,a:.24,radios:6,llanta:0x3c4048},puertas:[.66,-.42],tiradores:[.12,-.95],
  extra(K){const {caja,bola,faro,piloto,plastico,chrome,luz,top,anc}=K;
   const plata=T('cromo',0xc0c6ce,{metalness:.85,roughness:.25});
   // morro: tira de luz que une los faros, parrilla cerrada, toma baja y protector plateado
@@ -174,7 +184,7 @@ function ibiza(o){return turismo({col:0xe2622b,xF:2.03,xR:-2.03,n:6,
  top:[[2.03,.6],[1.92,.72],[1.5,.82],[1.0,.9],[.66,.94],[0,.97],[-1.0,1.0],[-1.7,1.02],[-1.95,.98],[-2.03,.86]],
  anc:[[2.03,.56],[1.92,.74],[1.5,.85],[1.0,.88],[0,.87],[-1.0,.89],[-1.6,.86],[-1.95,.76],[-2.03,.62]],
  cab:{x0:.7,x1:-1.95,top:[[.7,.95],[.3,1.2],[-.1,1.38],[-.5,1.44],[-1.2,1.43],[-1.65,1.36],[-1.88,1.18],[-1.95,1.0]],w:.82,t:.28,c:.32,b:.44},
- pil:'pintura',rd:{xf:1.23,xr:-1.33,r:.32,z:.76,a:.21,radios:5,llanta:0x3a3e46,pinza:0xd63b2a},puertas:[.6,-.4],tiradores:[.08,-.92],
+ int:{sal:0x222326,as:0x2c2d31,vol:0x18191b},pil:'pintura',rd:{xf:1.23,xr:-1.33,r:.32,z:.76,a:.21,radios:5,llanta:0x3a3e46,pinza:0xd63b2a},puertas:[.6,-.4],tiradores:[.08,-.92],
  extra(K){const {caja,bola,ad,faro,piloto,plastico,chrome,luz,anc}=K;
   // parrilla hexagonal y toma baja
   caja(.04,.16,.62,plastico,2.0,.52,0);
@@ -194,7 +204,7 @@ function fiat500(o){return turismo({col:0x9fd2c4,xF:1.785,xR:-1.785,n:4,
  top:[[1.785,.64],[1.7,.76],[1.4,.86],[1.0,.92],[.7,.95],[0,.97],[-1.0,.98],[-1.55,.97],[-1.75,.9],[-1.785,.8]],
  anc:[[1.785,.56],[1.7,.71],[1.4,.79],[1.0,.81],[0,.81],[-1.0,.81],[-1.5,.78],[-1.75,.7],[-1.785,.6]],
  cab:{x0:.74,x1:-1.68,top:[[.74,.96],[.36,1.24],[0,1.43],[-.4,1.49],[-1.0,1.48],[-1.42,1.4],[-1.62,1.2],[-1.68,1.0]],w:.85,t:.24,c:.3,b:.5},
- pil:'pintura',techoCol:0xf3f1ea,rd:{xf:1.08,xr:-1.22,r:.3,z:.69,a:.18,radios:8,llanta:0xd8dce2},puertas:[.66],tiradores:[.02],
+ int:{sal:0xf0ebdf,as:0xb8302a,vol:0xf3efe6},pil:'pintura',techoCol:0xf3f1ea,rd:{xf:1.08,xr:-1.22,r:.3,z:.69,a:.18,radios:8,llanta:0xd8dce2},puertas:[.66],tiradores:[.02],
  extra(K){const {caja,bola,ad,faro,piloto,plastico,chrome,luz}=K;
   // bigote cromado, faros redondos con aro y luces de día debajo, pilotos verticales
   caja(.02,.03,.5,chrome,1.785,.72,0);
