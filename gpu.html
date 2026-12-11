@@ -17769,7 +17769,7 @@ function choqueTrafico(){const ca0=Math.cos(P.a),sa0=-Math.sin(P.a);let vx=ca0*P
 const peaPisa=(x,y)=>{const c=cell(x,y);return c.t===1||c.t===5||(c.t===2&&c.c)};
 // suelo del peatón: con puentes encima elige la superficie más cercana a la del mapa, no el tablero
 const RCpea=new THREE.Raycaster();
-function sueloPea(x,y){if(!GROUND.length)return groundY(x,y);_o.set(x,9,y);RCpea.set(_o,_dn);RCpea.far=12;const h=RCpea.intersectObjects(GROUND,false);if(h.length<2)return groundY(x,y);const m=groundMap(x,y);let b=null,bd=1e9;for(const k of h){const z=oriSuelo(k,x,y),d=Math.abs(z-m);if(d<bd){bd=d;b=z}}return b}
+function sueloPea(x,y){if(!GROUND.length)return groundY(x,y);_o.set(x,9,y);RCpea.set(_o,_dn);RCpea.far=12;const h=RCpea.intersectObjects(GROUND,false);if(!h.length)return groundY(x,y);const m=groundMap(x,y);let b=null,bd=1e9,alto=-1e9;for(const k of h){const z=oriSuelo(k,x,y),d=Math.abs(z-m);if(d<bd){bd=d;b=z}if(z<=m+.06&&z>alto)alto=z}/*edit_aceras*/return alto>-1e9?Math.max(alto,b):b}
 function peaEsquiva(q,ex,ey,hx,hy,v){if(q.esq>0||q.caido>0)return;let px=ex-hx*(ex*hx+ey*hy),py=ey-hy*(ex*hx+ey*hy);let l=Math.hypot(px,py);if(l<.006){px=-hy*(Math.random()<.5?1:-1);py=hx*(px===-hy?1:-1);l=1}
  q.evx=px/l*v*(1.8+Math.random()*.5);q.evy=py/l*v*(1.8+Math.random()*.5);q.esq=.55+Math.random()*.25}
 function peaReacciona(q,dt){let face=null;
@@ -17964,7 +17964,7 @@ const _M=new THREE.Matrix4(),_Q=new THREE.Quaternion(),_V=new THREE.Vector3(),_S
 function updatePeatones(dt){vcTick(dt);if(!PEA_G)return;const vis=F.vida&&!(driving&&MODO==='heli'&&P.z-groundY(P.x,P.y)>.5);PEA_G.vis(vis);if(!vis)return;
  const ANCH={T:.21,P:.16,S:.14,E:.11,m:.065,s:.035},ACW={T:.03,P:.09,S:.08,E:.06,m:.04,s:.025};
  for(let i=0;i<PEA.length;i++){const q=PEA[i];
-  if(!q.r||Math.hypot(q.x-F.x,q.y-F.y)>F.Rp){if(!recolocar(q,CERCA_P,driving?.8:0,F.Rp*.9)){q.x=1e5;PEA_G.hide(i);continue}const[x0,y0]=posRuta(q.r,q.s);q.x=x0;q.y=y0;q.hu=0;q.z=null;q.ox=undefined;q.oxs=undefined;q.ex=q.ey=0;q.caido=0;q.esq=0;q.tilt=0;q.nuevo=true}
+  if(!q.r||Math.hypot(q.x-F.x,q.y-F.y)>F.Rp){if(!recolocar(q,CERCA_P,driving?.8:0,F.Rp*.9)){q.x=1e5;PEA_G.hide(i);continue}const[x0,y0]=posRuta(q.r,q.s);q.x=x0;q.y=y0;q.hu=0;q.z=null;q.ox=undefined;q.oxs=undefined;q.ex=q.ey=0;q.caido=0;q.esq=0;q.tilt=0;q.nuevo=true;q.vx=null}
   if(i>=PEA.length*QF*DENS.p*(window.__VC.en?1:window.__VC.fo)){if(q.x<1e4){q.x=1e5;q.r=null;PEA_G.hide(i)}continue}
   const dp=Math.hypot(q.x-P.x,q.y-P.y),huye=driving&&MODO!=='pie'&&MODO!=='heli'&&dp<.16&&Math.abs(P.v)>.08;
   if(huye)q.hu=Math.min(.08,q.hu+dt*.5);else q.hu=Math.max(0,q.hu-dt*.05);
@@ -17978,10 +17978,10 @@ function updatePeatones(dt){vcTick(dt);if(!PEA_G)return;const vis=F.vida&&!(driv
    if(cz.c||cz.t===1||cz.t===5){q.cruza=true}                       // cruza por el paso de cebra
    else{q.cruza=false;q.dir=-q.dir;q.s+=q.dir*.02;q.mal=(q.mal||0)+.25;if(q.mal<=1.5){if(q.nuevo)PEA_G.hide(i);continue}}}   // calzada sin paso: se da la vuelta
   if(q.mal>1.5){q.r=null;q.mal=0;q.x=1e5;PEA_G.hide(i);continue}
-  q.oxs=(q.oxs??ox)+(ox-(q.oxs??ox))*Math.min(1,dt*4);q.ox=ox;if(!q.cruza){const tc=cell(x+sd*(off+q.oxs),y+cd*(off+q.oxs)).t;if(tc!==1&&tc!==5)q.oxs=ox}
+  if(q.cruza){ox=0;q.oxs=0}q.oxs=(q.oxs??ox)+(ox-(q.oxs??ox))*Math.min(1,dt*4);q.ox=ox;if(!q.cruza){const tc=cell(x+sd*(off+q.oxs),y+cd*(off+q.oxs)).t;if(tc!==1&&tc!==5)q.oxs=ox}
   q.x=x+sd*(off+q.oxs);q.y=y+cd*(off+q.oxs);q.a=ang;
   {const vr=peaReacciona(q,dt);q.x+=q.ex||0;q.y+=q.ey||0;if(vr!=null)ang=vr}
-  if(!peaPisa(q.x,q.y)){if(q.ex||q.ey){q.x-=q.ex||0;q.y-=q.ey||0;q.ex=q.ey=0;q.esq=0}if(!peaPisa(q.x,q.y)&&!(q.cruza&&cell(q.x,q.y).t===2)){q.r=null;q.x=1e5;PEA_G.hide(i);continue}}   // nunca por agua ni calzada (solo cruzando por el paso de cebra) (edit_peatones)
+  if(!peaPisa(q.x,q.y)){if(q.ex||q.ey){q.x-=q.ex||0;q.y-=q.ey||0;q.ex=q.ey=0;q.esq=0}if(!peaPisa(q.x,q.y)){if(q.vx!=null&&!q.nuevo&&(q.mal||0)<1.5){q.x=q.vx;q.y=q.vy;q.dir=-q.dir;q.s+=q.dir*.02;q.mal=(q.mal||0)+.25;q.cruza=false;ang=q.va}else{q.r=null;q.x=1e5;q.vx=null;PEA_G.hide(i);continue}}}q.vx=q.x;q.vy=q.y;q.va=ang;   // nunca por agua ni calzada (solo cruzando por el paso de cebra) (edit_peatones)
   q.nuevo=false;   // nunca por la calzada fuera del paso de cebra
   if(q.z===null||(i+frameN)%4===0)q.z=sueloPea(q.x,q.y);
   const bob=Math.abs(Math.sin(performance.now()/160+q.ph))*.0025;

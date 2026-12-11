@@ -4,7 +4,7 @@
 # coordenadas del juego con un ajuste afín local a las calles de vigo_calles.json (error típico ~2 m).
 # Cada semáforo de OSM está en el eje de la calle; aquí se pega a la calzada del mapa (vigo_mapa.rgba.gz, celdas t=2) y a la
 # ruta de coches más cercana (vigo_trafico.json, todas las rutas), y se pone una luz en el bordillo de la derecha por cada sentido que regula
-# (uno en las calles de sentido único o con traffic_signals:direction, dos en las de doble sentido).
+# siempre sobre la acera (nunca en la calzada) (uno en las calles de sentido único o con traffic_signals:direction, dos en las de doble sentido).
 # Formato de cada luz: [x, z, altura, dx, dz, cruce, zona] (dx,dz: sentido de los coches que regula; zona: índice en "zonas").
 # uso, desde la raíz del repo:  python3 fuente/herramientas/semaforos_hornear.py
 import json, gzip, math, sys, os
@@ -28,6 +28,7 @@ def suelo(x, z):  # igual que groundMap del juego
     return .1 if t == 4 else .02 if t == 5 else h + (.025 if t == 2 else 0)
 
 CALZ = 2
+ACERA = (1, 5)  # acera y zona peatonal
 # rutas de coches, troceadas en una rejilla para buscar rápido
 SEG = {}
 for r in json.load(open(os.path.join(R, 'vigo_trafico.json'))):
@@ -60,7 +61,7 @@ txt = open(MOB, encoding='utf8').read()
 mob = json.loads(txt)
 ZN = mob['zonas']
 
-luces = []; cruces = 0; fuera = 0; sincalle = 0
+luces = []; cruces = 0; fuera = 0; sincalle = 0; sinacera = 0
 for l in open(os.path.join(H, 'semaforos_osm.csv'), encoding='utf8'):
     if l.startswith('#') or not l.strip(): continue
     x, z, dx, dz, ow, dt, aj = l.strip().split(',')
@@ -78,24 +79,37 @@ for l in open(os.path.join(H, 'semaforos_osm.csv'), encoding='utf8'):
     zi = ZN.index(zid)
     puestas = 0
     for vx, vz in dirs:
-        px, pz = -vz, vx  # derecha del conductor (x al este, z al sur)
-        # desde la ruta, hacia la derecha hasta el bordillo
-        e = None; k = 0
-        while k <= 70:
-            t, _ = celda(cx + px * k * .005, cz + pz * k * .005)
-            if t != CALZ and k > 0: e = k * .005; break
-            k += 1
-        if e is None: e, o = .1, 0  # plaza o calzada muy ancha: sin bordillo cerca
-        else:
-            o = -.004  # sin acera (edificio, muro, agua): en el borde de la calzada
-            for k in range(2, 9):
-                if celda(cx + px * (e + k * .005), cz + pz * (e + k * .005))[0] == 1: o = k * .005; break
-        lx, lz = cx + px * (e + o), cz + pz * (e + o)
+        # siempre en la acera (antes, si no encontraba acera muy cerca del bordillo, quedaba en la calzada):
+        # primero el bordillo de la derecha del conductor, si no el de la izquierda y si no la acera más cercana
+        sitio = None
+        for lado in (1, -1):
+            px, pz = -vz * lado, vx * lado  # lado 1: derecha del conductor (x al este, z al sur)
+            e = None
+            for k in range(1, 61):  # desde la ruta hasta el borde de la calzada (hasta ~24 m)
+                if celda(cx + px * k * .01, cz + pz * k * .01)[0] != CALZ: e = k * .01; break
+            if e is None: continue
+            a = None
+            for k in range(0, 16):  # del borde de la calzada a la acera (hasta ~6 m: medianas, aparcamientos)
+                if celda(cx + px * (e + k * .01), cz + pz * (e + k * .01))[0] in ACERA: a = e + k * .01; break
+            if a is None: continue
+            for o in (.016, .01, .004, 0):  # algo metido en la acera, a ~0,5 m del bordillo
+                x2, z2 = round(cx + px * (a + o), 3), round(cz + pz * (a + o), 3)  # ya redondeado como se guarda
+                if celda(x2, z2)[0] in ACERA: sitio = (x2, z2); break
+            if sitio: break
+        if not sitio:  # plaza o cruce raro: la acera más cercana (hasta ~12 m)
+            mejor = None
+            for i in range(-30, 31):
+                for j in range(-30, 31):
+                    x2, z2 = round(cx + i * .01, 3), round(cz + j * .01, 3); d = math.hypot(i, j) * .01
+                    if d <= .3 and (mejor is None or d < mejor[0]) and celda(x2, z2)[0] in ACERA: mejor = (d, x2, z2)
+            if not mejor: sinacera += 1; continue
+            sitio = mejor[1:]
+        lx, lz = sitio
         if any(abs(q[0] - lx) < .03 and abs(q[1] - lz) < .03 and q[3] * vx + q[4] * vz > .7 for q in luces): continue
         luces.append([round(lx, 3), round(lz, 3), round(suelo(lx, lz) + .065, 3), round(vx, 3), round(vz, 3), cruces, zi]); puestas += 1
     if puestas: cruces += 1
 
-print(f'{len(luces)} luces en {cruces} semáforos de OSM; sin calle cerca: {sincalle}; fuera de las zonas: {fuera}')
+print(f'{len(luces)} luces en {cruces} semáforos de OSM; sin calle cerca: {sincalle}; sin acera cerca: {sinacera}; fuera de las zonas: {fuera}')
 mob['semaforos'] = luces
 out = json.dumps(mob, ensure_ascii=False, separators=(',', ':'))
 open(MOB, 'w', encoding='utf8').write(out)
