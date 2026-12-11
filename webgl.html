@@ -22904,3 +22904,6 @@ setInterval(()=>{if(abierto){if(fuera()){abierto=false;window.__TUT=false;T.hidd
  if(!listoT)listoT=performance.now();else if(performance.now()-listoT>1500){listoT=0;abrir()}},400);
 window.tutorialGT=abrir;
 })();</script>
+<script>/* edit_cochesseguro.py: el coche nunca se queda invisible conduciendo */
+setInterval(()=>{try{const G=window.__G;if(!G||!G.car||!G.P)return;const c=G.car,P=G.P,CB=window.__CAB;if(!c.visible||P.tun||(CB&&CB.on))return;if(!isFinite(c.position.x)||!isFinite(c.position.y)||!isFinite(c.position.z)){if(isFinite(P.x)&&isFinite(P.y))c.position.set(P.x,isFinite(P.gy)?P.gy:c.position.y||0,P.y)}c.traverse(o=>{if(o===c||o.name==='haz'||o.name==='sombra')return;if((o.isMesh||o.isGroup)&&!o.visible)o.visible=true})}catch(e){}},500);
+</script>
