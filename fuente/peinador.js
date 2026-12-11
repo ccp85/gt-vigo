@@ -282,7 +282,8 @@ function aviSubir(v){const i=APARC.indexOf(v);if(i>=0)APARC.splice(i,1);
  try{const ms=[];v.g.traverse(o=>{if(o.isMesh)ms.push(o)});if(window.OBST)window.OBST=window.OBST.filter(o=>!ms.includes(o));for(let k=BVHQ.length-1;k>=0;k--)if(ms.includes(BVHQ[k]))BVHQ.splice(k,1)}catch(e){}
  try{EDR.clear()}catch(e){}
  Object.assign(AVI,{on:true,v,pt:0,rl:0,suelo:true});v.g.visible=true;Object.assign(P,{x:v.x,y:v.y,a:v.a,v:0,vz:0,z:groundY(v.x,v.y)});
- cambiarModo('heli');heli.visible=false;HELI.posado=true;HELI.suelo=true;camInit=false;
+ cambiarModo('heli');heli.visible=false;HELI.posado=true;HELI.suelo=true;camInit=false;try{if(GPS.on&&GPS.dest)campRuta(GPS.dest)}catch(e){}   // GPS en línea recta, como en el helicóptero
+
  mostrar(v.ty==='avioneta'?'🛩️ ¡A los mandos! ↑ acelera · Espacio/Q despega':'✈️ ¡A los mandos! ↑ acelera · ↓ marcha atrás · Espacio/Q despega')}
 function aviAparca(){const v=AVI.v;if(!v)return;AVI.on=false;AVI.v=null;const gy=groundY(P.x,P.y);
  Object.assign(v,{x:P.x,y:P.y,a:P.a,z:gy});v.g.rotation.set(0,P.a,0);v.g.position.set(P.x,gy,P.y);APARC.push(v);v.g.traverse(o=>{if(o.isMesh)try{colaBVH(o,false)}catch(e){}})}
@@ -316,7 +317,12 @@ function aviUpdate(dt){const v=AVI.v,S=AVT[v.ty]||AVT.A320,g=v.g;heli.visible=fa
  const dx=Math.cos(P.a),dz=-Math.sin(P.a),dist=S.cam*(1+.25*Math.min(1,Math.abs(P.v)/S.vmax)),hgt=S.cam*(AVI.suelo?.32:.26);
  const want=new THREE.Vector3(P.x-dx*dist,P.z+hgt,P.y-dz*dist);want.y=Math.max(want.y,groundY(want.x,want.z)+.06);
  if(!camInit){pcam.position.copy(want);camInit=true}else pcam.position.lerp(want,Math.min(1,dt*(AVI.suelo?5:3)));
- look.set(P.x+dx*S.cam*.45,P.z+S.cam*.06,P.y+dz*S.cam*.45);pcam.lookAt(look)}
+ look.set(P.x+dx*S.cam*.45,P.z+S.cam*.06,P.y+dz*S.cam*.45);pcam.lookAt(look);
+ // como el helicóptero: niebla según la altura, campo de visión con la velocidad, velocímetro (km/h reales) con la altura y el botón de acción
+ const alto=Math.max(0,P.z-groundY(P.x,P.y));{const W=TIEMPO.W;FOG.far=(16+Math.min(22,alto*7))*(.65+.35*QF)*(1-.7*W.fog)*(1-.3*W.rain);FOG.near=(5+alto*2)*(1-.85*W.fog)*(1-.4*W.rain)}
+ pcam.fov=60+8*Math.min(1,Math.abs(P.v)/S.vmax);pcam.updateProjectionMatrix();
+ const ve=document.getElementById('vel');if(ve){ve.firstChild.nodeValue=Math.round(Math.abs(P.v)/.0139*3.6);ve.querySelector('small').textContent='km/h · altura '+Math.round(alto/.0139)+' m'}
+ hudAccion(dt)}
 // accesos de la terminal y del aeroclub (tráfico y GPS) y destinos: las rutas se suman en cuanto el tráfico está listo
 function peiAccesos(){const P_=(t,s)=>{const x=PED.RC[0]+t*PED.D[0]+s*PED.E[0],z=PED.RC[1]+t*PED.D[1]+s*PED.E[1];return[+x.toFixed(4),+z.toFixed(4)]};
  const rb=PED.rb,e0=[+(rb[0]+.29*PED.E[0]).toFixed(4),+(rb[1]+.29*PED.E[1]).toFixed(4)];
