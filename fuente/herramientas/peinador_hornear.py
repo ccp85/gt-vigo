@@ -188,6 +188,15 @@ def hgt(x, z): return ndimage.map_coordinates(H, [[(z - Z0) / S], [(x - X0) / S]
 # ------------------------------------------------------------------ clases del suelo de la zona (verde / tierra de labor)
 FN = vnoise(GX, GZ, .35, 77) * .7 + vnoise(GX, GZ, 1.3, 78) * .3
 LABOR = np.zeros(GX.shape, bool)   # sin parcelas de tierra: en rejilla de 14 m salían manchas escalonadas
+# transición con el resto del mapa (Lavadores y Bembrive): junto al borde la zona sigue como la de al lado (tierra clara
+# con fincas verdes sueltas y casas) y se va volviendo verde poco a poco, sin una línea recta de corte.
+OLD = ~((bt == 6) | (bt == -1))                                    # tierra de las otras zonas (vigo_mapa)
+DOLD = ndimage.distance_transform_edt(~OLD) * S                    # distancia hasta ella
+BANDA = 7.0
+QB = np.clip(DOLD / BANDA, 0, 1); QB = QB * QB * (3 - 2 * QB)      # 0 en el borde, 1 ya dentro
+FV = vnoise(GX, GZ, .8, 301) * .6 + vnoise(GX, GZ, 1.9, 302) * .4
+RV = np.empty(FV.size); RV[np.argsort(FV, axis=None)] = np.linspace(0, 1, FV.size); RV = RV.reshape(FV.shape)   # ruido igualado (0..1)
+UV = 1 - (.15 + .85 * QB)                                          # en el borde poco verde (fincas sueltas), como Lavadores
 
 # ------------------------------------------------------------------ mallas
 MESH = {}
@@ -218,9 +227,27 @@ def grid_mesh(qmask, name, dy, color, tile=12):
                 a, b_, c, d = v(j, i), v(j, i + 1), v(j + 1, i), v(j + 1, i + 1)
                 F += [(a, c, b_), (b_, c, d)]
             addm(name, V, F, color)
-grid_mesh(tie_q, 'tierra', 0, '#bfae8e')
-grid_mesh(ver_q, 'verde', .006, '#7aa35f')
-print('terreno: tierra %d, verde %d triángulos' % (2 * tie_q.sum(), 2 * ver_q.sum()))
+grid_mesh(tie_q, 'tierra', 0, '#ddd5c4')                         # mismos colores que la tierra y el verde de la zona 'este'
+# verde: triángulo a triángulo (bordes en diagonal, no en escalera) donde el ruido pasa el umbral de la transición
+VM = RV - UV
+def verde_mesh(name, dy, color, tile=12):
+    for tz0 in np.arange(Z0, Z1, tile):
+        for tx0 in np.arange(X0, X1, tile):
+            j0, j1 = int((tz0 - Z0) / S), min(NZ - 1, int((tz0 + tile - Z0) / S)); i0, i1 = int((tx0 - X0) / S), min(NX - 1, int((tx0 + tile - X0) / S))
+            q = ver_q[j0:j1, i0:i1]
+            if not q.any(): continue
+            J, I = np.where(q); J += j0; I += i0
+            vid = {}; V = []; F = []
+            def v(j, i):
+                k = (j, i)
+                if k not in vid: vid[k] = len(V); V.append((GX[j, i], H[j, i] + dy, GZ[j, i]))
+                return vid[k]
+            for j, i in zip(J, I):
+                if VM[j, i] + VM[j + 1, i] + VM[j, i + 1] > 0: F.append((v(j, i), v(j + 1, i), v(j, i + 1)))
+                if VM[j, i + 1] + VM[j + 1, i] + VM[j + 1, i + 1] > 0: F.append((v(j, i + 1), v(j + 1, i), v(j + 1, i + 1)))
+            if F: addm(name, V, F, color)
+verde_mesh('verde', .006, '#9cc58a')
+print('terreno: tierra %d triángulos' % (2 * tie_q.sum()))
 # polígonos planos de la meseta
 def poly_mesh(geom, name, y, color):
     gs = getattr(geom, 'geoms', [geom])
@@ -380,7 +407,23 @@ for cx, cz in [(146.5, 1.5), (151.5, 16.5), (160.5, -6.5), (165.0, 15.5), (156.0
         wv, dv = (.11 + rng.random() * .09), (.09 + rng.random() * .06); r_ = math.hypot(wv, dv) / 2
         if not libre(x, z, r_ + .12) or dd[int((z - Z0) / S), int((x - X0) / S)] < half + .2: continue
         houses.append([round(x, 4), round(z, 4), round(float(hgt(x, z)), 4), round(wv, 4), round(dv, 4), int(rng.choice([1, 2, 2, 3])), round(rot, 4), round(r_, 4), int(rng.integers(len(COLS))), int(rng.integers(3))])
-print('casas', len(houses))
+# casas del borde: el barrio de Lavadores no se acaba de golpe, se va aclarando hacia el monte (otro generador, para no
+# mover las casas de antes)
+rb = np.random.default_rng(140)
+ORI = vnoise(GX, GZ, .25, 304)
+NB0 = len(houses)
+for _ in range(9000):
+    x, z = rb.uniform(140.2, 153.0), rb.uniform(Z0 + .6, Z1 - .6)
+    j, i = int(round((z - Z0) / S)), int(round((x - X0) / S))
+    dl = DOLD[j, i]
+    if dl < .3 or dl > 5.5 or MINE[j, i] == False: continue
+    if rb.random() > .55 * (1 - dl / 5.5) ** 1.6: continue
+    if dd[j, i] < half + .16: continue
+    wv, dv = (.12 + rb.random() * .11), (.1 + rb.random() * .08); r_ = math.hypot(wv, dv) / 2
+    if not libre(x, z, r_ + .05): continue
+    rot = float(ORI[j, i] * 2.4 + (rb.random() - .5) * .25)
+    houses.append([round(x, 4), round(z, 4), round(float(hgt(x, z)), 4), round(wv, 4), round(dv, 4), int(rb.choice([1, 2, 2, 2, 3, 3, 4] if dl < 2 else [1, 2, 2, 3])), round(rot, 4), round(r_, 4), int(rb.integers(len(COLS))), int(rb.integers(3))])
+print('casas', len(houses), '(del borde %d)' % (len(houses) - NB0))
 DAT = {'RC': pt(RC), 'D': [round(float(D[0]), 5), round(float(D[1]), 5)], 'E': [round(float(E[0]), 5), round(float(E[1]), 5)], 'HA': HA, 'K': K,
        'rw': [RW_L, RW_W], 'tw': [TW_S, TW_W, TW_T], 'con': CON, 'ap': [AP_T0, AP_T1, AP_S0], 'ga': [GA_T0, GA_T1],
        'stands': STANDS, 'rb': pt(RB) + [RB_R, RB_I], 'casas': houses, 'cols': COLS,
@@ -444,7 +487,7 @@ MONTE = vnoise(GX, GZ, .3, 91) * .65 + vnoise(GX, GZ, 1.1, 92) * .35
 EUC = vnoise(GX, GZ, .45, 93)
 trees = []
 noTree = shapely.contains_xy(PLAT.buffer(.5), GX, GZ) | (dd < half + .22) | ~MINE | LABOR
-hk = cKDTree(np.array([h_[:2] for h_ in houses])) if houses else None
+hk = cKDTree(np.array([h_[:2] for h_ in houses[:NB0]])) if houses else None   # solo las de antes (las del borde, abajo)
 pts = np.c_[rng.uniform(X0 + .3, X1 - .3, 90000), rng.uniform(Z0 + .3, Z1 - .3, 90000)]
 for x, z in pts:
     i, j = int((x - X0) / S), int((z - Z0) / S)
@@ -460,6 +503,15 @@ for x, z in pts:
         trees.append([round(x, 3), round(z, 3), round(y, 3), round(.07 + rng.random() * .03, 4), round(.17 + rng.random() * .08, 4), int(rng.choice([4, 5, 6, 7, 8, 10, 12, 13])), 1])
     else:
         trees.append([round(x, 3), round(z, 3), round(y, 3), round(.06 + rng.random() * .04, 4), round(.18 + rng.random() * .13, 4), int(rng.choice([0, 1, 2, 3, 9, 11, 14, 18])), 0])
+# en la franja del borde: pocos árboles en la tierra clara, más en las fincas verdes, y ninguno encima de las casas nuevas
+rt = np.random.default_rng(141); hb = cKDTree(np.array([h_[:2] for h_ in houses[NB0:]])) if len(houses) > NB0 else None; t2 = []
+for tr in trees:
+    j, i = int(round((tr[1] - Z0) / S)), int(round((tr[0] - X0) / S)); q = QB[j, i]
+    if q >= 1: t2.append(tr); continue
+    if hb is not None and hb.query(tr[:2])[0] < .17: continue
+    keep = (.4 + .6 * q) if VM[j, i] > 0 else (.06 + .5 * q * q)
+    if rt.random() < keep: t2.append(tr)
+print('árboles en el borde: quitados %d' % (len(trees) - len(t2))); trees = t2
 far = []
 for k in range(0, cut, 22):
     p = AVc[k]; a = AVc[min(k + 1, cut)] - AVc[max(k - 1, 0)]; a /= np.linalg.norm(a); nn = np.array([-a[1], a[0]])
