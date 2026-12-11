@@ -10,9 +10,10 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from skimage import measure, morphology
 TRIS, OUT = sys.argv[1:3]
+CFG = json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}  # {"rect":[x0,x1,z0,z1],"anchoMax":u,"fuera":[[x0,x1,z0,z1],...]}
 T = json.load(open(TRIS))
 xs = T['tierra'][0::3]; zs = T['tierra'][2::3]
-X0, X1, Z0, Z1 = min(xs), max(xs), min(zs), max(zs); RES = 50; K = .0139
+X0, X1, Z0, Z1 = CFG.get('rect') or (min(xs), max(xs), min(zs), max(zs)); RES = 50; K = .0139
 W, H = int((X1 - X0) * RES), int((Z1 - Z0) * RES)
 cls = Image.new('L', (W, H), 0); d = ImageDraw.Draw(cls)
 for nm, k in [('tierra', 1), ('verde', 2), ('verde_paseo', 2), ('aceras', 6), ('calzada', 7)]:
@@ -31,10 +32,24 @@ def cl(x, z):
 pix = lambda p: [round(float(X0 + p[1] / RES), 4), round(float(Z0 + p[0] / RES), 4)]
 rng = np.random.default_rng(1957)
 densb = ndimage.uniform_filter((C == 8).astype(np.float32), size=int(.8 * RES))
-rural = lambda x, z: 0 <= int((x - X0) * RES) < W and 0 <= int((z - Z0) * RES) < H and densb[int((z - Z0) * RES), int((x - X0) * RES)] < .16
+FUERA = CFG.get('fuera', [])
+def rural(x, z):
+    if not (0 <= int((x - X0) * RES) < W and 0 <= int((z - Z0) * RES) < H) or densb[int((z - Z0) * RES), int((x - X0) * RES)] >= .16: return False
+    return not any(a <= x <= b and c <= z <= d_ for a, b, c, d_ in FUERA)
+# ancho del viario (para no poner muros ni postes junto a la autopista): distancia al borde por dentro, x2
+VIA = np.isin(C, (6, 7)); dvia = ndimage.distance_transform_edt(VIA) / RES
+ANCHO = CFG.get('anchoMax', 9)
+def ancha(x, z, nn):
+    for k in range(1, 40):
+        t_ = k * .006; i = int((x - nn[0] * t_ - X0) * RES); j = int((z - nn[1] * t_ - Z0) * RES)
+        if 0 <= i < W and 0 <= j < H and VIA[j, i]: continue
+        break
+    i = int((x - X0) * RES); j = int((z - Z0) * RES)
+    zona = dvia[max(0, j - 15):j + 15, max(0, i - 15):i + 15]
+    return zona.size and zona.max() * 2 > ANCHO
 # ---- bordes de calle: contorno de (calzada|acera), un poco hacia fuera
 viario = ndimage.binary_closing(np.isin(C, (6, 7)), iterations=2)
-viario = morphology.remove_small_objects(viario, 400)
+viario = morphology.remove_small_objects(viario, max_size=400)
 MUROS, POSTES, CABLES = [], [], []
 for cnt in measure.find_contours(viario.astype(float), .5):
     if len(cnt) < 40: continue
@@ -45,6 +60,7 @@ for cnt in measure.find_contours(viario.astype(float), .5):
     for p, nn in zip(P, N):
         a = cl(p[0] + nn[0] * .02, p[1] + nn[1] * .02); b = cl(p[0] - nn[0] * .02, p[1] - nn[1] * .02)
         s = 1 if a in (1, 2) else -1 if b in (1, 2) else 0
+        if s and ancha(p[0], p[1], nn): s = 0
         out.append((p + nn * s * .008, s, nn))
     cur = []
     for q, s, nn in out:
