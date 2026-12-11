@@ -21,7 +21,8 @@ PAR=[("try{arChk()}catch(e){console.warn('areal',e)}","try{peiChk()}catch(e){con
  ("if(objetivo.k==='aparc'){const v=objetivo.v;","if(objetivo.k==='aparc'&&objetivo.v.tipo==='avion'){aviSubir(objetivo.v);return}",'before'),
  ("  const g=mkHeli();scene.add(g);APARC.push({tipo:'heli',g,x:P.x,y:P.y,a:P.a,z:P.z});",
   "  if(window.__AVI&&__AVI.on)aviAparca();else{const g=mkHeli();scene.add(g);APARC.push({tipo:'heli',g,x:P.x,y:P.y,a:P.a,z:P.z})}",'replace'),
- ("objetivo={k:'bajar'};return 'Bajar del helicóptero'","objetivo={k:'bajar'};return window.__AVI&&__AVI.on?'Bajar del avión':'Bajar del helicóptero'",'replace')]
+ ("objetivo={k:'bajar'};return 'Bajar del helicóptero'","objetivo={k:'bajar'};return window.__AVI&&__AVI.on?'Bajar del avión':'Bajar del helicóptero'",'replace'),
+ ("'⤒ / Q para despegar'","(window.__AVI&&__AVI.on?'↑ para rodar · Q / Espacio para despegar':'⤒ / Q para despegar')",'replace')]
 for f in FILES:
     s=open(f,encoding='utf8').read()
     if INI in s:
