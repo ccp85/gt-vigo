@@ -13959,7 +13959,19 @@ function cargarSemaforos(j){if(j.paradas)for(const [x,y] of j.paradas){const k=k
   c.x=(c.x*c.n+s[0])/(c.n+1);c.y=(c.y*c.n+s[1])/(c.n+1);c.n++;SEMA.list.push({s,c,g:Math.abs(s[3]*c.ax+s[4]*c.ay)>.7?0:1,zona:s[6]>=0?ZN[s[6]]:null})}
  const geo=new THREE.BoxGeometry(.007,.014,.007);const im=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({toneMapped:false}),SEMA.list.length);
  const M4=new THREE.Matrix4();SEMA.list.forEach((e,i)=>{M4.makeTranslation(e.s[0],e.s[2],e.s[1]);im.setMatrixAt(i,M4);im.setColorAt(i,new THREE.Color(0xe0553a))});
- im.frustumCulled=false;im.name='semaforos';scene.add(im);SEMA.luces=im}
+ im.frustumCulled=false;im.name='semaforos';scene.add(im);SEMA.luces=im;/*semaforosreales*/try{semPostes()}catch(e){console.warn('semaforos postes',e)}}
+function semPostes(){const n=SEMA.list.length;if(!n)return;
+ const gP=new THREE.CylinderGeometry(.0011,.0014,1,5);gP.translate(0,.5,0);const gC=new THREE.BoxGeometry(.011,.026,.006);
+ const mP=new THREE.InstancedMesh(gP,new THREE.MeshLambertMaterial({color:0x2c2f35}),n),mC=new THREE.InstancedMesh(gC,new THREE.MeshLambertMaterial({color:0x15171a}),n);
+ mP.name='semaforos_postes';mC.name='semaforos_cajas';for(const m of [mP,mC]){m.frustumCulled=false;m.castShadow=false;m.receiveShadow=false;scene.add(m)}
+ SEMA.postes=mP;SEMA.cajas=mC;SEMA.visKey='';semPostesPon()}
+function semPostesPon(vis){const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),Sc=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
+ SEMA.list.forEach((e,i)=>{const s=e.s,dl=Math.hypot(s[3],s[4])||1,dx=s[3]/dl,dz=s[4]/dl,ok=!vis||vis[i];
+  // la luz mira a los coches que llegan; la caja y el poste quedan detrás de ella
+  Q.setFromAxisAngle(Y,Math.atan2(dx,dz));
+  V.set(s[0]+dx*.006,s[2]-.065,s[1]+dz*.006);Sc.set(1,ok?.065+.006:0,1);if(!ok)Sc.set(0,0,0);M4.compose(V,Q,Sc);SEMA.postes.setMatrixAt(i,M4);
+  V.set(s[0]+dx*.0035,s[2]-.003,s[1]+dz*.0035);Sc.set(ok?1:0,ok?1:0,ok?1:0);M4.compose(V,Q,Sc);SEMA.cajas.setMatrixAt(i,M4)});
+ SEMA.postes.instanceMatrix.needsUpdate=true;SEMA.cajas.instanceMatrix.needsUpdate=true}
 // fase de cada grupo: 0 verde, 1 ámbar, 2 rojo (ciclo de 24 s, los dos sentidos del cruce alternan)
 window.faseSemT=(c,g)=>faseSem(c,g);window.semaforoRojoT=(...a)=>semaforoRojo(...a);
 function faseSem(c,g){const t=(clock.elapsedTime+c.off)%24;if(g===0)return t<9?0:t<11.5?1:2;return t<12?2:t<21?0:t<23.5?1:2}
@@ -13968,7 +13980,8 @@ function semaforosTick(dt){if(!SEMA.luces)return;SEMA.t-=dt;if(SEMA.t>0)return;S
  const zon=new Set(ZROOTS.filter(z=>z.root.parent).map(z=>z.root.name));let any=false;
  SEMA.list.forEach((e,i)=>{const vis=!e.zona||zon.has(e.zona);if(vis)any=true;im.setColorAt(i,vis?COL_SEM[faseSem(e.c,e.g)]:_cO);
   if(!vis){_M.makeScale(0,0,0)}else _M.makeTranslation(e.s[0],e.s[2],e.s[1]);im.setMatrixAt(i,_M)});
- im.instanceColor.needsUpdate=true;im.instanceMatrix.needsUpdate=true;im.visible=any}
+ im.instanceColor.needsUpdate=true;im.instanceMatrix.needsUpdate=true;im.visible=any;
+ if(SEMA.postes){const vis=SEMA.list.map(e=>!e.zona||zon.has(e.zona)),k=vis.map(v=>v?1:0).join('');if(k!==SEMA.visKey){SEMA.visKey=k;semPostesPon(vis)}SEMA.postes.visible=SEMA.cajas.visible=any}}
 function semaforoRojo(x,y,fx,fy){const k0=Math.floor(x/.5),k1=Math.floor(y/.5);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=SEMA.grid.get((k0+a)+','+(k1+b));if(!L)continue;
   for(const c of L){const dx=c.x-x,dy=c.y-y,al=dx*fx+dy*fy;if(al<.05||al>.17)continue;if(Math.abs(dx*fy-dy*fx)>.16)continue;const g=Math.abs(fx*c.ax+fy*c.ay)>.7?0:1;if(faseSem(c,g)!==0)return true}}return false}
 function paradaCerca(x,y,fx,fy){const L=PARAD.get(kG(x,y));if(!L)return null;for(const p of L){const dx=p[0]-x,dy=p[1]-y,al=dx*fx+dy*fy;if(al>-.02&&al<.06&&Math.abs(dx*fy-dy*fx)<.09)return p}return null}
