@@ -1,13 +1,13 @@
 import sys,os
-# ================= Minijuego «🏍️ Motos da Ría» en Samil (motosria.js) =================
-# Circuito flotante sobre la ría frente a la praia de Samil, siempre en el mundo (se monta al acercarte) y con su pantalán desde la arena.
-# Misión nueva en el GPS: «🏍️ Motos da Ría». Carrera (3 vueltas contra 5 rivales), Contrarreloj y Acrobacias: rampas con hueco sobre el agua,
-# mesa, baches, turbos, monedas y trucos en el aire. Mientras juegas, el minijuego lleva la cámara (tu vehículo se queda en el pantalán). Ver motosria.js.
+# ================= Minijuego «🌊 Motos de agua» en Samil (motosria.js) =================
+# Carreras de motos de agua en un circuito de boyas sobre la ría frente a la praia de Samil, siempre en el mundo (se monta al acercarte), con
+# pantalán desde la arena y pontón de salida. Misión en el GPS: «🌊 Motos de agua». Carrera (3 vueltas contra 5 rivales), Contrarreloj y
+# Acrobacias: rampas flotantes, plataforma, olas, turbos, monedas y trucos en el aire. Mientras juegas, el minijuego lleva la cámara (tu vehículo se queda en el pantalán). Ver motosria.js.
 # Las cuatro páginas del mundo abierto (index, indexm, webgl y gpu). Va después de edit_basket.py (y de edit_golfjuego.py donde esté). Se puede repetir.
 D=os.path.dirname(os.path.abspath(__file__))
 FILES=sys.argv[1:] or [f for f in ['index.html','indexm.html','webgl.html','gpu.html'] if os.path.exists(f)]
 JS=open(os.path.join(D,'motosria.js'),encoding='utf8').read().strip('\n')
-INI='// ================= Minijuego: Motos da Ría (Samil)'
+INI='// ================= Minijuego: Motos d'   # «Motos da Ría» (la primera versión, de carretera) o «Motos de agua»
 FIN='// ---------- fin de motosria.js\n'
 for f in FILES:
     s=open(f,encoding='utf8').read()
