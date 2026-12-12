@@ -14788,6 +14788,11 @@ function pgbFarola(add,M,x,y,z){const V=PGB_V;
 //    ortofoto y Street View, alrededor de la cúpula de cuerdas que ya había: suelo de caucho gris con ondas roja,
 //    rosa, azul y ocre; el montículo rojo; dos areneros con marco de madera; dos balancines de muelle; los
 //    bancos verde, azul y rojo en el borde con su parterre de flores detrás.
+// Tercera pasada (calle):
+// 8) Carril bici verde de la Rúa de Venezuela pegado al bordillo de la acera norte, con su línea blanca discontinua.
+// 9) Farolas clásicas negras de farol en el tramo estrecho del este (desde El Corte Inglés hasta Pizarro); en el resto
+//    de Venezuela, árboles. Las aceras se buscan ahora por la malla del suelo (calzada / aceras), no por la cuadrícula
+//    del mapa, que aquí marcaba la acera como calzada: salen muchos más árboles y en su sitio.
 // window.__VBL_OFF=true (o ?bolivar=0) lo deja como antes; estado en window.__VBL.
 const VBL={hecha:0,arb:{},n:0,err:null,t:0};window.__VBL=VBL;
 try{if(new URLSearchParams(location.search).get('bolivar')==='0')window.__VBL_OFF=true}catch(e){}
@@ -14856,7 +14861,7 @@ function vblMats(){if(VBL_M)return VBL_M;let s=31;const rn=()=>(s=(s*16807)%2147
  const tCAU=lienzo(512,512,(x,W,H)=>{x.fillStyle='#7f8489';x.fillRect(0,0,W,H);const onda=(y0,a,col,w)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();for(let i=0;i<=W;i+=8){const y=y0+Math.sin(i/W*6.283*2)*a;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke()};
   onda(80,30,'#c4524f',34);onda(190,22,'#d98c9a',20);onda(300,34,'#5f93c2',26);onda(420,26,'#c9a04e',22);for(let i=0;i<4000;i++){x.fillStyle=`rgba(0,0,0,${Math.random()*.08})`;x.fillRect(Math.random()*W,Math.random()*H,2,2)}});
  tCAU.repeat.set(1,1);
- VBL_M={PAB:M(0xffffff,{map:tPAB}),CHA:M(0xffffff,{map:tCHA,roughness:.5,metalness:.4}),CAU:M(0xffffff,{map:tCAU,roughness:.95}),CUE:M(0x9a3d33,{roughness:.7}),MAS:M(0x6b6f73,{roughness:.4,metalness:.6}),
+ VBL_M={NEG:M(0x1d1f21,{roughness:.5,metalness:.5}),BICI:M(0x4e9e6a,{roughness:.85}),PAB:M(0xffffff,{map:tPAB}),CHA:M(0xffffff,{map:tCHA,roughness:.5,metalness:.4}),CAU:M(0xffffff,{map:tCAU,roughness:.95}),CUE:M(0x9a3d33,{roughness:.7}),MAS:M(0x6b6f73,{roughness:.4,metalness:.6}),
   MON:M(0xb4463f,{roughness:.9}),MAD:M(0x8a6440,{roughness:.9}),ARE:M(0xd8c393,{roughness:1}),BV:M(0x2f8f4e,{roughness:.6}),BA:M(0x2d6fd1,{roughness:.6}),BR:M(0xd23b31,{roughness:.6}),
   PAT:M(0x2b2b2b,{roughness:.6,metalness:.5}),FLO:M(0xd84a6b,{roughness:.9,flatShading:true}),BOJ:M(0x3f6e35,{roughness:.9,flatShading:true}),AMA:M(0xf0c419,{roughness:.6}),
   MAR:M(0xffffff,{map:tMAR}),MAT:M(0xffffff,{map:tMAT}),SAL:M(0xffffff,{map:tSAL}),TEJ:M(0xb65a3d,{roughness:.8}),TEJO:M(0x8f4430),GRA:M(0xb3ada1),SALP:M(0xcdb991),
@@ -14930,18 +14935,44 @@ function vblPistas(add,M){const PIS=[[[[89.862,25.948],[90.325,26.148],[90.462,2
   lin(.04,.06,.96,.06);lin(.04,.94,.96,.94);lin(.04,.06,.04,.94);lin(.96,.06,.96,.94);lin(.5,.06,.5,.94);
   for(let k=0;k<12;k++){const a1=k/12*6.283,a2=(k+1)/12*6.283;lin(.5+Math.cos(a1)*.08,.5+Math.sin(a1)*.18,.5+Math.cos(a2)*.08,.5+Math.sin(a2)*.18)}}}
 
+// qué malla de suelo hay en (x, z): 'calzada', 'aceras'... (la más alta, como sueloRap)
+const VBL_RC=new THREE.Raycaster(),VBL_DN=new THREE.Vector3(0,-1,0),VBL_O=new THREE.Vector3();
+function vblSuelo(x,z){let best=null,yb=-9;for(const o of GROUND){const b=o.userData.bbw;if(!b||x<b.min.x||x>b.max.x||z<b.min.z||z>b.max.z)continue;VBL_O.set(x,b.max.y+1,z);VBL_RC.set(VBL_O,VBL_DN);VBL_RC.far=b.max.y-b.min.y+2;
+ const h=VBL_RC.intersectObject(o,false);if(h.length&&h[0].point.y>yb){yb=h[0].point.y;best=o.name||''}}return best}
+// acera a un lado del eje en el punto s: [distancia del bordillo, distancia del final de la acera] o null
+function vblAcera(L,s,lado,dmax=.5){const[x,z,tx,tz]=vblEn(L,s);const nx=tz*lado,nz=-tx*lado;let a0=null,a1=null;
+ for(let d=.02;d<dmax;d+=.006){const px=x+nx*d,pz=z+nz*d,g=sueloRap(px,pz);if(g==null)return null;const nm=vblSuelo(px,pz)||'',ac=/^aceras/.test(nm),ed=pgbEdif(px,pz)>g+.02;
+  if(a0==null){if(ed)return null;if(ac)a0=d}else if(ed||!ac){a1=d;break}}return a0!=null&&a1!=null?[a0,a1,x,z,nx,nz]:null}
+
+VBL.suelo=vblSuelo;VBL.acera=(s,l)=>vblAcera(VBL_L.VZ,s,l);   // para depurar desde la consola
 // ---------- árboles en las aceras
 function vblArboles(){const M=vblMats(),PARTS=new Map(),add=(m,g)=>{if(!PARTS.has(m))PARTS.set(m,[]);PARTS.get(m).push(g)};let nuevos=0;
  for(const k of['VZ','SB','PD']){const L=VBL_L[k];let tot=0;for(let i=1;i<L.length;i++)tot+=Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]);
   const paso=k==='VZ'?.3:.26;for(let s=.15;s<tot-.1;s+=paso){const key=k+s.toFixed(2);if(VBL.arb[key])continue;const[x,z,tx,tz]=vblEn(L,s);if(sueloRap(x,z)==null)continue;
    if(k==='VZ'&&(s<2.0))continue;   // Praza de España y el arranque ya tienen sus jardines
-   const T=[];for(const lado of[1,-1]){const o=lado>0?0:paso/2,p=vblEn(L,Math.min(tot,s+o)),nx=p[3]*lado,nz=-p[2]*lado;let a0=null,a1=null;
-    for(let d=.03;d<.5;d+=.006){const px=p[0]+nx*d,pz=p[1]+nz*d,c=cell(px,pz).t,g=sueloRap(px,pz);if(g==null)break;const ed=pgbEdif(px,pz)>g+.02;
-     if(a0==null){if(c===1||c===5){if(ed)break;a0=d}}else if(ed||!(c===1||c===5)){a1=d;break}}
-    if(a0==null||a1==null||a1-a0<.06)continue;const d=a0+.02,px=p[0]+nx*d,pz=p[1]+nz*d,g=sueloRap(px,pz);if(g==null||pgbEdif(px,pz)>g+.012)continue;
+   const farol=k==='VZ'&&s>=9.3;   // tramo estrecho del este: farolas en vez de árboles
+   const T=[];let vistas=0;for(const lado of[1,-1]){const o=lado>0?0:paso/2,A=vblAcera(L,Math.min(tot-.01,s+o),lado);if(!A)continue;vistas++;const[a0,a1,ax,az,nx,nz]=A;
+    if(a1-a0<(farol?.035:.06))continue;const d=a0+(farol?.012:.02),px=ax+nx*d,pz=az+nz*d,g=sueloRap(px,pz);if(g==null||pgbEdif(px,pz)>g+.012)continue;
     if(pgbDentro(px,pz,vblHuella(VBL_MAR,.02))||pgbDentro(px,pz,vblHuella(VBL_SAL,.02))||pgbDentro(px,pz,VBL_PAR))continue;T.push([px,g,pz])}
-   VBL.arb[key]=1;for(const q of T){const h=Math.abs(Math.sin(q[0]*53.1+q[2]*17.7)*1e4)%1;vblArbol(add,M,q[0],q[1],q[2],k==='VZ'?(h<.45?M.MOR:M.VER):M.TIL,.85+h*.3)}nuevos+=T.length}}
- if(nuevos){const G=new THREE.Group();G.name='bolivar_arboles';pgbJunta(G,PARTS);scene.add(G);VBL.n+=nuevos}}
+   // si aún no se ve ninguna acera (el suelo de la zona sin cargar), se vuelve a probar más tarde (hasta 6 veces)
+   if(!vistas&&(VBL.arb['n'+key]=(VBL.arb['n'+key]||0)+1)<6)continue;VBL.arb[key]=1;for(const q of T){const h=Math.abs(Math.sin(q[0]*53.1+q[2]*17.7)*1e4)%1;if(farol)vblFarol(add,M,q[0],q[1],q[2]);else vblArbol(add,M,q[0],q[1],q[2],k==='VZ'?(h<.45?M.MOR:M.VER):M.TIL,.85+h*.3)}nuevos+=T.length}}
+ try{vblCarril(add,M)}catch(e){VBL.errC=String(e)}
+ if(PARTS.size){const G=new THREE.Group();G.name='bolivar_arboles';pgbJunta(G,PARTS);scene.add(G);VBL.n+=nuevos}}
+// farola clásica negra de farol (pie, fuste, corona y farol de cristal con tejadillo)
+function vblFarol(add,M,x,y,z){const P=pgbMats();add(M.NEG,pgbCil(.0024,.003,.01,x,y+.005,z,8));add(M.NEG,pgbCil(.0009,.0013,.08,x,y+.05,z,8));add(M.NEG,pgbCil(.0018,.0011,.006,x,y+.092,z,8));
+ const f=new THREE.CylinderGeometry(.0042,.0026,.016,4);f.rotateY(Math.PI/4);f.translate(x,y+.103,z);add(P.GLO,f);const t=new THREE.ConeGeometry(.0048,.007,4);t.rotateY(Math.PI/4);t.translate(x,y+.1145,z);add(M.NEG,t);add(M.NEG,pgbCil(.0004,.0008,.005,x,y+.12,z,4))}
+// carril bici verde junto al bordillo norte de Venezuela, con línea blanca discontinua por dentro
+function vblCarril(add,M){if(VBL.carril)return;const L=VBL_L.VZ;let tot=0;for(let i=1;i<L.length;i++)tot+=Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]);
+ const P=[];for(let s=1;s<=tot-.05;s+=.04){const[x,z,tx,tz]=vblEn(L,s),nx=tz,nz=-tx;let c=null;if(sueloRap(x,z)==null)return;   // hasta que esté cargada toda la calle
+  for(let d=0;d<.35;d+=.005){const nm=vblSuelo(x+nx*d,z+nz*d);if(nm!=null&&!/^calzada/.test(nm)){c=d;break}}P.push(c!=null&&c>.06?[x,z,nx,nz,c]:null)}
+ VBL.carril=1;const V=[],W=[],q=(a,b,d0,d1)=>{const pa0=[a[0]+a[2]*(a[4]-d0),a[1]+a[3]*(a[4]-d0)],pa1=[a[0]+a[2]*(a[4]-d1),a[1]+a[3]*(a[4]-d1)],pb0=[b[0]+b[2]*(b[4]-d0),b[1]+b[3]*(b[4]-d0)],pb1=[b[0]+b[2]*(b[4]-d1),b[1]+b[3]*(b[4]-d1)];
+  // altura tomada en el centro del carril (junto al bordillo sueloRap daría la de la acera, más alta)
+  const ya=sueloRap(a[0]+a[2]*(a[4]-.02),a[1]+a[3]*(a[4]-.02))+.0025,yb=sueloRap(b[0]+b[2]*(b[4]-.02),b[1]+b[3]*(b[4]-.02))+.0025;return[[pa0[0],ya,pa0[1]],[pb0[0],yb,pb0[1]],[pb1[0],yb,pb1[1]],[pa1[0],ya,pa1[1]]]};
+ for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(!a||!b||Math.abs(a[4]-b[4])>.03)continue;const Q=q(a,b,.003,.038);for(const k of[0,2,1,0,3,2])V.push(...Q[k]);
+  if(i%3!==0){const R=q(a,b,.038,.042);for(const k of[0,2,1,0,3,2])W.push(...R[k].map((v,j)=>j===1?v+.0003:v))}}
+ const mk=(A,mat)=>{if(!A.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(A),3));g.computeVertexNormals();
+  if(g.attributes.normal.getY(0)<0){const p=g.attributes.position.array;for(let k=0;k<p.length;k+=9)for(let c=0;c<3;c++){const t=p[k+3+c];p[k+3+c]=p[k+6+c];p[k+6+c]=t}g.computeVertexNormals()}add(mat,g)};
+ mk(V,M.BICI);mk(W,M.LIN);VBL.carrilN=V.length/18}
 function vblArbol(add,M,x,y,z,copa,e){add(M.TRON,pgbCil(.0018*e,.0026*e,.075*e,x,y+.037*e,z,6));
  const c=new THREE.IcosahedronGeometry(.03*e,1);c.scale(1,1.45,1);c.translate(x,y+.12*e,z);add(copa,c);
  const c2=new THREE.IcosahedronGeometry(.02*e,0);c2.scale(1,1.3,1);c2.translate(x+.012*e,y+.1*e,z-.008*e);add(copa,c2)}
