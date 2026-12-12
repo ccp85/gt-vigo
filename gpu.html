@@ -7070,7 +7070,7 @@ function ap9nAvesTex(){const c=ap9nCv(256,128),x=c.getContext('2d');x.fillStyle=
  x.fillStyle='rgba(20,22,26,.95)';for(const[cx,cy,s]of[[52,46,1],[170,80,.8],[214,30,.6]]){x.save();x.translate(cx,cy);x.scale(s,s);x.beginPath();x.moveTo(-40,-6);x.quadraticCurveTo(-14,-2,-4,6);x.lineTo(0,18);x.lineTo(4,6);x.quadraticCurveTo(14,-2,40,-6);x.quadraticCurveTo(14,4,4,2);x.lineTo(0,-6);x.lineTo(-4,2);x.quadraticCurveTo(-14,4,-40,-6);x.fill();x.restore()}
  x.strokeStyle='rgba(60,70,80,.6)';x.lineWidth=3;x.strokeRect(0,0,256,128);const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t}
 
-function subeZonas(){try{gvtChk()}catch(e){console.warn('gvtejados',e)}try{eliChk()}catch(e){console.warn('eliptica',e)}try{halChk()}catch(e){console.warn('halo',e)}try{pzeChk()}catch(e){console.warn('espana',e)}try{pamChk()}catch(e){console.warn('america',e)}psolChk();ecuChk();tcChk();ctrChk();ptoChk();teisChk();nauChk();coiaChk();samChk();try{calChk()}catch(e){console.warn('calzoa',e)}try{bzChk()}catch(e){console.warn('bouzas',e)}try{rdChk()}catch(e){console.warn('redondo',e)}try{lvChk()}catch(e){console.warn('lavadores',e)}try{h1Chk()}catch(e){console.warn('hueco1',e)}try{igChk()}catch(e){console.warn('iglesias',e)}try{gxChk()}catch(e){console.warn('guixar',e)}try{vbChk()}catch(e){console.warn('vilaboa',e)}try{arChk()}catch(e){console.warn('areal',e)}try{peiChk()}catch(e){console.warn('peinador',e)}try{nigChk()}catch(e){console.warn('nigran',e)}try{bynChk()}catch(e){console.warn('baiona',e)}try{morChk()}catch(e){console.warn('morrazo',e)}try{rndChk()}catch(e){console.warn('rande',e)}try{c4Chk()}catch(e){console.warn('castro4',e)}try{c1Chk()}catch(e){console.warn('castro1',e)}try{c2Chk()}catch(e){console.warn('castro2',e)}try{c3Chk()}catch(e){console.warn('castro3',e)}try{mtChk()}catch(e){console.warn('matama',e)}try{ciesChk()}catch(e){console.warn('cies',e)}try{cvChk()}catch(e){console.warn('casco',e)}try{bbChk()}catch(e){console.warn('berbes',e)}try{pdrChk()}catch(e){console.warn('padredonrua',e)}try{cmlChk()}catch(e){console.warn('camelias',e)}try{ssChk()}catch(e){console.warn('sansebastian',e)}try{pgbChk()}catch(e){console.warn('policarpo',e)}try{detChk()}catch(e){console.warn('detalle',e)}try{toonChk()}catch(e){console.warn('toon',e)}casChk();cstChk();apChk();if(!RAMPA.celdas&&MAPA&&MI)rampaCeldas();for(const z of ZROOTS){const rt=z.root;if(rt.parent&&!rt.userData.rampaV){rt.userData.rampaV=1;setTimeout(()=>{try{rampaOculta(rt)}catch(e){console.warn('rampaO',e)}},180)}}if(!RAMPA.hecha&&sueloRap(93.95,29.52)!=null&&sueloRap(95.6,25.78)!=null&&sueloRap(96.72,23.29)!=null){RAMPA.hecha=1;setTimeout(()=>{try{rampaGV()}catch(e){console.warn('rampa',e);RAMPA.hecha=0}},500)}for(const z of ZROOTS){const rt=z.root;if(rt.parent&&!rt.userData.casaV){rt.userData.casaV=1;setTimeout(()=>{try{casaArtes(rt)}catch(e){console.warn('casaArtes',e)}try{cdmOculta(rt)}catch(e){console.warn('colegio',e)}},150)}if(rt.parent&&!rt.userData.tejZ){rt.userData.tejZ=1;rt.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.material&&!Array.isArray(o.material)&&o.material.userData.tej)tejadoZona(o)})}if(rt.parent&&!rt.userData.fachP){rt.userData.fachP=1;setTimeout(()=>{rt.userData.fachP=0;try{centroFachadas(rt)}catch(e){console.warn('centroFachadas',e)}},200)}if(!rt.parent||rt.userData.sube)continue;rt.userData.sube=1;
+function subeZonas(){try{gvtChk()}catch(e){console.warn('gvtejados',e)}try{eliChk()}catch(e){console.warn('eliptica',e)}try{halChk()}catch(e){console.warn('halo',e)}try{pzeChk()}catch(e){console.warn('espana',e)}try{pamChk()}catch(e){console.warn('america',e)}psolChk();ecuChk();tcChk();ctrChk();ptoChk();teisChk();nauChk();coiaChk();samChk();try{calChk()}catch(e){console.warn('calzoa',e)}try{bzChk()}catch(e){console.warn('bouzas',e)}try{rdChk()}catch(e){console.warn('redondo',e)}try{lvChk()}catch(e){console.warn('lavadores',e)}try{h1Chk()}catch(e){console.warn('hueco1',e)}try{igChk()}catch(e){console.warn('iglesias',e)}try{gxChk()}catch(e){console.warn('guixar',e)}try{vbChk()}catch(e){console.warn('vilaboa',e)}try{arChk()}catch(e){console.warn('areal',e)}try{peiChk()}catch(e){console.warn('peinador',e)}try{nigChk()}catch(e){console.warn('nigran',e)}try{bynChk()}catch(e){console.warn('baiona',e)}try{morChk()}catch(e){console.warn('morrazo',e)}try{rndChk()}catch(e){console.warn('rande',e)}try{c4Chk()}catch(e){console.warn('castro4',e)}try{c1Chk()}catch(e){console.warn('castro1',e)}try{c2Chk()}catch(e){console.warn('castro2',e)}try{c3Chk()}catch(e){console.warn('castro3',e)}try{mtChk()}catch(e){console.warn('matama',e)}try{ciesChk()}catch(e){console.warn('cies',e)}try{cvChk()}catch(e){console.warn('casco',e)}try{bbChk()}catch(e){console.warn('berbes',e)}try{pdrChk()}catch(e){console.warn('padredonrua',e)}try{cmlChk()}catch(e){console.warn('camelias',e)}try{ssChk()}catch(e){console.warn('sansebastian',e)}try{pgbChk()}catch(e){console.warn('policarpo',e)}try{vblChk()}catch(e){console.warn('bolivar',e)}try{detChk()}catch(e){console.warn('detalle',e)}try{toonChk()}catch(e){console.warn('toon',e)}casChk();cstChk();apChk();if(!RAMPA.celdas&&MAPA&&MI)rampaCeldas();for(const z of ZROOTS){const rt=z.root;if(rt.parent&&!rt.userData.rampaV){rt.userData.rampaV=1;setTimeout(()=>{try{rampaOculta(rt)}catch(e){console.warn('rampaO',e)}},180)}}if(!RAMPA.hecha&&sueloRap(93.95,29.52)!=null&&sueloRap(95.6,25.78)!=null&&sueloRap(96.72,23.29)!=null){RAMPA.hecha=1;setTimeout(()=>{try{rampaGV()}catch(e){console.warn('rampa',e);RAMPA.hecha=0}},500)}for(const z of ZROOTS){const rt=z.root;if(rt.parent&&!rt.userData.casaV){rt.userData.casaV=1;setTimeout(()=>{try{casaArtes(rt)}catch(e){console.warn('casaArtes',e)}try{cdmOculta(rt)}catch(e){console.warn('colegio',e)}},150)}if(rt.parent&&!rt.userData.tejZ){rt.userData.tejZ=1;rt.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.material&&!Array.isArray(o.material)&&o.material.userData.tej)tejadoZona(o)})}if(rt.parent&&!rt.userData.fachP){rt.userData.fachP=1;setTimeout(()=>{rt.userData.fachP=0;try{centroFachadas(rt)}catch(e){console.warn('centroFachadas',e)}},200)}if(!rt.parent||rt.userData.sube)continue;rt.userData.sube=1;
   rt.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh){const m=o.material;if(!Array.isArray(m)&&m&&m.userData.real)SUBE.cola.push(o)}})}
  if(SUBE.cola.length&&!SUBE.on){SUBE.on=true;setTimeout(subePaso,30)}}
 function centroFachadas(rt){const L=[],a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3();
@@ -16229,6 +16229,134 @@ function pgbFarola(add,M,x,y,z){const V=PGB_V;
   add(M.FUN,pgbCil(.0012,.0006,.004,ex,y+.101,ez,5));const gl=new THREE.SphereGeometry(.0024,8,6);gl.scale(1,1.4,1);gl.translate(ex,y+.107,ez);add(M.GLO,gl)}
  const gl=new THREE.SphereGeometry(.0026,8,6);gl.scale(1,1.4,1);gl.translate(x,y+.108,z);add(M.GLO,gl);add(M.FUN,pgbCil(.0004,.0008,.005,x,y+.115,z,4))}
 // ---------- fin de policarpo.js
+// ---------- Venezuela, Simón Bolívar y Padre Don Rúa con detalle (bolivar.js)
+// Repaso con Street View (las dos aceras), la ortofoto del IGN (PNOA) y OpenStreetMap (diciembre 2026). Va después de
+// policarpo.js y usa sus utilidades (pgbMuro, pgbJunta, pgbCaja...). Toda la geometría es propia.
+// 1) Colexio Maristas El Pilar (Rúa de Venezuela 20): en lugar de la fila de pisos con galerías del catastro, el colegio
+//    como es: bloque largo pegado a la acera, zócalo de granito oscuro con la entrada y la banda azul del rótulo, tres
+//    plantas de ventanas corridas de cristal azulado entre antepechos claros, la última planta con ventanas sueltas, la
+//    torre de granito de ventanas cuadradas al este y cubierta de teja a cuatro aguas.
+// 2) Colexio María Auxiliadora, Salesianas (Rúa de Venezuela 9): casa de sillería beige cálida de cuatro plantas con
+//    pilastras, ventanas recercadas, cornisa, tejado de teja y pináculos en las esquinas.
+// 3) Pistas del Maristas detrás del colegio como en la ortofoto: la de fútbol sala verde, la de baloncesto roja y una
+//    gris, con sus líneas blancas.
+// 4) Simón Bolívar: cada fachada con su color (el bloque beige de bandas marrones y el blanco al oeste, el gris azulado
+//    de bandas y el de hormigón claro al este).
+// 5) Árboles en las aceras: ciruelos de hoja morada y árboles de copa verde alternos en Venezuela, tilos en Simón
+//    Bolívar y Padre Don Rúa, solo donde la acera es ancha y está libre.
+// window.__VBL_OFF=true (o ?bolivar=0) lo deja como antes; estado en window.__VBL.
+const VBL={hecha:0,arb:{},n:0,err:null,t:0};window.__VBL=VBL;
+try{if(new URLSearchParams(location.search).get('bolivar')==='0')window.__VBL_OFF=true}catch(e){}
+const VBL_L={VZ:[[86.931,23.017],[87.289,23.052],[87.751,23.216],[88.94,23.689],[91.104,24.507],[92.125,24.866],[92.499,24.971],[94.338,25.555],[98.742,26.832]],
+ SB:[[93.477,24.698],[94.43,22.855]],PD:[[93.26,25.23],[93.08,25.64],[92.9,26.03],[92.78,26.3],[92.55,26.4]]};
+function vblEn(L,s){let a=L[0],acc=0;for(let i=1;i<L.length;i++){const b=L[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(s<=acc+l||i===L.length-1){const t=(s-acc)/l;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/l,(b[1]-a[1])/l]}acc+=l;a=b}}
+// punto a la distancia s del principio del eje y d hacia un lado (lado 1: izquierda mirando al final del eje, -1: derecha)
+function vblPt(L,s,d,lado){const[x,z,tx,tz]=vblEn(L,s);return[x+tz*d*lado,z-tx*d*lado]}
+// huellas de los dos colegios (en el eje de Venezuela: s y distancia a la fachada; los dos a 0,2 de la calzada)
+const VBL_MAR={s0:3.91,s1:5.08,d0:.205,d1:.44,lado:-1,alto:.39};   // Maristas, acera sur
+const VBL_SAL={s0:1.92,s1:2.32,d0:.205,d1:.47,lado:1,alto:.29};     // Salesianas, acera norte
+// para esconder: hacia la calle se alarga 0,07 (galerías y balcones del catastro que sobresalían de la fachada)
+function vblHuellaOc(H){return vblHuella(Object.assign({},H,{d0:H.d0-.07+.004}),-.004)}
+function vblHuella(H,m=0){const P=[];for(const s of[H.s0-m,H.s1+m])for(const d of(s===H.s0-m?[H.d0-m,H.d1+m]:[H.d1+m,H.d0-m]))P.push(vblPt(VBL_L.VZ,s,d,H.lado));return P}
+
+// ---------- colores de Simón Bolívar y de los dos colegios (desde subeMalla, antes que los de Venezuela)
+// [eje, lado (1 oeste / -1 este en Simón Bolívar), s0, s1, r, g, b, tipo]
+const VBL_R=[['SB',1,0,.55,.84,.76,.62,2],['SB',1,.55,2.2,.92,.91,.89,2],['SB',-1,0,.5,.56,.59,.65,2],['SB',-1,.5,2.2,.82,.80,.75,2]];
+function vblProj(L,x,z){let b=null,acc=0;for(let i=1;i<L.length;i++){const a=L[i-1],c=L[i],dx=c[0]-a[0],dz=c[1]-a[1],l2=dx*dx+dz*dz,l=Math.sqrt(l2),t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l2)),
+ qx=a[0]+dx*t,qz=a[1]+dz*t,d=Math.hypot(x-qx,z-qz);if(!b||d<b.d)b={d,s:acc+l*t,lado:(dx*(z-a[1])-dz*(x-a[0]))<0?1:-1};acc+=l}return b}
+function vblColor(gx,gz,pts){if(window.__VBL_OFF)return null;
+ if(pgbDentro(gx,gz,vblHuella(VBL_MAR,.03))||pgbDentro(gx,gz,vblHuella(VBL_SAL,.03)))return null;   // se esconden: los hace el modelo
+ const p=vblProj(VBL_L.SB,gx,gz);if(p.d>.6)return null;let dm=p.d;for(const q of pts){const r=vblProj(VBL_L.SB,q[0],q[1]);if(r.d<dm)dm=r.d}if(dm>.3)return null;
+ for(const r of VBL_R)if(r[1]===p.lado&&p.s>=r[2]&&p.s<r[3]){const v=.97+.06*(Math.abs(Math.sin(gx*91.3+gz*37.1)*1e4)%1);VBL.col=(VBL.col||0)+1;return[0,r[4]*v,r[5]*v,r[6]*v,r[7]]}return null}
+
+function vblChk(){if(window.__VBL_OFF)return;const ahora=performance.now();if(ahora-VBL.t<900)return;VBL.t=ahora;if(typeof MAPA==='undefined'||!MAPA)return;
+ const p1=vblPt(VBL_L.VZ,4.5,.1,-1),p2=vblPt(VBL_L.VZ,2.1,.1,1);
+ if(!VBL.hecha&&sueloRap(p1[0],p1[1])!=null&&sueloRap(p2[0],p2[1])!=null){VBL.hecha=-1;setTimeout(()=>{try{vblCrea()}catch(e){console.warn('bolivar',e);VBL.err=String(e)+' '+String(e.stack).slice(0,500)}},1500)}
+ if(VBL.hecha===1)try{vblOculta()}catch(e){}
+ try{vblArboles()}catch(e){VBL.errA=String(e)}}
+setInterval(()=>{try{vblChk()}catch(e){}},2000);
+
+// esconder (triángulo a triángulo) lo del catastro y las piezas que quedaban dentro de las huellas de los colegios
+function vblOculta(){const HU=[vblHuellaOc(VBL_MAR),vblHuellaOc(VBL_SAL)];
+ scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!/^(edificios|piezas)/.test(o.name))return;const g=o.geometry,pos=g.attributes.position,ix=g.index;if(!pos||!ix)return;
+  o.updateMatrixWorld(true);const k=o.uuid+':'+ix.count;if(VBL['h'+k])return;VBL['h'+k]=1;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);
+  if(!HU.some(P=>P.some(p=>p[0]>bb.min.x&&p[0]<bb.max.x&&p[1]>bb.min.z&&p[1]<bb.max.z)))return;const e=o.matrixWorld.elements;let n=0;
+  for(let t=0;t<ix.count;t+=3){let sx=0,sz=0;for(let j=0;j<3;j++){const i=ix.getX(t+j),x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);sx+=e[0]*x+e[4]*y+e[8]*z+e[12];sz+=e[2]*x+e[6]*y+e[10]*z+e[14]}
+   sx/=3;sz/=3;if(HU.some(P=>pgbDentro(sx,sz,P))){const i0=ix.getX(t);ix.setX(t+1,i0);ix.setX(t+2,i0);n++}}
+  if(n){ix.needsUpdate=true;VBL.ocultos=(VBL.ocultos||0)+n}})}
+
+let VBL_M=null;
+function vblMats(){if(VBL_M)return VBL_M;let s=31;const rn=()=>(s=(s*16807)%2147483647)/2147483647;
+ const lienzo=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
+ const sil=(x,X,Y,W,H,base,v,hh=10,tono=[0,-3,-9])=>{x.fillStyle=`rgb(${base-30},${base-32},${base-36})`;x.fillRect(X,Y,W,H);let y=Y,f=0;while(y<Y+H){const o=(f&1)*12;for(let i=X-o;i<X+W;i+=24){const c=base+(rn()-.5)*v;x.fillStyle=`rgb(${c+tono[0]|0},${c+tono[1]|0},${c+tono[2]|0})`;x.fillRect(Math.max(X,i+1),y+1,Math.min(23,X+W-i-1),Math.min(hh-1,Y+H-y-1))}y+=hh;f++}};
+ const vid=(x,X,Y,w,h,c1='#5f7f99',c2='#2c3e4e')=>{const g=x.createLinearGradient(0,Y,0,Y+h);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(X,Y,w,h);x.fillStyle='rgba(210,230,245,.22)';x.fillRect(X,Y,w,Math.max(2,h*.15))};
+ // Maristas, vano de 128 x 512 (de abajo arriba: zócalo de granito 0-22 %, tres plantas de ventana corrida, última planta)
+ const tMAR=lienzo(128,512,(x,W,H)=>{x.fillStyle='#dcd9d1';x.fillRect(0,0,W,H);
+  sil(x,0,H-115,W,115,128,26,14,[2,-2,-8]);vid(x,10,H-92,46,70,'#41505c','#1f272e');vid(x,72,H-92,46,70,'#41505c','#1f272e');x.fillStyle='#2f5fa3';x.fillRect(0,H-126,W,12);   // zócalo con huecos y banda azul
+  for(let k=0;k<3;k++){const y=H-126-(k+1)*88;x.fillStyle='#e3e1da';x.fillRect(0,y,W,88);vid(x,0,y+22,W,52,'#9fbfd6','#5d7f98');x.fillStyle='#f2f2ee';for(let i=0;i<W;i+=32)x.fillRect(i,y+22,3,52);x.fillStyle='#c9c6be';x.fillRect(0,y+74,W,4)}
+  const y=H-126-3*88-80;x.fillStyle='#e9e7e1';x.fillRect(0,y,W,80);vid(x,20,y+18,30,44);vid(x,78,y+18,30,44);x.fillStyle='#bdb9b0';x.fillRect(0,0,W,y)});
+ // torre de granito del Maristas: ventanas cuadradas
+ const tMAT=lienzo(128,512,(x,W,H)=>{sil(x,0,0,W,H,150,24,14,[3,-1,-7]);for(let k=0;k<5;k++){const y=H-90-k*84;vid(x,18,y,36,44,'#7e9db3','#3c5366');vid(x,74,y,36,44,'#7e9db3','#3c5366');x.fillStyle='#9a9387';x.fillRect(14,y+44,44,5);x.fillRect(70,y+44,44,5)}});
+ // Salesianas: sillería beige cálida, pilastras y ventanas recercadas (vano 128 x 512, cuatro plantas)
+ const tSAL=lienzo(128,512,(x,W,H)=>{sil(x,0,0,W,H,196,18,12,[6,-4,-22]);x.fillStyle='rgba(120,95,60,.18)';x.fillRect(0,0,10,H);x.fillRect(W-10,0,10,H);
+  for(let k=0;k<4;k++){const y=H-110-k*100;x.fillStyle='#e8dcc2';x.fillRect(34,y-6,60,82);vid(x,40,y,48,70,'#4d5d6a','#232b33');x.fillStyle='#f3efe6';x.fillRect(63,y,2,70);x.fillRect(40,y+24,48,2);x.fillStyle='#a8916b';x.fillRect(30,y+76,68,6)}
+  x.fillStyle='#a8916b';x.fillRect(0,H-26,W,26);x.fillStyle='#9b855f';x.fillRect(0,50,W,12)});
+ const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.88},o));
+ VBL_M={MAR:M(0xffffff,{map:tMAR}),MAT:M(0xffffff,{map:tMAT}),SAL:M(0xffffff,{map:tSAL}),TEJ:M(0xb65a3d,{roughness:.8}),TEJO:M(0x8f4430),GRA:M(0xb3ada1),SALP:M(0xcdb991),
+  VERDE:M(0x3f8c5a,{roughness:.75}),ROJA:M(0xb5543f,{roughness:.75}),GRIS:M(0x8d9499,{roughness:.8}),LIN:M(0xf3f3ef,{roughness:.7}),
+  TRON:M(0x5a4636),MOR:M(0x6a2c3c,{roughness:.9,flatShading:true}),VER:M(0x4f7b38,{roughness:.9,flatShading:true}),TIL:M(0x5f8f3e,{roughness:.9,flatShading:true})};
+ return VBL_M}
+
+function vblCrea(){const t0=performance.now(),M=vblMats(),PARTS=new Map(),add=(m,g)=>{if(!PARTS.has(m))PARTS.set(m,[]);PARTS.get(m).push(g)};
+ vblOculta();vblEdificio(add,M,VBL_MAR,'mar');vblEdificio(add,M,VBL_SAL,'sal');vblPistas(add,M);
+ const G=new THREE.Group();G.name='bolivar_colegios';pgbJunta(G,PARTS);scene.add(G);VBL.G=G;VBL.hecha=1;VBL.ms=Math.round(performance.now()-t0)}
+// un edificio de planta casi rectangular siguiendo el eje de Venezuela (s0-s1 a lo largo, d0-d1 hacia dentro)
+function vblEdificio(add,M,H,tipo){const L=VBL_L.VZ,pt=(s,d)=>vblPt(L,s,d,H.lado),n=Math.max(2,Math.round((H.s1-H.s0)/.12));
+ let g0=9;for(let i=0;i<=n;i++){const s=H.s0+(H.s1-H.s0)*i/n,p=pt(s,H.d0-.02);g0=Math.min(g0,pgbAlto(p[0],p[1]))}g0-=.01;const yT=g0+H.alto;
+ const F=[],B=[];for(let i=0;i<=n;i++){const s=H.s0+(H.s1-H.s0)*i/n;F.push(pt(s,H.d0));B.push(pt(s,H.d1))}
+ // el exterior queda a la derecha del sentido del muro: fachada recorrida según el lado
+ const muroY=(a,b,mat,paso,y0,y1)=>add(mat,H.lado<0?pgbMuro(b,a,y0,y1,paso):pgbMuro(a,b,y0,y1,paso)),muro=(a,b,mat,paso)=>muroY(a,b,mat,paso,g0,yT);
+ const corte=tipo==='mar'?Math.round(n*.8):n;   // Maristas: el último quinto es la torre de granito
+ for(let i=0;i<n;i++)muro(F[i],F[i+1],tipo==='mar'?(i<corte?M.MAR:M.MAT):M.SAL,tipo==='mar'?.07:.075);
+ for(let i=0;i<n;i++)muro(B[i+1],B[i],tipo==='mar'?M.MAR:M.SAL,.1);muro(B[0],F[0],tipo==='mar'?M.MAR:M.SAL,.1);muro(F[n],B[n],tipo==='mar'?M.MAT:M.SAL,.1);
+ const P=[...F,...B.slice().reverse()];add(M.GRA,pgbTapa(P,yT));
+ // cornisa
+ for(let i=0;i<n;i++){const a=F[i],b=F[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=-Math.atan2(b[1]-a[1],b[0]-a[0]);const o=vblPt(L,H.s0+(H.s1-H.s0)*(i+.5)/n,H.d0-.006,H.lado);
+  add(tipo==='mar'?M.GRA:M.SALP,pgbCaja(l+.002,.01,.014,o[0],yT-.004,o[1],ang))}
+ // cubierta de teja a cuatro aguas (Maristas: la torre del este un poco más alta, con su propio tejado)
+ const tejado=(sA,sB,y,h)=>{const Q=[pt(sA,H.d0-.008),pt(sB,H.d0-.008),pt(sB,H.d1+.008),pt(sA,H.d1+.008)];const T=pgbEncoge(Q,.45);
+  add(M.TEJ,pgbTronco(Q,T,y,y+h));add(M.TEJO,pgbTapa(T,y+h))};
+ if(tipo==='mar'){const sC=H.s0+(H.s1-H.s0)*corte/n;tejado(H.s0,sC,yT,.06);
+  const Q=[pt(sC,H.d0),pt(H.s1,H.d0),pt(H.s1,H.d1),pt(sC,H.d1)];for(let i=0;i<4;i++)muroY(Q[i],Q[(i+1)%4],M.MAT,.07,yT,yT+.08);
+  add(M.GRA,pgbTapa(Q,yT+.08));tejado(sC,H.s1,yT+.08,.05)}
+ else{tejado(H.s0,H.s1,yT,.075);for(const s of[H.s0,H.s1])for(const d of[H.d0,H.d1]){const p=pt(s,d);add(M.SALP,pgbCil(.006,.008,.012,p[0],yT+.006,p[1],8));const c=new THREE.ConeGeometry(.006,.04,6);c.translate(p[0],yT+.032,p[1]);add(M.SALP,c)}}}
+// pistas del colegio (planos pegados al suelo, cada vértice a su altura)
+function vblPistas(add,M){const PIS=[[[[89.862,25.948],[90.325,26.148],[90.462,25.891],[90.001,25.689]],M.VERDE],[[[90.349,26.16],[90.804,26.359],[90.949,26.101],[90.491,25.902]],M.ROJA],
+  [[[90.878,26.525],[91.115,26.62],[91.352,26.163],[91.114,26.064]],M.GRIS]];
+ for(const[Q,mat] of PIS){const N=8,V=[];const at=(u,v)=>{const a=[Q[0][0]+(Q[1][0]-Q[0][0])*u,Q[0][1]+(Q[1][1]-Q[0][1])*u],b=[Q[3][0]+(Q[2][0]-Q[3][0])*u,Q[3][1]+(Q[2][1]-Q[3][1])*u];const x=a[0]+(b[0]-a[0])*v,z=a[1]+(b[1]-a[1])*v;return[x,pgbAlto(x,z)+.004,z]};
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const p=at(i/N,j/N),q=at((i+1)/N,j/N),r=at((i+1)/N,(j+1)/N),w=at(i/N,(j+1)/N);V.push(...p,...r,...q,...p,...w,...r)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(V),3));g.computeVertexNormals();if(g.attributes.normal.getY(0)<0){g.index=null;const a=g.attributes.position.array;for(let k=0;k<a.length;k+=9)for(let c=0;c<3;c++){const t=a[k+3+c];a[k+3+c]=a[k+6+c];a[k+6+c]=t}g.computeVertexNormals()}add(mat,g);
+  // líneas: borde, línea de medio campo y círculo central
+  const lin=(u0,v0,u1,v1)=>{const a=at(u0,v0),b=at(u1,v1),l=Math.hypot(b[0]-a[0],b[2]-a[2]);add(M.LIN,pgbCaja(l,.0015,.004,(a[0]+b[0])/2,Math.max(a[1],b[1])+.0012,(a[2]+b[2])/2,-Math.atan2(b[2]-a[2],b[0]-a[0])))};
+  lin(.04,.06,.96,.06);lin(.04,.94,.96,.94);lin(.04,.06,.04,.94);lin(.96,.06,.96,.94);lin(.5,.06,.5,.94);
+  for(let k=0;k<12;k++){const a1=k/12*6.283,a2=(k+1)/12*6.283;lin(.5+Math.cos(a1)*.08,.5+Math.sin(a1)*.18,.5+Math.cos(a2)*.08,.5+Math.sin(a2)*.18)}}}
+
+// ---------- árboles en las aceras
+function vblArboles(){const M=vblMats(),PARTS=new Map(),add=(m,g)=>{if(!PARTS.has(m))PARTS.set(m,[]);PARTS.get(m).push(g)};let nuevos=0;
+ for(const k of['VZ','SB','PD']){const L=VBL_L[k];let tot=0;for(let i=1;i<L.length;i++)tot+=Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]);
+  const paso=k==='VZ'?.3:.26;for(let s=.15;s<tot-.1;s+=paso){const key=k+s.toFixed(2);if(VBL.arb[key])continue;const[x,z,tx,tz]=vblEn(L,s);if(sueloRap(x,z)==null)continue;
+   if(k==='VZ'&&(s<2.0))continue;   // Praza de España y el arranque ya tienen sus jardines
+   const T=[];for(const lado of[1,-1]){const o=lado>0?0:paso/2,p=vblEn(L,Math.min(tot,s+o)),nx=p[3]*lado,nz=-p[2]*lado;let a0=null,a1=null;
+    for(let d=.03;d<.5;d+=.006){const px=p[0]+nx*d,pz=p[1]+nz*d,c=cell(px,pz).t,g=sueloRap(px,pz);if(g==null)break;const ed=pgbEdif(px,pz)>g+.02;
+     if(a0==null){if(c===1||c===5){if(ed)break;a0=d}}else if(ed||!(c===1||c===5)){a1=d;break}}
+    if(a0==null||a1==null||a1-a0<.06)continue;const d=a0+.02,px=p[0]+nx*d,pz=p[1]+nz*d,g=sueloRap(px,pz);if(g==null||pgbEdif(px,pz)>g+.012)continue;
+    if(pgbDentro(px,pz,vblHuella(VBL_MAR,.02))||pgbDentro(px,pz,vblHuella(VBL_SAL,.02)))continue;T.push([px,g,pz])}
+   VBL.arb[key]=1;for(const q of T){const h=Math.abs(Math.sin(q[0]*53.1+q[2]*17.7)*1e4)%1;vblArbol(add,M,q[0],q[1],q[2],k==='VZ'?(h<.45?M.MOR:M.VER):M.TIL,.85+h*.3)}nuevos+=T.length}}
+ if(nuevos){const G=new THREE.Group();G.name='bolivar_arboles';pgbJunta(G,PARTS);scene.add(G);VBL.n+=nuevos}}
+function vblArbol(add,M,x,y,z,copa,e){add(M.TRON,pgbCil(.0018*e,.0026*e,.075*e,x,y+.037*e,z,6));
+ const c=new THREE.IcosahedronGeometry(.03*e,1);c.scale(1,1.45,1);c.translate(x,y+.12*e,z);add(copa,c);
+ const c2=new THREE.IcosahedronGeometry(.02*e,0);c2.scale(1,1.3,1);c2.translate(x+.012*e,y+.1*e,z-.008*e);add(copa,c2)}
+// ---------- fin de bolivar.js
 function subePaso(){const tA=performance.now();while(SUBE.cola.length&&performance.now()-tA<12)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,30)}
 function subeUno(){
  // primero el edificio más cercano a donde estás
@@ -16258,7 +16386,7 @@ function subeMalla(o){const g=o.geometry,pos=g.attributes.position,uv=g.attribut
    for(const[dx,dz] of DIRS){const t=cell(V.x+dx,V.z+dz).t;if(t!==1&&t!==2&&t!==5)continue;const g_=sueloRap(V.x+dx,V.z+dz);if(g_!=null&&(gy==null||g_>gy))gy=g_}
    if(gy==null)continue;fsL.push(plOf(i)+(gy-V.y)/fhW)}
   if(!fsL.length)continue;fsL.sort((a,b)=>a-b);const fs=fsL[Math.floor((fsL.length-1)*.1)];if(fs>.06)sh.set(c,Math.min(1.6,fs))}   // el lado más bajo que da a la calle manda
- {const zc=new Map(),_gc=new THREE.Vector3();for(const[c,e] of C){V.fromBufferAttribute(pos,e.v[0]).applyMatrix4(mw);{let sx=0,sz=0;for(const i of e.v){_gc.fromBufferAttribute(pos,i).applyMatrix4(mw);sx+=_gc.x;sz+=_gc.z}const gx=sx/e.v.length,gz=sz/e.v.length;{const vz=vzColor(gx,gz);if(vz){zc.set(c,vz);continue}}{const pg=pgbColor(gx,gz,e.v.map(i=>{_gc.fromBufferAttribute(pos,i).applyMatrix4(mw);return[_gc.x,_gc.z]}));if(pg){zc.set(c,pg);continue}}if(gvCorr(gx,gz)){const rv=gvColor(gx,gz);if(rv){zc.set(c,rv);continue}}else if(!enZonaC(V.x,V.z))continue}
+ {const zc=new Map(),_gc=new THREE.Vector3();for(const[c,e] of C){V.fromBufferAttribute(pos,e.v[0]).applyMatrix4(mw);{let sx=0,sz=0;for(const i of e.v){_gc.fromBufferAttribute(pos,i).applyMatrix4(mw);sx+=_gc.x;sz+=_gc.z}const gx=sx/e.v.length,gz=sz/e.v.length;{const vb=vblColor(gx,gz,e.v.map(i=>{_gc.fromBufferAttribute(pos,i).applyMatrix4(mw);return[_gc.x,_gc.z]}));if(vb){zc.set(c,vb);continue}}{const vz=vzColor(gx,gz);if(vz){zc.set(c,vz);continue}}{const pg=pgbColor(gx,gz,e.v.map(i=>{_gc.fromBufferAttribute(pos,i).applyMatrix4(mw);return[_gc.x,_gc.z]}));if(pg){zc.set(c,pg);continue}}if(gvCorr(gx,gz)){const rv=gvColor(gx,gz);if(rv){zc.set(c,rv);continue}}else if(!enZonaC(V.x,V.z))continue}
    const hh=Math.abs(Math.sin(V.x*127.1+V.z*311.7)*43758.5453)%1;zc.set(c,ZPAL.find(q=>hh<q[0]))}
   if(zc.size){const FC=new Float32Array(n*4);for(let i=0;i<n;i++){const p=zc.get(fd(i));if(p){FC[i*4]=p[1];FC[i*4+1]=p[2];FC[i*4+2]=p[3];FC[i*4+3]=p[4]}else FC[i*4+3]=0}g.setAttribute('fcol',new THREE.BufferAttribute(FC,4))}}
  const A=new Float32Array(n);let k=0;if(sh.size)for(let i=0;i<n;i++){const v=sh.get(fd(i));if(v){A[i]=v;k++}}

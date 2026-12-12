@@ -82,3 +82,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # minijuego de motos de agua en la ría frente a Samil: después de edit_basket.py (y de edit_golfjuego.py donde esté), en index, indexm, webgl y gpu: python3 fuente/edit_motosria.py (lee motosria.js; se puede repetir)
 # y al final de todo, en las siete páginas: python3 fuente/edit_policarpo.py (Policarpo Sanz y García Barbón con detalle: colores y tejados por edificio, Teatro García Barbón, Igrexa de Santiago, cúpula de El Moderno y farolas; lee policarpo.js)
 # y al final de todo, en index, webgl, indexm y gpu: python3 fuente/edit_climafijo.py (botón ⛅ Clima: hora y clima variables o fijos; lee climafijo.js)
+# después: python3 fuente/edit_bolivar.py (Venezuela, Simón Bolívar y Padre Don Rúa con detalle: Maristas, Salesianas, pistas, colores y árboles; lee bolivar.js)
