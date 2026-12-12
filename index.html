@@ -188,7 +188,7 @@ body.rep #bAcc,body.rep #lim,body.rep .bar>#bIso,body.rep .bar>#bZonas,body.rep 
 body.carrera .bar #bGPS,body.carrera .bar #bSnd{display:none!important}body.carrera #gps{display:none!important}
 @media (max-width:700px){#rHud{top:calc(160px + env(safe-area-inset-top,0px))}#rHud .pos{font-size:40px}#rHud .ti{font-size:16px}}
 body.pad button:focus,body.pad input:focus{outline:3px solid #ffd34d!important;outline-offset:2px}#padAyuda{display:none;margin:6px 0 0;font-size:12px;color:var(--ink2)}body.pad #padAyuda{display:block}
-body.drive .bar #bFull{display:inline-block!important}#bFps{display:inline-block!important;font-size:13px}#bCal{display:inline-block!important;font-size:13px}#calMenu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10000;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box;background:rgba(20,20,40,.96);color:#fff;border-radius:16px;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);font:14px system-ui,sans-serif;display:flex;flex-direction:column;gap:6px}#calMenu>b{font-size:16px;margin-bottom:4px}#calMenu>i{opacity:.6;font-size:12px;margin-top:4px;font-style:normal}#calMenu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:9px 12px;cursor:pointer;font:inherit}#calMenu button span{font-weight:700}#calMenu button small{opacity:.75;font-size:12px}#calMenu button.on{background:#ff6a3d;border-color:#ff6a3d}#bFull{font-size:17px;line-height:1;padding-left:12px;padding-right:12px}
+body.drive .bar #bFull{display:inline-block!important}#bClima{display:inline-block!important;font-size:13px}body.solo .bar>#bClima,body.rep .bar>#bClima{display:none!important}#climaMenu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10000;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box;background:rgba(20,20,40,.96);color:#fff;border-radius:16px;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);font:14px system-ui,sans-serif;display:flex;flex-direction:column;gap:8px}#climaMenu>b{font-size:16px;display:flex;align-items:center;justify-content:space-between}#climaMenu button{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit}#climaMenu button.on{background:#ff6a3d;border-color:#ff6a3d}#climaMenu button.x{padding:4px 9px;font-size:13px}#climaMenu .modo{display:grid;grid-template-columns:1fr 1fr;gap:6px}#climaMenu .modo button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}#climaMenu .modo span{font-weight:700}#climaMenu small{opacity:.75;font-size:11px}#climaMenu .t{font-weight:700;margin-top:4px}#climaMenu output{font-variant-numeric:tabular-nums;color:#ffd24a}#climaMenu input[type=range]{width:100%;accent-color:#ff6a3d}#climaMenu .rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}#climaMenu .rej button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;padding:6px 4px}#climaMenu .rej i{font-style:normal;font-size:20px}#climaMenu .nota{opacity:.7;font-size:12px;font-style:normal}#bFps{display:inline-block!important;font-size:13px}#bCal{display:inline-block!important;font-size:13px}#calMenu{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10000;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box;background:rgba(20,20,40,.96);color:#fff;border-radius:16px;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);font:14px system-ui,sans-serif;display:flex;flex-direction:column;gap:6px}#calMenu>b{font-size:16px;margin-bottom:4px}#calMenu>i{opacity:.6;font-size:12px;margin-top:4px;font-style:normal}#calMenu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:9px 12px;cursor:pointer;font:inherit}#calMenu button span{font-weight:700}#calMenu button small{opacity:.75;font-size:12px}#calMenu button.on{background:#ff6a3d;border-color:#ff6a3d}#bFull{font-size:17px;line-height:1;padding-left:12px;padding-right:12px}
 .burb{position:fixed;left:0;top:0;z-index:12;pointer-events:none;transform:translate(-50%,-100%);background:#fff;color:#1b1d2b;font:800 13px/1.15 var(--body);padding:5px 10px;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,.28);white-space:nowrap;display:none}
 .burb:after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
 .burb.enf{background:#ffd9d2;color:#7a1810}.burb.enf:after{border-top-color:#ffd9d2}.burb.sus{background:#fff4c2;color:#5a4300}.burb.sus:after{border-top-color:#fff4c2}
@@ -4474,7 +4474,7 @@ html body #selzJugar{background:linear-gradient(135deg,#ff6a3d,#e0352b);box-shad
 html body #selzCarrera{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
 html body #selzNavidad{background:linear-gradient(135deg,#c4161f,#8e0f1a);box-shadow:0 0 0 2px #ffd24a inset,0 10px 30px rgba(196,22,31,.45)}
 html body #selzList button{background:rgba(255,255,255,.07);color:#fff;border-color:rgba(255,255,255,.16)}
-</style><h4>📻 Radio <button class="menu" onclick="this.closest('#radioPanel').hidden=true">✕</button></h4><div class="t">Emisora</div><div class="em"></div><div class="t">Canciones</div><div class="ca"></div></div><button id="bSaltar" hidden style="position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:60;padding:8px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.5);background:rgba(20,24,40,.72);color:#fff;font:600 14px system-ui;cursor:pointer">⏭ Saltar llegada</button><button id="bFull" title="Pantalla completa" aria-label="Pantalla completa">⛶</button><button id="bFps" title="Imágenes por segundo: 30 o 60 (tecla P)" aria-label="Imágenes por segundo">⏱ 30 fps</button><button id="bCal" title="Calidad gráfica" aria-label="Calidad gráfica">🎨 Auto</button>
+</style><h4>📻 Radio <button class="menu" onclick="this.closest('#radioPanel').hidden=true">✕</button></h4><div class="t">Emisora</div><div class="em"></div><div class="t">Canciones</div><div class="ca"></div></div><button id="bSaltar" hidden style="position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:60;padding:8px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.5);background:rgba(20,24,40,.72);color:#fff;font:600 14px system-ui;cursor:pointer">⏭ Saltar llegada</button><button id="bFull" title="Pantalla completa" aria-label="Pantalla completa">⛶</button><button id="bFps" title="Imágenes por segundo: 30 o 60 (tecla P)" aria-label="Imágenes por segundo">⏱ 30 fps</button><button id="bCal" title="Calidad gráfica" aria-label="Calidad gráfica">🎨 Auto</button><button id="bClima" title="Tiempo y clima" aria-label="Tiempo y clima">⛅ Clima</button>
   <button id="bRadio" style="display:none" title="Radio: cambiar canción (M)" aria-label="Radio">📻</button>
   <button id="bGPS" style="display:none">🧭 GPS</button>
   <button id="bCam" style="display:none" title="Cambiar cámara (C)">🎥 Cámara</button>
@@ -21602,7 +21602,7 @@ function cielo(dt){try{nocheTick(dt)}catch(e){if(!window.__nchE){window.__nchE=1
  NUBE_MAT.color.copy(lerpC(lerpC(0x3a4060,0xffffff,day),0xffb090,dusk*.7));
  // fondo de la página (vista de maqueta)
  document.body.classList.toggle('noche',nf>.5);
- const hh=Math.floor(h),mm=Math.floor((h-hh)*6)*10,lab=(CIELO.modo==='auto'?'🌗 ':CIELO.modo==='dia'?'☀️ ':CIELO.modo==='tarde'?'🌅 ':'🌙 ')+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+ const hh=Math.floor(h),mm=Math.floor((h-hh)*6)*10,lab=(CIELO.modo==='auto'?'🌗 ':CIELO.modo==='dia'?'☀️ ':CIELO.modo==='tarde'?'🌅 ':CIELO.modo==='fijo'?'📌 ':'🌙 ')+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
  if(lab!==CIELO.txt){CIELO.txt=lab;document.getElementById('bNoche').textContent=lab}}
 
 // ---------- tiempo de Vigo: despejado, nubes, chuvia y néboa (bruma) + calima de distancia en la maqueta + faros de noche ----------
@@ -21669,6 +21669,63 @@ function tiempoTick(dt,t){
  const lab=TICO[TIEMPO.modo]+' '+(TIEMPO.modo==='auto'?TNOM[TIEMPO.act]:TNOM[TIEMPO.modo]);if(lab!==TIEMPO.txt){TIEMPO.txt=lab;const b=document.getElementById('bTiempo');if(b)b.textContent=lab}}
 document.getElementById('bTiempo').onclick=e=>{const M=['auto','despejado','nubes','bretema','lluvia','dorado','neboa'];TIEMPO.modo=M[(M.indexOf(TIEMPO.modo)+1)%M.length];
  if(CIELO.modo==='auto'){const h=CIELO.h;if(TIEMPO.modo==='dorado'&&!(h>19&&h<21.3))CIELO.h=20.3;if(TIEMPO.modo==='bretema'&&!(h>6.8&&h<10.5))CIELO.h=8.2}e.currentTarget.setAttribute('aria-pressed',TIEMPO.modo==='auto')};
+// edit_climafijo.py
+// ---------- ⛅ Tiempo y clima: variable (como siempre) o fijo (hora y clima elegidos, no cambian nunca) · edit_climafijo.py ----------
+// Se guarda en localStorage gtvigo_clima = {fijo:true|false, h:hora (0-24), t:'despejado'|'nubes'|'bretema'|'lluvia'|'dorado'|'neboa'}.
+// Fijo: CIELO.modo='fijo' (el reloj no avanza) y TIEMPO.modo=<clima> (el tiempo no cambia solo). Los minijuegos que ponen
+// su propia hora o clima guardan y devuelven estos valores al terminar, así que al volver sigue igual.
+const CFIJO=(()=>{let c=null;try{c=JSON.parse(localStorage.getItem('gtvigo_clima')||'null')}catch(e){}
+ c=c&&typeof c==='object'?c:{};const T=['despejado','nubes','bretema','lluvia','dorado','neboa'];
+ return{fijo:!!c.fijo,h:(typeof c.h==='number'&&c.h>=0&&c.h<24)?c.h:13.5,t:T.includes(c.t)?c.t:'despejado'}})();
+const CF_HORAS=[['🌄','Amanecer',7.25],['🌤️','Mañana',10],['☀️','Mediodía',13.5],['🌇','Tarde',17.5],['🌅','Atardecer',20.75],['🌆','Anochecer',21.75],['🌙','Noche',23.5],['🌌','Madrugada',3]];
+const CF_CLIMAS=['despejado','nubes','bretema','lluvia','dorado','neboa'];
+const cfHora=h=>{const hh=Math.floor(h),mm=Math.round((h-hh)*60);return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')};
+function cfGuardar(){try{localStorage.setItem('gtvigo_clima',JSON.stringify(CFIJO))}catch(e){}}
+function cfAplicar(inm){
+ if(CFIJO.fijo){CIELO.modo='fijo';CIELO.h=CFIJO.h;CIELO.txt='';window.tiempoPreset(CFIJO.t,inm!==false);if(inm!==false)TIEMPO.moj=CFIJO.t==='lluvia'?1:0;TIEMPO.txt=''}
+ else{CIELO.modo='auto';CIELO.txt='';TIEMPO.modo='auto';TIEMPO.txt=''}
+ cfBoton()}
+function cfBoton(){const b=document.getElementById('bClima');if(!b)return;
+ b.textContent=CFIJO.fijo?'📌 '+cfHora(CFIJO.h)+' '+(TICO[CFIJO.t]||''):'⛅ Clima';
+ b.setAttribute('aria-pressed',CFIJO.fijo?'true':'false');
+ b.title=CFIJO.fijo?'Tiempo y clima fijos: '+cfHora(CFIJO.h)+', '+TNOM[CFIJO.t]:'Tiempo y clima: variable (cambian solos)'}
+// al empezar: si estaba fijo, se pone ya (sin transición)
+if(CFIJO.fijo){CIELO.modo='fijo';CIELO.h=CFIJO.h;TIEMPO.modo=CFIJO.t;TIEMPO.act=CFIJO.t;Object.assign(TIEMPO.W,TOBJ[CFIJO.t]);TIEMPO.moj=CFIJO.t==='lluvia'?1:0}
+function cfCierra(){const m=document.getElementById('climaMenu');if(m)m.remove()}
+function cfMenu(){
+ cfCierra();const m=document.createElement('div');m.id='climaMenu';m.setAttribute('role','dialog');m.setAttribute('aria-label','Tiempo y clima');
+ const pinta=()=>{
+  const F=CFIJO.fijo;
+  m.innerHTML='<b>⛅ Tiempo y clima <button class="x" data-a="cerrar" aria-label="Cerrar">✕</button></b>'+
+   '<div class="modo"><button data-a="var" class="'+(F?'':'on')+'" aria-pressed="'+!F+'"><span>🔄 Variable</span><small>La hora pasa y el tiempo cambia solo</small></button>'+
+   '<button data-a="fijo" class="'+(F?'on':'')+'" aria-pressed="'+F+'"><span>📌 Fijo</span><small>Tú eliges y se queda siempre así</small></button></div>'+
+   (F?'<div class="t">🕒 Hora · <output>'+cfHora(CFIJO.h)+'</output></div>'+
+    '<input type="range" min="0" max="23.75" step="0.25" value="'+CFIJO.h+'" aria-label="Hora del día">'+
+    '<div class="rej">'+CF_HORAS.map(o=>'<button data-h="'+o[2]+'" class="'+(Math.abs(CFIJO.h-o[2])<.01?'on':'')+'"><i>'+o[0]+'</i>'+o[1]+'<small>'+cfHora(o[2])+'</small></button>').join('')+'</div>'+
+    '<div class="t">🌦️ Clima</div><div class="rej">'+CF_CLIMAS.map(k=>'<button data-t="'+k+'" class="'+(CFIJO.t===k?'on':'')+'"><i>'+TICO[k]+'</i>'+TNOM[k]+'</button>').join('')+'</div>'
+   :'<i class="nota">Elige «Fijo» para escoger la hora y el clima con los que quieres jugar.</i>');
+  const r=m.querySelector('input[type=range]');
+  if(r)r.addEventListener('input',()=>{CFIJO.h=+r.value;m.querySelector('output').textContent=cfHora(CFIJO.h);
+   m.querySelectorAll('[data-h]').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.h-CFIJO.h)<.01));cfGuardar();cfAplicar(true)})};
+ m.addEventListener('click',ev=>{ev.stopPropagation();const b=ev.target.closest('button');if(!b)return;b.blur();
+  const a=b.dataset.a;
+  if(a==='cerrar'){cfCierra();return}
+  if(a==='var'||a==='fijo'){const f=a==='fijo';if(f&&!CFIJO.fijo){CFIJO.h=Math.round(CIELO.h*4)/4%24;CFIJO.t=CF_CLIMAS.includes(TIEMPO.act)?TIEMPO.act:'despejado'}
+   CFIJO.fijo=f;try{gtvEv('ajustes/clima',f?'Clima fijo':'Clima variable')}catch(e){}}
+  else if(b.dataset.h)CFIJO.h=+b.dataset.h;
+  else if(b.dataset.t)CFIJO.t=b.dataset.t;
+  else return;
+  cfGuardar();cfAplicar(true);pinta()});
+ // con el menú abierto las teclas no mueven el vehículo
+ for(const ty of['keydown','keyup'])m.addEventListener(ty,ev=>{if(ev.key==='Escape'){cfCierra();return}ev.stopPropagation()});
+ pinta();document.body.appendChild(m)}
+{const b=document.getElementById('bClima');if(b){b.addEventListener('click',e=>{e.stopPropagation();b.blur();if(document.getElementById('climaMenu'))cfCierra();else cfMenu()});cfBoton()}}
+addEventListener('click',e=>{const m=document.getElementById('climaMenu');if(m&&!m.contains(e.target)&&e.target.id!=='bClima')cfCierra()});
+addEventListener('keydown',e=>{if(e.key==='Escape')cfCierra()});
+// los botones 🌗 y 🌦️ de la maqueta también cuentan: si los tocas, el botón ⛅ refleja lo que quede
+for(const id of['bNoche','bTiempo']){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{
+ if(CIELO.modo!=='auto'&&TIEMPO.modo!=='auto'){CFIJO.fijo=true;CFIJO.h=Math.round(CIELO.h*4)/4%24;CFIJO.t=TIEMPO.modo;CIELO.modo='fijo'}else CFIJO.fijo=false;cfGuardar();cfBoton()})}
+
 function nubesTick(dt,t){if((CIELO.sz!==size||CIELO.nz!==ZROOTS.length)&&NUBES.length)hacerNubes();const B_=CIELO.bx||(CIELO.bx=cajaZonas()),wx=.35,wz=.13;
  const zf=driving?1:THREE.MathUtils.clamp(1.5-cam.zoom*.25,0,1);NUBE_MAT.opacity=.45*zf*(1-.75*CIELO.nf);
  for(const n of NUBES){n.m.visible=zf>.02;n.m.position.x+=wx*n.v*dt;n.m.position.z+=wz*n.v*dt;
@@ -25408,7 +25465,8 @@ const PASOS=[
  {sel:['#bSnd'],t:'🔊 Sonido',x:'Enciende o apaga el sonido del juego.'},
  {sel:['#bFps'],t:'⏱ 30 / 60 fps',x:'Imágenes por segundo. Si el juego va a tirones, prueba con 30.'+(TACTIL?'':' Teclado: <b>P</b>.')},
  {sel:['#bCal'],t:'🎨 Calidad gráfica',x:'Elige cómo se ven los gráficos: <b>Auto</b> (el juego decide según tu aparato), <b>Baja</b> para móviles antiguos, <b>Media</b>, <b>Alta</b> o <b>Máxima</b> (hierba, árboles con viento y reflejos; necesita un equipo potente). Al cambiarla, el juego se recarga.'},
- {sel:['#bFull'],t:'⛶ Pantalla completa',x:'Juega a pantalla completa, sin las barras del navegador.'},
+ {sel:['#bClima'],t:'⛅ Tiempo y clima',x:'<b>Variable</b>: la hora pasa y el tiempo cambia solo. <b>Fijo</b>: eliges la hora (amanecer, mediodía, noche…) y el clima (sol, nubes, lluvia, niebla…) y se queda siempre así, aunque recargues.'},
+{sel:['#bFull'],t:'⛶ Pantalla completa',x:'Juega a pantalla completa, sin las barras del navegador.'},
  {sel:['#bCoche'],t:'✕ Salir',x:'Sales a la maqueta de Vigo. Desde allí, con <b>🗺️ Mapa</b>, eliges otro sitio de la ría o cambias de vehículo.'},
  {sel:['#bTut'],t:'❓ Tutorial',x:'Si quieres repasarlo, aquí lo tienes siempre.'},
  {t:'🚗 ¡A jugar!',x:'Ya lo tienes todo. Recorre Vigo, las playas y la ría, y busca misiones en el GPS. ¡Buen viaje!',fin:true},
