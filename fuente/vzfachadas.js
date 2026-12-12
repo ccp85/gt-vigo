@@ -11,8 +11,7 @@
 // · ventanas corridas en las oficinas blancas y en el de bandas salmón;
 // · galerías blancas acristaladas apiladas en la torre crema;
 // · balcones de forja en las casas antiguas de granito del tramo estrecho y en los bloques de plaqueta;
-// · El Corte Inglés en placa de piedra gris casi sin ventanas, con las ranuras verticales oscuras, la marquesina corrida y
-//   los escaparates; el de lamas de madera y bandas blancas de la esquina de Gran Vía; el moderno blanco de ventanas altas,
+// · (El Corte Inglés va aparte, entero, en corteingles.js); el de lamas de madera y bandas blancas de la esquina de Gran Vía; el moderno blanco de ventanas altas,
 //   la casa rosa con galería y el de cristal de marcos rojos.
 // Acera sur: terrazas blancas y tostadas, las torres de piedra gris y beige con miradores acristalados, la casa parda,
 // piedra beige de balcones de cristal, la esquina rosada, el revoco salmón de balconcillos, el granito de ventanales y,
@@ -39,7 +38,6 @@ const VZF_N=[
  [7.60,7.90,'beige'],
  [7.90,8.45,'clasico'],  // clásico crema de pilastras y ventanas recercadas, toldos rojos
  [8.45,8.90,'modlamas'], // esquina de Gran Vía: bandas blancas y lamas de madera en las dos primeras plantas, banco abajo
- [9.35,10.90,'eci'],     // El Corte Inglés
  [10.90,11.15,'modbl'],  // moderno blanco de ventanas altas (Venezuela 53)
  [11.15,11.30,'rosa'],   // casa rosa con galería y tiendas
  [11.30,11.42,'cristal'],// cristal y marcos rojos (Venezuela 57)

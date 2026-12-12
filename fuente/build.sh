@@ -84,3 +84,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en index, webgl, indexm y gpu: python3 fuente/edit_climafijo.py (botón ⛅ Clima: hora y clima variables o fijos; lee climafijo.js)
 # después: python3 fuente/edit_bolivar.py (Venezuela, Simón Bolívar y Padre Don Rúa con detalle: Maristas, Salesianas, pistas, colores y árboles; lee bolivar.js)
 # después: python3 fuente/edit_vzfachadas.py (Rúa de Venezuela, fachadas una a una de la acera norte; lee vzfachadas.js, usa el eje de bolivar.js)
+# después: python3 fuente/edit_corteingles.py (El Corte Inglés entero: placa de piedra, marquesina, tambores de la esquina y azotea; lee corteingles.js)
