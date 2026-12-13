@@ -21,14 +21,14 @@ function pdrChk(){if(PDR.hecha||!MAPA||!MI)return;for(const[x,z]of PDR.GUIA)if(s
 function pdrCrea(){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group();G.name='padre_don_rua';
  const K=.0139,m=v=>v*K,VZA=[[86.931,23.017],[87.289,23.052],[87.751,23.216],[88.94,23.689],[91.104,24.507],[92.125,24.866],[92.499,24.971],[94.338,25.555],[98.742,26.832]],
  // lo que cae sobre la calzada de Venezuela (el arranque de esta calle entra en ella): no se pone
- enVZ=(x,z)=>{let b=1e9;for(let i=1;i<VZA.length;i++){const a=VZA[i-1],c=VZA[i],dx=c[0]-a[0],dz=c[1]-a[1];let t=((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz);t=Math.max(0,Math.min(1,t));b=Math.min(b,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t))}return b<7.5*K},hs=(x,z,k)=>{const s=Math.sin(x*127.1+z*311.7+k*74.7)*43758.5453;return s-Math.floor(s)};
+ enVZ=(x,z,r=7.5*K)=>{let b=1e9;for(let i=1;i<VZA.length;i++){const a=VZA[i-1],c=VZA[i],dx=c[0]-a[0],dz=c[1]-a[1];let t=((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz);t=Math.max(0,Math.min(1,t));b=Math.min(b,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t))}return b<r},hs=(x,z,k)=>{const s=Math.sin(x*127.1+z*311.7+k*74.7)*43758.5453;return s-Math.floor(s)};
  const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));
  const lienzo=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
  let s2=77;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647;
  const grano=(x,w,h,n,a)=>{for(let i=0;i<n;i++){const g=r2()<.5?0:255;x.fillStyle=`rgba(${g},${g},${g},${a*(.4+r2())})`;x.fillRect(r2()*w,r2()*h,1+r2()*2,1+r2()*2)}};
  // ---- suelos ----
  const tACE=lienzo(256,256,(x,w,h)=>{x.fillStyle='#8f8d88';x.fillRect(0,0,w,h);for(let r=0;r<4;r++){let xx=-(r%2)*40;while(xx<w){const g=196+r2()*24|0;x.fillStyle=`rgb(${g},${g-2},${g-6})`;x.fillRect(xx+2,r*64+2,78,61);if(xx+80>w)x.fillRect(xx+2-w,r*64+2,78,61);xx+=80}}grano(x,w,h,6000,.08)});
- const tASF=lienzo(256,256,(x,w,h)=>{x.fillStyle='#4a4b4e';x.fillRect(0,0,w,h);grano(x,w,h,14000,.1);for(let i=0;i<6;i++){x.strokeStyle='rgba(20,20,22,.35)';x.lineWidth=1+r2()*2;x.beginPath();let px=r2()*w,py=r2()*h;x.moveTo(px,py);for(let k=0;k<6;k++){px+=r2()*40-20;py+=r2()*40-20;x.lineTo(px,py)}x.stroke()}
+ const tASF=lienzo(256,256,(x,w,h)=>{x.fillStyle='#74757a';x.fillRect(0,0,w,h);grano(x,w,h,14000,.1);for(let i=0;i<6;i++){x.strokeStyle='rgba(20,20,22,.35)';x.lineWidth=1+r2()*2;x.beginPath();let px=r2()*w,py=r2()*h;x.moveTo(px,py);for(let k=0;k<6;k++){px+=r2()*40-20;py+=r2()*40-20;x.lineTo(px,py)}x.stroke()}
   for(let i=0;i<3;i++){x.fillStyle='rgba(30,30,33,.15)';x.fillRect(r2()*w,r2()*h,20+r2()*50,14+r2()*30)}});
  const tADO=lienzo(128,128,(x,w,h)=>{x.fillStyle='#7d7a74';x.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let c=0;c<8;c++){const g=165+r2()*30|0;x.fillStyle=`rgb(${g},${g-3},${g-8})`;x.fillRect(c*16+1+(r%2)*8,r*16+1,14,14)}});
  // ---- fachadas: una crujía (3 m) por una planta (3 m) ----
@@ -65,7 +65,9 @@ function pdrCrea(){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group
  const add=(geo,mat,x,y,z,ry=0,solid=false)=>{const g=prep(geo);if(ry)g.rotateY(ry);g.translate(x,y,z);const P_=solid?SOLID:PARTS;if(!P_.has(mat))P_.set(mat,[]);P_.get(mat).push(g)};
  const cub=(a,b,c)=>new THREE.BoxGeometry(a,b,c),cil=(a,b,h,s=8)=>new THREE.CylinderGeometry(a,b,h,s);
  // cuadrilátero horizontal A-B-C-D con las caras siempre hacia arriba
- const quad=(mat,A,B,C,D,ua,ub,uc,ud)=>{const ny=(B[2]-A[2])*(C[0]-A[0])-(B[0]-A[0])*(C[2]-A[2]);if(ny>=0)raw(mat,[...A,...B,...C,...A,...C,...D],[...ua,...ub,...uc,...ua,...uc,...ud]);else raw(mat,[...A,...C,...B,...A,...D,...C],[...ua,...uc,...ub,...ua,...ud,...uc])};
+ // en la boca de la calle no se dibuja lo que cae sobre la calzada de Venezuela (ya la tiene el juego): así la calle enlaza con ella
+ const vzCal=(x,z)=>{try{return typeof vblSuelo==='function'&&enVZ(x,z,.2)&&/^calzada/.test(vblSuelo(x,z)||'')}catch(e){return false}};
+ const quad=(mat,A,B,C,D,ua,ub,uc,ud)=>{if(vzCal((A[0]+C[0])/2,(A[2]+C[2])/2))return;const ny=(B[2]-A[2])*(C[0]-A[0])-(B[0]-A[0])*(C[2]-A[2]);if(ny>=0)raw(mat,[...A,...B,...C,...A,...C,...D],[...ua,...ub,...uc,...ua,...uc,...ud]);else raw(mat,[...A,...C,...B,...A,...D,...C],[...ua,...uc,...ub,...ua,...ud,...uc])};
  const RAW=new Map(),raw=(mat,arr,uv)=>{if(!RAW.has(mat))RAW.set(mat,{p:[],u:[]});const R=RAW.get(mat);R.p.push(...arr);R.u.push(...uv)};
  // alturas: calzada y acera, a partir de las mallas de suelo del juego
  const rcS=new THREE.Raycaster(),dn=new THREE.Vector3(0,-1,0);const SUE=GROUND.filter(o=>o.parent);
