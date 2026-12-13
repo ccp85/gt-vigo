@@ -11843,7 +11843,9 @@ function pdrChk(){if(PDR.hecha||!MAPA||!MI)return;for(const[x,z]of PDR.GUIA)if(s
  if(n<2)return;if(nb<n*.8&&(PDR.esp=(PDR.esp||0)+1)<40)return;const ahora=performance.now();if(PDR.firma!==n){PDR.firma=n;PDR.tf=ahora;return}if(ahora-PDR.tf<3000)return;
  PDR.hecha=1;setTimeout(()=>{try{pdrCrea()}catch(e){console.warn('padredonrua',e);PDR.err=String(e)+' '+String(e.stack).slice(0,600)}},800)}
 function pdrCrea(){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group();G.name='padre_don_rua';
- const K=.0139,m=v=>v*K,hs=(x,z,k)=>{const s=Math.sin(x*127.1+z*311.7+k*74.7)*43758.5453;return s-Math.floor(s)};
+ const K=.0139,m=v=>v*K,VZA=[[86.931,23.017],[87.289,23.052],[87.751,23.216],[88.94,23.689],[91.104,24.507],[92.125,24.866],[92.499,24.971],[94.338,25.555],[98.742,26.832]],
+ // lo que cae sobre la calzada de Venezuela (el arranque de esta calle entra en ella): no se pone
+ enVZ=(x,z)=>{let b=1e9;for(let i=1;i<VZA.length;i++){const a=VZA[i-1],c=VZA[i],dx=c[0]-a[0],dz=c[1]-a[1];let t=((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz);t=Math.max(0,Math.min(1,t));b=Math.min(b,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t))}return b<7.5*K},hs=(x,z,k)=>{const s=Math.sin(x*127.1+z*311.7+k*74.7)*43758.5453;return s-Math.floor(s)};
  const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));
  const lienzo=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
  let s2=77;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647;
@@ -11984,7 +11986,7 @@ function pdrCrea(){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group
  // ---- árboles, farolas, pilonas, papeleras ----
  const filas=sd=>{const o=sd*(CALw/2+m(.6));return EJP.map((e,i)=>{const u=MU[i],L=i<EJP.length-1?[EJP[i+1][0]-e[0],EJP[i+1][1]-e[1]]:[u.tx,u.tz],l=Math.hypot(...L)||1,rx=-L[1]/l,rz=L[0]/l;return{x:e[0]+rx*o,z:e[1]+rz*o,s:u.s,rx,rz}})};
  let nA=0;for(const sd of[1,-1]){const F=filas(sd);
-  F.forEach((p,i)=>{const sM=p.s/K;if(sM<9||sM>LT_/K-7)return;const y=yAce(p.x,p.z);
+  F.forEach((p,i)=>{const sM=p.s/K;if(sM<9||sM>LT_/K-7)return;if(enVZ(p.x,p.z))return;const y=yAce(p.x,p.z);
    if(i%2===0){// fotinia en alcorque con rejilla
     add(cub(m(1),m(.02),m(1)),FOR,p.x,y+m(.01),p.z,Math.atan2(p.rx,p.rz));const h=m(2.1+hs(p.x,p.z,1)*.4);add(cil(m(.07),m(.1),h,6),TRON,p.x,y+h/2,p.z,0,true);
     // copa redonda de fotinia: varias bolas de hoja verde clara con algún brote rojizo
@@ -11998,11 +12000,11 @@ function pdrCrea(){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group
    if(i%9===4){const x=p.x+p.rx*sd*m(1.6),z=p.z+p.rz*sd*m(1.6);add(cil(m(.24),m(.22),m(.85),10),VERDEO,x,y+m(.45),z,0,true);add(cil(m(.26),m(.26),m(.08),10),VERDEO,x,y+m(.9),z)}
   })}
  // ---- esquina de Venezuela: contenedores verde y amarillo, motos, señal de dirección prohibida y banco ----
- {const p0=MU[0],e=EJP[0],y=hCal(e[0],e[1]);for(const sd of[1,-1]){const o=sd*(CALw/2+m(.45)),x=e[0]+p0.rx*o+p0.tx*m(1.5),z=e[1]+p0.rz*o+p0.tz*m(1.5),ya=yAce(x,z);
+ {const p0=MU[0],e=EJP[0],y=hCal(e[0],e[1]);for(const sd of[1,-1]){const o=sd*(CALw/2+m(.45)),x=e[0]+p0.rx*o+p0.tx*m(1.5),z=e[1]+p0.rz*o+p0.tz*m(1.5),ya=yAce(x,z);if(enVZ(x,z))continue;
    add(cil(m(.04),m(.04),m(2.6),6),GRIS,x,ya+m(1.3),z,0,true);const d=cil(m(.38),m(.38),m(.05),16);d.rotateX(Math.PI/2);add(d,SEN,x,ya+m(2.5),z,Math.atan2(p0.tx,p0.tz));add(cub(m(.5),m(.11),m(.06)),SENB,x-p0.tx*m(.035),ya+m(2.5),z-p0.tz*m(.035),Math.atan2(-p0.tz,p0.tx))}
-  if(!LT){const o=-(CALw/2+m(1.2));for(let k=0;k<3;k++){const x=e[0]+p0.rx*o+p0.tx*m(3+k*.9),z=e[1]+p0.rz*o+p0.tz*m(3+k*.9),ya=yAce(x,z),a=Math.atan2(p0.rx,p0.rz)+.3;// motos aparcadas
+  if(!LT){const o=-(CALw/2+m(1.2));for(let k=0;k<3;k++){const x=e[0]+p0.rx*o+p0.tx*m(3+k*.9),z=e[1]+p0.rz*o+p0.tz*m(3+k*.9),ya=yAce(x,z),a=Math.atan2(p0.rx,p0.rz)+.3;if(enVZ(x,z))continue;// motos aparcadas
     add(cub(m(.3),m(.55),m(1.6)),k%2?NEGR:GRISO,x,ya+m(.55),z,a);for(const s of[-1,1])add(cil(m(.3),m(.3),m(.1),10).rotateZ(Math.PI/2),NEGR,x+Math.sin(a)*s*m(.65),ya+m(.3),z+Math.cos(a)*s*m(.65),a)}
-   const o2=-(CALw/2+m(.8));for(let k=0;k<2;k++){const x=e[0]+p0.rx*o2-p0.tx*m(1+k*1.6),z=e[1]+p0.rz*o2-p0.tz*m(1+k*1.6),ya=yAce(x,z);add(cub(m(1.4),m(1.4),m(1.1)),k?AMAC:VERDEC,x,ya+m(.7),z,Math.atan2(p0.tx,p0.tz),true);add(cub(m(1.45),m(.12),m(1.15)),k?AMAC:VERDEC,x,ya+m(1.45),z,Math.atan2(p0.tx,p0.tz))}}}
+   const o2=-(CALw/2+m(.8));for(let k=0;k<2;k++){const x=e[0]+p0.rx*o2-p0.tx*m(1+k*1.6),z=e[1]+p0.rz*o2-p0.tz*m(1+k*1.6),ya=yAce(x,z);if(enVZ(x,z))continue;add(cub(m(1.4),m(1.4),m(1.1)),k?AMAC:VERDEC,x,ya+m(.7),z,Math.atan2(p0.tx,p0.tz),true);add(cub(m(1.45),m(.12),m(1.15)),k?AMAC:VERDEC,x,ya+m(1.45),z,Math.atan2(p0.tx,p0.tz))}}}
  // ---- placita de arriba (cruce con Bolivia): jardineras de granito con boj y adoquín en bandas ----
  {const n=EJP.length-1,e=EJP[n],u=MU[n];for(const k of[0,1,2]){const o=-(CALw/2+m(2.2)),x=e[0]+u.rx*o-u.tx*m(1+k*2.6),z=e[1]+u.rz*o-u.tz*m(1+k*2.6),ya=yAce(x,z);
    add(cub(m(2),m(.55),m(1)),GRAC,x,ya+m(.27),z,Math.atan2(u.tx,u.tz),true);for(let j=0;j<3;j++){const b=new THREE.IcosahedronGeometry(m(.42),1);b.scale(1,.8,1);add(b,BOJ,x+u.tx*(j-1)*m(.6),ya+m(.8),z+u.tz*(j-1)*m(.6))}}
