@@ -88,3 +88,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # después: python3 fuente/edit_corteingles.py (El Corte Inglés entero: placa de piedra, marquesina, tambores de la esquina y azotea; lee corteingles.js)
 # y al final de todo, en index, webgl, gpu e indexm: python3 fuente/edit_rendimiento.py (más fps en el ordenador: reflejos más ligeros, hierba solo donde hay césped, resolución máx. 1,5 y profundidad invertida; lee rendimiento.js; ?rend=0 y ?logz=1 comparan)
 # y al final de todo, en index, webgl, gpu e indexm: python3 fuente/edit_arranque.py (fachadas del centro por tandas, Venezuela sin repasos y subir edificios en tandas cortas conduciendo)
+# y al final de todo, en las siete páginas: python3 fuente/edit_fachjunta.py (junta los trozos de detalles de fachada de la misma cuadrícula; lee fachjunta.js)
