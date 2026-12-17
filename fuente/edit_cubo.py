@@ -8,10 +8,11 @@
 import sys, os
 FILES = sys.argv[1:] or [f for f in ['index.html', 'webgl.html', 'gpu.html', 'indexm.html'] if os.path.exists(f)]
 F = ("\n// dos fotos (edit_cubo.py): se dibuja en RCUBO.rt mientras el suelo mojado lee RCUBO.rt2; al terminar se cambian\n"
+     "const RCN=new WeakMap();   // nudos de cada material, buscados una sola vez (recorrer los nudos cada 3 s costaba ~400 ms)\n"
      "function rcuboNodos(){const ts=[RCUBO.rt&&RCUBO.rt.texture,RCUBO.rt2&&RCUBO.rt2.texture],L=[],vis=new Set();"
      "const walk=n=>{if(!n||typeof n!=='object'||vis.has(n))return;vis.add(n);if(n.isTextureNode&&ts.includes(n.value))L.push(n);"
      "for(const k in n){if(k==='parents'||k==='_listeners')continue;const v=n[k];if(v&&typeof v==='object'){if(Array.isArray(v))v.forEach(walk);else if(v.isNode)walk(v)}}};"
-     "const ms=new Set();scene.traverse(o=>{if(!o.material)return;for(const m of [].concat(o.material))if(m&&!ms.has(m)&&m.userData&&m.userData.mo){ms.add(m);for(const k in m)if(k.endsWith('Node')&&m[k]&&m[k].isNode)walk(m[k])}});return L}\n"
+     "const ms=new Set();scene.traverse(o=>{if(!o.material)return;for(const m of [].concat(o.material))if(m&&!ms.has(m)&&m.userData&&m.userData.mo){ms.add(m);let c=RCN.get(m);if(!c){const i0=L.length;for(const k in m)if(k.endsWith('Node')&&m[k]&&m[k].isNode)walk(m[k]);c=L.slice(i0);RCN.set(m,c)}else for(const n of c)if(!L.includes(n))L.push(n)}});return L}\n"
      "function rcuboLee(){if(!RCUBO.rt)return;if(!RCUBO.rt2)RCUBO.rt2=new THREE.CubeRenderTarget(RCUBO.rt.width,{type:THREE.HalfFloatType,generateMipmaps:false});"
      "const t=RCUBO.rt2.texture;RCUBO.lee=t;const ah=performance.now();if(!RCUBO.nT||ah-RCUBO.nT>3000){RCUBO.nT=ah;try{RCUBO.nodos=rcuboNodos()}catch(e){RCUBO.nodos=[]}}"
      "for(const n of RCUBO.nodos||[])if(n.value!==t)n.value=t}\n"
