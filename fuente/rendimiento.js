@@ -7,11 +7,11 @@
 //  - En el reflejo del mar y en la foto de 6 caras no se dibujan la hierba, los peatones, la gente de la playa, el polvo
 //    de arena, los charcos ni el haz de los faros.
 //  - En la foto de 6 caras tampoco las piezas pequeñas (menos de ~2,5 m de radio) y en el reflejo del mar las muy pequeñas
-//    (menos de ~0,8 m: bolardos, papeleras, señales...), nunca las del vehículo que llevas.
+//    (menos de ~1,6 m de radio: bolardos, papeleras, señales, bancos...), nunca las del vehículo que llevas.
 // La pantalla y las sombras se dibujan igual que siempre. Con ?rend=0 se desactiva para comparar; en la consola, __REND.
 (()=>{if(window.LITE||/[?&]rend=0/.test(location.search))return;
  const RD={on:true,t:-1e9,a:[],b:[],c:[],nA:0,nB:0,nC:0};window.__REND=RD;
- const NOM=/^(hierba|peatones|vida_playa|polvo_arena|charcos|haz)$/,PEQ=.04,MINI=.012;
+ const NOM=/^(hierba|peatones|vida_playa|polvo_arena|charcos|haz)$/,PEQ=.04,MINI=.025;
  const veh=()=>{const s=new Set();for(const f of [()=>car,()=>moto,()=>persona,()=>heli]){try{const v=f();if(v&&v.isObject3D)v.traverse(o=>s.add(o))}catch(e){}}return s};
  function rehacer(){const A=[],B=[],C=[],V=veh();
   scene.traverse(o=>{if(!(o.isMesh||o.isPoints||o.isLine||o.isSprite)||V.has(o))return;
@@ -26,9 +26,12 @@
  R.render=function(sc,c){
   if(!RD.on||sc!==scene||!c)return r0.call(this,sc,c);
   const cubo=!!(c.parent&&c.parent.type==='CubeCamera'),mar=typeof ARF!=='undefined'&&c===ARF.cam;
-  if(!cubo&&!mar)return r0.call(this,sc,c);
-  const now=performance.now();if(now-RD.t>1500){RD.t=now;try{rehacer()}catch(e){console.warn('rendimiento',e)}}
+  if(!cubo&&!mar){if(c===pcam||c===cam)RD.fr=R.info.frame;return r0.call(this,sc,c)}
+  const now=performance.now();if(now-RD.t>3000){RD.t=now;try{rehacer()}catch(e){console.warn('rendimiento',e)}}
   const h=[];tapa(RD.a,h);tapa(cubo?RD.b:RD.c,h);
-  try{return r0.call(this,sc,c)}finally{for(const o of h)o.visible=true}};
+  // la posición de todas las piezas se calcula para la pantalla en cada imagen: los reflejos usan la de la imagen anterior
+  // (1/60 s) en vez de recalcularla para las 15.000 piezas (~2,2 ms cada vez)
+  const au=scene.matrixWorldAutoUpdate,ya=RD.fr>=R.info.frame-1;if(ya)scene.matrixWorldAutoUpdate=false;else RD.fr=R.info.frame;
+  try{return r0.call(this,sc,c)}finally{scene.matrixWorldAutoUpdate=au;for(const o of h)o.visible=true}};
 })();
 // ---------- fin de rendimiento.js
