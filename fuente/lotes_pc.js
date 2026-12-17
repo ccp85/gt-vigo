@@ -1,7 +1,7 @@
 // ---------- lotes en el ordenador (edit_lotespc.py, generado a partir de navmovil_lotes.js) ----------
 // Medido en un PC con gráfica NVIDIA: el juego iba a ~19 fps con la tarjeta casi parada, porque el procesador tardaba ~25 ms
 // por imagen solo en mandar ~1.400 piezas sueltas (solo la AP-9 son 411). Igual que en el móvil, las piezas quietas que
-// comparten el MISMO material se juntan en una sola malla por zonas de ~250 m; las originales siguen para choques y suelo.
+// comparten el MISMO material se juntan en una sola malla por zonas de ~500 m (hasta 48.000 vértices por lote); las originales siguen para choques y suelo.
 // Diferencias con el móvil: solo se pliegan (color por vértice) los materiales sencillos, sin texturas ni sombreados propios;
 // no se tocan los sombreados TSL del motor nuevo, no se trocean suelos ni se simplifican figuras, y no hay calidad automática. Con ?lotes=0 se desactiva.
 if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
@@ -18,7 +18,7 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
  const TEJ=m=>m.userData&&m.userData.tj&&typeof m.userData.gpuCol==='function'&&typeof TSL!=='undefined';
  function plegPC(m){if(m.isNodeMaterial||m.map)return false;const tej=TEJ(m);if(propio(m,'onBeforeCompile')&&!tej)return false;
   for(const k in m)if(k.length>4&&k.endsWith('Node')&&m[k]&&!(tej&&k==='colorNode'))return false;for(const k of Object.keys(m.userData||{}))if(!UD_OK.has(k))return false;return true}   // sombreados de fachada y tejado que aceptan el color por vértice
- const CEL=4,ESPERA=2200,INFO=new WeakMap(),EN=new Map(),LOTES=new Map();
+ const CEL=8,ESPERA=2200,INFO=new WeakMap(),EN=new Map(),LOTES=new Map();
  const noop=()=>{},m4=new THREE.Matrix4(),m3=new THREE.Matrix3(),v3=new THREE.Vector3();
  const propio=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const MAPAS=['normalMap','emissiveMap','roughnessMap','metalnessMap','alphaMap','aoMap','lightMap','bumpMap','displacementMap','envMap','specularMap','gradientMap'];
@@ -132,7 +132,7 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
   if(J.cambios>2||ahora-J.t<ESPERA*(1+J.cambios*3))return;
   mete('R'+r.id+'#'+ka,pl,r)}
  // cada lote, como mucho unos 24.000 vértices: montarlo cuesta poco y lo que llega después va a un lote nuevo (no se rehace el grande)
- let SER=0;const TOPE=24000;
+ let SER=0;const TOPE=48000;
  function buscaFin(){for(const [k,{pl,r,l}] of NUEV){if(l.length<2)continue;let L=null,nv=0;
    for(const o of l){const v=o.geometry.attributes.position.count;if(!L||nv+v>TOPE){if(L&&L.srcs.length<2){for(const q of L.srcs)EN.delete(q);LOTES.delete(L.k);COLA.delete(L)}L={k:k+'|'+(SER++),pl,r,srcs:[],mesh:null,mat:null};LOTES.set(L.k,L);COLA.add(L);nv=0}
     L.srcs.push(o);EN.set(o,L);nv+=v}

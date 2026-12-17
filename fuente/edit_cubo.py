@@ -4,20 +4,20 @@
 # un error ("writable usage and another usage in the same synchronization scope"), la pasada entera se tiraba (la foto
 # no se actualizaba) y la consola se llenaba de errores (unos 14 por segundo, que también cuestan). Ahora hay dos fotos:
 # se dibuja en una mientras el suelo lee la otra, y al terminar se cambian (en WebGL quita el aviso "Feedback loop").
+# Los nudos del suelo mojado que leen la foto se apuntan al crearlos (rcuboReg); buscarlos recorriendo los sombreados
+# daba parones de 200-400 ms.
 # Además (lotes_pc.js) los tejados del motor nuevo también se juntan en lotes (cada uno con su color por vértice).
 import sys, os
 FILES = sys.argv[1:] or [f for f in ['index.html', 'webgl.html', 'gpu.html', 'indexm.html'] if os.path.exists(f)]
-F = ("\n// dos fotos (edit_cubo.py): se dibuja en RCUBO.rt mientras el suelo mojado lee RCUBO.rt2; al terminar se cambian\n"
-     "const RCN=new WeakMap();   // nudos de cada material, buscados una sola vez (recorrer los nudos cada 3 s costaba ~400 ms)\n"
-     "function rcuboNodos(){const ts=[RCUBO.rt&&RCUBO.rt.texture,RCUBO.rt2&&RCUBO.rt2.texture],L=[],vis=new Set();"
-     "const walk=n=>{if(!n||typeof n!=='object'||vis.has(n))return;vis.add(n);if(n.isTextureNode&&ts.includes(n.value))L.push(n);"
-     "for(const k in n){if(k==='parents'||k==='_listeners')continue;const v=n[k];if(v&&typeof v==='object'){if(Array.isArray(v))v.forEach(walk);else if(v.isNode)walk(v)}}};"
-     "const ms=new Set();scene.traverse(o=>{if(!o.material)return;for(const m of [].concat(o.material))if(m&&!ms.has(m)&&m.userData&&m.userData.mo){ms.add(m);let c=RCN.get(m);if(!c){const i0=L.length;for(const k in m)if(k.endsWith('Node')&&m[k]&&m[k].isNode)walk(m[k]);c=L.slice(i0);RCN.set(m,c)}else for(const n of c)if(!L.includes(n))L.push(n)}});return L}\n"
+F = ("\n// dos fotos (edit_cubo.py): se dibuja en RCUBO.rt mientras el suelo mojado lee RCUBO.rt2; al terminar se cambian.\n"
+     "// El suelo mojado apunta aquí (rcuboReg) los nudos con los que lee la foto: así no hay que buscarlos por los sombreados.\n"
+     "function rcuboReg(n){(RCUBO.nodos||(RCUBO.nodos=[])).push(n);if(RCUBO.lee)n.value=RCUBO.lee;return n}\n"
      "function rcuboLee(){if(!RCUBO.rt)return;if(!RCUBO.rt2)RCUBO.rt2=new THREE.CubeRenderTarget(RCUBO.rt.width,{type:THREE.HalfFloatType,generateMipmaps:false});"
-     "const t=RCUBO.rt2.texture;RCUBO.lee=t;const ah=performance.now();if(!RCUBO.nT||ah-RCUBO.nT>3000){RCUBO.nT=ah;try{RCUBO.nodos=rcuboNodos()}catch(e){RCUBO.nodos=[]}}"
-     "for(const n of RCUBO.nodos||[])if(n.value!==t)n.value=t}\n"
+     "const t=RCUBO.rt2.texture;RCUBO.lee=t;for(const n of RCUBO.nodos||[])if(n.value!==t)n.value=t}\n"
      "function rcuboCambia(){if(!RCUBO.rt2)return;const a=RCUBO.rt;RCUBO.rt=RCUBO.rt2;RCUBO.rt2=a;RCUBO.lee=a.texture;for(const n of RCUBO.nodos||[])n.value=a.texture}")
 R = [
+    ("const env=TSL.cubeTexture(RCUBO.rt.texture,normalize(rd.add(rp))).rgb;",
+     "const env=rcuboReg(TSL.cubeTexture(RCUBO.rt.texture,normalize(rd.add(rp)))).rgb;"),
     ("const RCUBO={cc:null,rt:null,pm:null,out:null,face:0,t:-99,mal:false,far:6};window.__RCUBO=RCUBO;",
      "const RCUBO={cc:null,rt:null,pm:null,out:null,face:0,t:-99,mal:false,far:6};window.__RCUBO=RCUBO;" + F),
     ("sh.autoUpdate=false;UCUT.uCut.value=0;UENV.uEnvOn.value=0;UENV.uEnvC.value=null;",
@@ -30,7 +30,15 @@ R = [
 for f in FILES:
     s = open(f, encoding='utf8').read()
     if 'edit_cubo.py' in s:
-        print('ya estaba', f); continue
+        # versión anterior (buscaba los nudos recorriendo los sombreados: parones de 200-400 ms): se sustituye
+        if 'function rcuboReg(' not in s:
+            i = s.index("\n// dos fotos (edit_cubo.py)"); j = s.index("function rcuboCambia(){", i); k = s.index("\n", j)
+            s = s[:i] + F + s[k:]
+            a, b = R[0]; assert s.count(a) <= 1, (f, a); s = s.replace(a, b)   # webgl.html no tiene suelo TSL
+            open(f, 'w', encoding='utf8').write(s); print('cubo actualizado', f)
+        else: print('ya estaba', f)
+        continue
     for a, b in R:
+        if a.startswith('const env=') and s.count(a) == 0: continue   # webgl.html no tiene suelo TSL
         assert s.count(a) == 1, (f, a); s = s.replace(a, b)
     open(f, 'w', encoding='utf8').write(s); print('cubo', f)
