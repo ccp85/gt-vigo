@@ -7073,9 +7073,9 @@ function ap9nAvesTex(){const c=ap9nCv(256,128),x=c.getContext('2d');x.fillStyle=
 function subeZonas(){try{gvtChk()}catch(e){console.warn('gvtejados',e)}try{eliChk()}catch(e){console.warn('eliptica',e)}try{halChk()}catch(e){console.warn('halo',e)}try{pzeChk()}catch(e){console.warn('espana',e)}try{pamChk()}catch(e){console.warn('america',e)}psolChk();ecuChk();tcChk();ctrChk();ptoChk();teisChk();nauChk();coiaChk();samChk();try{calChk()}catch(e){console.warn('calzoa',e)}try{bzChk()}catch(e){console.warn('bouzas',e)}try{rdChk()}catch(e){console.warn('redondo',e)}try{lvChk()}catch(e){console.warn('lavadores',e)}try{h1Chk()}catch(e){console.warn('hueco1',e)}try{igChk()}catch(e){console.warn('iglesias',e)}try{gxChk()}catch(e){console.warn('guixar',e)}try{vbChk()}catch(e){console.warn('vilaboa',e)}try{arChk()}catch(e){console.warn('areal',e)}try{peiChk()}catch(e){console.warn('peinador',e)}try{nigChk()}catch(e){console.warn('nigran',e)}try{bynChk()}catch(e){console.warn('baiona',e)}try{morChk()}catch(e){console.warn('morrazo',e)}try{rndChk()}catch(e){console.warn('rande',e)}try{c4Chk()}catch(e){console.warn('castro4',e)}try{c1Chk()}catch(e){console.warn('castro1',e)}try{c2Chk()}catch(e){console.warn('castro2',e)}try{c3Chk()}catch(e){console.warn('castro3',e)}try{mtChk()}catch(e){console.warn('matama',e)}try{ciesChk()}catch(e){console.warn('cies',e)}try{cvChk()}catch(e){console.warn('casco',e)}try{bbChk()}catch(e){console.warn('berbes',e)}try{pdrChk()}catch(e){console.warn('padredonrua',e)}try{cmlChk()}catch(e){console.warn('camelias',e)}try{ssChk()}catch(e){console.warn('sansebastian',e)}try{pgbChk()}catch(e){console.warn('policarpo',e)}try{vblChk()}catch(e){console.warn('bolivar',e)}try{detChk()}catch(e){console.warn('detalle',e)}try{toonChk()}catch(e){console.warn('toon',e)}casChk();cstChk();apChk();if(!RAMPA.celdas&&MAPA&&MI)rampaCeldas();for(const z of ZROOTS){const rt=z.root;if(rt.parent&&!rt.userData.rampaV){rt.userData.rampaV=1;setTimeout(()=>{try{rampaOculta(rt)}catch(e){console.warn('rampaO',e)}},180)}}if(!RAMPA.hecha&&sueloRap(93.95,29.52)!=null&&sueloRap(95.6,25.78)!=null&&sueloRap(96.72,23.29)!=null){RAMPA.hecha=1;setTimeout(()=>{try{rampaGV()}catch(e){console.warn('rampa',e);RAMPA.hecha=0}},500)}for(const z of ZROOTS){const rt=z.root;if(rt.parent&&!rt.userData.casaV){rt.userData.casaV=1;setTimeout(()=>{try{casaArtes(rt)}catch(e){console.warn('casaArtes',e)}try{cdmOculta(rt)}catch(e){console.warn('colegio',e)}},150)}if(rt.parent&&!rt.userData.tejZ){rt.userData.tejZ=1;rt.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.material&&!Array.isArray(o.material)&&o.material.userData.tej)tejadoZona(o)})}if(rt.parent&&!rt.userData.fachP){rt.userData.fachP=1;setTimeout(()=>{rt.userData.fachP=0;try{centroFachadas(rt)}catch(e){console.warn('centroFachadas',e)}},200)}if(!rt.parent||rt.userData.sube)continue;rt.userData.sube=1;
   rt.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh){const m=o.material;if(!Array.isArray(m)&&m&&m.userData.real)SUBE.cola.push(o)}})}
  if(SUBE.cola.length&&!SUBE.on){SUBE.on=true;setTimeout(subePaso,30)}}
-function centroFachadas(rt){const L=[],a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3();
+/*edit_arranque.py*/const CFP={p:0};window.__CFP=CFP;function centroFachadas(rt){const T0F=performance.now(),L=[],a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3();
  const calle=t=>t===1||t===2||t===4||t===5,rc=new THREE.Raycaster();rc.firstHitOnly=true;const dn=new THREE.Vector3(0,-1,0),o_=new THREE.Vector3(),vis=new Set();
- rt.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.fachH)return;const m=o.material;if(Array.isArray(m)||!m||!m.userData.real)return;const g=o.geometry,pos=g.attributes.position,ix=g.index;if(!ix)return;o.updateMatrixWorld(true);if(!g.boundingSphere)g.computeBoundingSphere();{const cc=g.boundingSphere.center.clone().applyMatrix4(o.matrixWorld),rr=g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis();if(!ZONAS_C.some(Z=>cc.x+rr>Z[0]&&cc.x-rr<Z[2]&&cc.z+rr>Z[1]&&cc.z-rr<Z[3])){o.userData.fachH=1;return}if(sueloRap(cc.x,cc.z)==null)return}o.userData.fachH=1;o.updateMatrixWorld(true);const mw=o.matrixWorld;
+ rt.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.fachH)return;const m=o.material;if(Array.isArray(m)||!m||!m.userData.real)return;if(performance.now()-T0F>6){CFP.p=1;return}const g=o.geometry,pos=g.attributes.position,ix=g.index;if(!ix)return;o.updateMatrixWorld(true);if(!g.boundingSphere)g.computeBoundingSphere();{const cc=g.boundingSphere.center.clone().applyMatrix4(o.matrixWorld),rr=g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis();if(!ZONAS_C.some(Z=>cc.x+rr>Z[0]&&cc.x-rr<Z[2]&&cc.z+rr>Z[1]&&cc.z-rr<Z[3])){o.userData.fachH=1;return}if(sueloRap(cc.x,cc.z)==null)return}o.userData.fachH=1;o.updateMatrixWorld(true);const mw=o.matrixWorld;
   for(let t=0;t<ix.count;t+=3){a.fromBufferAttribute(pos,ix.getX(t)).applyMatrix4(mw);if(!enZonaC(a.x,a.z))continue;b.fromBufferAttribute(pos,ix.getX(t+1)).applyMatrix4(mw);c.fromBufferAttribute(pos,ix.getX(t+2)).applyMatrix4(mw);
    e1.subVectors(b,a);e2.subVectors(c,a);n.crossVectors(e1,e2);const nl=n.length();if(nl<1e-10)continue;n.divideScalar(nl);if(Math.abs(n.y)>.12)continue;
    const W=[a,b,c].sort((p,q)=>p.y-q.y);if(W[1].y-W[0].y>.002||W[2].y-W[1].y<.03)continue;
@@ -8131,7 +8131,7 @@ function tcCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='tejados_cen
  let tU=performance.now();const paso=()=>{const t0=performance.now(),gap=t0-tU;tU=t0;const bud=Math.min(80,Math.max(8,gap*.25));while(tareas.length&&performance.now()-t0<bud){const f_=tareas.shift();try{f_()}catch(e){console.warn('tejados',e);TC.err=String(e)}}TC.quedan=tareas.length;if(tareas.length)setTimeout(paso,20)};paso()}
 window.__fachG=()=>FACH;
 // los edificios pasan a 'real' poco a poco después de cargar la zona: se repasa cada pocos segundos (cada edificio una sola vez)
-setInterval(()=>{try{for(const z of ZROOTS){const rt=z.root;if(rt.parent)centroFachadas(rt)}}catch(e){console.warn('centroFachadas',e)}},4000);
+(function cfBucle(){CFP.p=0;try{for(const z of ZROOTS){const rt=z.root;if(rt.parent)centroFachadas(rt)}}catch(e){console.warn('centroFachadas',e)}setTimeout(cfBucle,CFP.p?60:4000)})();
 function fachMats2(M){if(M.pil)return;const tx=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
  let r2=11;const rr=()=>(r2=(r2*16807)%2147483647)/2147483647;
  // sillería de granito gris claro con juntas
@@ -16664,7 +16664,7 @@ function vzfCrea(){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group
  const CEL=new Map(),ck=(x,z)=>Math.floor(x/.05)+','+Math.floor(z/.05);
  for(const B of BAYS){const r=B.A/2+m(3);for(let x=B.w.x-r;x<=B.w.x+r+.05;x+=.05)for(let z=B.w.z-r;z<=B.w.z+r+.05;z+=.05){const k=ck(x,z);if(!CEL.has(k))CEL.set(k,new Set());CEL.get(k).add(B)}}
  const quita=()=>{let n=0;scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const pz=/^piezas_\d+$/.test(o.name);if(!pz&&!/^edificios/.test(o.name))return;
-   const g=o.geometry,P=g.attributes.position,I=g.index;if(!P)return;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);
+   const g=o.geometry,P=g.attributes.position,I=g.index;if(!P)return;if(o.userData.vzq===g.id)return;o.userData.vzq=g.id;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);
    if(bb.max.x<87.3||bb.min.x>99.3||bb.max.z<22.3||bb.min.z>27.4)return;const e=o.matrixWorld.elements,cnt=I?I.count:P.count,ix=j=>I?I.getX(j):j,vmin=pz?-m(2):m(.5);let ch=false;
    const Q=[[0,0,0],[0,0,0],[0,0,0],[0,0,0]],vmax=pz?m(3.6):m(2.6);
    for(let t=0;t+2<cnt;t+=3){const c=Q[3];c[0]=c[1]=c[2]=0;for(let k=0;k<3;k++){const v=ix(t+k),x=P.getX(v),y=P.getY(v),z=P.getZ(v),q=Q[k];q[0]=e[0]*x+e[4]*y+e[8]*z+e[12];q[1]=e[1]*x+e[5]*y+e[9]*z+e[13];q[2]=e[2]*x+e[6]*y+e[10]*z+e[14];c[0]+=q[0]/3;c[1]+=q[1]/3;c[2]+=q[2]/3}
@@ -16931,7 +16931,7 @@ function bcjTimon(){const b=P.ferry;if(!b||!window.RIA||!RIA.barcos)return false
   for(let i=APARC.length-1;i>=0;i--){const v=APARC[i];if(v.barco&&v.barco.restaura&&Math.hypot(v.x-P.x,v.y-P.y)>6){APARC.splice(i,1);if(v.g.parent)v.g.parent.remove(v.g);v.g.rotation.set(0,0,0);try{v.barco.restaura()}catch(e){}}}
  }catch(e){}};requestAnimationFrame(paso)})();
 // ---------- fin de barcosj.js
-function subePaso(){const tA=performance.now();while(SUBE.cola.length&&performance.now()-tA<12)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,30)}
+function subePaso(){const tA=performance.now(),bud=driving&&!window.LITE?5:12;while(SUBE.cola.length&&performance.now()-tA<bud)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,30)}
 function subeUno(){
  // primero el edificio más cercano a donde estás
  const fx=driving?P.x:ctl.target.x,fy=driving?P.y:ctl.target.z;let bi=0,bd=1e9;for(let i=0;i<SUBE.cola.length;i++){const o=SUBE.cola[i];if(!o.userData.bc){const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();o.updateMatrixWorld(true);o.userData.bc=g.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld)}const c=o.userData.bc,d=Math.hypot(c.x-fx,c.z-fy);if(d<bd){bd=d;bi=i}}
@@ -23304,8 +23304,8 @@ if(window.LITE)(()=>{
 // Medido en un PC con gráfica NVIDIA: el juego iba a ~19 fps con la tarjeta casi parada, porque el procesador tardaba ~25 ms
 // por imagen solo en mandar ~1.400 piezas sueltas (solo la AP-9 son 411). Igual que en el móvil, las piezas quietas que
 // comparten el MISMO material se juntan en una sola malla por zonas de ~250 m; las originales siguen para choques y suelo.
-// Diferencias con el móvil: no se cambian materiales (nada de colores por vértice), no se tocan los sombreados TSL del motor
-// nuevo, no se trocean suelos ni se simplifican figuras, y no hay calidad automática. Con ?lotes=0 se desactiva.
+// Diferencias con el móvil: solo se pliegan (color por vértice) los materiales sencillos, sin texturas ni sombreados propios;
+// no se tocan los sombreados TSL del motor nuevo, no se trocean suelos ni se simplifican figuras, y no hay calidad automática. Con ?lotes=0 se desactiva.
 if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
  const HID=1<<30,LT=THREE.Layers.prototype.test;
  // las piezas originales siguen respondiendo a los rayos (choques, suelo), pero la cámara ya no las dibuja
@@ -23314,7 +23314,8 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
  // en el ordenador también dibujan la escena las sombras, el reflejo del mar y la foto de 6 caras: toda cámara que pase por R.render
  {const r0=R.render;R.render=function(sc,c){if(c&&c.layers&&!c.layers.__cam)c.layers.__cam=true;return r0.call(this,sc,c)}}
  const RAIZ=new THREE.Group();RAIZ.name='lite_lotes';scene.add(RAIZ);
- const UD_OK=new Set(['fv','real','tj','tej','cut','vit']);   // sombreados de fachada y tejado que aceptan el color por vértice
+ const UD_OK=new Set(['luze']);   // en el ordenador solo se pliegan materiales sencillos (luze = marca de la luz del entorno)
+ function plegPC(m){if(propio(m,'onBeforeCompile')||m.isNodeMaterial)return false;for(const k in m)if(k.length>4&&k.endsWith('Node')&&m[k])return false;for(const k of Object.keys(m.userData||{}))if(!UD_OK.has(k))return false;return true}   // sombreados de fachada y tejado que aceptan el color por vértice
  const CEL=4,ESPERA=2200,INFO=new WeakMap(),EN=new Map(),LOTES=new Map();
  const noop=()=>{},m4=new THREE.Matrix4(),m3=new THREE.Matrix3(),v3=new THREE.Vector3();
  const propio=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
@@ -23324,7 +23325,7 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
  function matOK(m){if(!m||m.wireframe||m.isShaderMaterial||m.isRawShaderMaterial||m.isNodeMaterial)return false;
   for(const k in m)if(k.length>4&&k.endsWith('Node')&&m[k])return false;   // sombreados TSL del motor nuevo: pueden usar la posición de la pieza
   if(m.userData&&m.userData.ces)return false;
-  if(m.transparent&&m.blending!==THREE.AdditiveBlending)return false;
+  if(m.transparent&&m.blending!==THREE.AdditiveBlending&&!(m.depthWrite&&m.blending===THREE.NormalBlending))return false;   // cristales y mamparas que escriben profundidad sí
   if(!propio(m,'onBeforeCompile'))return true;let c=COK.get(m);
   if(!c||c.f!==m.onBeforeCompile){c={f:m.onBeforeCompile,ok:!/gl_InstanceID|ip=vec3\(instanceMatrix|[^\w.]position\.[xyz]/.test(m.onBeforeCompile.toString())};COK.set(m,c)}
   return c.ok}
@@ -23338,7 +23339,7 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
  // un material que cambia (luces que parpadean, colores que van rotando) no se pliega: se junta tal cual y sigue animándose
  function volatil(m){const e=estMat(m),p=MST.get(m);MST.set(m,e);if(p!==undefined&&p!==e)VOL.add(m);return VOL.has(m)}
  const CPL=new WeakMap();
- function plegable(m){return false;if(VOL.has(m))return false;const ob=propio(m,'onBeforeCompile')?m.onBeforeCompile:null,nu=m.userData?Object.keys(m.userData).length:0;let c=CPL.get(m);
+ function plegable(m){if(!plegPC(m))return false;if(VOL.has(m))return false;const ob=propio(m,'onBeforeCompile')?m.onBeforeCompile:null,nu=m.userData?Object.keys(m.userData).length:0;let c=CPL.get(m);
   if(c&&c.ob===ob&&c.nu===nu&&c.map===m.map&&c.vc===m.vertexColors)return c.r;const r=plegable0(m);CPL.set(m,{ob,nu,map:m.map,vc:m.vertexColors,r});return r}
  function plegable0(m){if(!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshBasicMaterial)||m.isMeshPhysicalMaterial)return false;
   if(m.vertexColors)return false;for(const k of MAPAS)if(m[k])return false;if(m.map&&(m.map.channel||0)!==0)return false;
