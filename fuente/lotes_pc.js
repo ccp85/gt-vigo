@@ -2,8 +2,8 @@
 // Medido en un PC con gráfica NVIDIA: el juego iba a ~19 fps con la tarjeta casi parada, porque el procesador tardaba ~25 ms
 // por imagen solo en mandar ~1.400 piezas sueltas (solo la AP-9 son 411). Igual que en el móvil, las piezas quietas que
 // comparten el MISMO material se juntan en una sola malla por zonas de ~250 m; las originales siguen para choques y suelo.
-// Diferencias con el móvil: no se cambian materiales (nada de colores por vértice), no se tocan los sombreados TSL del motor
-// nuevo, no se trocean suelos ni se simplifican figuras, y no hay calidad automática. Con ?lotes=0 se desactiva.
+// Diferencias con el móvil: solo se pliegan (color por vértice) los materiales sencillos, sin texturas ni sombreados propios;
+// no se tocan los sombreados TSL del motor nuevo, no se trocean suelos ni se simplifican figuras, y no hay calidad automática. Con ?lotes=0 se desactiva.
 if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
  const HID=1<<30,LT=THREE.Layers.prototype.test;
  // las piezas originales siguen respondiendo a los rayos (choques, suelo), pero la cámara ya no las dibuja
@@ -12,7 +12,8 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
  // en el ordenador también dibujan la escena las sombras, el reflejo del mar y la foto de 6 caras: toda cámara que pase por R.render
  {const r0=R.render;R.render=function(sc,c){if(c&&c.layers&&!c.layers.__cam)c.layers.__cam=true;return r0.call(this,sc,c)}}
  const RAIZ=new THREE.Group();RAIZ.name='lite_lotes';scene.add(RAIZ);
- const UD_OK=new Set(['fv','real','tj','tej','cut','vit']);   // sombreados de fachada y tejado que aceptan el color por vértice
+ const UD_OK=new Set(['luze']);   // en el ordenador solo se pliegan materiales sencillos (luze = marca de la luz del entorno)
+ function plegPC(m){if(propio(m,'onBeforeCompile')||m.isNodeMaterial)return false;for(const k in m)if(k.length>4&&k.endsWith('Node')&&m[k])return false;for(const k of Object.keys(m.userData||{}))if(!UD_OK.has(k))return false;return true}   // sombreados de fachada y tejado que aceptan el color por vértice
  const CEL=4,ESPERA=2200,INFO=new WeakMap(),EN=new Map(),LOTES=new Map();
  const noop=()=>{},m4=new THREE.Matrix4(),m3=new THREE.Matrix3(),v3=new THREE.Vector3();
  const propio=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
@@ -22,7 +23,7 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
  function matOK(m){if(!m||m.wireframe||m.isShaderMaterial||m.isRawShaderMaterial||m.isNodeMaterial)return false;
   for(const k in m)if(k.length>4&&k.endsWith('Node')&&m[k])return false;   // sombreados TSL del motor nuevo: pueden usar la posición de la pieza
   if(m.userData&&m.userData.ces)return false;
-  if(m.transparent&&m.blending!==THREE.AdditiveBlending)return false;
+  if(m.transparent&&m.blending!==THREE.AdditiveBlending&&!(m.depthWrite&&m.blending===THREE.NormalBlending))return false;   // cristales y mamparas que escriben profundidad sí
   if(!propio(m,'onBeforeCompile'))return true;let c=COK.get(m);
   if(!c||c.f!==m.onBeforeCompile){c={f:m.onBeforeCompile,ok:!/gl_InstanceID|ip=vec3\(instanceMatrix|[^\w.]position\.[xyz]/.test(m.onBeforeCompile.toString())};COK.set(m,c)}
   return c.ok}
@@ -36,7 +37,7 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
  // un material que cambia (luces que parpadean, colores que van rotando) no se pliega: se junta tal cual y sigue animándose
  function volatil(m){const e=estMat(m),p=MST.get(m);MST.set(m,e);if(p!==undefined&&p!==e)VOL.add(m);return VOL.has(m)}
  const CPL=new WeakMap();
- function plegable(m){return false;if(VOL.has(m))return false;const ob=propio(m,'onBeforeCompile')?m.onBeforeCompile:null,nu=m.userData?Object.keys(m.userData).length:0;let c=CPL.get(m);
+ function plegable(m){if(!plegPC(m))return false;if(VOL.has(m))return false;const ob=propio(m,'onBeforeCompile')?m.onBeforeCompile:null,nu=m.userData?Object.keys(m.userData).length:0;let c=CPL.get(m);
   if(c&&c.ob===ob&&c.nu===nu&&c.map===m.map&&c.vc===m.vertexColors)return c.r;const r=plegable0(m);CPL.set(m,{ob,nu,map:m.map,vc:m.vertexColors,r});return r}
  function plegable0(m){if(!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshBasicMaterial)||m.isMeshPhysicalMaterial)return false;
   if(m.vertexColors)return false;for(const k of MAPAS)if(m[k])return false;if(m.map&&(m.map.channel||0)!==0)return false;
