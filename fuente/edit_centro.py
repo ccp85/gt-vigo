@@ -44,9 +44,9 @@ r("let SEG=-1;const add=","let SEG=BASE-1;const add=")
 r("for(const[ax,ay,bx,by,nx,ny,z0,h,pl,fc,sd] of L){SEG++;","for(const[ax,ay,bx,by,nx,ny,z0,h,pl,fc,sd,zona] of L){SEG++;")
 r("const sa=(ax*ux+ay*uy)/BAY,sb=sa+Ln/BAY;const tienda=pl>=3,gal=sd%5===0,balc=sd%3!==0;const nf=Math.min(pl,Math.floor((h-.02)/FL));",
   r"""const sa=(ax*ux+ay*uy)/BAY,sb=sa+Ln/BAY;const tienda=pl>=3,gal=sd%5===0,balc=sd%3!==0;const nf=Math.min(pl,Math.floor((h-.02)/FL));
-  if(zona===2){const mid=(ax+bx)/2,midy=(ay+by)/2,cx=mid-nx*.04,cy=midy-ny*.04,top=z0+h,ver=sd%3===0;
+  if(zona===2&&sd%3!==0){const mid=(ax+bx)/2,midy=(ay+by)/2,cx=mid-nx*.04,cy=midy-ny*.04,top=z0+h;   // sin cúpulas verdes: solo las de plomo gris
    add('tam',M.tam,V.set(cx,top+.022,cy),Q,S.set(.042,.044,.042),null);add('los',M.los,V.set(cx,top+.045,cy),Q,S.set(.09,.005,.09),null);
-   add(ver?'cupv':'cupp',ver?M.cupv:M.cupp,V.set(cx,top+.047,cy),Q,S.set(.044,.052,.044),null);add('tam',M.tam,V.set(cx,top+.108,cy),Q,S.set(.006,.024,.006),null)}
+   add('cupp',M.cupp,V.set(cx,top+.047,cy),Q,S.set(.044,.052,.044),null);add('tam',M.tam,V.set(cx,top+.108,cy),Q,S.set(.006,.024,.006),null)}
   if(zona){// centro: miradores en el eje de la fachada, balcones de hierro, balcón corrido en la 1ª planta, cornisa y buhardillas
    const galW=sd%3!==1,corr=sd%4===0,buh=sd%2===0;const mid=(ax+bx)/2,midy=(ay+by)/2;
    add('los',M.los,V.set(mid+nx*.006,z0+Math.max(.06,h-.004),midy+ny*.006),Q,S.set(Ln,.007,.013),null);
