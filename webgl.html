@@ -16548,8 +16548,8 @@ function luzEntorno(dt){const ok=!window.LITE&&!RCUBO.mal&&RCUBO.out&&driving&&!
 function reflejosCoches(){if(!driving&&!(UMO.uWet.value>.02)){RCUBO.face=0;return}const t=performance.now()/1000;
  if(window.LITE||RCUBO.mal){if(t-ENVC.t<(window.LITE?60:4))return;ENVC.t=t;try{envCoches()}catch(e){console.warn(e)}return}
  if(!ENVC.tex){ENVC.t=t;try{envCoches()}catch(e){}}   // mientras se llena el primer cubo, el cielo de siempre
- if(RCUBO.face===0&&t-RCUBO.t<((typeof POST!=='undefined'&&POST.on)?.2:.6))return;
- try{if(reflejoCaras(2))RCUBO.t=t}catch(e){console.warn('reflejos',e);RCUBO.mal=true;RCUBO.face=0}}
+ if(RCUBO.face===0&&t-RCUBO.t<((typeof POST!=='undefined'&&POST.on)?.5:.8))return;
+ try{if(reflejoCaras(1))RCUBO.t=t}catch(e){console.warn('reflejos',e);RCUBO.mal=true;RCUBO.face=0}}
 const car=new THREE.Group();
 {const M=(c,r=.45,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
  // utilitario pequeño y redondeado, granate (estilo cinquecento)
@@ -20690,7 +20690,7 @@ function riaTick(dt,t){if(!RIA.ok)return;const vis=!driving||true;
  for(const g of RIA.gav){let cx,cy,cz;if(g.sig&&g.sig.g.visible){cx=g.sig.x;cy=g.sig.y;cz=-.03}else{if(!g.c||Math.random()<.0005){const b=RIA.barcos[Math.floor(Math.random()*RIA.barcos.length)];if(!b)continue;const[x,y]=posLinea(b,Math.random()*b.tot*.9);g.c=[x,y]}[cx,cy]=g.c;cz=0}
   const an=t*g.w*.6+g.ph;const x=cx+Math.cos(an)*g.r,y=cy+Math.sin(an)*g.r;g.m.position.set(x,cz+g.h+Math.sin(t*.7+g.ph)*.05,y);g.m.rotation.set(0,-an-(g.w>0?0:Math.PI)+Math.PI/2*Math.sign(g.w),Math.sin(t*9+g.ph)*.5);
   g.m.scale.set(2.6,2.6,2.6);g.m.visible=enZona(x,y)&&(driving||cam.zoom>2.5)}}
-const PRmax=window.LITE?Math.min(window.GAMA_BAJA?1:1.5,devicePixelRatio):matchMedia('(pointer:coarse)').matches?Math.min(1.5,devicePixelRatio):Math.min(2,devicePixelRatio);let prAct=window.LITE?Math.min(window.GAMA_BAJA?.75:1,PRmax):Math.min(1.5,PRmax),ftAcc=0,ftN=0;
+const PRmax=window.LITE?Math.min(window.GAMA_BAJA?1:1.5,devicePixelRatio):matchMedia('(pointer:coarse)').matches?Math.min(1.5,devicePixelRatio):Math.min(1.5,devicePixelRatio);let prAct=window.LITE?Math.min(window.GAMA_BAJA?.75:1,PRmax):Math.min(1.5,PRmax),ftAcc=0,ftN=0;
 let QF=window.LITE?(window.GAMA_BAJA?.3:.5):1;window.QF=()=>QF;   // calidad 1 (máx.) … .5: recorta distancia de dibujado, árboles y gente
 function resolucionAdaptativa(dt){if(window.__TRAILER)return;ftAcc+=dt;ftN++;if(ftAcc<1.2)return;const ft=ftAcc/ftN;ftAcc=0;ftN=0;let nv=prAct;const PRmin=window.LITE?Math.min(window.GAMA_BAJA?.65:.75,devicePixelRatio):matchMedia('(pointer:coarse)').matches?.6:.7,QMAX=window.LITE?(window.GAMA_BAJA?.5:.8):1,a30=!window.FPSLIM||FPSLIM.on;
  const ah_=performance.now(),RA=window.__RA||(window.__RA={t:0,bloq:0,ok:0}),q0_=QF,baja_=()=>{RA.t=ah_;RA.bloq=ah_+45000;RA.ok=0},sube_=()=>ah_>RA.bloq&&++RA.ok>=3;   // sin vaivén: ver edit_sinvaiven.py
@@ -24228,6 +24228,40 @@ window.__G={get CIR(){return CIR},repRuta,gpsCalcular,updateCar,gpsTick,repTick,
  const cambia=()=>{FPSLIM.on=!FPSLIM.on;try{localStorage.setItem('gtvigo_fps',FPSLIM.on?'30':'60')}catch(e){}pinta();if(typeof mostrar==='function')try{mostrar(FPSLIM.on?'Límite: 30 fps':'Límite: 60 fps (lo que dé la pantalla)')}catch(e){}};
  const b=document.getElementById('bFps');if(b)b.addEventListener('click',e=>{e.stopPropagation();cambia();b.blur()});pinta();
  addEventListener('keydown',e=>{if(e.code==='KeyP'&&!e.repeat&&!/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||''))cambia()})}
+// ---------- rendimiento (edit_rendimiento.py): menos trabajo en los dibujos "de reflejo" (solo ordenador) ----------
+// Medido conduciendo (centro y Samil): por cada imagen el juego dibujaba la ciudad tres veces: la pantalla, el reflejo del
+// mar (cámara bajo el agua) y la "foto de 6 caras" para el reflejo de la pintura y la luz del entorno (2 caras por imagen).
+// La foto y el reflejo costaban más que la pantalla: ~1.000 de los ~1.800 dibujos y ~11 de los ~16 millones de
+// triángulos por imagen. Casi todo era hierba (2,2 millones de triángulos en cada pasada), gente y piezas pequeñas
+// que en un reflejo de 128 px o en el mar ondulado no se distinguen.
+//  - En el reflejo del mar y en la foto de 6 caras no se dibujan la hierba, los peatones, la gente de la playa, el polvo
+//    de arena, los charcos ni el haz de los faros.
+//  - En la foto de 6 caras tampoco las piezas pequeñas (menos de ~2,5 m de radio) y en el reflejo del mar las muy pequeñas
+//    (menos de ~0,8 m: bolardos, papeleras, señales...), nunca las del vehículo que llevas.
+// La pantalla y las sombras se dibujan igual que siempre. Con ?rend=0 se desactiva para comparar; en la consola, __REND.
+(()=>{if(window.LITE||/[?&]rend=0/.test(location.search))return;
+ const RD={on:true,t:-1e9,a:[],b:[],c:[],nA:0,nB:0,nC:0};window.__REND=RD;
+ const NOM=/^(hierba|peatones|vida_playa|polvo_arena|charcos|haz)$/,PEQ=.04,MINI=.012;
+ const veh=()=>{const s=new Set();for(const f of [()=>car,()=>moto,()=>persona,()=>heli]){try{const v=f();if(v&&v.isObject3D)v.traverse(o=>s.add(o))}catch(e){}}return s};
+ function rehacer(){const A=[],B=[],C=[],V=veh();
+  scene.traverse(o=>{if(!(o.isMesh||o.isPoints||o.isLine||o.isSprite)||V.has(o))return;
+   if(NOM.test(o.name)){A.push(o);return}
+   const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return;
+   if(!g.boundingSphere)try{g.computeBoundingSphere()}catch(e){return}
+   const bs=g.boundingSphere;if(!bs||!(bs.radius>=0))return;
+   const r=bs.radius*o.matrixWorld.getMaxScaleOnAxis();if(r<PEQ)B.push(o);if(r<MINI&&!o.isInstancedMesh)C.push(o)});
+  RD.a=A;RD.b=B;RD.c=C;RD.nA=A.length;RD.nB=B.length;RD.nC=C.length}
+ const tapa=(L,out)=>{for(const o of L)if(o.visible){o.visible=false;out.push(o)}};
+ const r0=R.render;
+ R.render=function(sc,c){
+  if(!RD.on||sc!==scene||!c)return r0.call(this,sc,c);
+  const cubo=!!(c.parent&&c.parent.type==='CubeCamera'),mar=typeof ARF!=='undefined'&&c===ARF.cam;
+  if(!cubo&&!mar)return r0.call(this,sc,c);
+  const now=performance.now();if(now-RD.t>1500){RD.t=now;try{rehacer()}catch(e){console.warn('rendimiento',e)}}
+  const h=[];tapa(RD.a,h);tapa(cubo?RD.b:RD.c,h);
+  try{return r0.call(this,sc,c)}finally{for(const o of h)o.visible=true}};
+})();
+// ---------- fin de rendimiento.js
 R.setAnimationLoop(()=>{if(FPSLIM.on){const n_=performance.now();if(n_-FPSLIM.t<29)return;FPSLIM.t=n_}if(window.LITE&&FPSLIM.on){const n_=performance.now();if(n_-(window.__LT||0)<28)return;window.__LT=n_}let dt=Math.min(.25,clock.getDelta());reflejosCoches();reflejosTick();zepelinTick(dt);fuentesTick(clock.elapsedTime);fachadasTick();gaviotasTick(dt);try{huellasTick(dt)}catch(e){if(!window.__huE){window.__huE=1;console.warn('huellas',e)}}try{nieveTick(dt)}catch(e){if(!window.__nvErr){window.__nvErr=1;console.error(e)}}try{delfinesTick(dt)}catch(e){if(!window.__delErr){window.__delErr=1;console.error(e)}}fondoTick();farosTick();resolucionAdaptativa(dt);if(MAPA&&UCO.uCos.value.image.width===1)texturaCosta();gestionarZonas(dt);const t=clock.elapsedTime;UW.uT.value=t;try{surfTick()}catch(e){if(!window.__surfErr){window.__surfErr=1;console.error(e)}}cielo(dt);nubesTick(dt,t);tiempoTick(dt,t);luzEntorno(dt);riaTick(dt,t);audioTick(t,dt);foco();semaforosTick(dt);paseoTick(t);try{playaSolTick(dt);if(!driving&&PAL.chica&&PAL.chica.visible)palasTick(0)}catch(e){}if(!driving&&F.vida)updateTraffic(Math.min(dt,.05));else if(!driving&&PEA_G){PEA_G.vis(false);for(const c of TRAF)c.g.visible=false}
  if(!driving)cabOff();if(driving){pcam.up.set(0,1,0);car.scale.setScalar(.6*(RACE.on?1:VSC));const d0=Math.min(dt,.05);if(RACE.on){carreraTick(d0);if(RACE.nav)navLuz()}else{updateTraffic(d0);const ns=d0>1/45?2:1;for(let i=0;i<ns;i++)updateCar(d0/ns);if(REP.on)repTick(d0)}try{palasTick(d0)}catch(e){console.error(e)}try{mundoNavTick(d0)}catch(e){console.error(e)}}for(const w of WATERS)w.emissive?.setRGB(.02+.02*Math.sin(t*1.3),.03+.02*Math.sin(t*1.3),.08+.03*Math.sin(t*1.1));if(window.__CAM)window.__CAM(dt,window.__G);if(driving){recortar(dt);nombreCalle(dt);gpsTick(dt);try{taxiTick(dt)}catch(e){console.error(e)}try{aeTick(dt)}catch(e){console.error(e)}try{surfgTick(dt)}catch(e){if(!window.__sgErr){window.__sgErr=1;console.error(e)}}try{basketTick(dt)}catch(e){if(!window.__bkErr){window.__bkErr=1;console.error(e)}}try{motosTick(dt)}catch(e){if(!window.__mrErr){window.__mrErr=1;console.error(e)}}try{navmisTick(dt)}catch(e){if(!window.__nvmErr){window.__nvmErr=1;console.error(e)}}pcam.far=MR.on?260:BK.on?200:SG.on?230:/*fondoheli*/FONDO.m&&!window.LITE?260:FOG.far+4;UCUT.uCut.value=MODO==='heli'||window.__CAM||MR.on||BK.on?0:1;{const vh=MODO==='moto'?moto:MODO==='pie'?persona:MODO==='skate'&&(SKC.sk||SKT.sk)?(SKC.sk||SKT.sk):car;UCUT.uCar.value.set(P.x,vh.position.y+.03,P.y)}UCUT.uCamP.value.copy(pcam.position)}else UCUT.uCut.value=0;if(driving)drawMini();if(!driving){URF.uRfOn.value=0;ctl.update();R.render(scene,cam)}else{pcam.aspect=cv.clientWidth/cv.clientHeight;pcam.updateProjectionMatrix();if(window.__CAMO){const o=window.__CAMO;pcam.position.set(o[0],o[1],o[2]);pcam.lookAt(o[3],o[4],o[5]);FONDO.U.uCam.value.copy(pcam.position)}try{aguaReflejo()}catch(e){ARF.mal=true;URF.uRfOn.value=0;console.warn('reflejo agua',e)}sombrasTick();if(COMIC.on)comicRender();else if(POST.on)postRender();else R.render(scene,pcam)}});
 </script>
