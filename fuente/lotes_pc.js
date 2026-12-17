@@ -12,8 +12,12 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
  // en el ordenador también dibujan la escena las sombras, el reflejo del mar y la foto de 6 caras: toda cámara que pase por R.render
  {const r0=R.render;R.render=function(sc,c){if(c&&c.layers&&!c.layers.__cam)c.layers.__cam=true;return r0.call(this,sc,c)}}
  const RAIZ=new THREE.Group();RAIZ.name='lite_lotes';scene.add(RAIZ);
- const UD_OK=new Set(['luze']);   // en el ordenador solo se pliegan materiales sencillos (luze = marca de la luz del entorno)
- function plegPC(m){if(propio(m,'onBeforeCompile')||m.isNodeMaterial)return false;for(const k in m)if(k.length>4&&k.endsWith('Node')&&m[k])return false;for(const k of Object.keys(m.userData||{}))if(!UD_OK.has(k))return false;return true}   // sombreados de fachada y tejado que aceptan el color por vértice
+ const UD_OK=new Set(['luze','tj','tej','g_tj','gpuCol']);   // en el ordenador: materiales sencillos (luze = marca de la luz del entorno) y tejados (tj)
+ // tejados del motor nuevo: su color sale de una cadena de pasos sobre el color base (userData.gpuCol); al plegarlos, la base
+ // pasa a ser el color de cada vértice, así cada tejado da exactamente lo mismo que con su propio material
+ const TEJ=m=>m.userData&&m.userData.tj&&typeof m.userData.gpuCol==='function'&&typeof TSL!=='undefined';
+ function plegPC(m){if(m.isNodeMaterial||m.map)return false;const tej=TEJ(m);if(propio(m,'onBeforeCompile')&&!tej)return false;
+  for(const k in m)if(k.length>4&&k.endsWith('Node')&&m[k]&&!(tej&&k==='colorNode'))return false;for(const k of Object.keys(m.userData||{}))if(!UD_OK.has(k))return false;return true}   // sombreados de fachada y tejado que aceptan el color por vértice
  const CEL=4,ESPERA=2200,INFO=new WeakMap(),EN=new Map(),LOTES=new Map();
  const noop=()=>{},m4=new THREE.Matrix4(),m3=new THREE.Matrix3(),v3=new THREE.Vector3();
  const propio=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
@@ -21,8 +25,9 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
  function enEscena(o){while(o){if(!o.visible)return false;if(o===scene)return true;if(o===RAIZ)return false;o=o.parent}return false}
  const COK=new WeakMap();
  function matOK(m){if(!m||m.wireframe||m.isShaderMaterial||m.isRawShaderMaterial||m.isNodeMaterial)return false;
-  for(const k in m)if(k.length>4&&k.endsWith('Node')&&m[k])return false;   // sombreados TSL del motor nuevo: pueden usar la posición de la pieza
+  for(const k in m)if(k.length>4&&k.endsWith('Node')&&m[k]&&!(k==='colorNode'&&TEJ(m)))return false;   // sombreados TSL del motor nuevo: pueden usar la posición de la pieza
   if(m.userData&&m.userData.ces)return false;
+  if(TEJ(m)&&!m.transparent)return true;   // tejados: su onBeforeCompile es del motor clásico, aquí no se usa
   if(m.transparent&&m.blending!==THREE.AdditiveBlending&&!(m.depthWrite&&m.blending===THREE.NormalBlending))return false;   // cristales y mamparas que escriben profundidad sí
   if(!propio(m,'onBeforeCompile'))return true;let c=COK.get(m);
   if(!c||c.f!==m.onBeforeCompile){c={f:m.onBeforeCompile,ok:!/gl_InstanceID|ip=vec3\(instanceMatrix|[^\w.]position\.[xyz]/.test(m.onBeforeCompile.toString())};COK.set(m,c)}
@@ -88,6 +93,7 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
   if(propio(m,'customProgramCacheKey'))mm.customProgramCacheKey=m.customProgramCacheKey;
   if(mm.color)mm.color.setRGB(1,1,1);mm.vertexColors=true;
   if(m.map){const t=m.map.clone();t.offset.set(0,0);t.repeat.set(1,1);t.rotation=0;t.center.set(0,0);t.matrixAutoUpdate=true;t.needsUpdate=true;mm.map=t}
+  if(TEJ(m)){mm.vertexColors=false;mm.colorNode=m.userData.gpuCol(TSL.attribute('color','vec3'))}
   mm.needsUpdate=true;return mm}
  const LIB=new WeakSet();
  function soltar(o){o.layers.mask=1;EN.delete(o)}

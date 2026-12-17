@@ -16548,6 +16548,10 @@ function envCoches(){if(!ENVC.pm){ENVC.pm=new THREE.PMREMGenerator(R);ENVC.sc=ne
  for(const m of REFLEJAN){const nuevo=!m.envMap;m.envMap=ENVC.tex;if(nuevo)m.needsUpdate=true}}
 // ---------- reflejos de verdad (edit_reflejos.py): un cubo pegado a tu vehículo fotografía la ciudad y eso refleja la pintura
 const RCUBO={cc:null,rt:null,pm:null,out:null,face:0,t:-99,mal:false,far:6};window.__RCUBO=RCUBO;
+// dos fotos (edit_cubo.py): se dibuja en RCUBO.rt mientras el suelo mojado lee RCUBO.rt2; al terminar se cambian
+function rcuboNodos(){const ts=[RCUBO.rt&&RCUBO.rt.texture,RCUBO.rt2&&RCUBO.rt2.texture],L=[],vis=new Set();const walk=n=>{if(!n||typeof n!=='object'||vis.has(n))return;vis.add(n);if(n.isTextureNode&&ts.includes(n.value))L.push(n);for(const k in n){if(k==='parents'||k==='_listeners')continue;const v=n[k];if(v&&typeof v==='object'){if(Array.isArray(v))v.forEach(walk);else if(v.isNode)walk(v)}}};const ms=new Set();scene.traverse(o=>{if(!o.material)return;for(const m of [].concat(o.material))if(m&&!ms.has(m)&&m.userData&&m.userData.mo){ms.add(m);for(const k in m)if(k.endsWith('Node')&&m[k]&&m[k].isNode)walk(m[k])}});return L}
+function rcuboLee(){if(!RCUBO.rt)return;if(!RCUBO.rt2)RCUBO.rt2=new THREE.CubeRenderTarget(RCUBO.rt.width,{type:THREE.HalfFloatType,generateMipmaps:false});const t=RCUBO.rt2.texture;RCUBO.lee=t;const ah=performance.now();if(!RCUBO.nT||ah-RCUBO.nT>3000){RCUBO.nT=ah;try{RCUBO.nodos=rcuboNodos()}catch(e){RCUBO.nodos=[]}}for(const n of RCUBO.nodos||[])if(n.value!==t)n.value=t}
+function rcuboCambia(){if(!RCUBO.rt2)return;const a=RCUBO.rt;RCUBO.rt=RCUBO.rt2;RCUBO.rt2=a;RCUBO.lee=a.texture;for(const n of RCUBO.nodos||[])n.value=a.texture}
 function reflejoCaras(n){
  if(!RCUBO.cc){RCUBO.rt=new THREE.WebGLCubeRenderTarget(128,{type:THREE.HalfFloatType,generateMipmaps:false});
   RCUBO.cc=new THREE.CubeCamera(.004,RCUBO.far,RCUBO.rt);RCUBO.cc.coordinateSystem=R.coordinateSystem;RCUBO.cc.updateCoordinateSystem();RCUBO.pm=new THREE.PMREMGenerator(R)}
@@ -16557,10 +16561,10 @@ function reflejoCaras(n){
   RCUBO.cc.position.set(p.x,p.y+.025,p.z);RCUBO.cc.updateMatrixWorld(true)}
  const sh=R.shadowMap,au=sh.autoUpdate,nu=sh.needsUpdate,prev=R.getRenderTarget(),pf=R.getActiveCubeFace(),pl=R.getActiveMipmapLevel(),cut=UCUT.uCut.value,
   sp=sky.position.clone(),ss=sky.scale.clone(),sv=sky.visible,vis=vs.map(o=>o.visible);
- sh.autoUpdate=false;UCUT.uCut.value=0;UENV.uEnvOn.value=0;UENV.uEnvC.value=null;sky.visible=true;sky.position.copy(RCUBO.cc.position);sky.scale.setScalar(RCUBO.far*.9);vs.forEach(o=>o.visible=false);
+ rcuboLee();sh.autoUpdate=false;UCUT.uCut.value=0;UENV.uEnvOn.value=0;UENV.uEnvC.value=null;sky.visible=true;sky.position.copy(RCUBO.cc.position);sky.scale.setScalar(RCUBO.far*.9);vs.forEach(o=>o.visible=false);
  try{for(let k=0;k<n&&RCUBO.face<6;k++){R.setRenderTarget(RCUBO.rt,RCUBO.face);R.render(scene,RCUBO.cc.children[RCUBO.face]);RCUBO.face++}}
  finally{vs.forEach((o,i)=>o.visible=vis[i]);sky.visible=sv;sky.position.copy(sp);sky.scale.copy(ss);UCUT.uCut.value=cut;sh.autoUpdate=au;sh.needsUpdate=nu;R.setRenderTarget(prev,pf,pl)}
- if(RCUBO.face>=6){UENV.uEnvP.value.copy(RCUBO.cc.position)}if(RCUBO.face>0||RCUBO.listo){UENV.uEnvC.value=RCUBO.rt.texture;UENV.uEnvOn.value=RCUBO.listo||RCUBO.face>=6?1:0}if(RCUBO.face>=6){RCUBO.listo=1;RCUBO.face=0;RCUBO.out=RCUBO.pm.fromCubemap(RCUBO.rt.texture,RCUBO.out);const tex=RCUBO.out.texture;ENVC.tex=tex;
+ if(RCUBO.face>=6){UENV.uEnvP.value.copy(RCUBO.cc.position)}if(RCUBO.face>0||RCUBO.listo){UENV.uEnvC.value=RCUBO.lee||RCUBO.rt.texture;UENV.uEnvOn.value=RCUBO.listo||RCUBO.face>=6?1:0}if(RCUBO.face>=6){RCUBO.listo=1;RCUBO.face=0;RCUBO.out=RCUBO.pm.fromCubemap(RCUBO.rt.texture,RCUBO.out);rcuboCambia();const tex=RCUBO.out.texture;ENVC.tex=tex;
   for(const m of REFLEJAN){if(m.envMap!==tex){const nuevo=!m.envMap;m.envMap=tex;if(nuevo)m.needsUpdate=true}}return true}
  return false}
 // ---------- luz del entorno en todo el mundo (edit_luzentorno.py): la foto de 6 caras ilumina edificios, suelo y árboles
