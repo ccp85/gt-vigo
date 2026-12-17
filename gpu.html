@@ -18011,6 +18011,10 @@ function envCoches(){if(!ENVC.pm){ENVC.pm=new THREE.PMREMGenerator(R);ENVC.sc=ne
  for(const m of REFLEJAN){const nuevo=!m.envMap;m.envMap=ENVC.tex;if(nuevo)m.needsUpdate=true}}
 // ---------- reflejos de verdad (edit_reflejos.py): un cubo pegado a tu vehículo fotografía la ciudad y eso refleja la pintura
 const RCUBO={cc:null,rt:null,pm:null,out:null,face:0,t:-99,mal:false,far:6};window.__RCUBO=RCUBO;
+// dos fotos (edit_cubo.py): se dibuja en RCUBO.rt mientras el suelo mojado lee RCUBO.rt2; al terminar se cambian
+function rcuboNodos(){const ts=[RCUBO.rt&&RCUBO.rt.texture,RCUBO.rt2&&RCUBO.rt2.texture],L=[],vis=new Set();const walk=n=>{if(!n||typeof n!=='object'||vis.has(n))return;vis.add(n);if(n.isTextureNode&&ts.includes(n.value))L.push(n);for(const k in n){if(k==='parents'||k==='_listeners')continue;const v=n[k];if(v&&typeof v==='object'){if(Array.isArray(v))v.forEach(walk);else if(v.isNode)walk(v)}}};const ms=new Set();scene.traverse(o=>{if(!o.material)return;for(const m of [].concat(o.material))if(m&&!ms.has(m)&&m.userData&&m.userData.mo){ms.add(m);for(const k in m)if(k.endsWith('Node')&&m[k]&&m[k].isNode)walk(m[k])}});return L}
+function rcuboLee(){if(!RCUBO.rt)return;if(!RCUBO.rt2)RCUBO.rt2=new THREE.CubeRenderTarget(RCUBO.rt.width,{type:THREE.HalfFloatType,generateMipmaps:false});const t=RCUBO.rt2.texture;RCUBO.lee=t;const ah=performance.now();if(!RCUBO.nT||ah-RCUBO.nT>3000){RCUBO.nT=ah;try{RCUBO.nodos=rcuboNodos()}catch(e){RCUBO.nodos=[]}}for(const n of RCUBO.nodos||[])if(n.value!==t)n.value=t}
+function rcuboCambia(){if(!RCUBO.rt2)return;const a=RCUBO.rt;RCUBO.rt=RCUBO.rt2;RCUBO.rt2=a;RCUBO.lee=a.texture;for(const n of RCUBO.nodos||[])n.value=a.texture}
 function reflejoCaras(n){
  if(!RCUBO.cc){RCUBO.rt=RCUBO.rt||new THREE.CubeRenderTarget(128,{type:THREE.HalfFloatType,generateMipmaps:false});
   RCUBO.cc=new THREE.CubeCamera(.004,RCUBO.far,RCUBO.rt);RCUBO.cc.coordinateSystem=R.coordinateSystem;RCUBO.cc.updateCoordinateSystem();RCUBO.pm=new THREE.PMREMGenerator(R)}
@@ -18020,10 +18024,10 @@ function reflejoCaras(n){
   RCUBO.cc.position.set(p.x,p.y+.025,p.z);RCUBO.cc.updateMatrixWorld(true)}
  const sh=R.shadowMap,au=sh.autoUpdate,nu=sh.needsUpdate,prev=R.getRenderTarget(),pf=R.getActiveCubeFace(),pl=R.getActiveMipmapLevel(),cut=UCUT.uCut.value,
   sp=sky.position.clone(),ss=sky.scale.clone(),sv=sky.visible,vis=vs.map(o=>o.visible);
- sh.autoUpdate=false;UCUT.uCut.value=0;UENV.uEnvOn.value=0;UENV.uEnvC.value=null;sky.visible=true;sky.position.copy(RCUBO.cc.position);sky.scale.setScalar(RCUBO.far*.9);vs.forEach(o=>o.visible=false);
+ rcuboLee();sh.autoUpdate=false;UCUT.uCut.value=0;UENV.uEnvOn.value=0;UENV.uEnvC.value=null;sky.visible=true;sky.position.copy(RCUBO.cc.position);sky.scale.setScalar(RCUBO.far*.9);vs.forEach(o=>o.visible=false);
  try{for(let k=0;k<n&&RCUBO.face<6;k++){R.setRenderTarget(RCUBO.rt,RCUBO.face);R.render(scene,RCUBO.cc.children[RCUBO.face]);RCUBO.face++}}
  finally{vs.forEach((o,i)=>o.visible=vis[i]);sky.visible=sv;sky.position.copy(sp);sky.scale.copy(ss);UCUT.uCut.value=cut;sh.autoUpdate=au;sh.needsUpdate=nu;R.setRenderTarget(prev,pf,pl)}
- if(RCUBO.face>=6){UENV.uEnvP.value.copy(RCUBO.cc.position)}if(RCUBO.face>0||RCUBO.listo){UENV.uEnvC.value=RCUBO.rt.texture;UENV.uEnvOn.value=RCUBO.listo||RCUBO.face>=6?1:0}if(RCUBO.face>=6){RCUBO.listo=1;RCUBO.face=0;RCUBO.out=RCUBO.pm.fromCubemap(RCUBO.rt.texture,RCUBO.out);const tex=RCUBO.out.texture;ENVC.tex=tex;
+ if(RCUBO.face>=6){UENV.uEnvP.value.copy(RCUBO.cc.position)}if(RCUBO.face>0||RCUBO.listo){UENV.uEnvC.value=RCUBO.lee||RCUBO.rt.texture;UENV.uEnvOn.value=RCUBO.listo||RCUBO.face>=6?1:0}if(RCUBO.face>=6){RCUBO.listo=1;RCUBO.face=0;RCUBO.out=RCUBO.pm.fromCubemap(RCUBO.rt.texture,RCUBO.out);rcuboCambia();const tex=RCUBO.out.texture;ENVC.tex=tex;
   for(const m of REFLEJAN){if(m.envMap!==tex){const nuevo=!m.envMap;m.envMap=tex;if(nuevo)m.needsUpdate=true}}return true}
  return false}
 // ---------- luz del entorno en todo el mundo (edit_luzentorno.py): la foto de 6 caras ilumina edificios, suelo y árboles
@@ -23340,8 +23344,12 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
  // en el ordenador también dibujan la escena las sombras, el reflejo del mar y la foto de 6 caras: toda cámara que pase por R.render
  {const r0=R.render;R.render=function(sc,c){if(c&&c.layers&&!c.layers.__cam)c.layers.__cam=true;return r0.call(this,sc,c)}}
  const RAIZ=new THREE.Group();RAIZ.name='lite_lotes';scene.add(RAIZ);
- const UD_OK=new Set(['luze']);   // en el ordenador solo se pliegan materiales sencillos (luze = marca de la luz del entorno)
- function plegPC(m){if(propio(m,'onBeforeCompile')||m.isNodeMaterial)return false;for(const k in m)if(k.length>4&&k.endsWith('Node')&&m[k])return false;for(const k of Object.keys(m.userData||{}))if(!UD_OK.has(k))return false;return true}   // sombreados de fachada y tejado que aceptan el color por vértice
+ const UD_OK=new Set(['luze','tj','tej','g_tj','gpuCol']);   // en el ordenador: materiales sencillos (luze = marca de la luz del entorno) y tejados (tj)
+ // tejados del motor nuevo: su color sale de una cadena de pasos sobre el color base (userData.gpuCol); al plegarlos, la base
+ // pasa a ser el color de cada vértice, así cada tejado da exactamente lo mismo que con su propio material
+ const TEJ=m=>m.userData&&m.userData.tj&&typeof m.userData.gpuCol==='function'&&typeof TSL!=='undefined';
+ function plegPC(m){if(m.isNodeMaterial||m.map)return false;const tej=TEJ(m);if(propio(m,'onBeforeCompile')&&!tej)return false;
+  for(const k in m)if(k.length>4&&k.endsWith('Node')&&m[k]&&!(tej&&k==='colorNode'))return false;for(const k of Object.keys(m.userData||{}))if(!UD_OK.has(k))return false;return true}   // sombreados de fachada y tejado que aceptan el color por vértice
  const CEL=4,ESPERA=2200,INFO=new WeakMap(),EN=new Map(),LOTES=new Map();
  const noop=()=>{},m4=new THREE.Matrix4(),m3=new THREE.Matrix3(),v3=new THREE.Vector3();
  const propio=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
@@ -23349,8 +23357,9 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
  function enEscena(o){while(o){if(!o.visible)return false;if(o===scene)return true;if(o===RAIZ)return false;o=o.parent}return false}
  const COK=new WeakMap();
  function matOK(m){if(!m||m.wireframe||m.isShaderMaterial||m.isRawShaderMaterial||m.isNodeMaterial)return false;
-  for(const k in m)if(k.length>4&&k.endsWith('Node')&&m[k])return false;   // sombreados TSL del motor nuevo: pueden usar la posición de la pieza
+  for(const k in m)if(k.length>4&&k.endsWith('Node')&&m[k]&&!(k==='colorNode'&&TEJ(m)))return false;   // sombreados TSL del motor nuevo: pueden usar la posición de la pieza
   if(m.userData&&m.userData.ces)return false;
+  if(TEJ(m)&&!m.transparent)return true;   // tejados: su onBeforeCompile es del motor clásico, aquí no se usa
   if(m.transparent&&m.blending!==THREE.AdditiveBlending&&!(m.depthWrite&&m.blending===THREE.NormalBlending))return false;   // cristales y mamparas que escriben profundidad sí
   if(!propio(m,'onBeforeCompile'))return true;let c=COK.get(m);
   if(!c||c.f!==m.onBeforeCompile){c={f:m.onBeforeCompile,ok:!/gl_InstanceID|ip=vec3\(instanceMatrix|[^\w.]position\.[xyz]/.test(m.onBeforeCompile.toString())};COK.set(m,c)}
@@ -23416,6 +23425,7 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
   if(propio(m,'customProgramCacheKey'))mm.customProgramCacheKey=m.customProgramCacheKey;
   if(mm.color)mm.color.setRGB(1,1,1);mm.vertexColors=true;
   if(m.map){const t=m.map.clone();t.offset.set(0,0);t.repeat.set(1,1);t.rotation=0;t.center.set(0,0);t.matrixAutoUpdate=true;t.needsUpdate=true;mm.map=t}
+  if(TEJ(m)){mm.vertexColors=false;mm.colorNode=m.userData.gpuCol(TSL.attribute('color','vec3'))}
   mm.needsUpdate=true;return mm}
  const LIB=new WeakSet();
  function soltar(o){o.layers.mask=1;EN.delete(o)}

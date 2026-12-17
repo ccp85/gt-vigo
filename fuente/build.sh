@@ -89,3 +89,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en index, webgl, gpu e indexm: python3 fuente/edit_rendimiento.py (más fps en el ordenador: reflejos más ligeros, hierba solo donde hay césped, resolución máx. 1,5 y profundidad invertida; lee rendimiento.js; ?rend=0 y ?logz=1 comparan)
 # y al final de todo, en index, webgl, gpu e indexm: python3 fuente/edit_arranque.py (fachadas del centro por tandas, Venezuela sin repasos y subir edificios en tandas cortas conduciendo)
 # y al final de todo, en las siete páginas: python3 fuente/edit_fachjunta.py (junta los trozos de detalles de fachada de la misma cuadrícula; lee fachjunta.js)
+# y al final de todo, en index, webgl, gpu e indexm: python3 fuente/edit_cubo.py (dos fotos de 6 caras: se dibuja en una mientras el suelo mojado lee la otra)
