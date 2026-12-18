@@ -16,6 +16,8 @@
 //   contenedores de reciclaje. Se esconden los bloques del catastro que caían en su sitio.
 // · Pradera central con tilos, plátanos, olivos y alguna palmera, y farolas de báculo fino en las calles.
 // En el GPS, en «📍 Direcciones frecuentes»: el club social y la urbanización.
+// Con el núcleo rehecho (baionanucleo.js, sabaris_nucleo.json) las casas y calles son las reales, así que aquí ya no se
+// ponen tejados, sebes, setos, árboles ni farolas (iban sobre las casas viejas); el club social se queda, movido a su sitio.
 // Con ?sabaris=0 no se pone nada (ni los colores); estado en window.__SAB.
 const SAB={root:null,datos:null,carga:null,off:/[?&]sabaris=0/.test(location.search)||!!window.__SAB_OFF};window.__SAB=SAB;
 const SAB_PR=[[-15.5,181.94],[-14.94,181.38],[-14.13,181.25],[-13.5,183.06],[-13.41,185.06],[-16,185.06],[-16.38,184.75],[-16.31,183.38],[-15.75,182.75]];
@@ -69,7 +71,7 @@ function sabCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
  {const P=[],Cc=[],TEJC=['#b0532f','#a34b2c','#b85d36','#9c472b','#ad5a3a','#a8502f'].map(C3);
   const tri=(a,b,c,col)=>{P.push(...a,...b,...c);for(let i=0;i<3;i++)Cc.push(...col)};
   const CHI=M(0xeeebe3,{roughness:.8}),BUH=M(0xf2f0ea,{roughness:.8});
-  for(const[cx,cz,y,w,l,a]of D.tejados||[]){const col=TEJC[(rn()*TEJC.length)|0],ov=.006,W2=w/2+ov,L2=l/2+ov,h=Math.min(.065,l*.5),r=Math.max(0,W2-L2),e=-.004;
+  for(const[cx,cz,y,w,l,a]of(window.__BNU_ON?[]:D.tejados||[])){const col=TEJC[(rn()*TEJC.length)|0],ov=.006,W2=w/2+ov,L2=l/2+ov,h=Math.min(.065,l*.5),r=Math.max(0,W2-L2),e=-.004;
    const L=LOC(cx,cz,a),Pt=(u,v,yy)=>{const[x,z]=L(u,v);return[x,yy,z]};
    const A=Pt(-W2,-L2,y+e),B=Pt(W2,-L2,y+e),C_=Pt(W2,L2,y+e),Dd=Pt(-W2,L2,y+e),R1=Pt(-r,0,y+e+h),R2=Pt(r,0,y+e+h);
    tri(A,R2,B,col);tri(A,R1,R2,col);tri(C_,R1,Dd,col);tri(C_,R2,R1,col);tri(B,R2,C_,col);tri(Dd,R1,A,col);tri(A,B,C_,col);tri(A,C_,Dd,col);
@@ -100,8 +102,8 @@ function sabCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
    if(conMuro){tramo(ax,az,ay,bx,bz,by,.008,.014,-.006,mMu,BL[(rn()*3)|0]);tramo(ax,az,ay,bx,bz,by,.0105,.0025,.008,mMu,ALB);tramo(ax,az,ay,bx,bz,by,.013,.034,.0105,mSe,s)}
    else tramo(ax,az,ay,bx,bz,by,.014,.044,-.004,mSe,s)};
   let ns=0;
-  for(const m of D.setos||[]){for(let i=3;i+2<m.length;i+=3){seto(m[i-3],m[i-2],m[i-1],m[i],m[i+1],m[i+2],true);ns++}}
-  for(const[ax,az,ay,bx,bz,by]of D.sebes||[]){seto(ax,az,ay,bx,bz,by,false);ns++}
+  for(const m of(window.__BNU_ON?[]:D.setos||[])){for(let i=3;i+2<m.length;i+=3){seto(m[i-3],m[i-2],m[i-1],m[i],m[i+1],m[i+2],true);ns++}}
+  for(const[ax,az,ay,bx,bz,by]of(window.__BNU_ON?[]:D.sebes||[])){seto(ax,az,ay,bx,bz,by,false);ns++}
   for(const[mat,a]of W){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(a.c,3));
    if(mat===mSe)g.setAttribute('hoja',new THREE.BufferAttribute(new Float32Array(a.p.length/3).fill(1),1));g.computeVertexNormals();
    const m=new THREE.Mesh(g,mat);m.name=mat===mSe?'sebes_sabaris':'muretes_sabaris';m.castShadow=!LT;m.receiveShadow=true;G.add(m)}
@@ -227,14 +229,14 @@ function sabCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
   SAB.club=[CL.casa[0],CL.casa[1]]}
  // ================= pradera central: tilos, plátanos, olivos y alguna palmera =================
  {const TRO=M(0x6b5a48,{roughness:1}),HO=[M(0x4f7d3a,{roughness:1,flatShading:true}),M(0x5c8a3f,{roughness:1,flatShading:true}),M(0x7b8a63,{roughness:1,flatShading:true})],PAL=M(0x5d7f3a,{roughness:.9,side:THREE.DoubleSide});
-  for(const[x,z,y,t,s]of D.arboles||[]){if(t===3){const h=.14*s;pon(new THREE.CylinderGeometry(.0025,.0035,h,6),PTR,x,y+h/2,z);
+  for(const[x,z,y,t,s]of(window.__BNU_ON?[]:D.arboles||[])){if(t===3){const h=.14*s;pon(new THREE.CylinderGeometry(.0025,.0035,h,6),PTR,x,y+h/2,z);
     for(let k=0;k<8;k++){const a=k*Math.PI/4+rn()*.3,g=new THREE.ConeGeometry(.007,.05,3);g.rotateZ(Math.PI/2+.5);g.translate(.025,0,0);pon(g,PAL,x,y+h,z,a)}continue}
    const h=(t===2?.05:t===1?.11:.09)*s,r=(t===2?.025:t===1?.04:.034)*s,hm=HO[t===2?2:t===1?1:0];
    pon(new THREE.CylinderGeometry(r*.1,r*.15,h*.6,6),TRO,x,y+h*.3,z);
    for(let k=0;k<(LT?1:3);k++){const g=new THREE.IcosahedronGeometry(r*(k?.7:1),LT?0:1);g.scale(1,t===2?.7:.9,1);pon(g,hm,x+(k?(rn()-.5)*r:0),y+h*.6+r*.6+(k?r*.35:0),z+(k?(rn()-.5)*r:0))}}}
  // ================= farolas de báculo fino con luminaria rectangular =================
  {const FG=M(0x7d8186,{roughness:.5,metalness:.5}),LU=M(0xf6f2e6,{emissive:0xffe9c0,emissiveIntensity:.25,roughness:.4});
-  for(const[x,z,y,a]of D.farolas||[]){pon(new THREE.CylinderGeometry(.0008,.0011,.11,5),FG,x,y+.055,z);const L=LOC(x,z,a),[px,pz]=L(.008,0);
+  for(const[x,z,y,a]of(window.__BNU_ON?[]:D.farolas||[])){pon(new THREE.CylinderGeometry(.0008,.0011,.11,5),FG,x,y+.055,z);const L=LOC(x,z,a),[px,pz]=L(.008,0);
    caja(.016,.0016,.0016,FG,(x+px)/2,y+.109,(z+pz)/2,a);caja(.012,.003,.0055,FG,px,y+.106,pz,a);caja(.01,.0008,.0045,LU,px,y+.1052,pz,a)}}
  // ---------- juntar por material ----------
  const junta=(P_,nombre,modo)=>{for(const[mat,gs]of P_){if(!gs.length)continue;const mm=new THREE.Mesh(mergeGeometries(gs),mat);mm.name=nombre;mm.castShadow=!LT&&mat.visible!==false;mm.receiveShadow=true;G.add(mm);
