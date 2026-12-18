@@ -174,6 +174,11 @@ function spider2(o){return turismo({col:0x4fc9b3,xF:2.22,xR:-2.16,n:4,
   // portaequipajes cromado en la cola
   [-1,1].forEach(s=>tubo(g,[-1.55,.92,.4*s],[-1.95,.9,.4*s],.015,chrome));for(let k=0;k<4;k++)tubo(g,[-1.6-k*.11,.93,-.4],[-1.6-k*.11,.93,.4],.012,chrome)}},o)}
 
+// ---- Tesla Model 3 (tesla3.js): superficies paramétricas, puertas, rig de ruedas con Ackermann, interior y conductor con IK.
+// Si tesla3.js no está, sale el Tesla de antes.
+function teslaM3(o){const A=window.GTV_TESLA&&window.GTV_TESLA(THREE);if(!A)return tesla(o);
+ const g=A.crear({T,frente:'+x',piloto:!(o&&o.piloto===false)});return g}
+
 // faro o piloto con forma de lágrima/tira pegado al borde de la carrocería (x a lo largo, y alto, z lado)
 const tira=(K,mat,x,y,z,sx,sy,sz,ry=0,rz=0)=>K.bola(mat,x,y,z,sx,sy,sz,ry,rz);
 
@@ -397,6 +402,6 @@ function tourer(o={}){
  if(o.piloto)motorista(g,paint,{hip:[-.32,1.2],knee:[.2,1.08],peg:[.12,.64],grip:[.5,1.34],lean:.12});
  g.userData.wheels=wheels;return g}
 
-return{yaris,z3,tesla,atto3,ibiza,fiat500,custom,trail,tourer,bouzas2,spider2}})();
-const {yaris,z3,tesla,atto3,ibiza,fiat500,bouzas2,spider2}=CCALLE,custom=CCALLE.custom,trail=CCALLE.trail,tourer=CCALLE.tourer;
+return{yaris,z3,tesla,atto3,ibiza,fiat500,custom,trail,tourer,bouzas2,spider2,teslaM3}})();
+const {yaris,z3,tesla,atto3,ibiza,fiat500,bouzas2,spider2,teslaM3}=CCALLE,custom=CCALLE.custom,trail=CCALLE.trail,tourer=CCALLE.tourer;
 // ---- fin de coches_calle.js
