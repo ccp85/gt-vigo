@@ -8963,6 +8963,10 @@ setTimeout(()=>{try{if(typeof DESTINOS!=='undefined'&&!DESTINOS.some(d=>/Monterr
 //   a hiladas, más oscura y con verdín abajo junto al agua (y también los costados de los peiraos y del paseo, que eran la
 //   calzada bajando al agua en asfalto casi negro); y dentro de la muralla de Monterreal, césped, prado y el pinar
 //   (herramientas/baiona_monterreal_verde.py) en lugar de la explanada beige.
+// · Playas de Monterreal (herramientas/baiona_praias_hornear.py): Ribeira, Barbeira, Os Frades y la Cuncheira, esta de
+//   cantos rodados (suelo de guijarro y unos 2.000 cantos de granito, más gruesos arriba); Os Frades cerrada por bolos; y
+//   sus accesos desde el paseo de Monte Boi o la calle: escaleiras de granito con pasamanos de acero (rampa en Os Frades),
+//   ducha con lavapiés y letrero azul con el nombre de la playa.
 // En el GPS, en «📍 Direcciones frecuentes»: la Virxe da Rocha, Santa Marta, el Cruceiro da Trindade y la Ladeira.
 // Con ?baiona2=0 no se pone nada (ni los colores); estado en window.__BYN2.
 const BYN2={root:null,datos:null,carga:null,off:/[?&]baiona2=0/.test(location.search)||!!window.__BYN2_OFF};window.__BYN2=BYN2;
@@ -9361,6 +9365,43 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
   // hitos blancos con banda negra y reflectante naranja
   for(const[x,z,y,a]of O.hitos){caja(.0022,.017,.0022,BLA,x,y,z,a);caja(.0024,.003,.0024,NEG,x,y+.011,z,a);if(!LT){const[px,pz]=[x-Math.cos(a)*.0012,z-Math.sin(a)*.0012];caja(.0004,.0025,.0016,NAR,px,y+.0145,pz,a)}}
   BYN2.oia=[O.pretil.length,O.bionda.length,O.hitos.length]}
+ // ================= playas de Monterreal: Ribeira, Cuncheira (de cantos rodados), Barbeira y Os Frades, y sus accesos =================
+ if(D.praiasM){const PM=D.praiasM;
+  // la Cuncheira: la arena se cubre de cantos (suelo de guijarro gris y beige) y encima los cantos sueltos
+  const Cu=PM.cuncheira;if(Cu){const[rx0,rz0,rx1,rz1]=Cu.rect,pos=[],a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();root.updateMatrixWorld(true);
+   root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.parent===G||!/^playa/.test(o.name))return;const g=o.geometry,p=g.attributes.position;if(!p)return;const ix=g.index,cnt=ix?ix.count:p.count,mw=o.matrixWorld;
+    for(let t=0;t+2<cnt;t+=3){a.fromBufferAttribute(p,ix?ix.getX(t):t).applyMatrix4(mw);if(a.x<rx0-.05||a.x>rx1+.05||a.z<rz0-.05||a.z>rz1+.05)continue;b.fromBufferAttribute(p,ix?ix.getX(t+1):t+1).applyMatrix4(mw);c.fromBufferAttribute(p,ix?ix.getX(t+2):t+2).applyMatrix4(mw);
+     const mx=(a.x+b.x+c.x)/3,mz=(a.z+b.z+c.z)/3;if(mx<rx0-.01||mx>rx1+.01||mz<rz0-.01||mz>rz1+.01)continue;pos.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z)}});
+   if(pos.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+    const mt=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,side:THREE.DoubleSide});
+    mt.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vWc;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWc=(modelMatrix*vec4(transformed,1.)).xyz;');
+     sh.fragmentShader='varying vec3 vWc;\nvec2 hC(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      {vec2 q=vWc.xz*260.;vec2 i=floor(q),f=fract(q);float d1=8.,d2=8.;vec2 id=vec2(0.);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y));vec2 r=o+hC(i+o)-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;id=i+o;}else if(d<d2)d2=d;}
+       float h=hC(id).x,borde=smoothstep(.0,.12,sqrt(d2)-sqrt(d1));vec3 g=mix(vec3(.58,.57,.54),vec3(.74,.69,.6),h)*(.85+.25*hC(id+3.).y);g*=mix(.55,1.,borde);
+       float moj=1.-smoothstep(.0,.03,vWc.y);diffuseColor.rgb=mix(g,g*.62,moj);}`)};
+    mt.customProgramCacheKey=()=>'byn2cantos';const mm=new THREE.Mesh(g,mt);mm.name='cuncheira_cantos_suelo';mm.receiveShadow=true;G.add(mm)}
+   if(Cu.cantos&&Cu.cantos.length){const g0=new THREE.IcosahedronGeometry(1,LT?0:1);const mb=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85});const im=new THREE.InstancedMesh(g0,mb,Cu.cantos.length);im.name='cuncheira_cantos';
+    const mt=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),sc=new THREE.Vector3(),ps=new THREE.Vector3(),cc=new THREE.Color();
+    Cu.cantos.forEach(([x,z,y,r,s_],i)=>{e.set(s_*1.3,s_*6.28,s_*.7);q.setFromEuler(e);sc.set(r*.62*(1.1+s_*.4),r*.26,r*.62*(1.25-s_*.3));ps.set(x,y+r*.06,z);mt.compose(ps,q,sc);im.setMatrixAt(i,mt);
+     const t=.34+.2*((s_*7.3)%1);cc.setRGB(t*1.03,t,t*(s_<.4?.85:.95));im.setColorAt(i,cc)});im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=!LT;im.receiveShadow=true;G.add(im);BYN2.cantos=Cu.cantos.length}}
+  // Os Frades: arena gruesa cerrada por bolos de granito
+  if(PM.frades&&PM.frades.bolos)for(const[x,z,y,r,s_]of PM.frades.bolos)bolo(x,y,z,r,s_,s_<.5?GRA2:GRA);
+  // accesos: escaleiras de granito con pasamanos (rampa en Os Frades), ducha y letrero con el nombre de la playa
+  const ACE=M(0x8f969b,{roughness:.4,metalness:.5});let nAcc=0;
+  for(const[k,P]of Object.entries(PM))for(const[wx,wz,yw,ax,az,yb,rampa]of P.accesos||[]){nAcc++;
+   const dx=ax-wx,dz=az-wz,L=Math.hypot(dx,dz)||1e-4,ang=Math.atan2(dz,dx),dy=Math.max(0,yw-yb),n=Math.max(3,Math.ceil(dy/(rampa?.002:.006)));
+   for(let i=0;i<n;i++){const f=(i+.5)/n,px=wx+dx*f,pz=wz+dz*f,top=yw-dy*(i+1)/n;caja(L/n+.0008,Math.max(.002,top-yb+.003),.026,rampa?GRAV:(i%2?GRA:GRAV),px,yb-.003,pz,ang,true)}
+   // pasamanos de acero a los dos lados
+   for(const sv of[-1,1]){const ox=-Math.sin(ang)*.014*sv,oz=Math.cos(ang)*.014*sv;const np=Math.max(2,Math.round(L/.03));
+    for(let i=0;i<=np;i++){const f=i/np;pon(new THREE.CylinderGeometry(.0006,.0006,.014,4),ACE,wx+dx*f+ox,yw-dy*f+.007,wz+dz*f+oz)}
+    const l3=Math.hypot(L,dy),g=new THREE.CylinderGeometry(.0007,.0007,l3,4);g.rotateZ(Math.PI/2);g.rotateZ(Math.atan2(-dy,L));pon(g,ACE,(wx+ax)/2+ox,(yw+yb)/2+.014,(wz+az)/2+oz,ang)}
+   // ducha y lavapiés al pie, y el letrero arriba
+   {const px=ax+Math.cos(ang+1.57)*.03,pz=az+Math.sin(ang+1.57)*.03;caja(.012,.002,.012,GRA,px,yb,pz,ang,true);pon(new THREE.CylinderGeometry(.0012,.0012,.04,6),ACE,px,yb+.02,pz);caja(.008,.0015,.003,ACE,px+Math.cos(ang)*.003,yb+.04,pz+Math.sin(ang)*.003,ang)}
+   {const px=wx-Math.cos(ang+1.57)*.025,pz=wz-Math.sin(ang+1.57)*.025;pon(new THREE.CylinderGeometry(.0009,.0009,.035,5),ACE,px,yw+.0175,pz);
+    const cv=document.createElement('canvas');cv.width=256;cv.height=96;const g=cv.getContext('2d');g.fillStyle='#1d5f9e';g.fillRect(0,0,256,96);g.fillStyle='#fff';g.font='700 26px system-ui,sans-serif';g.textAlign='center';
+    const nm=P.nombre.replace('Praia ','');g.fillText('PRAIA',128,38);g.font='700 30px system-ui,sans-serif';g.fillText(nm.toUpperCase().replace('DA ','').replace('DOS ','OS '),128,78);
+    const tc=new THREE.CanvasTexture(cv);tc.colorSpace=THREE.SRGBColorSpace;const pl=new THREE.PlaneGeometry(.026,.01);pl.rotateY(-Math.PI/2);pon(pl,new THREE.MeshStandardMaterial({map:tc,roughness:.6,side:THREE.DoubleSide}),px,yw+.032,pz,ang)}}
+  BYN2.accesos=nAcc}
  // ================= zona B5: Camping Praia de Baiona detrás de la duna de la Ladeira =================
  if(D.camping){const K=D.camping,[x0,z0,x1,z1]=K.rect,y0=K.y,cxm=(x0+x1)/2,czm=(z0+z1)/2,SEB=M(0x3d6b34,{roughness:1}),GRV=M(0xbdb3a0,{roughness:1});
   // seto alrededor (con hueco en la entrada) y calles interiores de jabre
@@ -9405,6 +9446,7 @@ setTimeout(()=>{try{if(BYN2.off||typeof DESTINOS==='undefined'||DESTINOS.some(d=
   if(d.marta)L.push(['⛪ Capela de Santa Marta (Baiona)',d.marta[0],d.marta[1]]);
   if(d.trindade)L.push(['✝️ Cruceiro da Trindade (Baiona)',d.trindade[0],d.trindade[1]]);
   const sg=d.singulares||{};if(sg.mendoza)L.push(['🏨 Pazo de Mendoza (Baiona)',sg.mendoza.x,sg.mendoza.z]);if(sg.navegacion)L.push(['⚓ Casa da Navegación (Baiona)',sg.navegacion.x,sg.navegacion.z]);if(sg.anunciada)L.push(['⛪ Igrexa da Anunciada (Baiona)',sg.anunciada.x,sg.anunciada.z]);if(sg.liberata)L.push(['⛪ Capela de Santa Liberata (Baiona)',sg.liberata.x,sg.liberata.z]);if(sg.pabellon)L.push(['🏀 Pavillón Municipal (Baiona)',sg.pabellon.x,sg.pabellon.z]);if(sg.covaterrena)L.push(['🏫 CPI Cova Terreña (Baiona)',sg.covaterrena.x,sg.covaterrena.z]);
+  if(d.praiasM)for(const P of Object.values(d.praiasM))L.push(['🏖️ '+P.nombre+' (Baiona)',P.cen[0],P.cen[1]]);
   if(d.camping)L.push(['⛺ Camping Praia de Baiona',(d.camping.rect[0]+d.camping.rect[2])/2,(d.camping.rect[1]+d.camping.rect[3])/2]);
   const la=(d.praias||[]).slice().sort((a,b)=>b.area-a.area)[0];if(la)L.push(['🏖️ Praia da Ladeira (Baiona)',la.cen[0],la.cen[1]]);
   DESTINOS.push(...L)};

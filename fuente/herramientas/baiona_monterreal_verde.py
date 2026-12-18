@@ -1,5 +1,5 @@
-# Baiona, zona B2 (Monterreal): el interior de la fortaleza deja la explanada beige. Pinta en baiona_suelo.png césped y
-# prado (y solado de granito junto al Parador) dentro de la muralla y añade a baiona_jardin.json el pinar de Monterreal
+# Baiona, zona B2 (Monterreal): el interior de la fortaleza deja la explanada beige. Pinta en baiona_suelo.png césped
+# (y solado de granito junto al Parador) dentro de la muralla y añade a baiona_jardin.json el pinar de Monterreal
 # (pino marítimo, copa oscura y algún pino manso de copa redonda), lejos de los edificios, los caminos y la muralla.
 # Referencias: ortofoto del IGN y fotos de la fortaleza. Va después de bouzas_hornear.py (Baiona) y antes de baiona2_hornear.py.
 # uso: python3 baiona_monterreal_verde.py by_cls.npy tris.json RAIZ_DEL_REPO   (by_cls.npy: el de bouzas_raster.py con el rect de Baiona)
@@ -21,17 +21,21 @@ hs = lambda a, b: (np.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1
 rng = np.random.default_rng(5); n0 = ndimage.gaussian_filter(rng.random((H // 8 + 1, W // 8 + 1)), 1.5); n0 = (n0 - n0.min()) / (n0.max() - n0.min() + 1e-9)
 N = np.kron(n0, np.ones((8, 8)))[:H, :W]
 solado = TIE & (dB < .05)
-cesped = TIE & ~solado & (N < .62)
-prado = TIE & ~solado & ~cesped
+cesped = TIE & ~solado                                              # todo césped: el prado de bouzas.js lleva huertas al azar, y dentro de la fortaleza no hay
+prado = np.zeros_like(TIE)
 m = np.array(Image.open(os.path.join(RAIZ, 'baiona_suelo.png')).convert('RGB')).astype(np.float32) / 255
 h2, w2 = m.shape[:2]
 def baja(a):
     f = ndimage.gaussian_filter(a.astype(np.float32), .8); f = f[:h2 * 2, :w2 * 2]
     return f.reshape(h2, 2, w2, 2).mean((1, 3))
 Fb = baja(F) > .5
-for k, a in enumerate((cesped, prado, solado)):
-    v = baja(ndimage.binary_dilation(a, iterations=2) & ~np.isin(C, [0, 4]) if k < 2 else a)
+# cada píxel con un solo canal (dos a la vez se leen como huerta)
+ces2 = ndimage.binary_dilation(cesped, iterations=2) & ~np.isin(C, [0, 4]); pra2 = prado & ~ces2
+for k, a in enumerate((ces2, pra2, solado)):
+    v = baja(a)
     m[..., k] = np.where(Fb, np.maximum(v, 0), m[..., k])
+s_ = m[..., 0] + m[..., 1] + m[..., 2]; q = Fb & (s_ > 1)
+m[q] = m[q] / s_[q][:, None]
 Image.fromarray(np.clip(m * 255 + .5, 0, 255).astype(np.uint8)).save(os.path.join(RAIZ, 'baiona_suelo.png'))
 # pinar: rejilla con jitter, lejos de edificios, caminos, muralla y agua
 Hs = None
