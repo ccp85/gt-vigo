@@ -9438,6 +9438,24 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
   BYN2.parador=1}
  // ================= paseo marítimo según las fotos: barandilla de celosía, farolas de tubo blanco, mástiles con banderas, árboles en bola y bancos =================
  if(D.paseoB){const PB=D.paseoB,HIERRO=M(0x3b3f43,{roughness:.5,metalness:.5});
+  // enlosado peatonal: el paseo no es carretera. Franja de losas de granito claro desde el muro hacia dentro, con bordillo;
+  // en el tramo ancho del sureste, el dibujo en rombos de losa rosada y gris
+  if(PB.losas){const mk=t=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle='#8f8b84';g.fillRect(0,0,256,256);
+    for(let j=0;j<8;j++)for(let i=0;i<4;i++){const v=178+((i*37+j*53)%23)-11;g.fillStyle=`rgb(${v},${v-4},${v-11})`;g.fillRect(i*64+(j%2)*32,j*32,62,30);g.fillRect(i*64+(j%2)*32-64,j*32,62,30)}
+    if(t){g.save();g.globalAlpha=.55;g.strokeStyle='#b28f86';g.lineWidth=14;for(let k=-256;k<512;k+=128){g.beginPath();g.moveTo(k,0);g.lineTo(k+256,256);g.moveTo(k+256,0);g.lineTo(k,256);g.stroke()}g.restore()}
+    for(let i=0;i<9000;i++){const v=Math.random()*60+150;g.fillStyle=`rgba(${v},${v},${v-6},.25)`;g.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
+    const tc=new THREE.CanvasTexture(cv);tc.colorSpace=THREE.SRGBColorSpace;tc.wrapS=tc.wrapT=THREE.RepeatWrapping;tc.anisotropy=4;
+    return new THREE.MeshStandardMaterial({map:tc,roughness:.92,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})};const MT=[mk(0),mk(1)];
+   const BOR=M(0xb9b4aa,{roughness:.9,side:THREE.DoubleSide});
+   for(const L of PB.losas){const F=L.f,NC=F[0].length/3,p=[],u=[],ix=[],bp=[],bi=[];let s_=0;const T=L.tipo?.09:.06;
+    F.forEach((f,k)=>{if(k)s_+=Math.hypot(f[0]-F[k-1][0],f[1]-F[k-1][1]);const q=(NC-1)*3,an=Math.hypot(f[q]-f[0],f[q+1]-f[1]);
+     for(let c=0;c<NC;c++){const yb=f[c*3+2]+(c===NC-1?.0042:.0015);p.push(f[c*3],yb,f[c*3+1]);u.push(s_/T,Math.hypot(f[c*3]-f[0],f[c*3+1]-f[1])/T)}
+     if(k){const o=(k-1)*NC;for(let c=0;c<NC-1;c++)ix.push(o+c,o+c+1,o+NC+c,o+c+1,o+NC+c+1,o+NC+c)}
+     const ux=(f[0]-f[q])/(an||1),uz=(f[1]-f[q+1])/(an||1),xb=f[q],zb=f[q+1],yb=f[q+2];bp.push(xb,yb-.003,zb,xb,yb+.0042,zb,xb-ux*.005,yb+.0042,zb-uz*.005,xb-ux*.005,yb-.003,zb-uz*.005);
+     if(k){const o=k*4-4;for(const[a_,b_]of[[0,1],[1,2],[2,3]])bi.push(o+a_,o+b_,o+4+a_,o+b_,o+4+b_,o+4+a_)}});
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();
+    const m=new THREE.Mesh(g,MT[L.tipo]);m.name='enlosado_paseo_baiona';m.receiveShadow=true;G.add(m);
+    const gb=new THREE.BufferGeometry();gb.setAttribute('position',new THREE.Float32BufferAttribute(bp,3));gb.setIndex(bi);gb.computeVertexNormals();const mb=new THREE.Mesh(gb,BOR);mb.name='bordillo_paseo_baiona';G.add(mb)}}
   // barandilla de hierro oscuro con celosía en aspa, encima de la albardilla del muro, del lado del mar
   {const cv=document.createElement('canvas');cv.width=128;cv.height=64;const g=cv.getContext('2d');g.strokeStyle='#2e3236';g.lineWidth=5;g.strokeRect(2,3,124,58);g.lineWidth=3;
    g.beginPath();g.moveTo(4,8);g.lineTo(124,56);g.moveTo(4,56);g.lineTo(124,8);g.moveTo(64,4);g.lineTo(64,60);g.stroke();g.lineWidth=2;g.beginPath();g.moveTo(4,32);g.lineTo(124,32);g.stroke();
@@ -9467,7 +9485,7 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
   // bancos largos de madera sobre patas de hierro, mirando al mar
   for(const[x,z,y,a]of PB.bancos){const ca=Math.cos(a),sa=Math.sin(a);for(const t of[-1,0,1])caja(.006,.006,.002,HIERRO,x-sa*t*.016,y+.0005,z+ca*t*.016,a);
    caja(.007,.0015,.04,MAD,x,y+.0065,z,a);caja(.0015,.006,.04,MAD,x-ca*.0035,y+.009,z-sa*.0035,a)}
-  BYN2.paseoB=[PB.farolas.length,PB.mastiles.length,PB.bolas.length,PB.bancos.length]}
+  BYN2.paseoB=[(PB.losas||[]).length,PB.farolas.length,PB.mastiles.length,PB.bolas.length,PB.bancos.length]}
  // ================= playas de Monterreal: Ribeira, Cuncheira (de cantos rodados), Barbeira y Os Frades, y sus accesos =================
  if(D.praiasM){const PM=D.praiasM;
   // la Cuncheira: la arena se cubre de cantos (suelo de guijarro gris y beige) y encima los cantos sueltos
