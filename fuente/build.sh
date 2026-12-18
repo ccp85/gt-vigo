@@ -35,6 +35,10 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # python3 /home/claude/work/carrera/nav/edit_baiona2.py (gancho byn2Color en subeMalla y 'baiona' en PARC de bouzas.js; datos con herramientas/baiona2_hornear.py)
 # Sabarís, urbanización Puente Romano (sabaris.js + sabaris_detalle.json), en las siete páginas, justo después de edit_baiona2.py:
 # python3 /home/claude/work/carrera/nav/edit_sabaris.py (gancho sabColor en subeMalla, antes que byn2Color; datos con herramientas/sabaris_hornear.py)
+# Baiona, el núcleo urbano rehecho desde datos reales (baionanucleo.js + baiona_nucleo.json), justo después de edit_baiona2.py:
+# casas del IGN (Overture) con sus plantas y tejados, calles y prazas de OSM, todo pasado al mapa del juego con herramientas/baiona_geo.py;
+# lo viejo de dentro del recuadro se esconde. Datos: herramientas/baiona_nucleo_hornear.py (al final de la cadena de Baiona).
+# python3 /home/claude/work/carrera/nav/edit_baionanucleo.py
 # Baiona, barcos (baionabarcos.js + baiona_barcos.json), justo después de edit_baiona2.py: veleros y yates amarrados en los pantalanes
 # y barcas de pescadores, planeadoras, yates y veleros fondeados frente al paseo (datos con herramientas/baiona_barcos_hornear.py):
 # python3 /home/claude/work/carrera/nav/edit_baionabarcos.py

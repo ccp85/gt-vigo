@@ -294,7 +294,8 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
  const cuadro=(Q,ax,az,bx,bz,y0,y1,u0,v0,u1,v1,col)=>{Q.p.push(ax,y0,az,bx,y0,bz,bx,y1,bz,ax,y0,az,bx,y1,bz,ax,y1,az);Q.u.push(u0,v0,u1,v0,u1,v1,u0,v0,u1,v1,u0,v1);if(col)for(let i=0;i<6;i++)Q.c.push(...col)};
  const tile=k=>{const c=k%4,r=k>>2;return[c/4,1-(r+1)/2,(c+1)/4,1-r/2]};
  let nPiel=0;
- if(D.pieles&&!BYN2.sinPieles)for(const[tipo,x0,z0,x1,z1,yb,pl,sd,nx,nz]of D.pieles){
+ if(D.pieles&&!BYN2.sinPieles)for(const[tipo,x0,z0,x1,z1,yb,pl,sd,nx,nz]of D.pieles){const BC_=window.__BNU_ON&&window.__BNU_CAJA;if(BC_&&x0>BC_[0]&&x0<BC_[2]&&z0>BC_[1]&&z0<BC_[3])continue;   // dentro del núcleo rehecho (baionanucleo.js) ya no hay estas casas
+
   // orden de los extremos: de izquierda a derecha mirando la fachada desde la calle
   let ax=x0,az=z0,bx=x1,bz=z1;if((bx-ax)*nz+(bz-az)*(-nx)<0){[ax,bx]=[bx,ax];[az,bz]=[bz,az]}
   const L_=Math.hypot(bx-ax,bz-az),tx=(bx-ax)/L_,tz=(bz-az)/L_,nb=Math.max(1,Math.round(L_/.042)),bw=L_/nb,FH=.075,OF=.0022;nPiel++;
@@ -583,7 +584,7 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
   const MUROS=PAL.map(c=>M(new THREE.Color(c[0]*.86,c[1]*.84,c[2]*.8),{roughness:.9}));
   const hip=(L,Dp,h)=>{const a=L/2,b=Dp/2,r=Math.max(0,a-b),P_=[-a,0,-b,a,0,-b,a,0,b,-a,0,b,-r,h,0,r,h,0],I=[0,4,5,0,5,1,1,5,2,2,5,4,2,4,3,3,4,0];const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));gg.setIndex(I);return gg.toNonIndexed()};
   const ac={p:[],u:[]};let nb_=0;
-  for(const[tipo,x0,z0,x1,z1,yb,pl,sd,nx,nz,fondo,yt,nuevo]of FR.bloques){let ax=x0,az=z0,bx=x1,bz=z1;if((bx-ax)*nz+(bz-az)*(-nx)<0){[ax,bx]=[bx,ax];[az,bz]=[bz,az]}
+  for(const[tipo,x0,z0,x1,z1,yb,pl,sd,nx,nz,fondo,yt,nuevo]of(window.__BNU_ON?[]:FR.bloques)){let ax=x0,az=z0,bx=x1,bz=z1;if((bx-ax)*nz+(bz-az)*(-nx)<0){[ax,bx]=[bx,ax];[az,bz]=[bz,az]}
    const L_=Math.hypot(bx-ax,bz-az),tx=(bx-ax)/L_,tz=(bz-az)/L_,ang=Math.atan2(tz,tx),cxm=(ax+bx)/2,czm=(az+bz)/2;let s_=Math.floor(sd*1e5)+5;const r_=()=>(s_=(s_*16807)%2147483647)/2147483647;
    const pi=Math.floor(r_()*PAL.length),col=PAL[pi],nbay=Math.max(2,Math.round(L_/.045)),bw=L_/nbay,mir=r_()<.75,bal=r_()<.5,band=r_()<.6?BANDA[Math.floor(r_()*3)]:null;nb_++;
    const hT=nuevo?pl*FH:Math.max(FH*2,yt-yb);const plv=Math.max(2,Math.round(hT/FH));
@@ -608,18 +609,18 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
    const gq=new THREE.BufferGeometry();gq.setAttribute('position',new THREE.Float32BufferAttribute(ac.p,3));gq.setAttribute('uv',new THREE.Float32BufferAttribute(ac.u,2));gq.computeVertexNormals();
    const mm=new THREE.Mesh(gq,new THREE.MeshStandardMaterial({map:t2,roughness:.85,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));mm.name='acera_cuadros_avenida_brasil';mm.receiveShadow=true;G.add(mm)}
   // farolas fernandinas de hierro: peana, fuste con anillos, tres brazos con su farol
-  for(const[x,z,y]of FR.farolas){caja(.007,.008,.007,HIERRO2,x,y,z);pon(new THREE.CylinderGeometry(.0016,.0024,.05,8),HIERRO2,x,y+.008+.025,z);
+  for(const[x,z,y]of(window.__BNU_ON?[]:FR.farolas)){caja(.007,.008,.007,HIERRO2,x,y,z);pon(new THREE.CylinderGeometry(.0016,.0024,.05,8),HIERRO2,x,y+.008+.025,z);
    pon(new THREE.CylinderGeometry(.0028,.0028,.003,8),HIERRO2,x,y+.02,z);pon(new THREE.SphereGeometry(.0024,8,6),HIERRO2,x,y+.059,z);
    for(let q=0;q<3;q++){const a_=q*2.094+.4,ex=Math.cos(a_)*.009,ez=Math.sin(a_)*.009;caja(.009,.0011,.0011,HIERRO2,x+ex/2,y+.057,z+ez/2,-a_);
     pon(new THREE.CylinderGeometry(.0026,.0016,.0065,6),LUZ,x+ex,y+.063,z+ez);pon(new THREE.ConeGeometry(.003,.003,6),HIERRO2,x+ex,y+.0675,z+ez)}}
   // terrazas con sombrillas blancas, mesas y sillas
   {const SOM=M(0xf6f4ee,{roughness:.8,side:THREE.DoubleSide}),MES=M(0xdcdcd8,{roughness:.6,metalness:.2}),SIL=M(0x6b6f72,{roughness:.6,metalness:.3});
-   for(const[x,z,y,a_,n]of FR.terrazas){const c=Math.cos(a_),s2=Math.sin(a_);for(let q=0;q<n;q++){const o=(q-(n-1)/2)*.03,px=x+c*o,pz=z+s2*o;
+   for(const[x,z,y,a_,n]of(window.__BNU_ON?[]:FR.terrazas)){const c=Math.cos(a_),s2=Math.sin(a_);for(let q=0;q<n;q++){const o=(q-(n-1)/2)*.03,px=x+c*o,pz=z+s2*o;
     pon(new THREE.CylinderGeometry(.0006,.0006,.03,5),MES,px,y+.015,pz);pon(new THREE.ConeGeometry(.016,.006,8,1,true),SOM,px,y+.031,pz);
     pon(new THREE.CylinderGeometry(.0045,.0045,.001,10),MES,px+c*.008,y+.0095,pz+s2*.008);pon(new THREE.CylinderGeometry(.0006,.0006,.009,5),MES,px+c*.008,y+.0045,pz+s2*.008);
     for(const e of[-1,1])caja(.004,.0055,.004,SIL,px+c*.008-s2*e*.007,y,pz+s2*.008+c*e*.007,a_)}}}
   // árboles redondos en alcorque en la acera de la Avenida de Brasil
-  {const HB=M(0x4f7d34,{roughness:.95}),TRB=M(0x6c5a48,{roughness:1});for(const[x,z,y]of FR.arboles){caja(.012,.001,.012,GRAO,x,y,z);
+  {const HB=M(0x4f7d34,{roughness:.95}),TRB=M(0x6c5a48,{roughness:1});for(const[x,z,y]of(window.__BNU_ON?[]:FR.arboles)){caja(.012,.001,.012,GRAO,x,y,z);
    pon(new THREE.CylinderGeometry(.0012,.0016,.03,6),TRB,x,y+.015,z);const c=new THREE.IcosahedronGeometry(.013,1);c.scale(1,.9,1);pon(c,HB,x,y+.04,z)}}
   // pasarela del paseo al puerto deportivo: tablero de madera estrecho sobre pilotes, barandilla blanca con cable y faroles
   // bajos; se quita el pantalán ancho que el juego tenía en su sitio
