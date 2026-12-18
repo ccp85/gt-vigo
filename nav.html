@@ -3597,7 +3597,7 @@ function amg(o={}){
  g.userData.amg=c;return g}
 // ---- fin de mercedes_of.js
 // ---- Coches de calle y motos grandes (coches_calle.js, metido por edit_cochescalle.py dentro de GTV_OF, antes de C3):
-// Toyota Yaris, BMW Z3, Tesla Model 3, BYD Atto 3, SEAT Ibiza y Fiat 500 como coches oficiales, y tres motos de gran cilindrada
+// Toyota Yaris, BMW Z3, Tesla Model 3, BYD Atto 3, SEAT Ibiza y Fiat 500 como coches oficiales (y el Bouzas 4x4 y el Samil Spider rehechos), y tres motos de gran cilindrada
 // (Castrelos 1800 custom, Galiñeiro 1250 maxitrail y Atlántica 1800 gran turismo). Medidas reales en metros, frente en +x, suelo en y=0.
 // La carrocería se hace por secciones a lo largo del coche (como el Ría GT 300): perfil de arriba (top), de abajo (bot), ancho (anc)
 // y, encima, la cabina de cristal con techo y pilares de chapa. Sin logotipos ni insignias.
@@ -3619,6 +3619,12 @@ const sup=(g,fn,x0,x1,nx,a0,a1,na,mat,tapas,name)=>{const pos=[],idx=[];
 // d: col, xF/xR (morro y cola), top/bot/anc (perfiles), n (cuadratura de la sección), cab {x0,x1,top,w,t} (cabina; null = descapotable),
 // techo ('chapa' | 'cristal'), pil (material de los pilares: 'pintura' | 'negro'), rd {xf,xr,r,z,a,radios,llanta}, arco ('pintura' | 'negro')
 // y extra(k) para faros, pilotos, parrilla y detalles de cada modelo.
+// el conductor: tronco, cuello, cabeza con pelo y los brazos hasta el aro del volante. (hx,hy) cadera, z su lado; (vx,vy,vz) centro del volante
+const piloto3=(K,hx,hy,z,vx,vy,vz,ropa=0x1e293b,pelo=0x2a1c14)=>{const {g,caja,bola,ad}=K,P2=T('otro',ropa,{roughness:.86}),PIEL=T('otro',0xe8b48a,{roughness:.7}),PE=T('otro',pelo,{roughness:.9});
+ caja(.24,.52,.4,P2,hx-.06,hy+.27,z,0,0,.18);ad(new THREE.CylinderGeometry(.05,.055,.1,10),PIEL,hx-.12,hy+.56,z);
+ bola(PIEL,hx-.13,hy+.68,z,.1,.115,.095);ad(new THREE.SphereGeometry(.106,14,10,0,Math.PI*2,0,Math.PI*.55),PE,hx-.145,hy+.695,z,0,0,.35);
+ [-1,1].forEach(q=>{const sh=[hx-.12,hy+.48,z+q*.19],codo=[hx+.1,hy+.27,z+q*.25],mano=[vx-.02,vy+.05,vz+q*.13];
+  tubo(g,sh,codo,.045,P2);tubo(g,codo,mano,.04,P2);bola(PIEL,mano[0],mano[1],mano[2],.042,.042,.042)})};
 function turismo(d,o={}){
  const g=new THREE.Group(),{chrome}=base();
  const paint=T('pintura',d.col,{metalness:.7,roughness:.22,envMapIntensity:1.4});
@@ -3683,13 +3689,88 @@ function turismo(d,o={}){
   const zv=-anc(xd)*.4,vol=ad(new THREE.TorusGeometry(.17,.024,8,24),T('negro',I.vol??0x16171b,{roughness:.6}),xd-.24,yd+.08,zv,0,Math.PI/2,0);vol.rotation.x=0;vol.rotation.z=-.45;
   caja(.04,.04,.24,T('negro',0x16171b,{roughness:.6}),xd-.24,yd+.08,zv,0,0,0);
   const xs=C.x0-L*.45,ys=top(xs);
-  [-1,1].forEach(s=>{const z=anc(xs)*.4*s;caja(.46,.11,.46,as,xs,ys-.33,z);caja(.13,.58,.46,as,xs-.28,ys-.02,z,0,0,.18);caja(.1,.16,.26,as,xs-.33,ys+.37,z,0,0,.12)});
+  [-1,1].forEach(s=>{const z=anc(xs)*.4*s;caja(.46,.11,.46,as,xs,ys-.33,z);caja(.13,.58,.46,as,xs-.28,ys-.02,z,0,0,.18);caja(.1,.16,.26,as,xs-.33,Math.min(ys+.37,gTop(xs-.33)-.1),z,0,0,.12)});
   if(L>2.2&&!I.sinAtras){const xr=C.x0-L*.76,yr=top(xr);caja(.44,.11,anc(xr)*1.45,as,xr,yr-.33,0);caja(.13,.52,anc(xr)*1.45,as,xr-.25,yr-.03,0,0,0,.2);
-   [-1,0,1].forEach(s=>caja(.09,.13,.24,as,xr-.3,yr+.3,anc(xr)*.45*s,0,0,.15))}
-  caja(.5,.16,.2,sal,xd-.45,top(xd-.45)-.28,0)}
- if(o.piloto&&C){const P2=T('otro',0x1e293b,{roughness:.86}),PIEL=T('otro',0xe8b48a,{roughness:.7}),xs=C.x0-(C.x0-C.x1)*.42,z=-anc(xs)*.38,ys=top(xs);
-  caja(.3,.42,.32,P2,xs,ys+.08,z);bola(PIEL,xs+.02,ys+.42,z,.1,.12,.1)}
+   [-1,0,1].forEach(s=>caja(.09,.13,.24,as,xr-.3,Math.min(yr+.3,gTop(xr-.3)-.1),anc(xr)*.45*s,0,0,.15))}
+  caja(.5,.16,.2,sal,xd-.45,top(xd-.45)-.28,0);
+  // consola con la palanca, pantalla central, cuadro y retrovisor interior
+  caja(.62,.1,.2,sal,xs+.12,ys-.29,0);bola(chrome,xs+.32,ys-.19,0,.035,.035,.035);ad(new THREE.CylinderGeometry(.012,.012,.08,6),plastico,xs+.32,ys-.23,0);
+  caja(.02,.15,.26,T('luz',0x0c1a2a,{emissive:0x10304e}),xd-.16,yd+.1,0,0,0,.3);
+  caja(.02,.07,.2,T('luz',0x0c1a2a,{emissive:0x0e2a44}),xd-.13,yd+.07,zv,0,0,.25);
+  {const xm=C.x0-L*.24;caja(.03,.06,.22,plastico,xm,gTop(xm)-.09,0);caja(.06,.02,.02,plastico,xm+.01,gTop(xm)-.04,0)}}
+ if(o.piloto&&C){const xs=C.x0-(C.x0-C.x1)*.45,ys=top(xs),xd=C.x0-.2,yd=top(xd),dy=Math.min(0,gTop(xs)-.06-(ys+.535));
+  piloto3(K,xs-.05,ys-.27+dy,-anc(xs)*.4,xd-.24,yd+.08,-anc(xd)*.4,d.ropa)}
  g.userData.wheels=wheels;return g}
+
+// ---- Bouzas 4x4 (rehecho por secciones): todoterreno cuadrado mostaza con aletas negras, ruedas gordas, defensa tubular,
+// faros redondos, baca con barra de luces, snorkel, estribos y rueda de repuesto en el portón; por dentro, tapicería marrón
+function bouzas2(o){return turismo({col:0xe0a43a,xF:2.1,xR:-2.06,n:10,
+ bot:[[2.1,.66],[1.95,.54],[0,.5],[-1.95,.54],[-2.06,.66]],
+ top:[[2.1,1.06],[2.05,1.15],[1.85,1.2],[1.2,1.23],[.92,1.26],[0,1.3],[-1.5,1.32],[-1.98,1.32],[-2.06,1.24]],
+ anc:[[2.1,.8],[2.02,.86],[1.4,.88],[0,.88],[-1.4,.88],[-1.98,.86],[-2.06,.82]],
+ cab:{x0:.9,x1:-1.98,top:[[.9,1.26],[.74,1.56],[.6,1.86],[.48,1.99],[-.4,2.03],[-1.5,2.03],[-1.9,2.0],[-1.98,1.36]],w:.93,t:.06,c:.14,b:.46},
+ int:{sal:0x3a3226,as:0x5c4a36,vol:0x1b1712},pil:'pintura',arco:'negro',ropa:0x3d5a46,
+ rd:{xf:1.36,xr:-1.38,r:.5,z:.86,a:.38,radios:6,llanta:0x2a2d36,pinza:0xff5a36},puertas:[.84,-.48],tiradores:[.3,-.95],matF:.72,matR:.98,
+ extra(K){const {g,caja,bola,ad,faro,piloto,plastico,chrome,goma,top,anc,luz}=K;
+  const tubN=T('negro',0x16171b,{metalness:.5,roughness:.35});
+  // morro: rejilla de ranuras, faros redondos con aro, intermitentes y defensa tubular
+  caja(.04,.26,.74,plastico,2.09,1.0,0);for(let k=-3;k<=3;k++)caja(.05,.2,.05,goma,2.1,1.0,k*.1);
+  [-1,1].forEach(s=>{ad(new THREE.CylinderGeometry(.15,.15,.06,22),faro(),2.1,1.0,.6*s,0,0,Math.PI/2);ad(new THREE.TorusGeometry(.15,.025,8,22),chrome,2.13,1.0,.6*s,0,Math.PI/2,0);
+   caja(.04,.06,.12,luz(0xffa040,0xff8a20),2.1,.82,.62*s);
+   tubo(g,[2.26,.55,.46*s],[2.26,1.1,.46*s],.04,tubN);tubo(g,[2.26,1.1,.46*s],[2.1,1.16,.66*s],.035,tubN);
+   // estribos, pilotos verticales y snorkel por el pilar derecho
+   caja(1.5,.06,.2,plastico,0,.5,(anc(0)+.08)*s);caja(.06,.3,.14,piloto(),-2.07,1.06,.68*s)});
+  tubo(g,[2.27,.62,-.46],[2.27,.62,.46],.04,tubN);tubo(g,[2.27,1.0,-.46],[2.27,1.0,.46],.04,tubN);caja(.1,.12,.8,plastico,2.17,.58,0);
+  tubo(g,[1.05,1.2,.93],[.72,1.98,.93],.06,tubN);caja(.16,.1,.14,tubN,.7,2.03,.93);
+  // baca con barra de luces
+  [-1,1].forEach(s=>caja(2.1,.05,.05,tubN,-.6,2.12,.74*s));for(let k=0;k<5;k++)caja(.05,.05,1.5,tubN,.4-k*.5,2.12,0);
+  [-1,1].forEach(s=>caja(.05,.08,.05,tubN,.4,2.07,.74*s));caja(.12,.14,1.3,tubN,.42,2.2,0);
+  [-.48,-.16,.16,.48].forEach(z=>caja(.04,.1,.22,faro(),.49,2.2,z));
+  // rueda de repuesto en el portón y gancho de remolque
+  {const rp=new THREE.Group();rp.position.set(-2.2,1.25,0);rp.rotation.z=Math.PI/2;g.add(rp);
+   rp.add(mesh(new THREE.CylinderGeometry(.45,.45,.28,28),goma));const ll=mesh(new THREE.CylinderGeometry(.28,.28,.3,6),T('otro',0x2a2d36,{metalness:.8,roughness:.35}));rp.add(ll);
+   const cu=mesh(new THREE.CylinderGeometry(.1,.1,.32,10),T('otro',0xff5a36,{emissive:0x5a1000}));rp.add(cu)}
+  caja(.12,.06,.2,tubN,-2.12,.58,0);caja(.1,.14,1.7,plastico,-2.09,.66,0);
+  // dentro: asideros y barra antivuelco
+  tubo(g,[-.9,1.3,.72],[-.9,1.95,.62],.03,tubN);tubo(g,[-.9,1.3,-.72],[-.9,1.95,-.62],.03,tubN);tubo(g,[-.9,1.95,.62],[-.9,1.95,-.62],.03,tubN)}},o)}
+
+// ---- Samil Spider (rehecho por secciones): descapotable retro verde agua de capó largo, faros redondos con visera cromada,
+// parachoques cromados con topes, ruedas de banda blanca, volante de madera, cuero tostado y capota plegada
+function spider2(o){return turismo({col:0x4fc9b3,xF:2.22,xR:-2.16,n:4,
+ bot:[[2.22,.44],[2.02,.33],[0,.31],[-1.9,.34],[-2.16,.46]],
+ top:[[2.22,.64],[2.14,.74],[1.85,.83],[1.4,.87],[.9,.88],[.4,.88],[-.3,.85],[-1.0,.86],[-1.5,.9],[-1.95,.88],[-2.16,.76]],
+ anc:[[2.22,.48],[2.1,.7],[1.65,.82],[1.3,.84],[.8,.79],[0,.78],[-.8,.8],[-1.35,.84],[-1.8,.8],[-2.1,.7],[-2.16,.54]],
+ cab:null,rd:{xf:1.38,xr:-1.36,r:.38,z:.73,a:.22,radios:16,llanta:0xe6e8ec,pinza:0x5a5d66},puertas:[.42,-.66],tiradores:[-.52],matF:.36,matR:.5,espejo:false,
+ extra(K){const {g,caja,bola,ad,faro,piloto,plastico,chrome,goma,top,anc,glass,luz}=K;
+  const cuero=T('otro',0x9a5530,{roughness:.55,metalness:.05}),hueco=T('negro',0x141416,{roughness:.9}),madera=T('otro',0x7a4a26,{roughness:.45,metalness:.05}),
+   blanco=T('otro',0xf6f2e6,{roughness:.5}),crema=T('otro',0xeee6d2,{roughness:.6});
+  // habitáculo abierto: hueco, alfombra, asientos de cuero con pespunte, salpicadero del color del coche con relojes redondos
+  const hz=ad(new THREE.CircleGeometry(1,40),hueco,-.28,top(-.28)+.006,0,-Math.PI/2,0,0);hz.scale.set(.8,.68,1);
+  [-1,1].forEach(s=>{caja(.5,.12,.46,cuero,-.4,.9,.33*s);caja(.12,.56,.46,cuero,-.7,1.12,.33*s,0,0,.2);
+   for(let k=-1;k<=1;k++)caja(.122,.52,.012,crema,-.69,1.12,.33*s+k*.12,0,0,.2)});
+  caja(.24,.12,1.34,K.paint,.36,.93,0);caja(.04,.1,1.3,madera,.25,.98,0);
+  [-.48,-.22].forEach(z=>{ad(new THREE.CircleGeometry(.06,16),T('otro',0xf4efe0,{roughness:.4}),.229,1.0,z,0,-Math.PI/2,0);ad(new THREE.TorusGeometry(.06,.01,6,16),chrome,.23,1.0,z,0,Math.PI/2,0)});
+  // volante de madera con radios cromados
+  {const v=new THREE.Group();v.position.set(.12,1.08,-.33);v.rotation.set(0,Math.PI/2,0);v.rotateX(.4);g.add(v);
+   v.add(mesh(new THREE.TorusGeometry(.18,.022,8,28),madera));for(const a of [0,2.1,4.2]){const r=mesh(new THREE.BoxGeometry(.18,.016,.012),chrome,Math.cos(a)*.09,Math.sin(a)*.09,0);r.rotation.z=a;v.add(r)}
+   v.add(mesh(new THREE.CylinderGeometry(.035,.035,.03,12),chrome).rotateX(Math.PI/2))}
+  if(o&&o.piloto)piloto3(K,-.48,.92,-.33,.12,1.0,-.33,0xf2efe6,0x5a3a22);
+  // parabrisas con marco cromado y capota plegada con su funda
+  caja(.025,.4,1.42,glass,.52,1.1,0,0,0,.55);caja(.05,.04,1.48,chrome,.42,1.28,0,0,0,.55);[-1,1].forEach(s=>caja(.42,.035,.035,chrome,.52,1.1,.72*s,0,0,-1.0));
+  caja(.42,.14,1.32,crema,-1.1,.94,0);caja(.36,.02,1.24,T('otro',0xdcd2bc,{roughness:.7}),-1.1,1.02,0);
+  // faros redondos con visera, pilotos redondos, parachoques cromados con topes, moldura lateral y adorno del capó
+  [-1,1].forEach(s=>{ad(new THREE.CylinderGeometry(.15,.15,.1,22),faro(),2.0,.76,.6*s,0,0,Math.PI/2);ad(new THREE.TorusGeometry(.15,.03,8,22),chrome,2.04,.76,.6*s,0,Math.PI/2,0);
+   ad(new THREE.SphereGeometry(.17,16,8,0,Math.PI*2,0,Math.PI/2),K.paint,1.97,.77,.6*s,0,0,-Math.PI/2).scale.set(.5,1,1);
+   ad(new THREE.CylinderGeometry(.08,.08,.06,18),piloto(),-2.14,.74,.58*s,0,0,Math.PI/2);ad(new THREE.TorusGeometry(.08,.015,6,18),chrome,-2.17,.74,.58*s,0,Math.PI/2,0);
+   ad(new THREE.CylinderGeometry(.045,.045,.05,12),luz(0xffa040,0xff8a20),2.18,.5,.5*s,0,0,Math.PI/2);
+   caja(.1,.2,.08,chrome,2.28,.52,.32*s);caja(.1,.2,.08,chrome,-2.22,.56,.32*s);
+   caja(3.2,.025,.02,chrome,-.1,.66,(anc(0)+.01)*s);
+   // bandas blancas de las ruedas (no giran: son un anillo)
+   for(const x of[1.38,-1.36])ad(new THREE.TorusGeometry(.29,.04,8,28),blanco,x,.38,(.73+.115)*s)});
+  [2.3,-2.24].forEach(x=>caja(.08,.1,1.66,chrome,x,.47,0));caja(.06,.14,.7,chrome,2.22,.56,0);for(let k=0;k<6;k++)caja(.05,.14,.012,chrome,2.21,.56,-.3+k*.12);
+  bola(chrome,2.05,.85,0,.08,.04,.03);caja(.4,.03,.06,chrome,1.85,.87,0);
+  // portaequipajes cromado en la cola
+  [-1,1].forEach(s=>tubo(g,[-1.55,.92,.4*s],[-1.95,.9,.4*s],.015,chrome));for(let k=0;k<4;k++)tubo(g,[-1.6-k*.11,.93,-.4],[-1.6-k*.11,.93,.4],.012,chrome)}},o)}
 
 // faro o piloto con forma de lágrima/tira pegado al borde de la carrocería (x a lo largo, y alto, z lado)
 const tira=(K,mat,x,y,z,sx,sy,sz,ry=0,rz=0)=>K.bola(mat,x,y,z,sx,sy,sz,ry,rz);
@@ -3723,7 +3804,8 @@ function z3(o){return turismo({col:0x1d3a6e,xF:2.02,xR:-2.02,n:5,
    bola(cuero,-.78,1.46,.33*s,.06,.08,.15);
    const a=ad(new THREE.TorusGeometry(.2,.028,8,20,Math.PI),chrome,-.95,.92,.33*s,0,Math.PI/2,0)});
   caja(.25,.1,1.3,hueco,.32,.92,0);
-  const vol=ad(new THREE.TorusGeometry(.17,.025,8,24),goma,.12,1.08,.33,0,Math.PI/2,0);vol.rotation.x=.35;
+  const vol=ad(new THREE.TorusGeometry(.17,.025,8,24),goma,.12,1.08,-.33,0,Math.PI/2,0);vol.rotation.x=.35;
+  if(o&&o.piloto)piloto3(K,-.5,.92,-.33,.12,1.0,-.33,0x2b3a55,0x4a3220);
   // parabrisas con marco
   const ws=caja(.025,.42,1.46,glass,.55,1.1,0,0,0,.62);caja(.05,.04,1.5,plastico,.43,1.28,0,0,0,.62);
   [-1,1].forEach(s=>caja(.42,.035,.035,plastico,.55,1.1,.73*s,0,0,-.95));
@@ -3913,10 +3995,10 @@ function tourer(o={}){
  if(o.piloto)motorista(g,paint,{hip:[-.32,1.2],knee:[.2,1.08],peg:[.12,.64],grip:[.5,1.34],lean:.12});
  g.userData.wheels=wheels;return g}
 
-return{yaris,z3,tesla,atto3,ibiza,fiat500,custom,trail,tourer}})();
-const {yaris,z3,tesla,atto3,ibiza,fiat500}=CCALLE,custom=CCALLE.custom,trail=CCALLE.trail,tourer=CCALLE.tourer;
+return{yaris,z3,tesla,atto3,ibiza,fiat500,custom,trail,tourer,bouzas2,spider2}})();
+const {yaris,z3,tesla,atto3,ibiza,fiat500,bouzas2,spider2}=CCALLE,custom=CCALLE.custom,trail=CCALLE.trail,tourer=CCALLE.tourer;
 // ---- fin de coches_calle.js
-const C3=[coche,bouzas,spider,amg,yaris,z3,tesla,atto3,ibiza,fiat500],M3=[moto,toralla,arenal,custom,trail,tourer],H3=[heli,rande,vortex];
+const C3=[coche,bouzas2,spider2,amg,yaris,z3,tesla,atto3,ibiza,fiat500],M3=[moto,toralla,arenal,custom,trail,tourer],H3=[heli,rande,vortex];
 return{coche:(i=0,o)=>C3[i](o),moto:(i=0,o)=>M3[i](o),heli:(i=0)=>H3[i](),COL}};
 window.GTV_OF_INFO={
  coche:[{n:'Ría GT 300',k:'Deportivo',s:[82,70,76]},{n:'Bouzas 4x4',k:'Todoterreno',s:[62,58,72]},{n:'Samil Spider',k:'Descapotable',s:[76,66,86]},{n:'Mercedes-AMG GT',k:'Gran Turismo',s:[94,80,74]},{n:'Toyota Yaris',k:'Utilitario híbrido',s:[55,50,84]},{n:'BMW Z3',k:'Roadster',s:[74,68,82]},{n:'Tesla Model 3',k:'Berlina eléctrica',s:[84,96,78]},{n:'BYD Atto 3',k:'SUV eléctrico',s:[64,78,70]},{n:'SEAT Ibiza',k:'Utilitario',s:[62,60,86]},{n:'Fiat 500',k:'Urbano',s:[48,46,92]}],
@@ -16656,7 +16738,13 @@ function mkVehiculo0(tipo,col){const g=new THREE.Group();const pint=pintura(col)
 // techo), familiar con barras, descapotable con asientos y parabrisas, pickup con la caja tapada, deportivo bajo con alerón y
 // furgoneta alta con puertas traseras. La forma de cada tipo se calcula una vez y se comparte; la pintura sigue siendo de cada
 // coche (copiaCoche, vestirCoche y los reflejos la encuentran igual por el nombre «carroceria»). En LITE, menos secciones.
-// La moto, la policía, las carrozas y el autobús no cambian. Con window.__COCHES_VIEJOS=true antes de jugar, como antes.
+// Por dentro y por fuera (2.ª pasada): cristal translúcido que deja ver el interior (salpicadero con cuadro y pantalla, volante, asientos
+// con reposacabezas, consola, banqueta trasera, bandeja) y al conductor (cada coche con su ropa, piel y pelo; con los brazos al volante).
+// Por fuera: juntas de puertas, capó y maletero, limpiaparabrisas, llantas de cinco radios, repetidores de intermitente, antinieblas,
+// tercera luz de freno, antena, lamas cromadas en la calandra, limpia trasero y faldillas en furgoneta y pickup. El coche de la
+// Policía Local también pasa a carrocería por secciones (berlina blanca con la banda de cuadros azules, puente de luces y defensa).
+// Todas las piezas de un coche se juntan por material (unas 15 mallas por coche aunque tenga muchas más piezas).
+// El conductor se llama «conductor»: no sale en los coches que dejas aparcados. Con window.__COCHES_VIEJOS=true antes de jugar, como antes.
 const CM2={geo:{}};
 const CM2S={
  turismo:{L:.102,W:.047,r:.0093,ej:[.033,-.032],
@@ -16669,6 +16757,12 @@ const CM2S={
   top:[[.053,.0205],[.05,.0245],[.04,.0273],[.02,.0292],[0,.0302],[-.02,.031],[-.032,.0316],[-.045,.0318],[-.051,.03],[-.053,.0255]],
   bot:[[.053,.0115],[.048,.0075],[-.048,.0075],[-.053,.012]],
   anc:[[.053,.0175],[.049,.0212],[.04,.0228],[.02,.0234],[-.02,.0235],[-.042,.0232],[-.05,.0216],[-.053,.019]],
+  cab:{x0:.02,x1:-.034,w:.86,tum:.24,techo:[.001,-.02],pilB:-.008,pilC:[-.024,-.034],
+   top:[[.02,.0292],[.012,.035],[.004,.0398],[-.006,.0428],[-.018,.0434],[-.026,.0412],[-.034,.0316]]}},
+ policia:{L:.106,W:.048,r:.0094,ej:[.034,-.034],
+  top:[[.053,.0205],[.05,.0245],[.04,.0273],[.02,.0292],[0,.0302],[-.02,.031],[-.032,.0316],[-.045,.0318],[-.051,.03],[-.053,.0255]],
+  bot:[[.053,.0115],[.048,.0075],[-.048,.0075],[-.053,.012]],
+  anc:[[.053,.0178],[.049,.0215],[.04,.0231],[.02,.0237],[-.02,.0238],[-.042,.0235],[-.05,.0219],[-.053,.0192]],
   cab:{x0:.02,x1:-.034,w:.86,tum:.24,techo:[.001,-.02],pilB:-.008,pilC:[-.024,-.034],
    top:[[.02,.0292],[.012,.035],[.004,.0398],[-.006,.0428],[-.018,.0434],[-.026,.0412],[-.034,.0316]]}},
  familiar:{L:.108,W:.047,r:.0094,ej:[.035,-.035],
@@ -16712,6 +16806,8 @@ function cm2Partes(tipo){if(CM2.geo[tipo])return CM2.geo[tipo];
  const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
  const add=(geo,m,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1,n)=>{out.push({g:geo,m,p:V3(x,y,z),r:new THREE.Euler(rx,ry,rz),s:V3(sx,sy,sz),n})};
  const box=(l,h,w,m,x,y,z,rz=0,n)=>add(new THREE.BoxGeometry(l,h,w),m,x,y,z,0,0,rz,1,1,1,n);
+ const pal=(A,B,rad,m,n)=>{const d=B.clone().sub(A),ge=new THREE.CylinderGeometry(rad,rad,d.length(),6);
+  ge.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),d.clone().normalize()));const c=A.clone().add(B).multiplyScalar(.5);add(ge,m,c.x,c.y,c.z,0,0,0,1,1,1,n)};
  const P=(x,th,yb,yt,w,n,tum,s=1)=>{const cy=(yb+yt)/2,h=(yt-yb)/2,c=Math.cos(th),sn=Math.sin(th),yy=se(sn,2/n),zz=se(c,2/n)*w*(1-tum*Math.max(0,yy));
   return [x,cy+h*yy*s,zz*s]};
  const sup=(fn,x0,x1,nx,a0,a1,na,m,tapas,n)=>{const pos=[],idx=[];
@@ -16772,20 +16868,107 @@ function cm2Partes(tipo){if(CM2.geo[tipo])return CM2.geo[tipo];
  if(tipo==='furgoneta'){box(.0006,.046,.0008,'N',-L/2-.0002,.039,0);for(const sz of[1,-1]){box(.0006,.011,.016,'V',-L/2-.0002,.053,sz*.0105);
   box(.042,.0008,.0005,'N',-.026,.057,sz*(anc(-.026)*.95+.0004));box(.0005,.042,.0005,'N',-.004,.04,sz*(anc(-.004)+.0002))}}
  if(tipo==='descapotable'){const yS=top(-.01);box(.046,.0012,anc(-.01)*1.52,'I',-.009,yS+.0004,0);
-  for(const sz of[1,-1]){box(.0085,.0032,.0105,'K',-.002,yS+.0022,sz*.0086);box(.0026,.0095,.0105,'K',-.008,yS+.0058,sz*.0086,.22);box(.002,.0028,.006,'K',-.0095,yS+.0115,sz*.0086,.22)}
-  box(.008,.0032,.03,'K',-.022,yS+.0022,0);box(.0026,.0075,.03,'K',-.027,yS+.0052,0,.25);box(.009,.0042,.038,'N',-.036,top(-.036)+.0022,0);
-  box(.0012,.0115,.04,'V',.0145,yS+.0055,0,.62);box(.0016,.0014,.041,'N',.0113,yS+.0102,0,.62);
-  add(new THREE.CylinderGeometry(.0042,.0042,.0008,LT?10:16),'N',.0055,yS+.0058,-.0086,0,0,1.15)}          // volante (se conduce por la izquierda)
- return CM2.geo[tipo]=out}
+  box(.009,.0042,.038,'N',-.036,top(-.036)+.0022,0);
+  box(.0012,.0115,.04,'V',.0145,yS+.0055,0,.62);box(.0016,.0014,.041,'N',.0113,yS+.0102,0,.62)}
+ // ---- por fuera: juntas de puertas, capó y maletero (una ranura oscura apenas por fuera de la chapa)
+ const ranura=(x0,x1,a0,a1,nx=1)=>sup((xx,th)=>P(xx,th,bot(xx),top(xx),anc(xx),NE,0,1.004),x0,x1,nx,a0,a1,LT?4:8,'N',false);
+ const vert=x=>{ranura(x+.00025,x-.00025,-1.2,.55);ranura(x+.00025,x-.00025,PI-.55,PI+1.2)};
+ if(C){const pu=tipo==='furgoneta'?[.037,.001]:C.pilB!=null?[C.x0+.003,C.pilB,C.pilC?C.pilC[0]+.001:C.x1+.006]:
+   tipo==='pickup'?[C.x0+.003,C.x1+.001]:[C.x0+.003,C.x1+(C.x0-C.x1)*.3];for(const x of pu)vert(x)}
+ else vert(.014),vert(-.017);
+ {const xh=L/2-.013,xc=C?C.x0+.002:.016;ranura(xh+.00025,xh-.00025,.58,PI-.58);
+  if(xh>xc+.004){ranura(xh,xc,.5,.535,6);ranura(xh,xc,PI-.535,PI-.5,6)}}
+ if(['taxi','policia','deportivo','descapotable','pickup'].includes(tipo)){const xt=-L/2+.012;ranura(xt+.00025,xt-.00025,.58,PI-.58)}
+ // limpiaparabrisas, repetidores de intermitente, antinieblas, tercera luz de freno, antena, lamas de la calandra
+ if(C){const xw=C.x0-.0013,yw=top(C.x0)+.0006;for(const zz of[-.0045,.0062])box(.0005,.0004,.0115,'N',xw,yw,zz,0,undefined);
+  if(tipo==='turismo'||tipo==='familiar'){const xb=C.x1+.0032;box(.0004,.0004,.008,'N',xb,(gt(xb)+top(xb))/2,.001,.9)}}
+ {const xi=S.ej[0]-ra-.0025,bi=bot(xi),ti=top(xi);for(const sz of[1,-1])box(.0022,.0008,.0003,'O',xi,bi+(ti-bi)*.72,sz*(anc(xi)+.00012))}
+ if(!['pickup','furgoneta'].includes(tipo)){const gF=new THREE.SphereGeometry(.00105,8,6);for(const sz of[1,-1])add(gF,'F',L/2+.0006,bF+.0019,sz*anc(L/2)*.72,0,0,0,.5,1,1.4)}
+ if(C){if(tipo==='furgoneta')box(.0008,.0008,.01,'R',-L/2-.0001,.0618,0);
+  else if(tipo==='taxi'||tipo==='policia'){const x=C.x1+.0035;box(.0012,.0006,.008,'R',x,top(x)+.0012,0)}
+  else if(tipo!=='pickup'){const x=C.techo[1]-.0012;box(.0012,.0006,.008,'R',x,gt(x)-.0007,0)}
+  if(['turismo','familiar','taxi','policia'].includes(tipo)){const x=C.techo[1]+.0022;add(new THREE.CylinderGeometry(.00016,.00022,.0065,5),'N',x,gt(x)+.0029,-.004,0,0,.5)}}
+ if(['turismo','familiar','taxi','policia'].includes(tipo))for(const dy of[-.0011,.0011])box(.0004,.00035,anc(L/2)*.95,'C',L/2+.0004,bF+hF*.6+dy,0);
+ if(tipo==='furgoneta'||tipo==='pickup')for(const sz of[1,-1]){const x=S.ej[1]-ra-.0009;box(.0004,.0052,.0062,'N',x,bot(x)-.0022,sz*(W/2-.0034))};
+ // llantas de cinco radios sobre la cara de fuera
+ {const gR=new THREE.BoxGeometry(r*.42,r*.13,.0005),zW=W/2-(S.tw||.0078)*.45,tw=S.tw||.0078;
+  for(const xa of S.ej)for(const sz of[1,-1])for(let k=0;k<5;k++){const an=k*PI*2/5+.3;add(gR,S.llanta||'L',xa+Math.cos(an)*r*.33,r+Math.sin(an)*r*.33,sz*(zW+tw/2+.0005),0,0,an)}}
+ // ---- por dentro, a través del cristal: salpicadero, volante, asientos, consola, banqueta y el conductor
+ let IN=null;
+ if(C){const Lc=C.x0-C.x1,furg=tipo==='furgoneta',pick=tipo==='pickup',dos=furg||pick||tipo==='deportivo';
+  const xs=furg?C.x0-Lc*.55:pick?C.x0-Lc*.5:C.x0-Lc*(tipo==='deportivo'?.45:.32),yF=bot(xs)+.0028,yR=gt(xs);
+  IN={xa:C.x0,ya:top(C.x0),xs,yF,yR,zS:anc(xs)*.43,xr:dos?null:xs-.024,k:Math.max(.85,Math.min(1,(yR-yF)/.031))};
+  IN.ys=Math.min(yR-.0045-.0185*IN.k,yF+.01)}
+ else if(tipo==='descapotable'){const yS=top(-.01);IN={xa:.0145,ya:top(.0145),xs:-.002,yF:yS,yR:yS+.022,zS:.0086,xr:-.022,k:1,ys:yS+.0034,abierto:1}}
+ if(IN){const {xa,ya,xs,ys,zS,k}=IN,zc=anc(xa);
+  // salpicadero con visera del cuadro, pantalla central y consola con la palanca
+  box(.0085,.0042,zc*1.75,'J',xa-.0035,ya-.0012,0);
+  box(.0034,.0012,.0074,'J',xa-.0062,ya+.0011,-zS);box(.0004,.0027,.0046,'W',xa-.0078,ya+.0008,0,-.25);
+  box(.012,.0026,.0042,'J',xs+.0042,ys-.0006,0);add(new THREE.SphereGeometry(.00062,8,6),'C',xs+.0082,ys+.0016,0);
+  box(Math.max(.012,xa-(IN.xr??xs)+.004),.0008,zS*3,'J',(xa+(IN.xr??xs))/2-.004,IN.yF,0);
+  // asientos delanteros con reposacabezas
+  const asiento=(x,z,w)=>{box(.0086,.0022,w,'Q',x+.0006,ys-.0011,z);box(.0022,.0125*k,w*.96,'Q',x-.0047,ys+.0056*k,z,.2);box(.0018,.0032,Math.min(.0068,w*.6),'Q',x-.0062,ys+.0136*k,z,.2)};
+  for(const sz of[1,-1])asiento(xs,sz*zS,.0118);
+  if(IN.xr!=null){const xr=IN.xr;box(.0086,.0022,zS*3.05,'Q',xr+.0006,ys-.0007,0);box(.0022,.0112*k,zS*3.05,'Q',xr-.0046,ys+.0054*k,0,.22);
+   for(const sz of[1,-1])box(.0018,.003,.0062,'Q',xr-.0062,ys+.0126*k,sz*zS,.22);
+   if(C&&['turismo','taxi','policia'].includes(tipo)){const x=C.x1+.0065;box(.006,.0005,zS*3,'J',x,top(x)+.0003,0)}}
+  // volante (se conduce por la izquierda) con su columna
+  const xw=xs+.0095*k,yw=ys+.0085*k,zw=-zS;
+  {const gV=new THREE.TorusGeometry(.0034,.00055,5,LT?12:18);gV.rotateY(PI/2);gV.rotateZ(-.45);add(gV,'N',xw,yw,zw);
+   const gC=new THREE.CylinderGeometry(.001,.001,.0016,8);gC.rotateZ(PI/2);gC.rotateZ(-.45);add(gC,'J',xw+.0005,yw+.0002,zw)}
+  pal(V3(xw+.0006,yw+.0003,zw),V3(xa-.0058,ya-.0008,zw),.00055,'J');
+  // el conductor: tronco, cuello, cabeza con pelo y los brazos hasta el aro del volante
+  const D='conductor',xh=xs-.0016;
+  box(.0044,.0122*k,.0098,'S',xh-.0014,ys+.0068*k,zw,.18,D);
+  add(new THREE.CylinderGeometry(.0011,.0012,.0022,8),'H',xh-.0034,ys+.0132*k,zw,0,0,.12,1,1,1,D);
+  add(new THREE.SphereGeometry(.00255,LT?8:12,LT?6:10),'H',xh-.0036,ys+.0158*k,zw,0,0,0,1,1.12,.95,D);
+  add(new THREE.SphereGeometry(.0027,LT?8:12,6,0,PI*2,0,PI*.52),'E',xh-.0042,ys+.0164*k,zw,0,0,.35,1,1.05,.98,D);
+  for(const q of[1,-1]){const sh=V3(xh-.0034,ys+.0118*k,zw+q*.0046),mano=V3(xw-.0006,yw+.0014,zw+q*.0029),codo=V3(xh+.0018,ys+.0058*k,zw+q*.0054);
+   pal(sh,codo,.00095,'S',D);pal(codo,mano,.00085,'S',D);add(new THREE.SphereGeometry(.00075,6,5),'H',mano.x,mano.y,mano.z,0,0,0,1,1,1,D)}}
+ // ---- Policía Local: banda de cuadros azul claro y blanco sobre franja azul, puente de luces y defensa
+ if(tipo==='policia'){const yT=gt(-.008);box(.0108,.0015,.022,'N',-.007,yT+.0008,0);
+  box(.0092,.0022,.0098,'Z',-.007,yT+.0026,.0054);box(.0092,.0022,.0098,'Y',-.007,yT+.0026,-.0054);
+  const zAt=(x,y)=>{const b=bot(x),t=top(x),yy=Math.min(1,Math.abs((y-(b+t)/2)/((t-b)/2)));return anc(x)*Math.pow(Math.max(0,1-Math.pow(yy,NE)),1/NE)};
+  const x0=.036,x1=-.046,n=LT?10:16,dx=(x0-x1)/n,y0=.0206,hq=.0021;
+  for(const sz of[1,-1]){for(let i=0;i<n;i++)for(let f=0;f<2;f++){const x=x0-dx*(i+.5),y=y0+hq*(f+.5);if(y<bot(x)+.0006)continue;
+    box(dx*.98,hq*.98,.0003,(i+f)%2?'B':'U',x,y,sz*(zAt(x,y)+.00012),0)}
+   for(let i=0;i<n;i++){const x=x0-dx*(i+.5),y=y0+hq*2+.0006;box(dx*1.01,.0012,.0003,'X',x,y,sz*(zAt(x,y)+.00012))}}
+  box(.0016,.0036,.022,'N',L/2+.0016,bF+.0046,0);for(const sz of[1,-1])box(.0016,.0062,.0016,'N',L/2+.0016,bF+.0046,sz*.0105)}
+ return CM2.geo[tipo]=cm2Junta(out)}
+// junta las piezas que comparten material (y nombre) en una sola malla con la posición ya aplicada
+function cm2Junta(out){if(typeof mergeGeometries!=='function')return out;
+ const G=new Map();
+ for(const q of out){const k=q.m+'|'+(q.n||'');let e=G.get(k);if(!e)G.set(k,e={m:q.m,n:q.n,gs:[]});
+  const ge=q.g.clone();ge.applyMatrix4(new THREE.Matrix4().compose(q.p,new THREE.Quaternion().setFromEuler(q.r),q.s));
+  for(const a of Object.keys(ge.attributes))if(a!=='position'&&a!=='normal')ge.deleteAttribute(a);e.gs.push(ge)}
+ const res=[],P0=new THREE.Vector3(),R0=new THREE.Euler(),S1=new THREE.Vector3(1,1,1);
+ for(const e of G.values()){let gs=e.gs;if(!gs.every(x=>x.index))gs=gs.map(x=>x.index?x.toNonIndexed():x);
+  let mg=null;try{mg=gs.length>1?mergeGeometries(gs,false):gs[0]}catch(_){}
+  if(!mg){for(const x of gs)res.push({g:x,m:e.m,p:P0,r:R0,s:S1,n:e.n});continue}
+  mg.computeBoundingSphere();res.push({g:mg,m:e.m,p:P0,r:R0,s:S1,n:e.n})}
+ return res}
+// materiales del interior y del conductor: cada coche con su tapicería, su ropa, su piel y su pelo
+const CM2R={Q:[0x2a2b30,0x1c1c20,0x4a4038,0x6b5a48,0x34383f],S:[0x2c3e6b,0xb8232a,0x2f4a36,0xd8d4ca,0x1d1f24,0x6a4c8c,0xc98a2a,0x5b6b7a],
+ H:[0xe8b48a,0xd69a72,0xa86a46,0x6e4428,0xf0c8a8],E:[0x2a1c14,0x4a3220,0x111111,0x8a6a3a,0xb9b4ad]};
+const cm2Az=a=>a[(Math.random()*a.length)|0];
+function cm2SinConductor(g){if(g)g.traverse(o=>{if(o.name==='conductor')o.visible=false});return g}
 function mkVehiculo(tipo,col){if(window.__COCHES_VIEJOS||!CM2S[tipo])return mkVehiculo0(tipo,col);
  let partes;try{partes=cm2Partes(tipo)}catch(e){console.warn('cochesmejor',e);return mkVehiculo0(tipo,col)}
  const g=new THREE.Group(),pint=pintura(col);
  const VID=MV(0x1b2233,.15),NEG=MV(0x1a1a22,.8),CROM=MV(0xc9ccd2,.3,.7),FARO=MV(0xfff6dc,.2),PILO=MV(0xc83a2a,.3);if(!VID.userData.ref){VID.userData.ref=1;VID.roughness=.06;VID.envMapIntensity=1.3;REFLEJAN.add(VID);CROM.roughness=.18;CROM.metalness=.9;REFLEJAN.add(CROM)}if(!FARO.userData.faro){FARO.userData.faro='f';FARO.emissive=new THREE.Color(0xfff2c0);PILO.userData.faro='p';PILO.emissive=new THREE.Color(0xff2a1a);FAROMATS.add(FARO);FAROMATS.add(PILO)}
  if(!CM2.taxi)CM2.taxi=new THREE.MeshBasicMaterial({color:0x3fe07a});
- const M={P:pint,V:VID,N:NEG,C:CROM,F:FARO,R:PILO,G:MV(0x141418,.92),L:MV(0xb9bec6,.3,.85),D:MV(0x2b2e35,.4,.6),I:MV(0x1d1e23,.85),B:MV(0xf2f2ee,.45),A:MV(0x1f4f8a,.45),O:MV(0xff9a1a,.3),K:MV(0x3a2a22,.85),T:CM2.taxi};
+ // cristal translúcido (deja ver el interior y al conductor) que sigue reflejando el cielo
+ if(!CM2.vid){CM2.vid=new THREE.MeshStandardMaterial({color:0x0f1720,roughness:.04,metalness:.15,transparent:true,opacity:.6,depthWrite:false,envMapIntensity:1.1});REFLEJAN.add(CM2.vid);
+  const sir=k=>{const m=new THREE.MeshStandardMaterial({color:k?0x2a7bff:0x29b6f6,emissive:k?0x2a6bff:0x2fc4ff,emissiveIntensity:1,roughness:.2,metalness:.2});m.userData.sirena=k;try{SIRMATS.add(m)}catch(e){}return m};
+  CM2.sir0=sir(0);CM2.sir1=sir(1);CM2.pant=new THREE.MeshStandardMaterial({color:0x10243a,roughness:.25,emissive:0x1d4a78,emissiveIntensity:.35})}
+ const M={P:pint,V:CM2.vid,N:NEG,C:CROM,F:FARO,R:PILO,G:MV(0x141418,.92),L:MV(0xb9bec6,.3,.85),D:MV(0x2b2e35,.4,.6),I:MV(0x1d1e23,.85),B:MV(0xf2f2ee,.45),A:MV(0x1f4f8a,.45),O:MV(0xff9a1a,.3),K:MV(0x3a2a22,.85),T:CM2.taxi,
+  J:MV(0x1c1d21,.75),W:CM2.pant,Q:MV(tipo==='taxi'||tipo==='policia'?0x1c1c20:cm2Az(CM2R.Q),.9),S:MV(tipo==='policia'?0x1f2c48:cm2Az(CM2R.S),.85),H:MV(cm2Az(CM2R.H),.7),E:MV(cm2Az(CM2R.E),.9),
+  Z:CM2.sir0,Y:CM2.sir1,U:MV(0x3a8fd8,.4),X:MV(0x0b2a4a,.5)};
  for(const q of partes){const m=new THREE.Mesh(q.g,M[q.m]);m.position.copy(q.p);m.rotation.copy(q.r);m.scale.copy(q.s);if(q.n)m.name=q.n;g.add(m)}
  const S=CM2S[tipo];g.add(manchaSombra(S.W*1.25,S.L*1.08));g.add(hazFaros(S.L/2+.004,1));
- g.traverse(o=>{if(o.isMesh&&o.name!=='sombra'&&o.name!=='haz')o.castShadow=true});g.userData.tipo=tipo;return g}
+ g.traverse(o=>{if(o.isMesh&&o.name!=='sombra'&&o.name!=='haz')o.castShadow=!o.material.transparent});g.userData.tipo=tipo;return g}
+// el coche que dejas aparcado se queda sin conductor
+if(typeof copiaCoche==='function'&&!copiaCoche.cm2){const cc0=copiaCoche;copiaCoche=function(col){return cm2SinConductor(cc0(col))};copiaCoche.cm2=1}
 // ---------- fin de cochesmejor.js
 // el coche del jugador toma la forma del vehículo que coge (en su escala)
 // luces del techo del coche patrulla: dos grupos que se alternan
@@ -17173,6 +17356,10 @@ const CEN={lx:0,ly:0};function camCenital(dt,gy,vv,base,extra=0){const h=base*(.
 // La cabina se modela en metros alrededor del ojo del conductor y se dibuja ampliada (CAB.K) para no chocar con el plano cercano de la cámara;
 // va sin prueba de profundidad y en orden de pintor (renderOrder), así la ciudad nunca la tapa. Los retrovisores muestran la calle de atrás
 // (una cámara pequeña que mira hacia atrás, cada 3 imágenes; en el móvil LITE un degradado quieto). Con window.__CAB_ESPEJO_OFF=true se apagan.
+// Más detalle (2.ª pasada): salpicadero con textura de piel granulada y costura, ranuras de la luneta, tapa del airbag, botón de arranque
+// y de emergencia, limpiaparabrisas al pie del cristal, viseras con espejo, plafón con luces sobre el retrovisor, altavoces en los pilares,
+// volante con mandos en los radios, tira de luz ambiente (se enciende de noche) y cuadro con combustible, temperatura y cuentakilómetros.
+// Cada coche con su interior: colores del salpicadero, la piel, el pespunte, el aro del volante y la luz ambiente (CAB_TEMAS).
 const CAB={g:null,on:false,K:3,UPM:.02,q:new THREE.Quaternion(),qi:false,st:0,ocultos:new Set(),cl:null,pa:null,tc:0,tp:0,col:-1,
  rt:null,mcam:null,mf:0,rueda:null,capo:null,espejos:[],bob:0};window.__CAB=CAB;
 function cabOK(){return MODO==='coche'&&car.userData.tipo!=='moto'&&!(REP&&REP.on)&&!(RACE&&RACE.on&&RACE.nav)&&!window.__CAB_OFF}
@@ -17184,13 +17371,16 @@ function cabCrear(){
  const caja=(w,h,d,mat,ro,p)=>add(new THREE.BoxGeometry(w,h,d),mat,ro,p);
  // pieza recta entre dos puntos (pilares)
  const barra=(a,b,w,d,mat,ro)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),L=A.distanceTo(B);const m=caja(w,L,d,mat,ro);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());return m};
+ const grano=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,256,256);
+  for(let i=0;i<9000;i++){const v=110+Math.random()*40|0;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*2,1+Math.random()*2)}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,3);t.colorSpace=THREE.SRGBColorSpace;return t})();
  const NEG=M(0x2a2421),NEG2=M(0x141211,.7),CUERO=M(0x6a3a24,.65),PESP=M(0xc9a27a,.6),CROMO=M(0xb9bcc2,.25,.9),TECHO=M(0x3b3734,.95),GOMA=M(0x0d0c0c,.9);
  // capó (pintura del coche, se cambia sola si cambia el color)
  {const geo=new THREE.PlaneGeometry(1.46,1.6,16,10);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),t=(.8-z)/1.6,xn=x/.73;p.setX(i,.37+x*(1-.16*t));p.setZ(i,-1.05-(.8-z)+0*t);p.setY(i,-.315-.1*t-.07*xn*xn*(1-.3*t)+.02*Math.sin(Math.PI*Math.min(1,t*1.2)))}
   geo.computeVertexNormals();CAB.capo=add(geo,M(0x6e1423,.3,.5),ord++)}
  // salpicadero: cuerpo, borde de cuero con pespunte, parte baja y rejilla del parabrisas
- caja(1.5,.36,.58,NEG,ord++,[.37,-.47,-.84]);
+ {const sal=M(0x2a2421);sal.map=grano;CAB.mSal=sal;caja(1.5,.36,.58,sal,ord++,[.37,-.47,-.84])}
  caja(1.5,.03,.09,NEG2,ord++,[.37,-.282,-1.09]);
  caja(1.5,.07,.03,CUERO,ord++,[.37,-.335,-.548]);
  caja(1.5,.008,.032,PESP,ord++,[.37,-.317,-.546]);
@@ -17200,9 +17390,22 @@ function cabCrear(){
  // pilares A, techo y puertas
  barra([-.62,-.29,-1.06],[-.47,.29,-.55],.1,.07,TECHO,ord++);
  barra([1.36,-.29,-1.06],[1.21,.29,-.55],.1,.07,TECHO,ord++);
- caja(1.95,.06,.6,TECHO,ord++,[.37,.34,-.25]);
+ CAB.techo=caja(1.95,.06,.6,TECHO,ord++,[.37,.34,-.25]);CAB.deTecho=[];
  caja(1.95,.07,.07,NEG,ord++,[.37,.295,-.56]);
  for(const [x,s] of [[-.68,1],[1.42,-1]]){caja(.06,.75,1.35,NEG,ord++,[x,-.68,-.35]);caja(.07,.035,1.35,NEG2,ord++,[x+.005*s,-.3,-.35]);caja(.02,.03,1.2,CUERO,ord++,[x+.035*s,-.36,-.35]);caja(.04,.12,.5,NEG2,ord++,[x+.03*s,-.5,-.2])}
+ // luneta: ranuras de la salida de aire, tapa del airbag del acompañante y botones de arranque y de emergencia
+ for(let k=0;k<6;k++)caja(.09,.006,.025,NEG2,ord++,[-.05+k*.17+(k>2?.2:0),-.286,-.98]);
+ caja(.36,.004,.006,NEG2,ord++,[.86,-.288,-.72]);caja(.36,.004,.006,NEG2,ord++,[.86,-.288,-.88]);caja(.006,.004,.16,NEG2,ord++,[.68,-.288,-.8]);caja(.006,.004,.16,NEG2,ord++,[1.04,-.288,-.8]);
+ {const b=add(new THREE.CylinderGeometry(.022,.022,.012,16),M(0xb3261e,.4,.2),ord++,[.205,-.36,-.556]);b.rotation.x=Math.PI/2;
+  const e=add(new THREE.CylinderGeometry(.018,.018,.01,3),M(0xd33a2a,.4),ord++,[.63,-.31,-.74]);e.rotation.x=Math.PI/2;e.lookAt(0,0,0);e.rotateX(Math.PI/2)}
+ // tira de luz ambiente bajo el borde de piel (de noche se enciende con el color de cada coche)
+ CAB.mAmb=new THREE.MeshBasicMaterial({color:0x332a24,depthTest:false,depthWrite:true});caja(1.5,.008,.012,CAB.mAmb,ord++,[.37,-.375,-.545]);
+ // limpiaparabrisas al pie del cristal
+ for(const [x,a] of [[-.2,.09],[.5,.06]]){const w=caja(.62,.012,.02,GOMA,ord++,[x,-.272,-1.12]);w.rotation.z=a;caja(.04,.02,.03,NEG2,ord++,[x-.31,-.276,-1.11])}
+ // viseras con su espejo, plafón con dos luces y altavoces de los pilares
+ for(const x of [0,.74]){const v=caja(.4,.025,.17,M(0x4a4540,.95),ord++,[x,.275,-.5]);v.rotation.x=-.12;CAB.deTecho.push(v,caja(.16,.004,.07,M(0xa9b2bc,.2,.6),ord++,[x,.26,-.49]))}
+ CAB.deTecho.push(caja(.16,.035,.1,NEG2,ord++,[.34,.305,-.5]));for(const x of [.3,.38])CAB.deTecho.push(caja(.03,.006,.03,M(0xd8d2c2,.6),ord++,[x,.286,-.5]));
+ for(const x of [-.6,1.34]){const t=add(new THREE.CylinderGeometry(.03,.03,.012,14),NEG2,ord++,[x,-.24,-.98]);t.rotation.x=Math.PI/2;t.lookAt(.37,-.2,-.4);t.rotateX(Math.PI/2)}
  // cuadro de instrumentos bajo una visera
  CAB.cl=cabCanvas(512,192);
  {const vis=add(new THREE.CylinderGeometry(.22,.22,.16,20,1,true,-Math.PI/2,Math.PI),M(0x191715,.9),0,[0,-.32,-.72]);vis.rotation.x=-Math.PI/2;vis.scale.set(1,1,.42);
@@ -17224,11 +17427,12 @@ function cabCrear(){
  // volante (gira con la dirección)
  {const col=add(new THREE.CylinderGeometry(.045,.06,.3,12),NEG2,ord++,[0,-.56,-.64]);col.rotation.x=-1.1;
   const w=new THREE.Group();w.position.set(0,-.45,-.5);w.rotation.x=-.42;g.add(w);const r=new THREE.Group();w.add(r);CAB.rueda=r;
-  add(new THREE.TorusGeometry(.19,.024,10,40),M(0x1b1918,.6),ord++,null,r);
+  CAB.mAro=M(0x1b1918,.6);add(new THREE.TorusGeometry(.19,.024,10,40),CAB.mAro,ord++,null,r);
   add(new THREE.TorusGeometry(.19,.026,6,8,.32),M(0xb02a22,.5),ord++,null,r).rotation.z=Math.PI/2-.16;
   for(const a of [0,Math.PI,-Math.PI/2]){const s=add(new THREE.BoxGeometry(.17,.035,.02),M(0x262321,.55,.3),ord++,null,r);s.rotation.z=a;s.position.set(Math.cos(a)*.085,Math.sin(a)*.085,0)}
   add(new THREE.CylinderGeometry(.065,.07,.04,20),M(0x232120,.5,.3),ord++,[0,0,.005],r).rotation.x=Math.PI/2;
-  add(new THREE.CylinderGeometry(.022,.022,.01,16),CROMO,ord++,[0,0,.03],r).rotation.x=Math.PI/2}
+  add(new THREE.CylinderGeometry(.022,.022,.01,16),CROMO,ord++,[0,0,.03],r).rotation.x=Math.PI/2;
+  for(const s of [-1,1])for(let k=0;k<3;k++){const b=add(new THREE.CylinderGeometry(.008,.008,.008,10),k?NEG2:CROMO,ord++,[s*(.075+k*.018),-.008+(k===1?.012:0),.018],r);b.rotation.x=Math.PI/2}}
  // brazos y manos del conductor: las manos van agarradas al aro (giran con él); los antebrazos se recolocan en cada imagen
  {const PIEL=M(0xd9a184,.6),MANGA=M(0xb8222a,.85),PUNO=M(0x8e1a20,.85);CAB.brazos=[];
   for(const lado of [-1,1]){const piel=add(new THREE.CylinderGeometry(.026,.03,1,10),PIEL,ord++),manga=add(new THREE.CylinderGeometry(.046,.052,1,12),MANGA,ord++),puno=add(new THREE.CylinderGeometry(.05,.05,.03,12),PUNO,ord++);
@@ -17240,10 +17444,22 @@ function cabCrear(){
    [.03,.01,-.01,-.029].forEach((y,k)=>add(dedo(k===3?.033:.036,Math.PI*1.3),PIEL,ord++,[0,y,0],h));
    const pu=add(new THREE.CapsuleGeometry(.012,.035,3,8),PIEL,ord++,[-.028,.04*lado,.03],h);pu.rotation.z=.4*lado;
    b.nud=new THREE.Vector3(0,0,.03)}}
- CAB.mCuero=CUERO;CAB.mPesp=PESP;CAB.cueroBase=CUERO.color.getHex();CAB.pespBase=PESP.color.getHex();
+ CAB.mCuero=CUERO;CAB.mPesp=PESP;CAB.mNeg=NEG;CAB.cueroBase=CUERO.color.getHex();CAB.pespBase=PESP.color.getHex();
  g.traverse(o=>{if(o.isMesh)o.layers.set(5)});g.visible=false;scene.add(g);pcam.layers.enable(5);CAB.g=g}
+// interior de cada coche: salpicadero (s), piel (c), pespunte (p), aro del volante (a) y luz ambiente de noche (l)
+// (los coches oficiales los pinta cabestilo.js: aquí solo llevan su luz ambiente)
+const CAB_TEMAS={coche0:{l:0xff6a2a},coche1:{l:0xffb050},coche2:{l:0xffd8a0},coche3:{l:0xff3040},coche4:{l:0xff4040},coche5:{l:0xffc080},coche6:{l:0x9fd8ff},coche7:{l:0x40c8ff},coche8:{l:0xff8040},coche9:{l:0x9fd2c4},
+ taxi:{s:0x1e1e22,c:0x26262a,p:0x606066,l:0x3fe07a},policia:{s:0x1c2028,c:0x1f2c48,p:0x3a8fd8,l:0x3a8fd8},deportivo:{s:0x161618,c:0x1a1a1c,p:0xd51f1f,l:0xff2020},
+ furgoneta:{s:0x45484d,c:0x2a2c30,p:0x6a6d72,l:0xd8e4ff},pickup:{s:0x34302a,c:0x5a4a38,p:0x9a8a70,l:0xffb060},familiar:{c:0x3d4a5a,p:0x9aa3b0,l:0x8fc0ff},descapotable:{c:0x8a4b2a,p:0xe8c8a0,l:0xffb070}};
+function cabTema(){let k=car.userData.tipo,of=false;for(const c of car.children)if(c.userData&&typeof c.userData.oficial==='string'&&c.userData.oficial.startsWith('coche')){k=c.userData.oficial;of=true;break}
+ const T=CAB_TEMAS[k]||{},noche=(()=>{try{const h=((CIELO.h%24)+24)%24;return h<7.6||h>21.2}catch(e){return false}})();
+ let sinTecho=k==='descapotable';try{if(of)sinTecho=!!(CAB_EST[k]&&CAB_EST[k].sinTecho)}catch(e){}
+ CAB.techo.visible=!sinTecho;for(const o of CAB.deTecho)o.visible=!sinTecho;
+ if(k==='coche0'){CAB.mCuero.color.setHex(0xc93d18);CAB.mPesp.color.setHex(0xff8a5a)}
+ if(!of){CAB.mCuero.color.setHex(T.c??CAB.cueroBase);CAB.mPesp.color.setHex(T.p??CAB.pespBase);CAB.mSal.color.setHex(T.s??0x2a2421);CAB.mNeg.color.setHex(T.s??0x2a2421);CAB.mAro.color.setHex(T.a??0x1b1918)}
+ CAB.mAmb.color.setHex(noche?(T.l??0xffc080):(CAB.mPesp.color.getHex()&0x7f7f7f))}
 // color del coche para el capó y la carcasa del retrovisor
-function cabColor(){const ria=car.children.some(c=>c.userData&&c.userData.oficial==='coche0');CAB.mCuero.color.setHex(ria?0xc93d18:CAB.cueroBase);CAB.mPesp.color.setHex(ria?0xff8a5a:CAB.pespBase);
+function cabColor(){cabTema();
  let c=null,best=0;const bx=new THREE.Box3(),v=new THREE.Vector3();car.traverse(o=>{if(o.isMesh&&o.material&&o.material.userData&&o.material.userData.pintura){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bx.copy(o.geometry.boundingBox).getSize(v);const a=v.x*v.y+v.y*v.z+v.x*v.z;if(a>best){best=a;c=o.material}}});
  if(!c&&car.userData.body)c=car.userData.body;if(!c)return;const h=c.color.getHex();if(h===CAB.col)return;CAB.col=h;
  CAB.carcasa.color.setHex(h);const m=c.clone();m.depthTest=false;m.depthWrite=true;m.userData={pintura:1};try{REFLEJAN.add(m)}catch(e){}const old=CAB.capo.material;CAB.capo.material=m;if(old&&old!==m){try{REFLEJAN.delete(old)}catch(e){}old.dispose()}}
@@ -17270,7 +17486,11 @@ function cabCuadro(kmh){const {g}=CAB.cl,W=512,H=192;g.clearRect(0,0,W,H);
  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.font='700 54px system-ui,sans-serif';g.fillText(Math.round(kmh),256,86);
  g.fillStyle='#8fa3bd';g.font='600 14px system-ui,sans-serif';g.fillText('km/h',256,122);
  g.fillStyle=P.v<-.01?'#ffb020':'#5ad0ff';g.font='700 22px system-ui,sans-serif';g.fillText(P.v<-.01?'R':kmh<1?'N':'D'+marcha,256,30);
- g.fillStyle='#6f819a';g.font='500 12px system-ui,sans-serif';g.fillText('GT VIGO',256,160);CAB.cl.t.needsUpdate=true}
+ // combustible y temperatura (barras pequeñas) y cuentakilómetros
+ const barra=(x,f,ic,col)=>{g.fillStyle='#1c2635';g.fillRect(x,170,64,6);g.fillStyle=col;g.fillRect(x,170,64*f,6);g.fillStyle='#8fa3bd';g.font='12px system-ui,sans-serif';g.fillText(ic,x-12,174)};
+ barra(62,.35+.6*((Math.sin((CAB.km||0)*.01)+1)/2),'⛽','#5ad0ff');barra(400,Math.min(1,.35+(CAB.km||0)%1000/2000+Math.min(.25,kmh/600)),'🌡','#ffb020');
+ g.fillStyle='#6f819a';g.font='500 12px system-ui,sans-serif';g.fillText('GT VIGO',256,150);
+ g.fillStyle='#cfe0f5';g.font='600 13px ui-monospace,monospace';g.fillText(String(Math.floor(CAB.km||0)).padStart(6,'0')+' km',256,174);CAB.cl.t.needsUpdate=true}
 function cabPantalla(){const {g}=CAB.pa,W=512,H=320;g.fillStyle='#0b0f16';g.fillRect(0,0,W,H);
  const mi=document.getElementById('mini');g.save();g.beginPath();g.roundRect?g.roundRect(10,10,300,300,14):g.rect(10,10,300,300);g.clip();g.fillStyle='#2b5a3a';g.fillRect(10,10,300,300);
  try{if(mi&&mi.width)g.drawImage(mi,mi.width*.12,mi.height*.12,mi.width*.76,mi.height*.76,10,10,300,300)}catch(e){}g.restore();
@@ -17301,7 +17521,7 @@ function cabCam(dt,gy){if(!CAB.g)cabCrear();
  if(!CAB.on){CAB.on=true;CAB.g.visible=true;CAB.col=-1}
  cabEsconder();if((CAB.tc-=dt)<=0){CAB.tc=1;cabColor()}
  const qCar=car.getWorldQuaternion(new THREE.Quaternion());if(!CAB.qi){CAB.q.copy(qCar);CAB.qi=true}else CAB.q.slerp(qCar,Math.min(1,dt*12));
- const v=Math.abs(P.v);CAB.bob+=dt*(6+v*10);
+ const v=Math.abs(P.v);CAB.bob+=dt*(6+v*10);if(CAB.km==null){try{CAB.km=+localStorage.getItem('gtvigo_km')||12480}catch(e){CAB.km=12480}}CAB.km+=v*dt*125/3600*40;if((CAB.kmg=(CAB.kmg||0)+dt)>10){CAB.kmg=0;try{localStorage.setItem('gtvigo_km',CAB.km.toFixed(1))}catch(e){}}
  const B=cabMedidas(),L=B.max.x-B.min.x,H=B.max.y-B.min.y,cz=(B.min.z+B.max.z)/2,hw=(B.max.z-B.min.z)/2;
  car.updateMatrixWorld(true);const a0=car.localToWorld(new THREE.Vector3(B.min.x,0,0)),a1=car.localToWorld(new THREE.Vector3(B.max.x,0,0));
  const S=a0.distanceTo(a1)/4.4;   // el coche mide unos 4,4 m: de ahí los metros del mundo

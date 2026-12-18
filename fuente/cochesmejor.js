@@ -7,7 +7,13 @@
 // techo), familiar con barras, descapotable con asientos y parabrisas, pickup con la caja tapada, deportivo bajo con alerón y
 // furgoneta alta con puertas traseras. La forma de cada tipo se calcula una vez y se comparte; la pintura sigue siendo de cada
 // coche (copiaCoche, vestirCoche y los reflejos la encuentran igual por el nombre «carroceria»). En LITE, menos secciones.
-// La moto, la policía, las carrozas y el autobús no cambian. Con window.__COCHES_VIEJOS=true antes de jugar, como antes.
+// Por dentro y por fuera (2.ª pasada): cristal translúcido que deja ver el interior (salpicadero con cuadro y pantalla, volante, asientos
+// con reposacabezas, consola, banqueta trasera, bandeja) y al conductor (cada coche con su ropa, piel y pelo; con los brazos al volante).
+// Por fuera: juntas de puertas, capó y maletero, limpiaparabrisas, llantas de cinco radios, repetidores de intermitente, antinieblas,
+// tercera luz de freno, antena, lamas cromadas en la calandra, limpia trasero y faldillas en furgoneta y pickup. El coche de la
+// Policía Local también pasa a carrocería por secciones (berlina blanca con la banda de cuadros azules, puente de luces y defensa).
+// Todas las piezas de un coche se juntan por material (unas 15 mallas por coche aunque tenga muchas más piezas).
+// El conductor se llama «conductor»: no sale en los coches que dejas aparcados. Con window.__COCHES_VIEJOS=true antes de jugar, como antes.
 const CM2={geo:{}};
 const CM2S={
  turismo:{L:.102,W:.047,r:.0093,ej:[.033,-.032],
@@ -20,6 +26,12 @@ const CM2S={
   top:[[.053,.0205],[.05,.0245],[.04,.0273],[.02,.0292],[0,.0302],[-.02,.031],[-.032,.0316],[-.045,.0318],[-.051,.03],[-.053,.0255]],
   bot:[[.053,.0115],[.048,.0075],[-.048,.0075],[-.053,.012]],
   anc:[[.053,.0175],[.049,.0212],[.04,.0228],[.02,.0234],[-.02,.0235],[-.042,.0232],[-.05,.0216],[-.053,.019]],
+  cab:{x0:.02,x1:-.034,w:.86,tum:.24,techo:[.001,-.02],pilB:-.008,pilC:[-.024,-.034],
+   top:[[.02,.0292],[.012,.035],[.004,.0398],[-.006,.0428],[-.018,.0434],[-.026,.0412],[-.034,.0316]]}},
+ policia:{L:.106,W:.048,r:.0094,ej:[.034,-.034],
+  top:[[.053,.0205],[.05,.0245],[.04,.0273],[.02,.0292],[0,.0302],[-.02,.031],[-.032,.0316],[-.045,.0318],[-.051,.03],[-.053,.0255]],
+  bot:[[.053,.0115],[.048,.0075],[-.048,.0075],[-.053,.012]],
+  anc:[[.053,.0178],[.049,.0215],[.04,.0231],[.02,.0237],[-.02,.0238],[-.042,.0235],[-.05,.0219],[-.053,.0192]],
   cab:{x0:.02,x1:-.034,w:.86,tum:.24,techo:[.001,-.02],pilB:-.008,pilC:[-.024,-.034],
    top:[[.02,.0292],[.012,.035],[.004,.0398],[-.006,.0428],[-.018,.0434],[-.026,.0412],[-.034,.0316]]}},
  familiar:{L:.108,W:.047,r:.0094,ej:[.035,-.035],
@@ -63,6 +75,8 @@ function cm2Partes(tipo){if(CM2.geo[tipo])return CM2.geo[tipo];
  const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
  const add=(geo,m,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1,n)=>{out.push({g:geo,m,p:V3(x,y,z),r:new THREE.Euler(rx,ry,rz),s:V3(sx,sy,sz),n})};
  const box=(l,h,w,m,x,y,z,rz=0,n)=>add(new THREE.BoxGeometry(l,h,w),m,x,y,z,0,0,rz,1,1,1,n);
+ const pal=(A,B,rad,m,n)=>{const d=B.clone().sub(A),ge=new THREE.CylinderGeometry(rad,rad,d.length(),6);
+  ge.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),d.clone().normalize()));const c=A.clone().add(B).multiplyScalar(.5);add(ge,m,c.x,c.y,c.z,0,0,0,1,1,1,n)};
  const P=(x,th,yb,yt,w,n,tum,s=1)=>{const cy=(yb+yt)/2,h=(yt-yb)/2,c=Math.cos(th),sn=Math.sin(th),yy=se(sn,2/n),zz=se(c,2/n)*w*(1-tum*Math.max(0,yy));
   return [x,cy+h*yy*s,zz*s]};
  const sup=(fn,x0,x1,nx,a0,a1,na,m,tapas,n)=>{const pos=[],idx=[];
@@ -123,18 +137,105 @@ function cm2Partes(tipo){if(CM2.geo[tipo])return CM2.geo[tipo];
  if(tipo==='furgoneta'){box(.0006,.046,.0008,'N',-L/2-.0002,.039,0);for(const sz of[1,-1]){box(.0006,.011,.016,'V',-L/2-.0002,.053,sz*.0105);
   box(.042,.0008,.0005,'N',-.026,.057,sz*(anc(-.026)*.95+.0004));box(.0005,.042,.0005,'N',-.004,.04,sz*(anc(-.004)+.0002))}}
  if(tipo==='descapotable'){const yS=top(-.01);box(.046,.0012,anc(-.01)*1.52,'I',-.009,yS+.0004,0);
-  for(const sz of[1,-1]){box(.0085,.0032,.0105,'K',-.002,yS+.0022,sz*.0086);box(.0026,.0095,.0105,'K',-.008,yS+.0058,sz*.0086,.22);box(.002,.0028,.006,'K',-.0095,yS+.0115,sz*.0086,.22)}
-  box(.008,.0032,.03,'K',-.022,yS+.0022,0);box(.0026,.0075,.03,'K',-.027,yS+.0052,0,.25);box(.009,.0042,.038,'N',-.036,top(-.036)+.0022,0);
-  box(.0012,.0115,.04,'V',.0145,yS+.0055,0,.62);box(.0016,.0014,.041,'N',.0113,yS+.0102,0,.62);
-  add(new THREE.CylinderGeometry(.0042,.0042,.0008,LT?10:16),'N',.0055,yS+.0058,-.0086,0,0,1.15)}          // volante (se conduce por la izquierda)
- return CM2.geo[tipo]=out}
+  box(.009,.0042,.038,'N',-.036,top(-.036)+.0022,0);
+  box(.0012,.0115,.04,'V',.0145,yS+.0055,0,.62);box(.0016,.0014,.041,'N',.0113,yS+.0102,0,.62)}
+ // ---- por fuera: juntas de puertas, capó y maletero (una ranura oscura apenas por fuera de la chapa)
+ const ranura=(x0,x1,a0,a1,nx=1)=>sup((xx,th)=>P(xx,th,bot(xx),top(xx),anc(xx),NE,0,1.004),x0,x1,nx,a0,a1,LT?4:8,'N',false);
+ const vert=x=>{ranura(x+.00025,x-.00025,-1.2,.55);ranura(x+.00025,x-.00025,PI-.55,PI+1.2)};
+ if(C){const pu=tipo==='furgoneta'?[.037,.001]:C.pilB!=null?[C.x0+.003,C.pilB,C.pilC?C.pilC[0]+.001:C.x1+.006]:
+   tipo==='pickup'?[C.x0+.003,C.x1+.001]:[C.x0+.003,C.x1+(C.x0-C.x1)*.3];for(const x of pu)vert(x)}
+ else vert(.014),vert(-.017);
+ {const xh=L/2-.013,xc=C?C.x0+.002:.016;ranura(xh+.00025,xh-.00025,.58,PI-.58);
+  if(xh>xc+.004){ranura(xh,xc,.5,.535,6);ranura(xh,xc,PI-.535,PI-.5,6)}}
+ if(['taxi','policia','deportivo','descapotable','pickup'].includes(tipo)){const xt=-L/2+.012;ranura(xt+.00025,xt-.00025,.58,PI-.58)}
+ // limpiaparabrisas, repetidores de intermitente, antinieblas, tercera luz de freno, antena, lamas de la calandra
+ if(C){const xw=C.x0-.0013,yw=top(C.x0)+.0006;for(const zz of[-.0045,.0062])box(.0005,.0004,.0115,'N',xw,yw,zz,0,undefined);
+  if(tipo==='turismo'||tipo==='familiar'){const xb=C.x1+.0032;box(.0004,.0004,.008,'N',xb,(gt(xb)+top(xb))/2,.001,.9)}}
+ {const xi=S.ej[0]-ra-.0025,bi=bot(xi),ti=top(xi);for(const sz of[1,-1])box(.0022,.0008,.0003,'O',xi,bi+(ti-bi)*.72,sz*(anc(xi)+.00012))}
+ if(!['pickup','furgoneta'].includes(tipo)){const gF=new THREE.SphereGeometry(.00105,8,6);for(const sz of[1,-1])add(gF,'F',L/2+.0006,bF+.0019,sz*anc(L/2)*.72,0,0,0,.5,1,1.4)}
+ if(C){if(tipo==='furgoneta')box(.0008,.0008,.01,'R',-L/2-.0001,.0618,0);
+  else if(tipo==='taxi'||tipo==='policia'){const x=C.x1+.0035;box(.0012,.0006,.008,'R',x,top(x)+.0012,0)}
+  else if(tipo!=='pickup'){const x=C.techo[1]-.0012;box(.0012,.0006,.008,'R',x,gt(x)-.0007,0)}
+  if(['turismo','familiar','taxi','policia'].includes(tipo)){const x=C.techo[1]+.0022;add(new THREE.CylinderGeometry(.00016,.00022,.0065,5),'N',x,gt(x)+.0029,-.004,0,0,.5)}}
+ if(['turismo','familiar','taxi','policia'].includes(tipo))for(const dy of[-.0011,.0011])box(.0004,.00035,anc(L/2)*.95,'C',L/2+.0004,bF+hF*.6+dy,0);
+ if(tipo==='furgoneta'||tipo==='pickup')for(const sz of[1,-1]){const x=S.ej[1]-ra-.0009;box(.0004,.0052,.0062,'N',x,bot(x)-.0022,sz*(W/2-.0034))};
+ // llantas de cinco radios sobre la cara de fuera
+ {const gR=new THREE.BoxGeometry(r*.42,r*.13,.0005),zW=W/2-(S.tw||.0078)*.45,tw=S.tw||.0078;
+  for(const xa of S.ej)for(const sz of[1,-1])for(let k=0;k<5;k++){const an=k*PI*2/5+.3;add(gR,S.llanta||'L',xa+Math.cos(an)*r*.33,r+Math.sin(an)*r*.33,sz*(zW+tw/2+.0005),0,0,an)}}
+ // ---- por dentro, a través del cristal: salpicadero, volante, asientos, consola, banqueta y el conductor
+ let IN=null;
+ if(C){const Lc=C.x0-C.x1,furg=tipo==='furgoneta',pick=tipo==='pickup',dos=furg||pick||tipo==='deportivo';
+  const xs=furg?C.x0-Lc*.55:pick?C.x0-Lc*.5:C.x0-Lc*(tipo==='deportivo'?.45:.32),yF=bot(xs)+.0028,yR=gt(xs);
+  IN={xa:C.x0,ya:top(C.x0),xs,yF,yR,zS:anc(xs)*.43,xr:dos?null:xs-.024,k:Math.max(.85,Math.min(1,(yR-yF)/.031))};
+  IN.ys=Math.min(yR-.0045-.0185*IN.k,yF+.01)}
+ else if(tipo==='descapotable'){const yS=top(-.01);IN={xa:.0145,ya:top(.0145),xs:-.002,yF:yS,yR:yS+.022,zS:.0086,xr:-.022,k:1,ys:yS+.0034,abierto:1}}
+ if(IN){const {xa,ya,xs,ys,zS,k}=IN,zc=anc(xa);
+  // salpicadero con visera del cuadro, pantalla central y consola con la palanca
+  box(.0085,.0042,zc*1.75,'J',xa-.0035,ya-.0012,0);
+  box(.0034,.0012,.0074,'J',xa-.0062,ya+.0011,-zS);box(.0004,.0027,.0046,'W',xa-.0078,ya+.0008,0,-.25);
+  box(.012,.0026,.0042,'J',xs+.0042,ys-.0006,0);add(new THREE.SphereGeometry(.00062,8,6),'C',xs+.0082,ys+.0016,0);
+  box(Math.max(.012,xa-(IN.xr??xs)+.004),.0008,zS*3,'J',(xa+(IN.xr??xs))/2-.004,IN.yF,0);
+  // asientos delanteros con reposacabezas
+  const asiento=(x,z,w)=>{box(.0086,.0022,w,'Q',x+.0006,ys-.0011,z);box(.0022,.0125*k,w*.96,'Q',x-.0047,ys+.0056*k,z,.2);box(.0018,.0032,Math.min(.0068,w*.6),'Q',x-.0062,ys+.0136*k,z,.2)};
+  for(const sz of[1,-1])asiento(xs,sz*zS,.0118);
+  if(IN.xr!=null){const xr=IN.xr;box(.0086,.0022,zS*3.05,'Q',xr+.0006,ys-.0007,0);box(.0022,.0112*k,zS*3.05,'Q',xr-.0046,ys+.0054*k,0,.22);
+   for(const sz of[1,-1])box(.0018,.003,.0062,'Q',xr-.0062,ys+.0126*k,sz*zS,.22);
+   if(C&&['turismo','taxi','policia'].includes(tipo)){const x=C.x1+.0065;box(.006,.0005,zS*3,'J',x,top(x)+.0003,0)}}
+  // volante (se conduce por la izquierda) con su columna
+  const xw=xs+.0095*k,yw=ys+.0085*k,zw=-zS;
+  {const gV=new THREE.TorusGeometry(.0034,.00055,5,LT?12:18);gV.rotateY(PI/2);gV.rotateZ(-.45);add(gV,'N',xw,yw,zw);
+   const gC=new THREE.CylinderGeometry(.001,.001,.0016,8);gC.rotateZ(PI/2);gC.rotateZ(-.45);add(gC,'J',xw+.0005,yw+.0002,zw)}
+  pal(V3(xw+.0006,yw+.0003,zw),V3(xa-.0058,ya-.0008,zw),.00055,'J');
+  // el conductor: tronco, cuello, cabeza con pelo y los brazos hasta el aro del volante
+  const D='conductor',xh=xs-.0016;
+  box(.0044,.0122*k,.0098,'S',xh-.0014,ys+.0068*k,zw,.18,D);
+  add(new THREE.CylinderGeometry(.0011,.0012,.0022,8),'H',xh-.0034,ys+.0132*k,zw,0,0,.12,1,1,1,D);
+  add(new THREE.SphereGeometry(.00255,LT?8:12,LT?6:10),'H',xh-.0036,ys+.0158*k,zw,0,0,0,1,1.12,.95,D);
+  add(new THREE.SphereGeometry(.0027,LT?8:12,6,0,PI*2,0,PI*.52),'E',xh-.0042,ys+.0164*k,zw,0,0,.35,1,1.05,.98,D);
+  for(const q of[1,-1]){const sh=V3(xh-.0034,ys+.0118*k,zw+q*.0046),mano=V3(xw-.0006,yw+.0014,zw+q*.0029),codo=V3(xh+.0018,ys+.0058*k,zw+q*.0054);
+   pal(sh,codo,.00095,'S',D);pal(codo,mano,.00085,'S',D);add(new THREE.SphereGeometry(.00075,6,5),'H',mano.x,mano.y,mano.z,0,0,0,1,1,1,D)}}
+ // ---- Policía Local: banda de cuadros azul claro y blanco sobre franja azul, puente de luces y defensa
+ if(tipo==='policia'){const yT=gt(-.008);box(.0108,.0015,.022,'N',-.007,yT+.0008,0);
+  box(.0092,.0022,.0098,'Z',-.007,yT+.0026,.0054);box(.0092,.0022,.0098,'Y',-.007,yT+.0026,-.0054);
+  const zAt=(x,y)=>{const b=bot(x),t=top(x),yy=Math.min(1,Math.abs((y-(b+t)/2)/((t-b)/2)));return anc(x)*Math.pow(Math.max(0,1-Math.pow(yy,NE)),1/NE)};
+  const x0=.036,x1=-.046,n=LT?10:16,dx=(x0-x1)/n,y0=.0206,hq=.0021;
+  for(const sz of[1,-1]){for(let i=0;i<n;i++)for(let f=0;f<2;f++){const x=x0-dx*(i+.5),y=y0+hq*(f+.5);if(y<bot(x)+.0006)continue;
+    box(dx*.98,hq*.98,.0003,(i+f)%2?'B':'U',x,y,sz*(zAt(x,y)+.00012),0)}
+   for(let i=0;i<n;i++){const x=x0-dx*(i+.5),y=y0+hq*2+.0006;box(dx*1.01,.0012,.0003,'X',x,y,sz*(zAt(x,y)+.00012))}}
+  box(.0016,.0036,.022,'N',L/2+.0016,bF+.0046,0);for(const sz of[1,-1])box(.0016,.0062,.0016,'N',L/2+.0016,bF+.0046,sz*.0105)}
+ return CM2.geo[tipo]=cm2Junta(out)}
+// junta las piezas que comparten material (y nombre) en una sola malla con la posición ya aplicada
+function cm2Junta(out){if(typeof mergeGeometries!=='function')return out;
+ const G=new Map();
+ for(const q of out){const k=q.m+'|'+(q.n||'');let e=G.get(k);if(!e)G.set(k,e={m:q.m,n:q.n,gs:[]});
+  const ge=q.g.clone();ge.applyMatrix4(new THREE.Matrix4().compose(q.p,new THREE.Quaternion().setFromEuler(q.r),q.s));
+  for(const a of Object.keys(ge.attributes))if(a!=='position'&&a!=='normal')ge.deleteAttribute(a);e.gs.push(ge)}
+ const res=[],P0=new THREE.Vector3(),R0=new THREE.Euler(),S1=new THREE.Vector3(1,1,1);
+ for(const e of G.values()){let gs=e.gs;if(!gs.every(x=>x.index))gs=gs.map(x=>x.index?x.toNonIndexed():x);
+  let mg=null;try{mg=gs.length>1?mergeGeometries(gs,false):gs[0]}catch(_){}
+  if(!mg){for(const x of gs)res.push({g:x,m:e.m,p:P0,r:R0,s:S1,n:e.n});continue}
+  mg.computeBoundingSphere();res.push({g:mg,m:e.m,p:P0,r:R0,s:S1,n:e.n})}
+ return res}
+// materiales del interior y del conductor: cada coche con su tapicería, su ropa, su piel y su pelo
+const CM2R={Q:[0x2a2b30,0x1c1c20,0x4a4038,0x6b5a48,0x34383f],S:[0x2c3e6b,0xb8232a,0x2f4a36,0xd8d4ca,0x1d1f24,0x6a4c8c,0xc98a2a,0x5b6b7a],
+ H:[0xe8b48a,0xd69a72,0xa86a46,0x6e4428,0xf0c8a8],E:[0x2a1c14,0x4a3220,0x111111,0x8a6a3a,0xb9b4ad]};
+const cm2Az=a=>a[(Math.random()*a.length)|0];
+function cm2SinConductor(g){if(g)g.traverse(o=>{if(o.name==='conductor')o.visible=false});return g}
 function mkVehiculo(tipo,col){if(window.__COCHES_VIEJOS||!CM2S[tipo])return mkVehiculo0(tipo,col);
  let partes;try{partes=cm2Partes(tipo)}catch(e){console.warn('cochesmejor',e);return mkVehiculo0(tipo,col)}
  const g=new THREE.Group(),pint=pintura(col);
  const VID=MV(0x1b2233,.15),NEG=MV(0x1a1a22,.8),CROM=MV(0xc9ccd2,.3,.7),FARO=MV(0xfff6dc,.2),PILO=MV(0xc83a2a,.3);if(!VID.userData.ref){VID.userData.ref=1;VID.roughness=.06;VID.envMapIntensity=1.3;REFLEJAN.add(VID);CROM.roughness=.18;CROM.metalness=.9;REFLEJAN.add(CROM)}if(!FARO.userData.faro){FARO.userData.faro='f';FARO.emissive=new THREE.Color(0xfff2c0);PILO.userData.faro='p';PILO.emissive=new THREE.Color(0xff2a1a);FAROMATS.add(FARO);FAROMATS.add(PILO)}
  if(!CM2.taxi)CM2.taxi=new THREE.MeshBasicMaterial({color:0x3fe07a});
- const M={P:pint,V:VID,N:NEG,C:CROM,F:FARO,R:PILO,G:MV(0x141418,.92),L:MV(0xb9bec6,.3,.85),D:MV(0x2b2e35,.4,.6),I:MV(0x1d1e23,.85),B:MV(0xf2f2ee,.45),A:MV(0x1f4f8a,.45),O:MV(0xff9a1a,.3),K:MV(0x3a2a22,.85),T:CM2.taxi};
+ // cristal translúcido (deja ver el interior y al conductor) que sigue reflejando el cielo
+ if(!CM2.vid){CM2.vid=new THREE.MeshStandardMaterial({color:0x0f1720,roughness:.04,metalness:.15,transparent:true,opacity:.6,depthWrite:false,envMapIntensity:1.1});REFLEJAN.add(CM2.vid);
+  const sir=k=>{const m=new THREE.MeshStandardMaterial({color:k?0x2a7bff:0x29b6f6,emissive:k?0x2a6bff:0x2fc4ff,emissiveIntensity:1,roughness:.2,metalness:.2});m.userData.sirena=k;try{SIRMATS.add(m)}catch(e){}return m};
+  CM2.sir0=sir(0);CM2.sir1=sir(1);CM2.pant=new THREE.MeshStandardMaterial({color:0x10243a,roughness:.25,emissive:0x1d4a78,emissiveIntensity:.35})}
+ const M={P:pint,V:CM2.vid,N:NEG,C:CROM,F:FARO,R:PILO,G:MV(0x141418,.92),L:MV(0xb9bec6,.3,.85),D:MV(0x2b2e35,.4,.6),I:MV(0x1d1e23,.85),B:MV(0xf2f2ee,.45),A:MV(0x1f4f8a,.45),O:MV(0xff9a1a,.3),K:MV(0x3a2a22,.85),T:CM2.taxi,
+  J:MV(0x1c1d21,.75),W:CM2.pant,Q:MV(tipo==='taxi'||tipo==='policia'?0x1c1c20:cm2Az(CM2R.Q),.9),S:MV(tipo==='policia'?0x1f2c48:cm2Az(CM2R.S),.85),H:MV(cm2Az(CM2R.H),.7),E:MV(cm2Az(CM2R.E),.9),
+  Z:CM2.sir0,Y:CM2.sir1,U:MV(0x3a8fd8,.4),X:MV(0x0b2a4a,.5)};
  for(const q of partes){const m=new THREE.Mesh(q.g,M[q.m]);m.position.copy(q.p);m.rotation.copy(q.r);m.scale.copy(q.s);if(q.n)m.name=q.n;g.add(m)}
  const S=CM2S[tipo];g.add(manchaSombra(S.W*1.25,S.L*1.08));g.add(hazFaros(S.L/2+.004,1));
- g.traverse(o=>{if(o.isMesh&&o.name!=='sombra'&&o.name!=='haz')o.castShadow=true});g.userData.tipo=tipo;return g}
+ g.traverse(o=>{if(o.isMesh&&o.name!=='sombra'&&o.name!=='haz')o.castShadow=!o.material.transparent});g.userData.tipo=tipo;return g}
+// el coche que dejas aparcado se queda sin conductor
+if(typeof copiaCoche==='function'&&!copiaCoche.cm2){const cc0=copiaCoche;copiaCoche=function(col){return cm2SinConductor(cc0(col))};copiaCoche.cm2=1}
 // ---------- fin de cochesmejor.js

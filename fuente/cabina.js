@@ -2,6 +2,10 @@
 // La cabina se modela en metros alrededor del ojo del conductor y se dibuja ampliada (CAB.K) para no chocar con el plano cercano de la cámara;
 // va sin prueba de profundidad y en orden de pintor (renderOrder), así la ciudad nunca la tapa. Los retrovisores muestran la calle de atrás
 // (una cámara pequeña que mira hacia atrás, cada 3 imágenes; en el móvil LITE un degradado quieto). Con window.__CAB_ESPEJO_OFF=true se apagan.
+// Más detalle (2.ª pasada): salpicadero con textura de piel granulada y costura, ranuras de la luneta, tapa del airbag, botón de arranque
+// y de emergencia, limpiaparabrisas al pie del cristal, viseras con espejo, plafón con luces sobre el retrovisor, altavoces en los pilares,
+// volante con mandos en los radios, tira de luz ambiente (se enciende de noche) y cuadro con combustible, temperatura y cuentakilómetros.
+// Cada coche con su interior: colores del salpicadero, la piel, el pespunte, el aro del volante y la luz ambiente (CAB_TEMAS).
 const CAB={g:null,on:false,K:3,UPM:.02,q:new THREE.Quaternion(),qi:false,st:0,ocultos:new Set(),cl:null,pa:null,tc:0,tp:0,col:-1,
  rt:null,mcam:null,mf:0,rueda:null,capo:null,espejos:[],bob:0};window.__CAB=CAB;
 function cabOK(){return MODO==='coche'&&car.userData.tipo!=='moto'&&!(REP&&REP.on)&&!(RACE&&RACE.on&&RACE.nav)&&!window.__CAB_OFF}
@@ -13,13 +17,16 @@ function cabCrear(){
  const caja=(w,h,d,mat,ro,p)=>add(new THREE.BoxGeometry(w,h,d),mat,ro,p);
  // pieza recta entre dos puntos (pilares)
  const barra=(a,b,w,d,mat,ro)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),L=A.distanceTo(B);const m=caja(w,L,d,mat,ro);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());return m};
+ const grano=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,256,256);
+  for(let i=0;i<9000;i++){const v=110+Math.random()*40|0;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*2,1+Math.random()*2)}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,3);t.colorSpace=THREE.SRGBColorSpace;return t})();
  const NEG=M(0x2a2421),NEG2=M(0x141211,.7),CUERO=M(0x6a3a24,.65),PESP=M(0xc9a27a,.6),CROMO=M(0xb9bcc2,.25,.9),TECHO=M(0x3b3734,.95),GOMA=M(0x0d0c0c,.9);
  // capó (pintura del coche, se cambia sola si cambia el color)
  {const geo=new THREE.PlaneGeometry(1.46,1.6,16,10);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),t=(.8-z)/1.6,xn=x/.73;p.setX(i,.37+x*(1-.16*t));p.setZ(i,-1.05-(.8-z)+0*t);p.setY(i,-.315-.1*t-.07*xn*xn*(1-.3*t)+.02*Math.sin(Math.PI*Math.min(1,t*1.2)))}
   geo.computeVertexNormals();CAB.capo=add(geo,M(0x6e1423,.3,.5),ord++)}
  // salpicadero: cuerpo, borde de cuero con pespunte, parte baja y rejilla del parabrisas
- caja(1.5,.36,.58,NEG,ord++,[.37,-.47,-.84]);
+ {const sal=M(0x2a2421);sal.map=grano;CAB.mSal=sal;caja(1.5,.36,.58,sal,ord++,[.37,-.47,-.84])}
  caja(1.5,.03,.09,NEG2,ord++,[.37,-.282,-1.09]);
  caja(1.5,.07,.03,CUERO,ord++,[.37,-.335,-.548]);
  caja(1.5,.008,.032,PESP,ord++,[.37,-.317,-.546]);
@@ -29,9 +36,22 @@ function cabCrear(){
  // pilares A, techo y puertas
  barra([-.62,-.29,-1.06],[-.47,.29,-.55],.1,.07,TECHO,ord++);
  barra([1.36,-.29,-1.06],[1.21,.29,-.55],.1,.07,TECHO,ord++);
- caja(1.95,.06,.6,TECHO,ord++,[.37,.34,-.25]);
+ CAB.techo=caja(1.95,.06,.6,TECHO,ord++,[.37,.34,-.25]);CAB.deTecho=[];
  caja(1.95,.07,.07,NEG,ord++,[.37,.295,-.56]);
  for(const [x,s] of [[-.68,1],[1.42,-1]]){caja(.06,.75,1.35,NEG,ord++,[x,-.68,-.35]);caja(.07,.035,1.35,NEG2,ord++,[x+.005*s,-.3,-.35]);caja(.02,.03,1.2,CUERO,ord++,[x+.035*s,-.36,-.35]);caja(.04,.12,.5,NEG2,ord++,[x+.03*s,-.5,-.2])}
+ // luneta: ranuras de la salida de aire, tapa del airbag del acompañante y botones de arranque y de emergencia
+ for(let k=0;k<6;k++)caja(.09,.006,.025,NEG2,ord++,[-.05+k*.17+(k>2?.2:0),-.286,-.98]);
+ caja(.36,.004,.006,NEG2,ord++,[.86,-.288,-.72]);caja(.36,.004,.006,NEG2,ord++,[.86,-.288,-.88]);caja(.006,.004,.16,NEG2,ord++,[.68,-.288,-.8]);caja(.006,.004,.16,NEG2,ord++,[1.04,-.288,-.8]);
+ {const b=add(new THREE.CylinderGeometry(.022,.022,.012,16),M(0xb3261e,.4,.2),ord++,[.205,-.36,-.556]);b.rotation.x=Math.PI/2;
+  const e=add(new THREE.CylinderGeometry(.018,.018,.01,3),M(0xd33a2a,.4),ord++,[.63,-.31,-.74]);e.rotation.x=Math.PI/2;e.lookAt(0,0,0);e.rotateX(Math.PI/2)}
+ // tira de luz ambiente bajo el borde de piel (de noche se enciende con el color de cada coche)
+ CAB.mAmb=new THREE.MeshBasicMaterial({color:0x332a24,depthTest:false,depthWrite:true});caja(1.5,.008,.012,CAB.mAmb,ord++,[.37,-.375,-.545]);
+ // limpiaparabrisas al pie del cristal
+ for(const [x,a] of [[-.2,.09],[.5,.06]]){const w=caja(.62,.012,.02,GOMA,ord++,[x,-.272,-1.12]);w.rotation.z=a;caja(.04,.02,.03,NEG2,ord++,[x-.31,-.276,-1.11])}
+ // viseras con su espejo, plafón con dos luces y altavoces de los pilares
+ for(const x of [0,.74]){const v=caja(.4,.025,.17,M(0x4a4540,.95),ord++,[x,.275,-.5]);v.rotation.x=-.12;CAB.deTecho.push(v,caja(.16,.004,.07,M(0xa9b2bc,.2,.6),ord++,[x,.26,-.49]))}
+ CAB.deTecho.push(caja(.16,.035,.1,NEG2,ord++,[.34,.305,-.5]));for(const x of [.3,.38])CAB.deTecho.push(caja(.03,.006,.03,M(0xd8d2c2,.6),ord++,[x,.286,-.5]));
+ for(const x of [-.6,1.34]){const t=add(new THREE.CylinderGeometry(.03,.03,.012,14),NEG2,ord++,[x,-.24,-.98]);t.rotation.x=Math.PI/2;t.lookAt(.37,-.2,-.4);t.rotateX(Math.PI/2)}
  // cuadro de instrumentos bajo una visera
  CAB.cl=cabCanvas(512,192);
  {const vis=add(new THREE.CylinderGeometry(.22,.22,.16,20,1,true,-Math.PI/2,Math.PI),M(0x191715,.9),0,[0,-.32,-.72]);vis.rotation.x=-Math.PI/2;vis.scale.set(1,1,.42);
@@ -53,11 +73,12 @@ function cabCrear(){
  // volante (gira con la dirección)
  {const col=add(new THREE.CylinderGeometry(.045,.06,.3,12),NEG2,ord++,[0,-.56,-.64]);col.rotation.x=-1.1;
   const w=new THREE.Group();w.position.set(0,-.45,-.5);w.rotation.x=-.42;g.add(w);const r=new THREE.Group();w.add(r);CAB.rueda=r;
-  add(new THREE.TorusGeometry(.19,.024,10,40),M(0x1b1918,.6),ord++,null,r);
+  CAB.mAro=M(0x1b1918,.6);add(new THREE.TorusGeometry(.19,.024,10,40),CAB.mAro,ord++,null,r);
   add(new THREE.TorusGeometry(.19,.026,6,8,.32),M(0xb02a22,.5),ord++,null,r).rotation.z=Math.PI/2-.16;
   for(const a of [0,Math.PI,-Math.PI/2]){const s=add(new THREE.BoxGeometry(.17,.035,.02),M(0x262321,.55,.3),ord++,null,r);s.rotation.z=a;s.position.set(Math.cos(a)*.085,Math.sin(a)*.085,0)}
   add(new THREE.CylinderGeometry(.065,.07,.04,20),M(0x232120,.5,.3),ord++,[0,0,.005],r).rotation.x=Math.PI/2;
-  add(new THREE.CylinderGeometry(.022,.022,.01,16),CROMO,ord++,[0,0,.03],r).rotation.x=Math.PI/2}
+  add(new THREE.CylinderGeometry(.022,.022,.01,16),CROMO,ord++,[0,0,.03],r).rotation.x=Math.PI/2;
+  for(const s of [-1,1])for(let k=0;k<3;k++){const b=add(new THREE.CylinderGeometry(.008,.008,.008,10),k?NEG2:CROMO,ord++,[s*(.075+k*.018),-.008+(k===1?.012:0),.018],r);b.rotation.x=Math.PI/2}}
  // brazos y manos del conductor: las manos van agarradas al aro (giran con él); los antebrazos se recolocan en cada imagen
  {const PIEL=M(0xd9a184,.6),MANGA=M(0xb8222a,.85),PUNO=M(0x8e1a20,.85);CAB.brazos=[];
   for(const lado of [-1,1]){const piel=add(new THREE.CylinderGeometry(.026,.03,1,10),PIEL,ord++),manga=add(new THREE.CylinderGeometry(.046,.052,1,12),MANGA,ord++),puno=add(new THREE.CylinderGeometry(.05,.05,.03,12),PUNO,ord++);
@@ -69,10 +90,22 @@ function cabCrear(){
    [.03,.01,-.01,-.029].forEach((y,k)=>add(dedo(k===3?.033:.036,Math.PI*1.3),PIEL,ord++,[0,y,0],h));
    const pu=add(new THREE.CapsuleGeometry(.012,.035,3,8),PIEL,ord++,[-.028,.04*lado,.03],h);pu.rotation.z=.4*lado;
    b.nud=new THREE.Vector3(0,0,.03)}}
- CAB.mCuero=CUERO;CAB.mPesp=PESP;CAB.cueroBase=CUERO.color.getHex();CAB.pespBase=PESP.color.getHex();
+ CAB.mCuero=CUERO;CAB.mPesp=PESP;CAB.mNeg=NEG;CAB.cueroBase=CUERO.color.getHex();CAB.pespBase=PESP.color.getHex();
  g.traverse(o=>{if(o.isMesh)o.layers.set(5)});g.visible=false;scene.add(g);pcam.layers.enable(5);CAB.g=g}
+// interior de cada coche: salpicadero (s), piel (c), pespunte (p), aro del volante (a) y luz ambiente de noche (l)
+// (los coches oficiales los pinta cabestilo.js: aquí solo llevan su luz ambiente)
+const CAB_TEMAS={coche0:{l:0xff6a2a},coche1:{l:0xffb050},coche2:{l:0xffd8a0},coche3:{l:0xff3040},coche4:{l:0xff4040},coche5:{l:0xffc080},coche6:{l:0x9fd8ff},coche7:{l:0x40c8ff},coche8:{l:0xff8040},coche9:{l:0x9fd2c4},
+ taxi:{s:0x1e1e22,c:0x26262a,p:0x606066,l:0x3fe07a},policia:{s:0x1c2028,c:0x1f2c48,p:0x3a8fd8,l:0x3a8fd8},deportivo:{s:0x161618,c:0x1a1a1c,p:0xd51f1f,l:0xff2020},
+ furgoneta:{s:0x45484d,c:0x2a2c30,p:0x6a6d72,l:0xd8e4ff},pickup:{s:0x34302a,c:0x5a4a38,p:0x9a8a70,l:0xffb060},familiar:{c:0x3d4a5a,p:0x9aa3b0,l:0x8fc0ff},descapotable:{c:0x8a4b2a,p:0xe8c8a0,l:0xffb070}};
+function cabTema(){let k=car.userData.tipo,of=false;for(const c of car.children)if(c.userData&&typeof c.userData.oficial==='string'&&c.userData.oficial.startsWith('coche')){k=c.userData.oficial;of=true;break}
+ const T=CAB_TEMAS[k]||{},noche=(()=>{try{const h=((CIELO.h%24)+24)%24;return h<7.6||h>21.2}catch(e){return false}})();
+ let sinTecho=k==='descapotable';try{if(of)sinTecho=!!(CAB_EST[k]&&CAB_EST[k].sinTecho)}catch(e){}
+ CAB.techo.visible=!sinTecho;for(const o of CAB.deTecho)o.visible=!sinTecho;
+ if(k==='coche0'){CAB.mCuero.color.setHex(0xc93d18);CAB.mPesp.color.setHex(0xff8a5a)}
+ if(!of){CAB.mCuero.color.setHex(T.c??CAB.cueroBase);CAB.mPesp.color.setHex(T.p??CAB.pespBase);CAB.mSal.color.setHex(T.s??0x2a2421);CAB.mNeg.color.setHex(T.s??0x2a2421);CAB.mAro.color.setHex(T.a??0x1b1918)}
+ CAB.mAmb.color.setHex(noche?(T.l??0xffc080):(CAB.mPesp.color.getHex()&0x7f7f7f))}
 // color del coche para el capó y la carcasa del retrovisor
-function cabColor(){const ria=car.children.some(c=>c.userData&&c.userData.oficial==='coche0');CAB.mCuero.color.setHex(ria?0xc93d18:CAB.cueroBase);CAB.mPesp.color.setHex(ria?0xff8a5a:CAB.pespBase);
+function cabColor(){cabTema();
  let c=null,best=0;const bx=new THREE.Box3(),v=new THREE.Vector3();car.traverse(o=>{if(o.isMesh&&o.material&&o.material.userData&&o.material.userData.pintura){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bx.copy(o.geometry.boundingBox).getSize(v);const a=v.x*v.y+v.y*v.z+v.x*v.z;if(a>best){best=a;c=o.material}}});
  if(!c&&car.userData.body)c=car.userData.body;if(!c)return;const h=c.color.getHex();if(h===CAB.col)return;CAB.col=h;
  CAB.carcasa.color.setHex(h);const m=c.clone();m.depthTest=false;m.depthWrite=true;m.userData={pintura:1};try{REFLEJAN.add(m)}catch(e){}const old=CAB.capo.material;CAB.capo.material=m;if(old&&old!==m){try{REFLEJAN.delete(old)}catch(e){}old.dispose()}}
@@ -99,7 +132,11 @@ function cabCuadro(kmh){const {g}=CAB.cl,W=512,H=192;g.clearRect(0,0,W,H);
  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.font='700 54px system-ui,sans-serif';g.fillText(Math.round(kmh),256,86);
  g.fillStyle='#8fa3bd';g.font='600 14px system-ui,sans-serif';g.fillText('km/h',256,122);
  g.fillStyle=P.v<-.01?'#ffb020':'#5ad0ff';g.font='700 22px system-ui,sans-serif';g.fillText(P.v<-.01?'R':kmh<1?'N':'D'+marcha,256,30);
- g.fillStyle='#6f819a';g.font='500 12px system-ui,sans-serif';g.fillText('GT VIGO',256,160);CAB.cl.t.needsUpdate=true}
+ // combustible y temperatura (barras pequeñas) y cuentakilómetros
+ const barra=(x,f,ic,col)=>{g.fillStyle='#1c2635';g.fillRect(x,170,64,6);g.fillStyle=col;g.fillRect(x,170,64*f,6);g.fillStyle='#8fa3bd';g.font='12px system-ui,sans-serif';g.fillText(ic,x-12,174)};
+ barra(62,.35+.6*((Math.sin((CAB.km||0)*.01)+1)/2),'⛽','#5ad0ff');barra(400,Math.min(1,.35+(CAB.km||0)%1000/2000+Math.min(.25,kmh/600)),'🌡','#ffb020');
+ g.fillStyle='#6f819a';g.font='500 12px system-ui,sans-serif';g.fillText('GT VIGO',256,150);
+ g.fillStyle='#cfe0f5';g.font='600 13px ui-monospace,monospace';g.fillText(String(Math.floor(CAB.km||0)).padStart(6,'0')+' km',256,174);CAB.cl.t.needsUpdate=true}
 function cabPantalla(){const {g}=CAB.pa,W=512,H=320;g.fillStyle='#0b0f16';g.fillRect(0,0,W,H);
  const mi=document.getElementById('mini');g.save();g.beginPath();g.roundRect?g.roundRect(10,10,300,300,14):g.rect(10,10,300,300);g.clip();g.fillStyle='#2b5a3a';g.fillRect(10,10,300,300);
  try{if(mi&&mi.width)g.drawImage(mi,mi.width*.12,mi.height*.12,mi.width*.76,mi.height*.76,10,10,300,300)}catch(e){}g.restore();
@@ -130,7 +167,7 @@ function cabCam(dt,gy){if(!CAB.g)cabCrear();
  if(!CAB.on){CAB.on=true;CAB.g.visible=true;CAB.col=-1}
  cabEsconder();if((CAB.tc-=dt)<=0){CAB.tc=1;cabColor()}
  const qCar=car.getWorldQuaternion(new THREE.Quaternion());if(!CAB.qi){CAB.q.copy(qCar);CAB.qi=true}else CAB.q.slerp(qCar,Math.min(1,dt*12));
- const v=Math.abs(P.v);CAB.bob+=dt*(6+v*10);
+ const v=Math.abs(P.v);CAB.bob+=dt*(6+v*10);if(CAB.km==null){try{CAB.km=+localStorage.getItem('gtvigo_km')||12480}catch(e){CAB.km=12480}}CAB.km+=v*dt*125/3600*40;if((CAB.kmg=(CAB.kmg||0)+dt)>10){CAB.kmg=0;try{localStorage.setItem('gtvigo_km',CAB.km.toFixed(1))}catch(e){}}
  const B=cabMedidas(),L=B.max.x-B.min.x,H=B.max.y-B.min.y,cz=(B.min.z+B.max.z)/2,hw=(B.max.z-B.min.z)/2;
  car.updateMatrixWorld(true);const a0=car.localToWorld(new THREE.Vector3(B.min.x,0,0)),a1=car.localToWorld(new THREE.Vector3(B.max.x,0,0));
  const S=a0.distanceTo(a1)/4.4;   // el coche mide unos 4,4 m: de ahí los metros del mundo
