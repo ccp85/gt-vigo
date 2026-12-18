@@ -50,6 +50,35 @@ for nm in ('tierra', 'verde', 'verde_paseo', 'roca', 'playa', 'muelles'):
         if nm in ('tierra', 'verde', 'verde_paseo', 'roca'): TIERRA[j0:j1 + 1, i0:i1 + 1] |= ins.astype(np.uint8)
         if nm in ('playa', 'muelles'): MAR[j0:j1 + 1, i0:i1 + 1] |= ins.astype(np.uint8)
 TIERRA &= (1 - MAR)
+# altura de las calzadas y aceras viejas (para empalmar las calles nuevas con las de fuera sin escalón)
+CALY = np.full((NH, NW), -9.0, np.float32)
+for nm in ('calzada', 'aceras'):
+    t = sel(nm); nr = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); t = t[np.abs(nr[:, 1]) > .7 * np.linalg.norm(nr, axis=1) + 1e-12]
+    for tri in t:
+        px = (tri[:, 0] - X0) * RES; pz = (tri[:, 2] - Z0) * RES
+        i0, i1 = max(0, int(np.floor(px.min()))), min(NW - 1, int(np.ceil(px.max()))); j0, j1 = max(0, int(np.floor(pz.min()))), min(NH - 1, int(np.ceil(pz.max())))
+        if i1 < i0 or j1 < j0: continue
+        ii, jj = np.meshgrid(np.arange(i0, i1 + 1) + .5, np.arange(j0, j1 + 1) + .5); (x0, x1, x2), (z0, z1, z2) = px, pz
+        den = (z1 - z2) * (x0 - x2) + (x2 - x1) * (z0 - z2)
+        if abs(den) < 1e-9: continue
+        a = ((z1 - z2) * (ii - x2) + (x2 - x1) * (jj - z2)) / den; b = ((z2 - z0) * (ii - x2) + (x0 - x2) * (jj - z2)) / den
+        ins = (a >= -1e-6) & (b >= -1e-6) & (1 - a - b >= -1e-6); y = (a * tri[0, 1] + b * tri[1, 1] + (1 - a - b) * tri[2, 1]).astype(np.float32)
+        blk = CALY[j0:j1 + 1, i0:i1 + 1]; m = ins & (y > blk); blk[m] = y[m]
+def empalme(calles, dborde, extra=lambda x, z: 0.0):
+    """las calles nuevas suben a la altura de la calzada vieja al llegar al borde (dentro de 0,2), sin escalón"""
+    n = 0
+    for c in calles:
+        P = c[3]
+        for k in range(0, len(P), 3):
+            x, z = P[k], P[k + 1]; d = dborde(x, z)
+            if d >= .2: continue
+            i, j = int((x - X0) * RES), int((z - Z0) * RES)
+            if not (0 <= i < NW and 0 <= j < NH): continue
+            blk = CALY[max(0, j - 2):j + 3, max(0, i - 2):i + 3]
+            if blk.max() < -8: continue
+            yv = float(blk.max()) + extra(x, z) - .003; w = 1 - max(0.0, d) / .2; w = w * w * (3 - 2 * w)
+            if yv > P[k + 2]: P[k + 2] = R4(P[k + 2] + (yv - P[k + 2]) * w); n += 1
+    return n
 D2 = json.load(open(os.path.join(RAIZ, 'baiona2_detalle.json')))
 PL = D2['paseoB'].get('plano')
 def plano(x, z):
@@ -188,6 +217,7 @@ for w in OSMc:
             if len(seg) > 1: calles.append([cl, R4(an * M_), R4(ac * M_), [R4(v) for q in seg for v in q]])
             seg = []
     if len(seg) > 1: calles.append([cl, R4(an * M_), R4(ac * M_), [R4(v) for q in seg for v in q]])
+print('vértices empalmados con las calles de fuera', empalme(calles, lambda x, z: min(x - X0, X1 - x, z - Z0, Z1 - z), plano))
 for c in calles:
     P = np.array(c[3]).reshape(-1, 3)[:, :2]; w = int(round((c[1] + 2 * c[2]) * RES))
     cv2.polylines(RAS, [pts(P)], False, 1, thickness=max(1, w), shift=2)

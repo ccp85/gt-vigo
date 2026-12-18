@@ -8,7 +8,8 @@
 #  · la pradera central de la urbanización con sus árboles, en el jardín real de OSM;
 # todo pasado al mapa del juego con sabaris_geo.py (semejanza + TPS sujeta a la costa, la ría y las carreteras).
 # Salida: sabaris_nucleo.json, con el mismo formato que baiona_nucleo.json más 'zona': 'mascara' (solo se esconde lo viejo
-# cerca de lo nuevo, nunca la otra orilla, que es Nigrán; en el ráster, 3 = zona y 4 = tierra nueva), 'tierra' (polígonos
+# cerca de lo nuevo, nunca la otra orilla, que es Nigrán; en el ráster, 3 = zona, 4 = tierra nueva, 5 = río, que no se
+# toca para que se queden los tableros de los puentes, y 6 = borde de la zona, donde las calzadas viejas se quedan), 'tierra' (polígonos
 # de tierra nueva, a la altura 'yt') y 'arb' (árboles: x, z, y, tipo, escala).
 # También mueve el club social de sabaris_detalle.json (piscinas, pistas y edificio) a su sitio real, junto a las
 # piscinas de OSM, y repinta el suelo de las parcelas (baiona_suelo.png) dentro de la zona.
@@ -48,6 +49,35 @@ for nm in ('tierra', 'verde', 'verde_paseo', 'roca', 'playa'):
         if nm != 'playa': TIERRA[j0:j1 + 1, i0:i1 + 1] |= ins.astype(np.uint8)
 TJUEGO = TIERRA.copy()
 # ---- la ría de verdad: costa de OSM (que en la ría del Miñor es la orilla) y relleno desde puntos de mar
+# altura de las calzadas y aceras viejas (para empalmar las calles nuevas con las de fuera sin escalón)
+CALY = np.full((NH, NW), -9.0, np.float32)
+for nm in ('calzada', 'aceras'):
+    t = sel(nm); nr = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); t = t[np.abs(nr[:, 1]) > .7 * np.linalg.norm(nr, axis=1) + 1e-12]
+    for tri in t:
+        px = (tri[:, 0] - X0) * RES; pz = (tri[:, 2] - Z0) * RES
+        i0, i1 = max(0, int(np.floor(px.min()))), min(NW - 1, int(np.ceil(px.max()))); j0, j1 = max(0, int(np.floor(pz.min()))), min(NH - 1, int(np.ceil(pz.max())))
+        if i1 < i0 or j1 < j0: continue
+        ii, jj = np.meshgrid(np.arange(i0, i1 + 1) + .5, np.arange(j0, j1 + 1) + .5); (x0, x1, x2), (z0, z1, z2) = px, pz
+        den = (z1 - z2) * (x0 - x2) + (x2 - x1) * (z0 - z2)
+        if abs(den) < 1e-9: continue
+        a = ((z1 - z2) * (ii - x2) + (x2 - x1) * (jj - z2)) / den; b = ((z2 - z0) * (ii - x2) + (x0 - x2) * (jj - z2)) / den
+        ins = (a >= -1e-6) & (b >= -1e-6) & (1 - a - b >= -1e-6); y = (a * tri[0, 1] + b * tri[1, 1] + (1 - a - b) * tri[2, 1]).astype(np.float32)
+        blk = CALY[j0:j1 + 1, i0:i1 + 1]; m = ins & (y > blk); blk[m] = y[m]
+def empalme(calles, dborde, extra=lambda x, z: 0.0):
+    """las calles nuevas suben a la altura de la calzada vieja al llegar al borde (dentro de 0,2), sin escalón"""
+    n = 0
+    for c in calles:
+        P = c[3]
+        for k in range(0, len(P), 3):
+            x, z = P[k], P[k + 1]; d = dborde(x, z)
+            if d >= .2: continue
+            i, j = int((x - X0) * RES), int((z - Z0) * RES)
+            if not (0 <= i < NW and 0 <= j < NH): continue
+            blk = CALY[max(0, j - 2):j + 3, max(0, i - 2):i + 3]
+            if blk.max() < -8: continue
+            yv = float(blk.max()) + extra(x, z) - .003; w = 1 - max(0.0, d) / .2; w = w * w * (3 - 2 * w)
+            if yv > P[k + 2]: P[k + 2] = R4(P[k + 2] + (yv - P[k + 2]) * w); n += 1
+    return n
 OSM = json.load(open(os.path.join(RAIZ, 'fuente/herramientas/sabaris_osm.json')))
 L = np.zeros((NH, NW), np.uint8)
 for w in OSM:
@@ -148,9 +178,9 @@ for w in OSM:
         n = max(1, int(np.hypot(*(b - a)) / .02)); Q += [a + (b - a) * f for f in np.linspace(0, 1, n + 1)[1:]]
     Q = np.array(Q); an, ac, cl = ANCHO[h]; seg = []
     for x, z in Q:
-        i, j = int((x - X0) * RES), int((z - Z0) * RES); ok = X0 < x < X1 and Z0 < z < Z1 and 0 <= i < NW and 0 <= j < NH and TIERRA[j, i]
-        lat_ok = True
-        y = suelo(x, z) if ok else None
+        i, j = int((x - X0) * RES), int((z - Z0) * RES); den_ = X0 < x < X1 and Z0 < z < Z1 and 0 <= i < NW and 0 <= j < NH
+        ok = den_ and bool(TIERRA[j, i]); y = suelo(x, z) if ok else None
+        if den_ and not ok and CALY[j, i] > -8: ok, y = True, float(CALY[j, i])        # sobre el agua, por el tablero del puente viejo
         if ok and y is not None: seg.append((x, z, y))
         else:
             if len(seg) > 1: calles.append([cl, R4(an * M_), R4(ac * M_), [R4(v) for q in seg for v in q]])
@@ -188,7 +218,16 @@ nuevo = ((RAS > 0) | NUEVA).astype(np.uint8)
 zona = cv2.dilate(nuevo, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))) > 0      # ~0,25 alrededor de lo nuevo
 zona &= (XX < -8.6)                                                                           # nunca la otra orilla (Nigrán)
 RAS[(RAS == 0) & zona] = 3
-RAS[((RAS == 0) | (RAS == 3)) & NUEVA] = 4                                                  # tierra nueva sin casa ni calle
+RAS[((RAS == 0) | (RAS == 3)) & NUEVA] = 4
+# el río (agua del juego que sigue siendo agua): no se toca, para que se queden los tableros de los puentes viejos
+rio = cv2.dilate(((TJUEGO == 0) & ~NUEVA).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+RAS[rio & (RAS != 2)] = 5
+DZ = cv2.distanceTransform(((RAS >= 1) & (RAS <= 4)).astype(np.uint8), cv2.DIST_L2, 3) / RES
+def dz(x, z):
+    i, j = int((x - X0) * RES), int((z - Z0) * RES)
+    return float(DZ[j, i]) if (0 <= i < NW and 0 <= j < NH) else 0.0
+print('vértices empalmados con las calles de fuera', empalme(calles, dz))
+RAS[(RAS == 3) & (DZ < .2)] = 6                                                # borde de la zona: aquí las calzadas viejas se quedan (empalme)                                                  # tierra nueva sin casa ni calle
 # ---- suelo de las parcelas
 from PIL import Image
 J = json.load(open(os.path.join(RAIZ, 'baiona_jardin.json'))); mx0, mz0, mw, mh = J['mascara']
