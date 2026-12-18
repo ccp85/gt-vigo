@@ -9049,6 +9049,9 @@ setTimeout(()=>{try{if(typeof DESTINOS!=='undefined'&&!DESTINOS.some(d=>/Monterr
 //   parque Mercedes Ruiz de la Escalera, camino enlosado de granito por donde menos pendiente hay, con pasamanos de madera,
 //   bancos, farolas de farol y mesas de merendero junto a la plataforma; en la PO-552 hacia Oia, pretil de granito con
 //   albardilla del lado del mar, bionda galvanizada en las curvas que dan al monte y hitos blancos con reflectante.
+// · Zona B4, Ensanche, singulares: la capela de Santa Liberata (granito, fachada con pináculos, hornacina y espadaña, atrio
+//   con postes y cadenas), el Pavillón Municipal (muros claros, chapa gris, cubierta curva, entrada acristalada) y el CPI
+//   de Cova Terreña (alas de dos y tres plantas encaladas con bandas de ventanas de marco azul, porche y pista).
 // En el GPS, en «📍 Direcciones frecuentes»: la Virxe da Rocha, Santa Marta, el Cruceiro da Trindade y la Ladeira.
 // Con ?baiona2=0 no se pone nada (ni los colores); estado en window.__BYN2.
 const BYN2={root:null,datos:null,carga:null,off:/[?&]baiona2=0/.test(location.search)||!!window.__BYN2_OFF};window.__BYN2=BYN2;
@@ -9344,7 +9347,44 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
    for(let i=0;i<4;i++)Bx(.014,Hn*.8,.012,GRA,uf+.006,-lv*.46+i*lv*.2,0);
    // convento detrás: dos plantas de granito con ventanas enrejadas y tejado de teja
    const wc=wu-wn;if(wc>.04){Bx(wc,.12,lv*.9,GRS2,uf-wn-wc/2,0,0);{const[px,pz]=L(uf-wn-wc/2,0);pon(tejado(wc+.008,lv*.9+.006,.03),TEJ,px,y+.12,pz,ang+Math.PI/2,true)}}
-   BYN2.anunciada=1}}
+   BYN2.anunciada=1}
+  const letrero=(txt,fondo,tinta,ancho,alto,u,v,yy,rot=0)=>{const cv=document.createElement('canvas');cv.width=512;cv.height=64;const g=cv.getContext('2d');g.fillStyle=fondo;g.fillRect(0,0,512,64);g.fillStyle=tinta;g.font='700 34px system-ui,sans-serif';g.textAlign='center';g.fillText(txt,256,45);
+   const tc=new THREE.CanvasTexture(cv);tc.colorSpace=THREE.SRGBColorSpace;const pl=new THREE.PlaneGeometry(ancho,alto);pl.rotateY(Math.PI/2+rot);const[px,pz]=L(u,v);pon(pl,new THREE.MeshStandardMaterial({map:tc,roughness:.6}),px,y+yy,pz,ang)};
+  if(nom==='liberata'){// Capela de Santa Liberata (s. XVII, patrona de Baiona): granito, fachada barroca con pináculos, hornacina y espadaña
+   const lv=Math.min(.12,T_.l*.92),wu=Math.min(.065,T_.w*.9),H_=.075,vf=lv/2;
+   Bx(wu,H_,lv,GRS,0,0,0);{const[px,pz]=L(0,0);pon(tejado(wu+.008,lv+.006,.028),TEJ,px,y+H_,pz,ang+Math.PI/2,true)}
+   // fachada en el lado corto: piñón, puerta con arco, hornacina con la santa, pináculos y espadaña de una campana
+   {const s2=new THREE.Shape();s2.moveTo(-wu/2,0);s2.lineTo(wu/2,0);s2.lineTo(0,.03);s2.lineTo(-wu/2,0);const g=new THREE.ExtrudeGeometry(s2,{depth:.005,bevelEnabled:false});const[px,pz]=L(0,vf-.004);pon(g,GRS,px,y+H_,pz,ang+Math.PI/2)}
+   Bx(.022,.04,.003,M(0x4a3222,{roughness:.8}),0,vf+.0005,0,false);{const g=new THREE.CylinderGeometry(.011,.011,.003,14);g.rotateX(Math.PI/2);const[px,pz]=L(0,vf+.0005);pon(g,M(0x4a3222,{roughness:.8}),px,y+.04,pz,ang+Math.PI/2)}
+   Bx(.03,.004,.005,GRAV,0,vf+.002,.054,false);Bx(.014,.018,.004,GRAO,0,vf+.0015,.058,false);Bx(.008,.014,.003,BLA,0,vf+.003,.059,false);
+   for(const s2 of[-1,1]){Bx(.006,H_,.006,GRAV,s2*(wu/2-.003),vf+.001,0,false);{const[px,pz]=L(s2*(wu/2-.003),vf+.001);pon(new THREE.ConeGeometry(.0035,.014,4),GRAV,px,y+H_+.007,pz,ang)}}
+   Bx(.022,.03,.008,GRS,0,vf-.002,H_+.022);Bx(.01,.012,.009,GRAO,0,vf-.002,H_+.032,false);{const[px,pz]=L(0,vf-.002);pon(new THREE.CylinderGeometry(.0022,.0038,.007,8),BRO,px,y+H_+.038,pz);caja(.0025,.014,.0025,GRAV,px,y+H_+.052,pz,ang);caja(.009,.0025,.0025,GRAV,px,y+H_+.06,pz,ang)}
+   // atrio enlosado con postes de granito y cadenas, como en Street View
+   for(let i=-3;i<=3;i++){const[px,pz]=L(i*.016,vf+.05);caja(.004,.012,.004,GRAV,px,y-.002,pz,ang,true)}
+   Bx(.096,.0012,.0012,NEG,0,vf+.05,.008,false)
+   BYN2.liberata=1}
+  if(nom==='pabellon'){// Pavillón Municipal de Baiona: nave alta de muros claros, banda de chapa gris, franja de ventanas y cubierta curva de chapa
+   const lv=Math.min(.42,T_.l*.95),wu=Math.min(.3,T_.w*.92),H_=.13,CHA=M(0x8d9398,{roughness:.5,metalness:.35});
+   Bx(wu,H_*.62,lv,M(0xe4e1d9,{roughness:.85}),0,0,0,true);Bx(wu+.002,H_*.38,lv+.002,CHA,0,0,H_*.62,true);
+   for(const sg of[-1,1])Bx(.003,.012,lv*.9,M(0x2d3a45,{roughness:.2,metalness:.4}),sg*(wu/2+.0006),0,H_*.5,false);
+   {const al=Math.asin(.5/.62),g=new THREE.CylinderGeometry(wu*.62,wu*.62,lv+.01,24,1,true,Math.PI-al,2*al);g.rotateX(Math.PI/2);const[px,pz]=L(0,0);   // bóveda a lo largo de la nave
+    const cY=H_-Math.sqrt(.62*.62-.25)*wu;pon(g,M(0xb3b9bd,{roughness:.45,metalness:.4,side:THREE.DoubleSide}),px,y+cY,pz,ang,true)}
+   // entrada acristalada con marquesina en el lado de la calle y el letrero
+   Bx(.004,.045,lv*.35,M(0x2d3a45,{roughness:.2,metalness:.4}),wu/2+.001,0,0,false);Bx(.03,.004,lv*.4,CHA,wu/2+.015,0,.05,false);
+   for(const sv of[-1,1])pon(new THREE.CylinderGeometry(.0015,.0015,.05,6),CHA,...(()=>{const[px,pz]=L(wu/2+.028,sv*lv*.18);return[px,y+.025,pz]})());
+   letrero('PAVILLÓN MUNICIPAL','#1f4f7a','#ffffff',lv*.4,lv*.05,wu/2+.003,0,H_*.55);
+   BYN2.pabellon=1}
+  if(nom==='covaterrena'){// CPI de Cova Terreña: colegio de dos y tres plantas, encalado con bandas de ventanas de marco azul, azotea y porche de entrada
+   const lv=Math.min(.5,T_.l*.95),wu=Math.min(.36,T_.w*.92),PB=M(0xefece3,{roughness:.85}),AZ=M(0x2f6aa8,{roughness:.5}),VG=M(0x2d3a45,{roughness:.2,metalness:.4});
+   const ala=(u0,v0,du,dv,pl)=>{Bx(du,pl*.075,dv,PB,u0,v0,0,true);Bx(du+.004,.005,dv+.004,GRA,u0,v0,pl*.075,false);
+    for(let k=0;k<pl;k++){const yy=k*.075+.025;for(const sg of[-1,1]){Bx(.003,.03,dv*.9,VG,u0+sg*(du/2+.0005),v0,yy,false);Bx(.004,.004,dv*.9,AZ,u0+sg*(du/2+.001),v0,yy-.004,false)}
+     for(const sg of[-1,1]){Bx(du*.8,.03,.003,VG,u0,v0+sg*(dv/2+.0005),yy,false)}}};
+   ala(wu/2-.06,0,.12,lv,3);ala(-wu/2+.06,-lv*.28,.12,lv*.44,2);ala(-.01,-lv/2+.07,wu*.5,.12,2);
+   // porche de entrada con pilares y el letrero, y la pista del patio en el hueco
+   Bx(.03,.004,.09,AZ,wu/2+.015,lv*.2,.05,false);for(const sv of[-1,1]){const[px,pz]=L(wu/2+.028,lv*.2+sv*.04);pon(new THREE.CylinderGeometry(.002,.002,.05,6),PB,px,y+.025,pz)}
+   letrero('CPI COVA TERREÑA','#f4f2ea','#1f4f7a',lv*.32,lv*.04,wu/2-.06+.061,lv*.2,.07);
+   {const[px,pz]=L(-wu*.1,lv*.22);caja(wu*.42,.002,lv*.4,M(0x3f7d5a,{roughness:.9}),px,y,pz,ang);for(const sv of[-1,1]){const[gx,gz]=L(-wu*.1,lv*.22+sv*lv*.19);caja(.024,.016,.002,BLA,gx,y+.002,gz,ang)}}
+   BYN2.covaterrena=1}}
  // ================= zona B3: subida a la Virxe (parque Mercedes Ruiz de la Escalera) y carretera de Oia =================
  const LUZF=M(0xfff1d0,{emissive:0xffd98a,emissiveIntensity:.6,roughness:.3}),GALV=M(0xc3c8cc,{roughness:.45,metalness:.25}),NAR=M(0xff8a1c,{emissive:0x7a3000,emissiveIntensity:.4,roughness:.4});
  const seg=(a,b,h,e,mat,y0,sol=false)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<1e-4)return;caja(l+.0006,h,e,mat,(a[0]+b[0])/2,Math.min(a[2],b[2])+y0,(a[1]+b[1])/2,Math.atan2(dz,dx),sol)};
@@ -9387,7 +9427,7 @@ setTimeout(()=>{try{if(BYN2.off||typeof DESTINOS==='undefined'||DESTINOS.some(d=
   if(d.virxe)L.push(['📸 Virxe da Rocha (Monte Sansón, Baiona)',d.virxe[0],d.virxe[1]]);
   if(d.marta)L.push(['⛪ Capela de Santa Marta (Baiona)',d.marta[0],d.marta[1]]);
   if(d.trindade)L.push(['✝️ Cruceiro da Trindade (Baiona)',d.trindade[0],d.trindade[1]]);
-  const sg=d.singulares||{};if(sg.mendoza)L.push(['🏨 Pazo de Mendoza (Baiona)',sg.mendoza.x,sg.mendoza.z]);if(sg.navegacion)L.push(['⚓ Casa da Navegación (Baiona)',sg.navegacion.x,sg.navegacion.z]);if(sg.anunciada)L.push(['⛪ Igrexa da Anunciada (Baiona)',sg.anunciada.x,sg.anunciada.z]);
+  const sg=d.singulares||{};if(sg.mendoza)L.push(['🏨 Pazo de Mendoza (Baiona)',sg.mendoza.x,sg.mendoza.z]);if(sg.navegacion)L.push(['⚓ Casa da Navegación (Baiona)',sg.navegacion.x,sg.navegacion.z]);if(sg.anunciada)L.push(['⛪ Igrexa da Anunciada (Baiona)',sg.anunciada.x,sg.anunciada.z]);if(sg.liberata)L.push(['⛪ Capela de Santa Liberata (Baiona)',sg.liberata.x,sg.liberata.z]);if(sg.pabellon)L.push(['🏀 Pavillón Municipal (Baiona)',sg.pabellon.x,sg.pabellon.z]);if(sg.covaterrena)L.push(['🏫 CPI Cova Terreña (Baiona)',sg.covaterrena.x,sg.covaterrena.z]);
   const la=(d.praias||[]).slice().sort((a,b)=>b.area-a.area)[0];if(la)L.push(['🏖️ Praia da Ladeira (Baiona)',la.cen[0],la.cen[1]]);
   DESTINOS.push(...L)};
  fetch('baiona2_detalle.json').then(x=>x.json()).then(d=>{BYN2.datos=BYN2.datos||d;f()}).catch(()=>{})}catch(e){}},6000);
