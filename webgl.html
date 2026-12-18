@@ -9093,6 +9093,10 @@ function byn2Chk(){if(BYN2.off||!MAPA||!MI)return;const z=ZROOTS.find(q=>q.root&
 function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE.Group();G.name='baiona2_detalle';
  let rs=29;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
  const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.9},o));
+ const sillar=mat=>{mat.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vWs;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWs=(modelMatrix*vec4(transformed,1.)).xyz;');
+   sh.fragmentShader='varying vec3 vWs;\nfloat hS(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    {float ry=vWs.y*115.;float row=floor(ry);float u=(vWs.x+vWs.z)*58.+fract(row*.5)*2.;float jh=smoothstep(.0,.07,fract(ry))*smoothstep(1.,.93,fract(ry)),jv=smoothstep(.0,.05,fract(u))*smoothstep(1.,.95,fract(u));
+     float bl=hS(vec3(floor(u),row,7.));diffuseColor.rgb*=(.88+.16*bl)*mix(.76,1.,jh*jv);}`)};mat.customProgramCacheKey=()=>'sillarB2';return mat};
  const PARTS=new Map(),SOLID=new Map();
  const prep=g=>{g=g.index?g.toNonIndexed():g;if(g.attributes.uv)g.deleteAttribute('uv');if(g.attributes.uv1)g.deleteAttribute('uv1');if(!g.attributes.normal)g.computeVertexNormals();return g};
  const pon=(g,mat,x,y,z,ang=0,solido=false)=>{g=prep(g);if(ang)g.rotateY(-ang);g.translate(x,y,z);const P_=solido?SOLID:PARTS;if(!P_.has(mat))P_.set(mat,[]);P_.get(mat).push(g)};
@@ -9108,49 +9112,64 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
   for(let i=0;i<p.count;i++){const px=p.getX(i),py=p.getY(i),pz=p.getZ(i),k=1+.2*Math.sin(px*3.1+a_)*Math.cos(pz*2.7-a_)+.1*Math.sin(py*5+a_*2);p.setXYZ(i,px*k,py*k,pz*k)}
   g.scale(r*(1.1+s*.4),r*(.6+s*.3),r*(1.15-s*.3));g.rotateY(s*6.28);pon(g,mat,x,y,z,0,sol)};
  const quitarArboles=[];
- // ================= zona 3: Virxe da Rocha en lo alto del Monte Sansón =================
- if(D.virxe){const[x,z,y,a]=D.virxe,L=LOC(x,z,a),V=.0004;     // V: un pelo para que nada asome entre piezas
-  quitarArboles.push([x,z,.3]);
-  // peñasco de granito: bolos grandes amontonados
-  for(let k=0;k<9;k++){const t=k*.7+.3,rr=.028+.016*((k*37)%5)/5,[bx,bz]=L(Math.cos(t)*.03,Math.sin(t)*.03);bolo(bx,y-.004,bz,rr,((k*.37)%1),k%2?GRA2:GRA)}
-  bolo(x,y+.014,z,.036,.4,GRA);
-  const yb=y+.04;                                                  // arriba del peñasco
-  // plataforma con baranda de hierro y la escalinata de bajada, por detrás de la Virxe
-  pon(new THREE.CylinderGeometry(.042,.046,.012,24),GRAV,x,yb-.006,z,0,true);
-  if(!LT)for(let k=0;k<24;k++){const t=k/24*Math.PI*2;if(Math.abs(Math.atan2(Math.sin(t-a-Math.PI),Math.cos(t-a-Math.PI)))<.3)continue;
-   const px=x+Math.cos(t)*.04,pz=z+Math.sin(t)*.04;pon(new THREE.CylinderGeometry(.0006,.0006,.014,4),NEG,px,yb+.007,pz)}
-  {const ring=new THREE.TorusGeometry(.04,.0007,4,40);ring.rotateX(Math.PI/2);pon(ring,NEG,x,yb+.014,z)}
-  for(let k=0;k<7;k++){const[sx,sz]=L(-.048-k*.008,0);caja(.008,.006,.024,GRAV,sx,yb-.006-k*.006,sz,a,true)}
-  // pedestal octogonal escalonado
-  pon(new THREE.CylinderGeometry(.026,.03,.012,8),GRA,x,yb+.006,z,a+Math.PI/8,true);
-  pon(new THREE.CylinderGeometry(.021,.024,.016,8),GRAV,x,yb+.02,z,a+Math.PI/8,true);
-  const y0=yb+.028,S=.024;   // S: tamaño de la figura (1 = una cabeza)
-  // túnica y manto: torno con pliegues (más ancho abajo, recogido en la cintura) y un poco abierto por delante
-  {const P=[];const pr=[[0,1.7],[.3,1.75],[1.2,1.6],[2.5,1.35],[3.6,1.12],[4.4,1.05],[5.2,1.15],[5.9,1.3],[6.35,1.25],[6.7,.8],[6.85,.5]];for(const[h,r]of pr)P.push(new THREE.Vector2(r*S,h*S));
-   const g=new THREE.LatheGeometry(P,LT?14:28),p=g.attributes.position;
-   for(let i=0;i<p.count;i++){const px=p.getX(i),py=p.getY(i),pz=p.getZ(i),an=Math.atan2(pz,px),fo=1+.07*Math.sin(an*9)*Math.min(1,(6.3*S-py)/(3*S));p.setX(i,px*fo);p.setZ(i,pz*fo*.82)}
-   g.computeVertexNormals();pon(g,GRAV,x,y0,z,a,true)}
-  // manto que cae por la espalda desde la cabeza
-  {const g=new THREE.CylinderGeometry(1.15*S,1.85*S,6.6*S,LT?10:18,1,true,Math.PI*.55,Math.PI*.9);g.translate(0,3.3*S,0);const p=g.attributes.position;
-   for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)*.85);g.computeVertexNormals();const m2=GRA.clone();m2.side=THREE.DoubleSide;pon(g,m2,x,y0,z,a+Math.PI/2)}
-  // cabeza con velo y la corona
-  const[hx,hz]=L(.05*S,0),hy=y0+7.35*S;
-  pon(new THREE.SphereGeometry(.52*S,12,10),GRAV,hx,hy,hz);
-  {const g=new THREE.SphereGeometry(.64*S,12,10,0,Math.PI*2,0,Math.PI*.62);g.scale(1,1.12,1);const[vx,vz]=L(-.1*S,0);pon(g,GRA,vx,hy+.04*S,vz,a)}
-  pon(new THREE.CylinderGeometry(.5*S,.42*S,.42*S,10,1,true),BRO.clone(),hx,hy+.6*S,hz);
-  for(let k=0;k<8;k++){const t=k/8*Math.PI*2;pon(new THREE.ConeGeometry(.09*S,.32*S,4),GRAV,hx+Math.cos(t)*.47*S,hy+.95*S,hz+Math.sin(t)*.47*S)}
-  pon(new THREE.BoxGeometry(.05*S,.45*S,.05*S),GRAV,hx,hy+1.2*S,hz);pon(new THREE.BoxGeometry(.28*S,.05*S,.05*S),GRAV,hx,hy+1.3*S,hz,a+Math.PI/2);
-  // brazo derecho adelantado con la barca de piedra en la mano
-  {const sh=[.25*S,.95*S,y0+6.1*S],ha=[1.55*S,1.15*S,y0+5.6*S];const[sx,sz]=L(sh[0],sh[1]),[mx,mz]=L(ha[0],ha[1]);
-   const dx=mx-sx,dy=ha[2]-sh[2],dz=mz-sz,l=Math.hypot(dx,dy,dz);const g=new THREE.CylinderGeometry(.24*S,.32*S,l,8);g.translate(0,l/2,0);
-   const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/l,dy/l,dz/l));g.applyQuaternion(q);pon(g,GRAV,sx,sh[2],sz);
-   // barca: casco de piedra con la proa alta, borda y el mástil corto con la cruz
-   const bs=new THREE.Shape();bs.moveTo(-1.2*S,.25*S);bs.quadraticCurveTo(-1.0*S,-.35*S,0,-.4*S);bs.quadraticCurveTo(1.1*S,-.35*S,1.45*S,.45*S);bs.lineTo(1.1*S,.3*S);bs.lineTo(-1.1*S,.3*S);bs.lineTo(-1.2*S,.25*S);
-   const bg=new THREE.ExtrudeGeometry(bs,{depth:.75*S,bevelEnabled:false});bg.translate(0,0,-.375*S);pon(bg,GRA,mx,ha[2]+.3*S,mz,a);
-   pon(new THREE.CylinderGeometry(.05*S,.06*S,1.4*S,5),GRAV,mx,ha[2]+1.2*S,mz);pon(new THREE.BoxGeometry(.6*S,.06*S,.06*S),GRAV,mx,ha[2]+1.6*S,mz,a)}
-  // brazo izquierdo recogido sobre el pecho
-  {const[sx,sz]=L(.3*S,-.9*S),[mx,mz]=L(.8*S,-.2*S);const g=new THREE.CylinderGeometry(.22*S,.28*S,1.3*S,8);g.rotateZ(Math.PI*.42);pon(g,GRAV,(sx+mx)/2,y0+5.55*S,(sz+mz)/2,a+.3)}
-  BYN2.virxe=[x,z,y0]}
+ // ================= zona 3: Virxe da Rocha en lo alto del Monte Sansón (según las fotos) =================
+ // Estatua de granito muy esbelta (Antonio Palacios) sobre un gran peñasco: el manto se abre abajo en pliegues que bajan
+ // por la roca como raíces; cara y manos de mármol blanco; corona de hojas y, detrás de la cabeza, el arco de piedra con el
+ // aro oscuro y la cruz roja; en la mano derecha la barca de piedra clara con barandilla (un mirador donde se sube);
+ // la izquierda en alto con la palma abierta; dos medallones con cruz en el manto y ventanucos de la escalera de dentro.
+ // Alrededor: el peñasco de bolos, la terraza con muro de mampostería, las escaleiras de granito con barandilla y la
+ // explanada de tierra con un cruceiro pequeño.
+ if(D.virxe){const[x,z,y,a]=D.virxe,ca=Math.cos(a),sa=Math.sin(a),L=(u,v)=>[x+u*ca-v*sa,z+u*sa+v*ca];
+  quitarArboles.push([x,z,.32]);
+  const ACEm=M(0x8f969b,{roughness:.4,metalness:.5}),ACEv=()=>ACEm,VG=M(0xb6b1a6,{roughness:.95}),VG2=M(0x9e998e,{roughness:.95}),MARM=M(0xf1efe9,{roughness:.45}),RUBI=M(0xb3332b,{roughness:.5,emissive:0x2a0605,emissiveIntensity:.3}),
+   ARO=M(0x3a2c28,{roughness:.6}),TIER=M(0xb8a587,{roughness:1}),MAMP=sillar(M(0x9a958c,{roughness:1})),HIER=NEG.clone();HIER.wireframe=true;
+  const Bx=(du,h,dv,mat,u,v,yy,sol=false)=>{const[px,pz]=L(u,v);caja(du,h,dv,mat,px,yy,pz,a,sol)};
+  // explanada de tierra alrededor y terraza con muro de mampostería por detrás (donde llegan las escaleiras)
+  {const g=new THREE.CylinderGeometry(.24,.26,.01,28);pon(g,TIER,x,y-.007,z,0,true)}
+  {const R=.15,n=16;for(let i=0;i<n;i++){const t0=Math.PI*.55+i/n*Math.PI*.9,t1=Math.PI*.55+(i+1)/n*Math.PI*.9,[ax,az]=L(Math.cos(t0)*R,Math.sin(t0)*R),[bx,bz]=L(Math.cos(t1)*R,Math.sin(t1)*R);
+    caja(Math.hypot(bx-ax,bz-az)+.001,.028,.01,MAMP,(ax+bx)/2,y-.004,(az+bz)/2,Math.atan2(bz-az,bx-ax),true)}}
+  // el peñasco: bolos grandes amontonados que suben hasta la base de la Virxe
+  const RK=[[0,0,.07,.085],[.04,.045,.045,.06],[-.045,.04,.045,.06],[.035,-.05,.045,.06],[-.04,-.045,.04,.062],[.08,0,.02,.05],[-.085,.01,.02,.055],[0,.085,.018,.05],[0,-.085,.018,.052],[.06,.08,.004,.04],[-.07,-.075,.004,.04],[.075,-.07,.004,.042],[-.07,.08,.004,.04],[.1,.05,0,.03],[-.1,-.04,0,.03]];
+  RK.forEach(([u,v,hh,r],i)=>{const[px,pz]=L(u,v);bolo(px,y+hh,pz,r,((i*.37)%1),i%2?VG2:VG,true)});
+  const yb=y+.11;                                                 // donde arranca la estatua
+  // escaleiras de granito con barandilla: de la explanada (por detrás) a la base, entre los bolos
+  {const n=13;for(let k=0;k<n;k++){const u=-.22+k*.013,hh=(yb-.01-y)*(k+1)/n;Bx(.013,Math.max(.004,hh),.03,k%2?VG:VG2,u,-.03,y-.004,true)}
+   for(const sv of[-1,1]){const[ax,az]=L(-.22,-.03+sv*.016),[bx,bz]=L(-.064,-.03+sv*.016);const l=Math.hypot(bx-ax,bz-az),dy=yb-.01-y,g=new THREE.CylinderGeometry(.0007,.0007,Math.hypot(l,dy),4);g.rotateZ(Math.PI/2);g.rotateZ(Math.atan2(dy,l));pon(g,ACEv(),(ax+bx)/2,y+dy/2+.014,(az+bz)/2,a);
+    for(let k=0;k<=4;k++){const f=k/4;pon(new THREE.CylinderGeometry(.0006,.0006,.014,4),ACEv(),ax+(bx-ax)*f,y+dy*f+.007,az+(bz-az)*f)}}}
+  // ---------- la Virxe ----------
+  const HS=.38,R0=.078;
+  // manto: perfil de campana que se abre abajo, cintura alta y hombros; pliegues hondos que abajo bajan como raíces
+  {const pr=[[0,1.0],[.05,.8],[.12,.65],[.22,.56],[.35,.5],[.5,.46],[.62,.45],[.7,.46],[.74,.44],[.78,.28],[.8,.0]],P=pr.map(([h,r])=>new THREE.Vector2(r*R0,h*HS));
+   const g=new THREE.LatheGeometry(P,LT?18:40),p=g.attributes.position;
+   for(let i=0;i<p.count;i++){const px=p.getX(i),py=p.getY(i),pz=p.getZ(i),an=Math.atan2(pz,px),hn=py/HS,fold=Math.pow(Math.abs(Math.sin(an*7+hn*1.5)),.6),
+     raiz=hn<.2?(1+.28*Math.max(0,Math.sin(an*5+1.3))*(1-hn/.2)):1,k=(1+.1*fold*Math.min(1,(.72-hn)/.3))*raiz;p.setX(i,px*k);p.setZ(i,pz*k*.8)}
+   g.computeVertexNormals();pon(g,VG,x,yb,z,a,true)}
+  // ventanucos de la escalera de dentro y los dos medallones con cruz
+  for(const[hn,vv]of[[.3,.0],[.44,-.01],[.55,.008],[.2,.02]]){const r=R0*(hn<.4?.5:.42);Bx(.003,.006,.005,GRAO,r*.8,vv,yb+hn*HS)}
+  for(const sv of[-1,1]){const[px,pz]=L(R0*.44,sv*R0*.36);const g=new THREE.CylinderGeometry(.008,.008,.003,16);g.rotateZ(Math.PI/2);pon(g,VG2,px,yb+.42*HS,pz,a);Bx(.004,.012,.003,VG,R0*.46,sv*R0*.36,yb+.42*HS-.006);Bx(.004,.003,.012,VG,R0*.46,sv*R0*.36,yb+.42*HS-.0015)}
+  // cabeza: cara de mármol, melena y velo de granito, corona de hojas
+  const hy=yb+.84*HS;{const g=new THREE.SphereGeometry(.011,14,12);g.scale(.85,1.15,.8);const[px,pz]=L(.006,0);pon(g,MARM,px,hy,pz,a)}
+  {const g=new THREE.SphereGeometry(.015,12,10,0,Math.PI*2,0,Math.PI*.7);g.scale(1,1.2,1.05);const[px,pz]=L(-.004,0);pon(g,VG,px,hy+.002,pz,a)}
+  pon(new THREE.CylinderGeometry(.013,.011,.008,12),VG2,...(()=>{const[px,pz]=L(0,0);return[px,hy+.017,pz]})());
+  for(let k=0;k<8;k++){const t=k/8*Math.PI*2,[px,pz]=L(Math.cos(t)*.012,Math.sin(t)*.012);pon(new THREE.ConeGeometry(.004,.012,4),VG,px,hy+.026,pz)}
+  // el arco de piedra detrás de la cabeza, con el aro oscuro y la cruz roja dentro
+  const ua=-.014,ay0=yb+.7*HS,ay1=yb+1.08*HS,aw=.034;
+  for(const sv of[-1,1])Bx(.012,ay1-ay0,.009,VG,ua,sv*aw,ay0,true);
+  {const g=new THREE.TorusGeometry(aw,.006,8,20,Math.PI);g.scale(1,1,1.4);g.rotateY(Math.PI/2);const[px,pz]=L(ua,0);pon(g,VG,px,ay1,pz,a)}
+  const cy=yb+1.02*HS;{const g=new THREE.TorusGeometry(.022,.0035,8,24);g.rotateY(Math.PI/2);const[px,pz]=L(ua+.004,0);pon(g,ARO,px,cy,pz,a);
+   for(let k=0;k<8;k++){const t=k/8*Math.PI*2,[qx,qz]=L(ua+.007,Math.cos(t)*.022);pon(new THREE.SphereGeometry(.0028,6,5),ARO,qx,cy+Math.sin(t)*.022,qz)}
+   Bx(.004,.04,.009,RUBI,ua+.004,0,cy-.02);Bx(.004,.009,.04,RUBI,ua+.004,0,cy-.0045);for(const[dv,dh]of[[0,.02],[0,-.02],[.02,0],[-.02,0]])Bx(.0045,.009+(dh?0:.004),.009+(dv?0:.004),RUBI,ua+.004,dv,cy+dh-.0045)
+   {const[qx,qz]=L(ua+.008,0);pon(new THREE.SphereGeometry(.004,8,6),ARO,qx,cy,qz)}}
+  // mangas anchas; la mano izquierda (de ella) en alto con la palma abierta, de mármol
+  {const[px,pz]=L(.012,-R0*.5);const g=new THREE.CylinderGeometry(.008,.014,.05,10);g.rotateX(.5);pon(g,VG,px,yb+.64*HS,pz,a);
+   const[hx,hz]=L(.03,-R0*.58);const hg=new THREE.BoxGeometry(.004,.016,.011);pon(hg,MARM,hx,yb+.72*HS,hz,a);for(let k=0;k<4;k++){const[fx,fz]=L(.03,-R0*.58-.004+k*.0027);pon(new THREE.BoxGeometry(.003,.007,.0018),MARM,fx,yb+.72*HS+.011,fz,a)}}
+  // la barca: casco de piedra clara en la mano derecha, a la altura del hombro, con su barandilla (un mirador)
+  {const[px,pz]=L(.01,R0*.62),by=yb+.66*HS;const g=new THREE.CylinderGeometry(.008,.014,.05,10);g.rotateX(-.4);pon(g,VG,px,yb+.6*HS,pz,a);
+   {const[hx,hz]=L(.02,R0*.62);pon(new THREE.SphereGeometry(.007,8,6),MARM,hx,by-.008,hz)}
+   const BC=M(0xd9d0bd,{roughness:.8}),s=new THREE.Shape();s.moveTo(-.034,.014);s.quadraticCurveTo(-.03,-.012,0,-.014);s.quadraticCurveTo(.03,-.012,.04,.02);s.lineTo(.034,.014);s.lineTo(-.034,.014);
+   const bg=new THREE.ExtrudeGeometry(s,{depth:.028,bevelEnabled:false});bg.translate(0,0,-.014);const[bx,bz]=L(.012,R0*.75);pon(bg,BC,bx,by,bz,a);
+   const rg=new THREE.CylinderGeometry(.03,.03,.012,18,1,true);rg.scale(1.15,1,.48);pon(rg,HIER,bx,by+.02,bz,a)}
+  BYN2.virxe=[x,z,yb]}
  // ================= zona 4: Cruceiro da Santísima Trindade =================
  if(D.trindade){const[x,z,y,a]=D.trindade;quitarArboles.push([x,z,.06]);const L=LOC(x,z,a);
   caja(.06,.006,.06,GRA2,x,y-.003,z,a,true);caja(.05,.006,.05,GRA,x,y+.003,z,a,true);
@@ -9254,10 +9273,7 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
  // tipo), con un atlas dibujado en canvas: granito a hiladas con ventanas de recercado, puertas verdes y de madera,
  // encalado con recercados de granito, galerías blancas de cuarterones y bajos comerciales con pilares de granito.
  // Delante, balcones de forja con losa de granito, macetas con xeranios, el balcón corrido y las cornisas.
- const sillar=mat=>{mat.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vWs;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWs=(modelMatrix*vec4(transformed,1.)).xyz;');
-   sh.fragmentShader='varying vec3 vWs;\nfloat hS(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-    {float ry=vWs.y*115.;float row=floor(ry);float u=(vWs.x+vWs.z)*58.+fract(row*.5)*2.;float jh=smoothstep(.0,.07,fract(ry))*smoothstep(1.,.93,fract(ry)),jv=smoothstep(.0,.05,fract(u))*smoothstep(1.,.95,fract(u));
-     float bl=hS(vec3(floor(u),row,7.));diffuseColor.rgb*=(.88+.16*bl)*mix(.76,1.,jh*jv);}`)};mat.customProgramCacheKey=()=>'sillarB2';return mat};
+
  const GRS=sillar(M(0xb0aa9e,{roughness:.95})),GRS2=sillar(M(0x9d978b,{roughness:.95}));
  const TS=LT?128:256,atl=document.createElement('canvas');atl.width=TS*4;atl.height=TS*2;const cx=atl.getContext('2d');
  {let s_=5;const r_=()=>(s_=(s_*16807)%2147483647)/2147483647;const k=TS/256;
