@@ -18491,7 +18491,7 @@ function updateCar(dt){if(MODO==='heli'){updateHeli(dt);return}if(MODO==='nado')
  // cámara: detrás y en alto; si un edificio tapa, se acerca suavemente
  const head=new THREE.Vector3(P.x,gy+.05,P.y);const sp=Math.min(1,Math.abs(P.v));
  const MOTOC=!PIE&&!MOTO&&car.userData.tipo==='moto';let wd=(PIE?.2:(MOTOC?.3:.4)+.06*sp)*(MOTO&&window.__BCJ?__BCJ.cam:1),hgt=PIE?.15:MOTO?.28:MOTOC?.26:.34;
- if(window.OBST){const dir=new THREE.Vector3(-dx*wd,hgt-.05,-dz*wd);const L=dir.length();dir.normalize();RC.set(head,dir);RC.far=L;const hit=RC.intersectObjects(window.OBST,false)[0];if(hit)wd*=Math.max(.35,(hit.distance-.04)/L)}
+ if(window.OBST){const OB=window.__OBC||(window.__OBC={k:0,f:1});if(++OB.k>=3||PIE){OB.k=0;const dir=new THREE.Vector3(-dx*wd,hgt-.05,-dz*wd);const L=dir.length();dir.normalize();RC.set(head,dir);RC.far=L;const hit=RC.intersectObjects(window.OBST,false)[0];OB.f=hit?Math.max(.35,(hit.distance-.04)/L):1}wd*=OB.f}/*edit_logica.py*/
  window.CD=window.CD??wd;CD+=(wd-CD)*Math.min(1,dt*(wd<CD?10:2));
  let dist=CD;hgt=MOTO&&window.__BCJ&&__BCJ.cam>1.05?.28*__BCJ.cam*.85:PIE?.15+(.2-dist)*.4:(MOTO?.28:MOTOC?.25:.34)+((MOTOC?.36:.46)-dist)*.6;
  if(!(((REP.on&&REP.red)||(RACE.on&&RACE.nav))&&MODO==='coche')){const mx=dist+.04;let dd=mx;
@@ -20368,7 +20368,7 @@ function fachSegShift(i){if(FSEG.has(i))return FSEG.get(i);const[ax,ay,bx,by,nx,
  if(m==null)return null;const d=Math.max(0,Math.min(.12,m-z0));FSEG.set(i,d);return d}
 function fachSube(t){if(!GROUND.length)return;let ok=true;const M4=new THREE.Matrix4(),p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();
  for(const im of t.g.children){const A=im.userData.A;if(!A)continue;A.forEach(([pp,qq,ss,col,sg],i)=>{const d=fachSegShift(sg);if(d==null){ok=false;return}if(d<.002)return;p.copy(pp);p.y+=d;M4.compose(p,qq,ss);im.setMatrixAt(i,M4)});im.instanceMatrix.needsUpdate=true}
- t.sub=ok}
+ t.int=(t.int||0)+1;t.sub=ok||t.int>=8}
 function fachadasTick(){if(!FACH.ok)return;FACH.t=(FACH.t||0)+1;if(FACH.t%15)return;const fx=driving?P.x:ctl.target.x,fy=driving?P.y:ctl.target.z,R_=driving?(window.LITE?4:6):(cam.zoom>6?7:0);
  for(const t of FACH.trozos){const v=R_>0&&Math.abs(t.x-fx)<R_&&Math.abs(t.y-fy)<R_&&enZona(t.x,t.y,.5);t.g.visible=v;if(v&&!t.sub)fachSube(t)}
  const nf=THREE.MathUtils.smoothstep(CIELO.nf,.3,.75);FACH.mats.esc.emissiveIntensity=1.6*nf;FACH.mats.gal.emissiveIntensity=.5*nf}
