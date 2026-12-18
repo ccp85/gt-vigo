@@ -9583,6 +9583,66 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
   for(const[x,z,y,a]of PB.bancos){const ca=Math.cos(a),sa=Math.sin(a);for(const t of[-1,0,1])caja(.006,.006,.002,HIERRO,x-sa*t*.016,y+.0005,z+ca*t*.016,a);
    caja(.007,.0015,.04,MAD,x,y+.0065,z,a);caja(.0015,.006,.04,MAD,x-ca*.0035,y+.009,z-sa*.0035,a)}
   BYN2.paseoB=[(PB.losas||[]).length,PB.farolas.length,PB.mastiles.length,PB.bolas.length,PB.bancos.length]}
+ // ================= el otro lado del paseo: las casas que dan al paseo y su acera (Street View jun 2026, ortofoto PNOA) =================
+ // Avenida de Brasil: bloques de pisos de 6-8 plantas (enlucido crema, blanco o gris, bandas oscuras en los forjados,
+ // miradores de aluminio blanco, bajos comerciales y tejado de teja a cuatro aguas) sobre acera de baldosa a cuadros rojos
+ // y blancos; farolas fernandinas de tres brazos y árboles redondos. Rúa Elduayen: farolas fernandinas y terrazas con
+ // sombrillas blancas delante de los bajos.
+ if(D.frente){const FR=D.frente,FH=.075,HIERRO2=M(0x26292c,{roughness:.55,metalness:.5}),LUZ=M(0xfff6e0,{emissive:0xffe9b8,emissiveIntensity:.5,roughness:.3});
+  // atlas: 0 bajos comerciales, 1 ventanas con persiana, 2 puerta de balcón con barandilla, 3 mirador de aluminio blanco
+  const cv=document.createElement('canvas');cv.width=512;cv.height=256;const g=cv.getContext('2d');g.fillStyle='#f4f2ee';g.fillRect(0,0,512,256);
+  const vid=(x,y,w,h)=>{g.fillStyle='#3d4a55';g.fillRect(x,y,w,h);g.fillStyle='rgba(190,210,225,.35)';g.fillRect(x+2,y+2,w*.45,h-4)};
+  {const x=0,y=0;g.fillStyle='#d9d4ca';g.fillRect(x,y,256,128);vid(x+14,y+30,100,92);vid(x+142,y+30,100,92);
+   const cs=['#b5302a','#2f6c9a','#3d7d43','#2b2b2b','#c47a1e'];g.fillStyle=cs[1];g.fillRect(x+14,y+12,100,14);g.fillStyle=cs[0];g.fillRect(x+142,y+12,100,14);g.fillStyle='#8c8780';g.fillRect(x+122,y,12,128)}
+  {const x=256,y=0;for(const wx of[40,150]){g.fillStyle='#cfcac2';g.fillRect(x+wx-6,y+26,78,88);g.fillStyle='#fafafa';g.fillRect(x+wx-3,y+29,72,82);vid(x+wx+2,y+44,62,64);g.fillStyle='#e8e6e2';g.fillRect(x+wx+2,y+30,62,14)}}
+  {const x=0,y=128;g.fillStyle='#fafafa';g.fillRect(x+70,y+14,116,110);vid(x+76,y+20,104,100);g.strokeStyle='#33373b';g.lineWidth=4;g.strokeRect(x+60,y+76,136,48);
+   for(let k=0;k<11;k++){g.beginPath();g.moveTo(x+64+k*12.6,y+78);g.lineTo(x+64+k*12.6,y+122);g.stroke()}}
+  {const x=256,y=128;g.fillStyle='#fbfbfb';g.fillRect(x,y,256,128);for(let k=0;k<4;k++)vid(x+8+k*62,y+18,52,70);g.fillStyle='#e9e9e9';g.fillRect(x,y+96,256,32)}
+  const tx_=new THREE.CanvasTexture(cv);tx_.colorSpace=THREE.SRGBColorSpace;tx_.anisotropy=4;const mF=new THREE.MeshStandardMaterial({map:tx_,vertexColors:true,roughness:.85,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  const TL=k=>{const c=k%2,r=k>>1;return[c/2,1-(r+1)/2,(c+1)/2,1-r/2]};const QB={p:[],u:[],c:[]};
+  const PAL=[[1,.94,.8],[1,1,.98],[.86,.87,.87],[.98,.9,.78],[.93,.93,.9]],BANDA=[M(0x7a4a36),M(0x8e8d88),M(0x6a6560)];
+  const MUROS=PAL.map(c=>M(new THREE.Color(c[0]*.86,c[1]*.84,c[2]*.8),{roughness:.9}));
+  const hip=(L,Dp,h)=>{const a=L/2,b=Dp/2,r=Math.max(0,a-b),P_=[-a,0,-b,a,0,-b,a,0,b,-a,0,b,-r,h,0,r,h,0],I=[0,4,5,0,5,1,1,5,2,2,5,4,2,4,3,3,4,0];const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));gg.setIndex(I);return gg.toNonIndexed()};
+  const ac={p:[],u:[]};let nb_=0;
+  for(const[tipo,x0,z0,x1,z1,yb,pl,sd,nx,nz,fondo,yt,nuevo]of FR.bloques){let ax=x0,az=z0,bx=x1,bz=z1;if((bx-ax)*nz+(bz-az)*(-nx)<0){[ax,bx]=[bx,ax];[az,bz]=[bz,az]}
+   const L_=Math.hypot(bx-ax,bz-az),tx=(bx-ax)/L_,tz=(bz-az)/L_,ang=Math.atan2(tz,tx),cxm=(ax+bx)/2,czm=(az+bz)/2;let s_=Math.floor(sd*1e5)+5;const r_=()=>(s_=(s_*16807)%2147483647)/2147483647;
+   const pi=Math.floor(r_()*PAL.length),col=PAL[pi],nbay=Math.max(2,Math.round(L_/.045)),bw=L_/nbay,mir=r_()<.75,bal=r_()<.5,band=r_()<.6?BANDA[Math.floor(r_()*3)]:null;nb_++;
+   const hT=nuevo?pl*FH:Math.max(FH*2,yt-yb);const plv=Math.max(2,Math.round(hT/FH));
+   if(nuevo){// cuerpo del bloque nuevo y su tejado de teja a cuatro aguas
+    pon(new THREE.BoxGeometry(L_,hT,fondo),MUROS[pi],cxm-nx*fondo/2,yb+hT/2-.01,czm-nz*fondo/2,ang,true);
+    pon(hip(L_+.01,fondo+.01,.045),TEJ,cxm-nx*fondo/2,yb+hT-.01,czm-nz*fondo/2,ang,true)}
+   const P=(f,o)=>[ax+tx*bw*f+nx*o,az+tz*bw*f+nz*o];
+   for(let j=0;j<nbay;j++)for(let k=0;k<plv;k++){const y0=yb+k*FH,y1=y0+FH;
+    if(k>0&&mir&&j%2===1){// mirador que sale de la fachada
+     const[gax,gaz]=P(j+.08,.012),[gbx,gbz]=P(j+.92,.012),[sax,saz]=P(j+.08,.002),[sbx,sbz]=P(j+.92,.002);const[u0,v0,u1,v1]=TL(3);
+     cuadro(QB,gax,gaz,gbx,gbz,y0+.004,y1,u0,v0,u1,v1,[1,1,1]);cuadro(QB,sax,saz,gax,gaz,y0+.004,y1,u0,v0,u0+.03,v1,[1,1,1]);cuadro(QB,gbx,gbz,sbx,sbz,y0+.004,y1,u0,v0,u0+.03,v1,[1,1,1]);continue}
+    const t=k===0?0:(bal&&j%2===0&&k>1?2:1);const[pax,paz]=P(j,.0022),[pbx,pbz]=P(j+1,.0022);const[u0,v0,u1,v1]=TL(t);cuadro(QB,pax,paz,pbx,pbz,y0,y1,u0,v0,u1,v1,t===0?[1,1,1]:col)}
+   if(band)for(let k=1;k<plv;k++)caja(L_,.0045,.005,band,cxm+nx*.003,yb+k*FH-.002,czm+nz*.003,ang);
+   caja(L_+.002,.005,.008,BLA,cxm+nx*.003,yb+FH-.003,czm+nz*.003,ang);                                    // marquesina sobre los bajos
+   // acera de baldosa a cuadros rojos y blancos delante del bloque
+   const w=.045,[a1x,a1z]=[ax+nx*.002,az+nz*.002],[b1x,b1z]=[bx+nx*.002,bz+nz*.002],[a2x,a2z]=[ax+nx*w,az+nz*w],[b2x,b2z]=[bx+nx*w,bz+nz*w],y=yb+.0016,ru=L_/.02,rv=w/.02;
+   ac.p.push(a1x,y,a1z,b1x,y,b1z,b2x,y,b2z,a1x,y,a1z,b2x,y,b2z,a2x,y,a2z);ac.u.push(0,0,ru,0,ru,rv,0,0,ru,rv,0,rv)}
+  if(QB.p.length){const gq=new THREE.BufferGeometry();gq.setAttribute('position',new THREE.Float32BufferAttribute(QB.p,3));gq.setAttribute('uv',new THREE.Float32BufferAttribute(QB.u,2));gq.setAttribute('color',new THREE.Float32BufferAttribute(QB.c,3));gq.computeVertexNormals();
+   const mm=new THREE.Mesh(gq,mF);mm.name='fachadas_avenida_brasil';mm.receiveShadow=true;G.add(mm)}
+  if(ac.p.length){const c2=document.createElement('canvas');c2.width=c2.height=64;const q=c2.getContext('2d');q.fillStyle='#ece6dc';q.fillRect(0,0,64,64);q.fillStyle='#a8473b';q.fillRect(0,0,32,32);q.fillRect(32,32,32,32);
+   const t2=new THREE.CanvasTexture(c2);t2.colorSpace=THREE.SRGBColorSpace;t2.wrapS=t2.wrapT=THREE.RepeatWrapping;t2.anisotropy=4;
+   const gq=new THREE.BufferGeometry();gq.setAttribute('position',new THREE.Float32BufferAttribute(ac.p,3));gq.setAttribute('uv',new THREE.Float32BufferAttribute(ac.u,2));gq.computeVertexNormals();
+   const mm=new THREE.Mesh(gq,new THREE.MeshStandardMaterial({map:t2,roughness:.85,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));mm.name='acera_cuadros_avenida_brasil';mm.receiveShadow=true;G.add(mm)}
+  // farolas fernandinas de hierro: peana, fuste con anillos, tres brazos con su farol
+  for(const[x,z,y]of FR.farolas){caja(.007,.008,.007,HIERRO2,x,y,z);pon(new THREE.CylinderGeometry(.0016,.0024,.05,8),HIERRO2,x,y+.008+.025,z);
+   pon(new THREE.CylinderGeometry(.0028,.0028,.003,8),HIERRO2,x,y+.02,z);pon(new THREE.SphereGeometry(.0024,8,6),HIERRO2,x,y+.059,z);
+   for(let q=0;q<3;q++){const a_=q*2.094+.4,ex=Math.cos(a_)*.009,ez=Math.sin(a_)*.009;caja(.009,.0011,.0011,HIERRO2,x+ex/2,y+.057,z+ez/2,-a_);
+    pon(new THREE.CylinderGeometry(.0026,.0016,.0065,6),LUZ,x+ex,y+.063,z+ez);pon(new THREE.ConeGeometry(.003,.003,6),HIERRO2,x+ex,y+.0675,z+ez)}}
+  // terrazas con sombrillas blancas, mesas y sillas
+  {const SOM=M(0xf6f4ee,{roughness:.8,side:THREE.DoubleSide}),MES=M(0xdcdcd8,{roughness:.6,metalness:.2}),SIL=M(0x6b6f72,{roughness:.6,metalness:.3});
+   for(const[x,z,y,a_,n]of FR.terrazas){const c=Math.cos(a_),s2=Math.sin(a_);for(let q=0;q<n;q++){const o=(q-(n-1)/2)*.03,px=x+c*o,pz=z+s2*o;
+    pon(new THREE.CylinderGeometry(.0006,.0006,.03,5),MES,px,y+.015,pz);pon(new THREE.ConeGeometry(.016,.006,8,1,true),SOM,px,y+.031,pz);
+    pon(new THREE.CylinderGeometry(.0045,.0045,.001,10),MES,px+c*.008,y+.0095,pz+s2*.008);pon(new THREE.CylinderGeometry(.0006,.0006,.009,5),MES,px+c*.008,y+.0045,pz+s2*.008);
+    for(const e of[-1,1])caja(.004,.0055,.004,SIL,px+c*.008-s2*e*.007,y,pz+s2*.008+c*e*.007,a_)}}}
+  // árboles redondos en alcorque en la acera de la Avenida de Brasil
+  {const HB=M(0x4f7d34,{roughness:.95}),TRB=M(0x6c5a48,{roughness:1});for(const[x,z,y]of FR.arboles){caja(.012,.001,.012,GRAO,x,y,z);
+   pon(new THREE.CylinderGeometry(.0012,.0016,.03,6),TRB,x,y+.015,z);const c=new THREE.IcosahedronGeometry(.013,1);c.scale(1,.9,1);pon(c,HB,x,y+.04,z)}}
+  BYN2.frente=[nb_,FR.farolas.length,FR.terrazas.length,FR.arboles.length]}
  // ================= playas de Monterreal: Ribeira, Cuncheira (de cantos rodados), Barbeira y Os Frades, y sus accesos =================
  if(D.praiasM){const PM=D.praiasM;
   // la Cuncheira: la arena se cubre de cantos (suelo de guijarro gris y beige) y encima los cantos sueltos

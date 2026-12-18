@@ -1,5 +1,5 @@
 # Baiona: el paseo marítimo y su calle, planos (baiona2.js). La malla de la zona baja en rampa desde las casas hasta el
-# muro del mar (hasta 2 m en la Ribeira y 4 m en el tramo del sureste), y en Baiona la calle del paseo y el enlosado son
+# muro del mar (hasta 2 m en la Ribeira y hasta 12 m al principio de la Avenida de Brasil, junto al puerto), y en Baiona la calle del paseo y el enlosado son
 # llanos. Se hornea un campo de desplazamientos verticales (rejilla de 1/40 de unidad) que baiona2.js aplica a todo lo
 # de la zona al cargar: en la franja de la calle (del muro hasta pasada la primera fila de casas) el suelo queda casi
 # llano, un poco por encima del muro, y detrás vuelve poco a poco a la altura de siempre. Los edificios bajan con su
@@ -58,11 +58,11 @@ for t in TR:
         if k == len(P) - 2: fuera = np.maximum(fuera, tt - l)
         FIN[m] = fuera[m]
 ss = lambda x: x * x * (3 - 2 * x)
-D1 = np.where(SE_, .47, .42); DE = np.where(SE_, .55, .45)
+D1 = np.where(SE_, .6, .42); DE = np.where(SE_, .6, .45)   # en el sureste las casas de la primera fila quedan a 45-55 m del muro
 wv = np.where(DD < -.02, 0, np.where(DD < 0, (DD + .02) / .02, np.where(DD < D1, 1, 1 - ss(np.clip((DD - D1) / DE, 0, 1)))))
 wv *= 1 - ss(np.clip(FIN / .3, 0, 1)); wv[best > 1.2] = 0
 YF = YM + .004 + .014 * np.clip(DD / .45, 0, 1)
-DEL = np.where(np.isnan(YS) | SEA & (DD < .05), 0, (YF - YS) * wv); DEL = np.clip(np.nan_to_num(DEL), -.16, .02).astype(np.float32)
+DEL = np.where(np.isnan(YS) | SEA & (DD < .05), 0, (YF - YS) * wv); DEL = np.clip(np.nan_to_num(DEL), -.34, .02).astype(np.float32)
 DEL = cv2.GaussianBlur(DEL, (0, 0), 1.0)
 print('campo', W, H, 'min', DEL.min(), 'celdas', int((np.abs(DEL) > .0005).sum()))
 Q = np.round(DEL * 1e4).astype(int); filas = []

@@ -9,7 +9,7 @@
 #  Moaña:  {"cascos":[[70.8,-31.6,75.4,-28.4],[69.5,-28.6,78.5,-24.3],[75.0,-38.5,78.5,-29.5]],"nave":0.12,"euca":0.5,"prob":0.15,"pmonte":0.15,"bosque":0.035,"postes":0.55,
 #           "madera":0.4,"parras":0.1,"huerta":0.4,"tiposMuro":[0,0,0,0,1,2,2,3]}, rect [63.5,132.0,-64.0,-23.4]
 #  Baiona: {"cascos":[[-50.6,172.4,-44.2,178.4]],"fuera":"(ZZ < 171.2) & (XX > -52.5) & (XX < -43.0)","nave":0.12,"prob":0.15,"pmonte":0.12,"bosque":0.03,"postes":0.6,
-#           "madera":0.3,"parras":0.08,"huerta":0.3,"tiposMuro":[0,0,0,1,1,2,2,3]}, rect [-82.0,-8.0,166.0,204.0] (después, baiona_monterreal_verde.py, baiona2_hornear.py, baiona_fachadas_hornear.py, baiona_sanson_hornear.py, baiona_sabaris_hornear.py, baiona_praias_hornear.py, baiona_paseo_hornear.py y baiona_plano_hornear.py, en ese orden)
+#           "madera":0.3,"parras":0.08,"huerta":0.3,"tiposMuro":[0,0,0,1,1,2,2,3]}, rect [-82.0,-8.0,166.0,204.0] (después, baiona_monterreal_verde.py, baiona2_hornear.py, baiona_fachadas_hornear.py, baiona_sanson_hornear.py, baiona_sabaris_hornear.py, baiona_praias_hornear.py, baiona_paseo_hornear.py, baiona_frente_hornear.py y baiona_plano_hornear.py, en ese orden)
 #  Teis:   {"nave":0.12,"euca":0.45,"pav":1,"prob":0.15,"bosque":0.22,"postes":0.55,"madera":0.35,"parras":0.07,
 #           "huerta":0.35,"tiposMuro":[0,0,0,3,3,3,2,1]}, rect [110.0,147.0,-38.4,-2.0]
 # (antes: cubierta del suelo,
