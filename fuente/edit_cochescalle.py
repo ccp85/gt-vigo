@@ -1,6 +1,7 @@
 # Coches de calle y motos grandes (coches_calle.js), en las siete páginas; va al final de la cadena, después de edit_mercedes.py.
 #  - coches_calle.js va dentro de GTV_OF, justo antes de C3: Toyota Yaris, BMW Z3, Tesla Model 3, BYD Atto 3, SEAT Ibiza y Fiat 500
 #    (coches oficiales 5 a 10) y las motos Castrelos 1800 (custom), Galiñeiro 1250 (maxitrail) y Atlántica 1800 (gran turismo).
+#  - el Bouzas 4x4 y el Samil Spider se cambian por bouzas2 y spider2 (carrocería por secciones e interior con conductor).
 #  - pantalla de inicio: más modelos en las tarjetas del coche y de la moto (‹ › o ▲ ▼); en el juego se conducen como los demás.
 # Volver a ejecutarlo actualiza el bloque.
 import sys, os
@@ -18,6 +19,8 @@ MOTOS = ("{n:'Castrelos 1800',k:'Custom',s:[78,72,58]},{n:'Galiñeiro 1250',k:'M
 CAMBIOS = [
     ("const C3=[coche,bouzas,spider,amg],M3=[moto,toralla,arenal],",
      "const C3=[coche,bouzas,spider,amg,yaris,z3,tesla,atto3,ibiza,fiat500],M3=[moto,toralla,arenal,custom,trail,tourer],"),
+    # Bouzas 4x4 y Samil Spider rehechos por secciones con interior (bouzas2 y spider2, en coches_calle.js)
+    ("const C3=[coche,bouzas,spider,amg,yaris,", "const C3=[coche,bouzas2,spider2,amg,yaris,"),
     ("{n:'Mercedes-AMG GT',k:'Gran Turismo',s:[94,80,74]}],", "{n:'Mercedes-AMG GT',k:'Gran Turismo',s:[94,80,74]}," + COCHES + "],"),
     ("{n:'Arenal 125',k:'Scooter',s:[46,58,96]}],", "{n:'Arenal 125',k:'Scooter',s:[46,58,96]}," + MOTOS + "],"),
 ]
