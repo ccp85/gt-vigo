@@ -94,3 +94,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas, después de edit_cochescalle.py: python3 fuente/edit_tesla3.py (Tesla Model 3 paramétrico con rig, interior e IK; lee tesla3.js y tesla_juego.js)
 # y al final de todo, en las siete páginas: python3 fuente/edit_peatonesvivos.py (peatones que se apartan, esperan en rojo, andan distinto, charlan y se paran; lee peatonesvivos.js; se puede repetir)
 # y al final de todo, en las siete páginas: python3 fuente/edit_arranque3.py (pasos de 6 ms en los tejados del centro y de la Gran Vía al conducir)
+# y al final de todo, en las siete páginas: python3 fuente/edit_subemalla.py (alturas del suelo guardadas al subir edificios y en las fachadas del centro)

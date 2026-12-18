@@ -6080,7 +6080,7 @@ function subeZonas(){try{gvtChk()}catch(e){console.warn('gvtejados',e)}try{eliCh
    const W=[a,b,c].sort((p,q)=>p.y-q.y);if(W[1].y-W[0].y>.002||W[2].y-W[1].y<.03)continue;
    const ax=W[0].x,ay=W[0].z,bx=W[1].x,by=W[1].z,Ln=Math.hypot(bx-ax,by-ay);if(Ln<.03)continue;const key=Math.round((ax+bx)*200)+','+Math.round((ay+by)*200);if(vis.has(key))continue;vis.add(key);
    let nx=n.x,ny=n.z;const l2=Math.hypot(nx,ny);nx/=l2;ny/=l2;const mx=(ax+bx)/2,my=(ay+by)/2;if(enCasa(mx,my,.03))continue;
-   {const lib=(x,y)=>{const g=sueloRap(x,y);return g!=null&&repAltura(x,y,repMallas(x,y))<g+.012},fu=(sx)=>calle(cell(mx+nx*sx*.025,my+ny*sx*.025).t)||(lib(mx+nx*sx*.02,my+ny*sx*.02)&&lib(mx+nx*sx*.07,my+ny*sx*.07));if(!fu(1)){if(fu(-1)){nx=-nx;ny=-ny}else continue}}
+   {const lib=(x,y)=>{const ah_=performance.now();if(ah_-SMC.tl>5000){SMC.l.clear();SMC.tl=ah_}const kq=Math.round(x*500)*1e7+Math.round(y*500);let r_=SMC.l.get(kq);if(r_===undefined){const g=sueloRap(x,y);r_=g!=null&&repAltura(x,y,repMallas(x,y))<g+.012;SMC.l.set(kq,r_)}return r_},fu=(sx)=>calle(cell(mx+nx*sx*.025,my+ny*sx*.025).t)||(lib(mx+nx*sx*.02,my+ny*sx*.02)&&lib(mx+nx*sx*.07,my+ny*sx*.07));if(!fu(1)){if(fu(-1)){nx=-nx;ny=-ny}else continue}}
    const g1=sueloRap(ax+nx*.02,ay+ny*.02),g2=sueloRap(bx+nx*.02,by+ny*.02),gz=Math.min(g1??W[0].y,g2??W[0].y);
    // altura real de la fachada: rayo desde arriba sobre el propio edificio, justo detrás de la pared
    let top=W[2].y;o_.set(mx-nx*.008,top+3,my-ny*.008);rc.set(o_,dn);rc.far=6;const hh=rc.intersectObject(o,false);if(hh.length)top=Math.max(top,hh[0].point.y);
@@ -16073,6 +16073,7 @@ const _rcS=new THREE.Raycaster();_rcS.firstHitOnly=true;const _oS=new THREE.Vect
 function sueloRap(x,z){let best=null;for(const o of GROUND){let b=o.userData.bbw;if(!b){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b=o.userData.bbw=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)}
   if(x<b.min.x||x>b.max.x||z<b.min.z||z>b.max.z)continue;_oS.set(x,b.max.y+1,z);_rcS.set(_oS,_dS);_rcS.far=b.max.y-b.min.y+2;const h=_rcS.intersectObject(o,false);if(h.length){const yq=oriSuelo(h[0],x,z);if(best==null||yq>best)best=yq}}
  if(best==null&&ORI.Z.length){const v=ORI.h(x,z);if(v!==null)return v}return best}
+const SMC={m:new Map(),t:0,l:new Map(),tl:0};
 function subeMalla(o){const g=o.geometry,pos=g.attributes.position,uv=g.attributes.uv,n=pos.count,ix=g.index;if(!uv||g.attributes.fsh||!n)return;
  const mp=o.material.map,ry=mp?mp.repeat.y:1,oy=mp?mp.offset.y:0,plOf=i=>(1-(uv.getY(i)*ry+oy))*18;
  o.updateMatrixWorld(true);const mw=o.matrixWorld,sc=new THREE.Vector3();o.getWorldScale(sc);
@@ -16087,9 +16088,10 @@ function subeMalla(o){const g=o.geometry,pos=g.attributes.position,uv=g.attribut
  const C=new Map();for(let i=0;i<n;i++){const c=fd(i),y=pos.getY(i);let e=C.get(c);if(!e){e={y,v:[]};C.set(c,e)}if(y<e.y-1e-6){e.y=y;e.v=[i]}else if(y<e.y+1e-6&&e.v.length<24)e.v.push(i)}
  const V=new THREE.Vector3(),sh=new Map();
  const DIRS=[[.016,0],[-.016,0],[0,.016],[0,-.016],[.011,.011],[-.011,.011],[.011,-.011],[-.011,-.011]];
- for(const[c,e] of C){const fsL=[];for(const i of e.v){V.fromBufferAttribute(pos,i).applyMatrix4(mw);let gy=null;
+ /*edit_subemalla.py*/const ah_=performance.now();if(ah_-SMC.t>5000){SMC.m.clear();SMC.t=ah_}
+ for(const[c,e] of C){const fsL=[],ev=e.v.length>12?e.v.filter((_,q)=>q%Math.ceil(e.v.length/12)===0):e.v;for(const i of ev){V.fromBufferAttribute(pos,i).applyMatrix4(mw);let gy=null;
    // solo los lados que dan a la calle: la acera o la calzada de delante marcan dónde empieza la planta baja
-   for(const[dx,dz] of DIRS){const t=cell(V.x+dx,V.z+dz).t;if(t!==1&&t!==2&&t!==5)continue;const g_=sueloRap(V.x+dx,V.z+dz);if(g_!=null&&(gy==null||g_>gy))gy=g_}
+   for(const[dx,dz] of DIRS){const t=cell(V.x+dx,V.z+dz).t;if(t!==1&&t!==2&&t!==5)continue;const kq=Math.round((V.x+dx)*1000)*1e7+Math.round((V.z+dz)*1000);let g_=SMC.m.get(kq);if(g_===undefined){g_=sueloRap(V.x+dx,V.z+dz);SMC.m.set(kq,g_)}if(g_!=null&&(gy==null||g_>gy))gy=g_}
    if(gy==null)continue;fsL.push(plOf(i)+(gy-V.y)/fhW)}
   if(!fsL.length)continue;fsL.sort((a,b)=>a-b);const fs=fsL[Math.floor((fsL.length-1)*.1)];if(fs>.06)sh.set(c,Math.min(1.6,fs))}   // el lado más bajo que da a la calle manda
  {const zc=new Map(),_gc=new THREE.Vector3();for(const[c,e] of C){V.fromBufferAttribute(pos,e.v[0]).applyMatrix4(mw);{let sx=0,sz=0;for(const i of e.v){_gc.fromBufferAttribute(pos,i).applyMatrix4(mw);sx+=_gc.x;sz+=_gc.z}const gx=sx/e.v.length,gz=sz/e.v.length;{const vb=vblColor(gx,gz,e.v.map(i=>{_gc.fromBufferAttribute(pos,i).applyMatrix4(mw);return[_gc.x,_gc.z]}));if(vb){zc.set(c,vb);continue}}{const vz=vzColor(gx,gz);if(vz){zc.set(c,vz);continue}}{const pg=pgbColor(gx,gz,e.v.map(i=>{_gc.fromBufferAttribute(pos,i).applyMatrix4(mw);return[_gc.x,_gc.z]}));if(pg){zc.set(c,pg);continue}}if(gvCorr(gx,gz)){const rv=gvColor(gx,gz);if(rv){zc.set(c,rv);continue}}else if(!enZonaC(V.x,V.z))continue}
