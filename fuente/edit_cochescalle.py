@@ -21,6 +21,8 @@ CAMBIOS = [
      "const C3=[coche,bouzas,spider,amg,yaris,z3,tesla,atto3,ibiza,fiat500],M3=[moto,toralla,arenal,custom,trail,tourer],"),
     # Bouzas 4x4 y Samil Spider rehechos por secciones con interior (bouzas2 y spider2, en coches_calle.js)
     ("const C3=[coche,bouzas,spider,amg,yaris,", "const C3=[coche,bouzas2,spider2,amg,yaris,"),
+    # Tesla Model 3 nuevo (teslaM3, con tesla3.js)
+    ("const C3=[coche,bouzas2,spider2,amg,yaris,z3,tesla,atto3,", "const C3=[coche,bouzas2,spider2,amg,yaris,z3,teslaM3,atto3,"),
     ("{n:'Mercedes-AMG GT',k:'Gran Turismo',s:[94,80,74]}],", "{n:'Mercedes-AMG GT',k:'Gran Turismo',s:[94,80,74]}," + COCHES + "],"),
     ("{n:'Arenal 125',k:'Scooter',s:[46,58,96]}],", "{n:'Arenal 125',k:'Scooter',s:[46,58,96]}," + MOTOS + "],"),
 ]
@@ -34,7 +36,7 @@ for f in FILES:
         assert s.count('\nconst C3=[coche,bouzas,spider') == 1, f
         s = s.replace('\nconst C3=[coche,bouzas,spider', '\n' + JS + 'const C3=[coche,bouzas,spider', 1)
     for a, b in CAMBIOS:
-        if b in s: continue
+        if b in s or a not in s: continue      # ya aplicado (o superado por un cambio posterior)
         assert s.count(a) == 1, (f, a[:60], s.count(a))
         s = s.replace(a, b)
     open(f, 'w', encoding='utf8').write(s); print('ok cochescalle', f)
