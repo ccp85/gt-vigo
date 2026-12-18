@@ -223,7 +223,7 @@ function gpuFondo(B,kind,m){try{if(m.userData.gfm)return;m.userData.gfm=1;GT.ini
  if(kind==='alga'&&typeof gpuAlga==='function')gpuAlga(m,uT,uWY,iph);   // mar de fondo en todo el campo de algas (gpu_algas.js)
  else if(kind==='alga'){const hh=max(positionGeometry.y,0),s2=hh.mul(hh),ph=uT.mul(1.05).add(iph);
   m.positionNode=positionLocal.add(vec3(sin(ph.add(hh.mul(2.2))).mul(.3).add(.22).mul(s2).mul(.35).add(sin(uT.mul(4).add(hh.mul(9)).add(iph.mul(3))).mul(.012).mul(s2)),0,cos(ph.mul(.8).add(hh.mul(3.1))).mul(.22).mul(s2).mul(.35)))}
- if(kind==='pez'){const ph=uT.mul(13).add(iph.mul(2.3));m.positionNode=positionLocal.add(vec3(0,0,sin(ph.add(positionGeometry.x.mul(2.6))).mul(.2).mul(smoothstep(.4,-1.5,positionGeometry.x))))}
+ if(kind==='pez'){const ph=uT.mul(10).add(iph.mul(2.3)),cs=smoothstep(.35,-1.45,positionGeometry.x);m.positionNode=positionLocal.add(vec3(0,0,sin(ph.add(positionGeometry.x.mul(1.3))).mul(.11).mul(cs.mul(cs))))}
  const PU=kind==='pulpo';let pk;
  if(PU){const uSw=T.uniform(0).onRenderUpdate(()=>m.userData.U&&m.userData.U.uSw?m.userData.U.uSw.value:0),A=(n,t)=>T.attribute(n,t);
   const aK=A('aK','float'),aT=A('aT','float'),aA=A('aA','float'),aC=A('aC','vec3'),o=T.modelWorldMatrix.element(3).xyz,ph=o.x.mul(370).add(o.z.mul(230)),P=positionGeometry;

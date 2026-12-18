@@ -28,7 +28,7 @@ function fmMat(B,kind,op){const m=new THREE.MeshStandardMaterial(Object.assign({
 #ifdef USE_INSTANCING
    ip=instanceMatrix[3].xyz;
 #endif
-   float ph=uT*13.+ip.x*53.+ip.z*31.+ip.y*17.;transformed.z+=sin(ph+position.x*2.6)*.2*smoothstep(.4,-1.5,position.x);}`:
+   float ph=uT*10.+float(gl_InstanceID)*2.3,cs=smoothstep(.35,-1.45,position.x);transformed.z+=sin(ph+position.x*1.3)*.11*cs*cs;}`:
    PU?`{float sw=uSw;vec3 o=vec3(modelMatrix[3]);float ph=o.x*370.+o.z*230.;vK=aK;vAT=aT;vU=aU;vO=o;vLP=position;
    if(aK>.5&&aK<1.5){float an=aA*.785398+.39;vec3 off=position-aC;vec3 b=vec3(cos(an)*.35,.3,sin(an)*.35);vec3 rr=aC-b;
     float w=sin(uT*.9+aA*1.7+ph)*.4*aT;float cw=cos(w),sw2=sin(w);rr=vec3(rr.x*cw-rr.z*sw2,rr.y,rr.x*sw2+rr.z*cw);
@@ -308,7 +308,7 @@ function buceoMundoTick(dt){const B=BUC;B.uT.value+=dt;const t=B.uT.value;
   for(const b of BAN)if(b.tipo==='suelto'){const a=t*b.w*.6+b.ph;b.cx=b.x+Math.cos(a)*b.R;b.cy=b.y+Math.sin(a)*b.R*.7;b.vx=-Math.sin(a)*Math.sign(b.w);b.vy=Math.cos(a)*.7*Math.sign(b.w)}
   PZ.forEach((f,i)=>{const b=f.b;let x,y,z,a;
    if(b.tipo==='banco'){const r=f.o,rot=t*.25,ox=r[0]*Math.cos(rot*.3)-r[2]*Math.sin(rot*.3)*.4,oz=r[2]*Math.cos(rot*.3)+r[0]*Math.sin(rot*.3)*.4;
-    x=cx+ox*ch-oz*sh+Math.sin(t*1.3+f.ph)*.004;y=cy+ox*sh+oz*ch+Math.cos(t*1.1+f.ph)*.004;z=cz+r[1]+Math.sin(t*1.7+f.ph)*.003;a=hd+Math.sin(t*2.3+f.ph)*.12}
+    x=cx+ox*ch-oz*sh+Math.sin(t*1.3+f.ph)*.004;y=cy+ox*sh+oz*ch+Math.cos(t*1.1+f.ph)*.004;z=cz+r[1]+Math.sin(t*1.7+f.ph)*.003;a=hd+Math.sin(t*1.1+f.ph)*.05}
    else{x=b.cx;y=b.cy;z=b.z+Math.sin(t*.7+f.ph)*.006;a=Math.atan2(b.vy,b.vx)}
    const dP=Math.hypot(x-P.x,y-P.y,z-(P.z||0));if(MODO==='nado'&&dP<.12){const k=(.12-dP)/.12*.09/Math.max(dP,.01);x+=(x-P.x)*k;y+=(y-P.y)*k;z+=(z-P.z)*k*.5}
    z=Math.max(B.hB(x,y)+.012,Math.min(B.WY-.015,z));du.position.set(x,z,y);du.rotation.set(0,-a,Math.sin(t*.9+f.ph)*.08);du.scale.setScalar(f.s);du.updateMatrix();im.setMatrixAt(i,du.matrix)});im.instanceMatrix.needsUpdate=true}
