@@ -104,3 +104,13 @@ for k, (sx, sz) in SEM.items():
     print(k, 'área', round(area, 3), 'accesos', len(acc), 'cantos', len(P.get('cantos', [])), 'bolos', len(P.get('bolos', [])))
 D2 = json.load(open(os.path.join(RAIZ, 'baiona2_detalle.json'))); D2['praiasM'] = out
 open(os.path.join(RAIZ, 'baiona2_detalle.json'), 'w').write(json.dumps(D2, separators=(',', ':')))
+# explanada del Parador, piscina y tenis sin pinos encima (el pinar queda detrás, como en las fotos)
+PR = D2.get('parador', {}); libres = []
+if 'torre' in PR: libres.append((PR['torre'][0], PR['torre'][1], .34))
+if 'balaustrada' in PR: libres.append(((PR['balaustrada'][0] + PR['balaustrada'][2]) / 2, (PR['balaustrada'][1] + PR['balaustrada'][3]) / 2, .22))
+for k in ('piscina', 'tenis'):
+    if k in PR: libres.append((PR[k][0], PR[k][1], max(PR[k][4], PR[k][5]) / 2 + .06))
+fj = os.path.join(RAIZ, 'baiona_jardin.json'); J = json.load(open(fj)); n0 = len(J['arboles'])
+J['arboles'] = [t for t in J['arboles'] if not any(math.hypot(t[0] - a, t[1] - b) < r for a, b, r in libres)]
+print('parador: pinos quitados', n0 - len(J['arboles']))
+open(fj, 'w').write(json.dumps(J, separators=(',', ':')))
