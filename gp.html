@@ -9498,7 +9498,30 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
  const junta=(P_,nombre,solido)=>{for(const[mat,gs]of P_){if(!gs.length)continue;const mm=new THREE.Mesh(mergeGeometries(gs),mat);mm.name=nombre;mm.castShadow=!LT&&mat.visible!==false;mm.receiveShadow=true;G.add(mm);if(solido)try{colaBVH(mm)}catch(e){}}};
  junta(PARTS,'piezas_baiona2',false);
  root.add(G);junta(SOLID,'piezas_baiona2_solidas',true);
- BYN2.G=G;BYN2.ms=Math.round(performance.now()-t0)}
+ BYN2.G=G;BYN2.ms=Math.round(performance.now()-t0);
+ if(D.paseoB&&D.paseoB.plano&&!/[?&]plano=0/.test(location.search)){const t1=performance.now();const va=()=>{if(!root.parent)return;
+   const n=root.children.filter(c=>c.name==='baiona_detalle').length;if(n<2&&performance.now()-t1<9000){setTimeout(va,400);return}try{byn2Plano(root,D.paseoB.plano)}catch(e){console.warn('baiona2 plano',e);BYN2.err='plano '+e}};va()}}
+// El paseo y su calle, llanos: la malla de la zona bajaba en rampa desde las casas hasta el muro. Se aplica una sola vez
+// a todo lo que cuelga de la zona (suelo, edificios, tejados, pieles, árboles, mobiliario) el campo de desplazamientos
+// horneado (baiona_plano_hornear.py); los edificios bajan con su calle. Con ?plano=0 no se aplica.
+function byn2Plano(root,P){const W=P.nx,H=P.nz,F=new Float32Array(W*H);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+ for(const r of P.f){const j=r[0],i0=r[1];for(let k=2;k<r.length;k++)F[j*W+i0+k-2]=r[k]*1e-4}
+ const ex=P.x0,ez=P.z0,R=P.res;const del=(x,z)=>{const fx=(x-ex)*R-.5,fz=(z-ez)*R-.5,i=Math.floor(fx),j=Math.floor(fz);if(i<0||j<0||i>=W-1||j>=H-1)return 0;
+  const u=fx-i,v=fz-j,k=j*W+i;return (F[k]*(1-u)+F[k+1]*u)*(1-v)+(F[k+W]*(1-u)+F[k+W+1]*u)*v};
+ const bx0=ex,bx1=ex+W/R,bz0=ez,bz1=ez+H/R;root.updateMatrixWorld(true);
+ const uso=new Map();root.traverse(o=>{if(o.isMesh&&o.geometry)uso.set(o.geometry,(uso.get(o.geometry)||0)+1)});
+ const V=new THREE.Vector3(),Mi=new THREE.Matrix4(),M4=new THREE.Matrix4(),bb=new THREE.Box3();let nv=0,no=0,ni=0;const mover=[];
+ root.traverse(o=>{if(!o.isMesh||!o.geometry||o.userData.plano)return;const g=o.geometry;if(!g.attributes.position)return;
+  if(!g.boundingBox)g.computeBoundingBox();bb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);if(bb.max.x<bx0||bb.min.x>bx1||bb.max.z<bz0||bb.min.z>bz1)return;
+  if(/^(agua|barco|mar_|ola)/.test(o.name))return;o.userData.plano=1;
+  if(o.isInstancedMesh){Mi.copy(o.matrixWorld).invert();let c=0;for(let k=0;k<o.count;k++){o.getMatrixAt(k,M4);V.setFromMatrixPosition(M4).applyMatrix4(o.matrixWorld);const d=del(V.x,V.z);if(!d)continue;V.y+=d;V.applyMatrix4(Mi);M4.elements[12]=V.x;M4.elements[13]=V.y;M4.elements[14]=V.z;o.setMatrixAt(k,M4);c++}
+   if(c){o.instanceMatrix.needsUpdate=true;o.computeBoundingSphere&&o.computeBoundingSphere();o.boundingBox=null;ni+=c}return}
+  if(uso.get(g)>1){o.getWorldPosition(V);const d=del(V.x,V.z);if(d)mover.push([o,d]);return}
+  const p=g.attributes.position;Mi.copy(o.matrixWorld).invert();let c=0;
+  for(let k=0;k<p.count;k++){V.fromBufferAttribute(p,k).applyMatrix4(o.matrixWorld);const d=del(V.x,V.z);if(!d)continue;V.y+=d;V.applyMatrix4(Mi);p.setXYZ(k,V.x,V.y,V.z);c++}
+  if(c){p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();delete o.userData.bbw;if(g.boundsTree&&g.computeBoundsTree)try{g.computeBoundsTree()}catch(e){}nv+=c;no++}});
+ for(const[o,d]of mover){const sy=o.parent?o.parent.getWorldScale(V).y:1;o.position.y+=d/(sy||1);o.updateMatrixWorld(true);delete o.userData.bbw}
+ if(typeof SMC!=='undefined'){SMC.m.clear()}BYN2.plano=[no,nv,ni,mover.length]}
 // en el GPS, en «📍 Direcciones frecuentes»
 setTimeout(()=>{try{if(BYN2.off||typeof DESTINOS==='undefined'||DESTINOS.some(d=>/Virxe da Rocha/.test(d[0])))return;
  const f=()=>{const d=BYN2.datos;if(!d){setTimeout(f,4000);return}const L=[];
