@@ -4,6 +4,8 @@
 #      tipo 1 = frente marítimo con galerías blancas (Avenida Elduayen / Joaquín Nogueira), 2 = frente marítimo de granito
 #      con balcón corrido, 3 = casco de granito con balcones de forja (Ventura Misa, Laureano Salgado...), 4 = casco encalado
 #      con recercados de granito, 5 = el Parador de Monterreal (pazo de granito, balcones y almenas en las torres). Ficha: [tipo, x0, z0, x1, z1, y_base, plantas, semilla, nx, nz] (n: hacia la calle).
+#  · 'parador': la torre de recepción almenada, la piscina, la pista de tenis y la balaustrada de la explanada del Parador
+#      (fotos del Parador y de Monterreal enviadas por el usuario, vista aérea);
 #  · 'singulares': Pazo de Mendoza, Casa da Navegación, Igrexa e convento da Anunciada y, en el Ensanche (B4), la capela de
 #      Santa Liberata, el Pavillón Municipal y el CPI de Cova Terreña, cada uno en el bloque del catastro
 #      que cae donde están de verdad (posición relativa a la Colexiata, de OpenStreetMap), con el polígono que se esconde.
@@ -40,6 +42,8 @@ for nm in ORDER:
         sub = Y[j0:j1 + 1, i0:i1 + 1]; sc = C[j0:j1 + 1, i0:i1 + 1]
         u = ins & (y >= sub - .002); sub[u] = y[u]; sc[u] = CID[nm]
 XX, ZZ = np.meshgrid(X0 + (np.arange(W) + .5) / RES, Z0 + (np.arange(H) + .5) / RES)
+R4 = lambda v: round(float(v), 4)
+def pix(x, z): return int((z - Z0) * RES), int((x - X0) * RES)
 def cls(x, z):
     j, i = int((z - Z0) * RES), int((x - X0) * RES)
     return C[j, i] if 0 <= j < H and 0 <= i < W else 0
@@ -158,6 +162,33 @@ for _ in range(3): pieles = junta(pieles)
 pieles = [p for p in pieles if np.hypot(p[3] - p[1], p[4] - p[2]) >= .035]
 cuenta = {}
 for p in pieles: cuenta[p[0]] = cuenta.get(p[0], 0) + 1
+# ---------- 3) Parador (fotos del usuario y vista aérea): torre de recepción, ala de la galería, explanada, piscina y tenis ----------
+FT = (ZZ < 171.0) & (XX > -52.5) & (XX < -43.0)
+EDF = ED & FT; labF, nF = ndimage.label(EDF); szF = ndimage.sum(EDF, labF, range(nF + 1))
+PB = labF == int(np.argmax(szF))                                       # el bloque del Parador
+MRT = D1['monterreal']; px_, pz_ = MRT['puerta'][0], MRT['puerta'][1]
+ys, xs = np.nonzero(PB); P = np.c_[XX[ys, xs], ZZ[ys, xs]]; cenP = P.mean(0)
+k_ = np.argmin(np.hypot(P[:, 0] - px_, P[:, 1] - pz_)); ex_, ez_ = P[k_]
+fa = np.array([px_ - ex_, pz_ - ez_]); fa /= np.hypot(*fa) + 1e-9           # la torre mira a la explanada de la entrada
+tw = .2; tx_, tz_ = np.array([ex_, ez_]) - fa * (tw / 2 - .01)
+ty_ = float(np.percentile(Y[ndimage.binary_dilation(PB, iterations=5) & ~ED & (Y > -5)], 40))
+par = {'torre': [R4(tx_), R4(tz_), R4(ty_), R4(math.atan2(fa[1], fa[0])), tw]}
+# piscina y pista de tenis: los dos claros de suelo libre más grandes junto al Parador
+LIB = np.isin(C, [CID['tierra'], CID['verde']]) & FT
+dl = ndimage.distance_transform_edt(LIB) / RES
+cerca = np.hypot(XX - cenP[0], ZZ - cenP[1]) < 1.3
+for nm, med in (('tenis', (.24, .12)), ('piscina', (.2, .09))):
+    sc_ = np.where(LIB & cerca, dl, 0); k2 = np.argmax(sc_); qx, qz = XX.flat[k2], ZZ.flat[k2]; r_ = float(dl.flat[k2])
+    if r_ < .05: continue
+    f_ = min(1.0, r_ / (max(med) / 2 + .02)); L_, W_ = med[0] * max(.6, f_), med[1] * max(.6, f_)
+    # orientación: la del borde de muralla/edificio más cercano
+    j, i = pix(qx, qz); a_ = math.atan2(fa[1], fa[0])
+    par[nm] = [R4(qx), R4(qz), R4(Y[j, i]), R4(a_), R4(L_), R4(W_)]
+    jj0, ii0 = pix(qx - .2, qz - .2); jj1, ii1 = pix(qx + .2, qz + .2); LIB[max(0, jj0):jj1, max(0, ii0):ii1] = False
+# balaustrada con bolas al borde de la explanada, delante de la torre
+bx_, bz_ = np.array([tx_, tz_]) + fa * .2; nrm = np.array([-fa[1], fa[0]])
+par['balaustrada'] = [R4(bx_ - nrm[0] * .14), R4(bz_ - nrm[1] * .14), R4(bx_ + nrm[0] * .14), R4(bz_ + nrm[1] * .14), R4(ty_)]
+D2['parador'] = par; print('parador', par)
 print('pieles', len(pieles), cuenta, 'largo medio', np.mean([np.hypot(p[3] - p[1], p[4] - p[2]) for p in pieles]))
 D2['pieles'] = pieles; D2['singulares'] = sing
 open(os.path.join(RAIZ, 'baiona2_detalle.json'), 'w').write(json.dumps(D2, separators=(',', ':')))

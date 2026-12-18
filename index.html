@@ -10539,7 +10539,11 @@ setTimeout(()=>{try{if(typeof DESTINOS!=='undefined'&&!DESTINOS.some(d=>/Monterr
 //   en el frente marítimo, bajos comerciales con pilares de granito y galerías blancas de cuarterones en las plantas de
 //   arriba (o granito con balcón corrido); en el Casco Vello (Ventura Misa, Laureano Salgado...), granito a hiladas con
 //   puertas verdes y de madera, balcones de forja con losa de granito y xeranios, o encalado con recercados de granito.
-//   En Monterreal, el Parador (pazo de granito con balcones de forja y almenas en las partes altas) con la misma piel.
+//   En Monterreal, el Parador (granito dorado, ventanas pequeñas y regulares, almenas en las partes altas) con la misma piel,
+//   y por las fotos del Parador: la torre de recepción (almenas en punta, arco de entrada con escalinata, escudo con
+//   corona, ventanas de 3x2 y balcón volado redondo), el ala de la galería de columnas toscanas con balaustrada bajo el
+//   alero y ventanales de madera abajo, la explanada con balaustrada de bolas, la piscina y la pista de tenis; y las
+//   almenas de la muralla de Monterreal rematan en punta.
 //   Singulares, cada uno en lugar de su bloque del catastro: el Pazo de Mendoza (granito, puerta en arco, balcón corrido,
 //   ventanas verdes, buhardillas y tejado a cuatro aguas), la Casa da Navegación (soportal de arcos, balcones y torre) y
 //   la Igrexa e convento da Anunciada (nave de granito con contrafuertes, portada en arco con hornacina, espadaña de dos
@@ -10797,14 +10801,14 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
   let ax=x0,az=z0,bx=x1,bz=z1;if((bx-ax)*nz+(bz-az)*(-nx)<0){[ax,bx]=[bx,ax];[az,bz]=[bz,az]}
   const L_=Math.hypot(bx-ax,bz-az),tx=(bx-ax)/L_,tz=(bz-az)/L_,nb=Math.max(1,Math.round(L_/.042)),bw=L_/nb,FH=.075,OF=.0022;nPiel++;
   let s_=Math.floor(sd*1e5)+11;const r_=()=>(s_=(s_*16807)%2147483647)/2147483647;
-  const tono=tipo===1||tipo===4?[.97+.03*r_(),.96+.03*r_(),.93+.04*r_()]:[.9+.12*r_(),.88+.12*r_(),.84+.12*r_()];
+  const tono=tipo===1||tipo===4?[.97+.03*r_(),.96+.03*r_(),.93+.04*r_()]:tipo===5?[1.2,1.04,.76]:[.9+.12*r_(),.88+.12*r_(),.84+.12*r_()];   // el Parador, granito dorado
   const P=(f,o)=>[ax+tx*bw*f+nx*o,az+tz*bw*f+nz*o];
   const bal=[];for(let k=1;k<pl;k++)bal[k]=[];
   for(let j=0;j<nb;j++){const[pax,paz]=P(j,OF),[pbx,pbz]=P(j+1,OF);
    for(let k=0;k<pl;k++){const y0=yb+k*FH,y1=y0+FH;let t;
     if(tipo===1)t=k===0?5:4;else if(tipo===2)t=k===0?5:(k===1?6:0);
     else if(tipo===3){const b=k>0&&r_()<.55;t=k===0?1:(b?6:0);if(b)bal[k].push(j)}
-    else if(tipo===5){const b=k>0&&r_()<.35;t=k===0?(r_()<.3?1:0):(b?6:0);if(b)bal[k].push(j)}   // el Parador: pazo de granito
+    else if(tipo===5){const b=k>0&&r_()<.04;t=k===0?(r_()<.3?1:0):(b?6:0);if(b)bal[k].push(j)}   // el Parador: pazo de granito
     else{const b=k>0&&r_()<.3;t=k===0?3:(b?7:2);if(b)bal[k].push(j)}
     if(t===4){// galería: sale un poco de la fachada, con su losa y los costados blancos
      const[gax,gaz]=P(j,.009),[gbx,gbz]=P(j+1,.009);const[u0,v0,u1,v1]=tile(4);cuadro(QA,gax,gaz,gbx,gbz,y0+.004,y1,u0,v0,u1,v1,[1,1,1]);continue}
@@ -10961,6 +10965,54 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
   // hitos blancos con banda negra y reflectante naranja
   for(const[x,z,y,a]of O.hitos){caja(.0022,.017,.0022,BLA,x,y,z,a);caja(.0024,.003,.0024,NEG,x,y+.011,z,a);if(!LT){const[px,pz]=[x-Math.cos(a)*.0012,z-Math.sin(a)*.0012];caja(.0004,.0025,.0016,NAR,px,y+.0145,pz,a)}}
   BYN2.oia=[O.pretil.length,O.bionda.length,O.hitos.length]}
+ // ================= Parador de Monterreal (fotos del Parador): torre de recepción, ala de la galería, explanada, piscina y tenis =================
+ if(D.parador){const PR=D.parador,GD=sillar(M(0xd6be8e,{roughness:.9})),GD2=sillar(M(0xc4a979,{roughness:.9})),MADV=M(0x5b3a22,{roughness:.7}),VIDP=M(0x3a3f3a,{roughness:.25,metalness:.3});
+  // las almenas de la muralla de Monterreal rematan en punta (pirámide), como en las fotos
+  if(D.__almenasMR===undefined){const MRd=window.__BYN&&__BYN.datos&&__BYN.datos.monterreal;const AL=MRd&&MRd.almenas;if(AL&&AL.length){const g0=new THREE.ConeGeometry(.0044,.0075,4);g0.rotateY(Math.PI/4);
+    const im=new THREE.InstancedMesh(g0,M(0xb9b2a4,{roughness:.95}),AL.length);im.name='almenas_punta_monterreal';const mt=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),sc=new THREE.Vector3(1,1,1),ps=new THREE.Vector3();
+    AL.forEach(([x,z,y,a],i)=>{e.set(0,-a,0);q.setFromEuler(e);ps.set(x,y+.0085+.0037,z);mt.compose(ps,q,sc);im.setMatrixAt(i,mt)});im.instanceMatrix.needsUpdate=true;im.castShadow=!LT;G.add(im);BYN2.almenasPunta=AL.length}}
+  if(PR.torre){const[x,z,y,a,tw]=PR.torre,ca=Math.cos(a),sa=Math.sin(a),L=(u,v)=>[x+u*ca-v*sa,z+u*sa+v*ca],Bx=(du,h,dv,mat,u,v,yy,sol=false)=>{const[px,pz]=L(u,v);caja(du,h,dv,mat,px,y+yy,pz,a,sol)};
+   const HT=.38,uf=tw/2;Bx(tw,HT,tw,GD,0,0,-.01,true);
+   // almenas en punta en los cuatro lados y gárgolas debajo
+   const nm=Math.round(tw/.024);for(let i=0;i<nm;i++){const t=-tw/2+tw*(i+.5)/nm;for(const[u,v]of[[uf-.004,t],[-uf+.004,t],[t,uf-.004],[t,-uf+.004]]){Bx(.01,.016,.01,GD,u,v,HT-.01);const[px,pz]=L(u,v);pon(new THREE.ConeGeometry(.0072,.014,4),GD2,px,y+HT+.006+.007,pz,a+Math.PI/4)}}
+   for(let i=0;i<nm;i+=2){const t=-tw/2+tw*(i+.5)/nm;Bx(.008,.003,.004,GD2,uf+.004,t,HT-.03)}
+   // arco grande de entrada con su escalinata, y otro arco en el costado
+   {const W_=.07,H_=.06;Bx(.004,H_,W_,GRAO,uf+.0006,tw*.1,0);const g=new THREE.CylinderGeometry(W_/2,W_/2,.004,18);g.rotateX(Math.PI/2);g.rotateY(Math.PI/2);const[px,pz]=L(uf+.0006,tw*.1);pon(g,GRAO,px,y+H_,pz,a);
+    const g2=new THREE.TorusGeometry(W_/2+.002,.003,6,18,Math.PI);g2.rotateY(Math.PI/2);pon(g2,GD2,px+ca*.002,y+H_,pz+sa*.002,a);
+    for(let k=0;k<3;k++)Bx(.008,.004,W_+.02-k*.006,GD2,uf+.008+.008*(2-k),tw*.1,-.004+k*.004)}
+   {const[px,pz]=L(tw*.2,-uf-.0006);caja(.05,.055,.004,GRAO,px,y,pz,a);const g=new THREE.CylinderGeometry(.025,.025,.004,16);g.rotateX(Math.PI/2);pon(g,GRAO,px,y+.055,pz,a)}
+   // escudo con corona, ventanas agrupadas de 3x2 con parteluz y el balcón volado redondo en la esquina
+   Bx(.005,.04,.03,GD2,uf+.002,tw*.1,.24);Bx(.006,.008,.018,GD2,uf+.003,tw*.1,.284);
+   for(let r=0;r<2;r++)for(let c=0;c<3;c++){const v=-tw*.22+(c-1)*.019,yy=.16+r*.028;Bx(.003,.024,.016,VIDP,uf+.0008,v,yy);Bx(.004,.002,.018,GD2,uf+.0012,v,yy-.002)}
+   {const v=tw*.42,yy=.2,[px,pz]=L(uf+.012,v);const g=new THREE.CylinderGeometry(.014,.014,.004,14,1,false,-Math.PI/2,Math.PI);pon(g,GD2,px,y+yy,pz,a+Math.PI/2);
+    const c2=new THREE.ConeGeometry(.012,.018,12,1,false,-Math.PI/2,Math.PI);c2.rotateX(Math.PI);pon(c2,GD2,px,y+yy-.011,pz,a+Math.PI/2);
+    const r2=new THREE.CylinderGeometry(.014,.014,.016,14,1,true,-Math.PI/2,Math.PI);const mf=NEG.clone();mf.side=THREE.DoubleSide;mf.wireframe=true;pon(r2,mf,px,y+yy+.01,pz,a+Math.PI/2);
+    Bx(.003,.034,.014,VIDP,uf+.0008,v,yy+.002)}
+   for(const[u,v,yy]of[[-uf-.0008,0,.2],[-uf-.0008,0,.3],[0,uf+.0008,.3],[0,-uf-.0008,.3]]){const[px,pz]=L(u,v);caja(.003,.028,.012,VIDP,px,y+yy,pz,Math.abs(v)>.01?a+Math.PI/2:a)}
+   // ala de la galería pegada a la torre: abajo ventanales de madera con cuarterones; arriba la galería de columnas toscanas con balaustrada bajo el alero de teja
+   {const lv=.17,du=.08,v0=-tw/2-lv/2,u0=uf-du/2,HG=.15;Bx(du,HG,lv,GD,u0,v0,-.01,true);
+    {const[px,pz]=L(u0,v0);pon(tejado(du+.03,lv+.012,.03),TEJ,px,y+HG-.01,pz,a+Math.PI/2,true)}
+    const nv=4;for(let i=0;i<nv;i++){const v=v0-lv/2+lv*(i+.5)/nv;Bx(.003,.05,.03,MADV,uf+.0006,v,.008);Bx(.0035,.044,.026,VIDP,uf+.0009,v,.011);for(let k=1;k<4;k++)Bx(.004,.044,.0012,MADV,uf+.0011,v-.013+k*.0065,.011);for(let k=1;k<4;k++)Bx(.004,.0012,.026,MADV,uf+.0011,v,.011+k*.011)}
+    Bx(.022,.004,lv,GD2,uf+.006,v0,.075);for(let i=0;i<6;i++){const v=v0-lv/2+.006+(lv-.012)*i/5;Bx(.008,.006,.005,GD2,uf+.005,v,.068)}       // losa voladiza sobre ménsulas
+    Bx(.003,.06,lv,M(0x2a2420,{roughness:.9}),uf-.016,v0,.08);                                                                                   // fondo en sombra de la galería
+    for(let i=0;i<5;i++){const v=v0-lv/2+.008+(lv-.016)*i/4,[px,pz]=L(uf+.012,v);pon(new THREE.CylinderGeometry(.0026,.003,.055,10),GRAV,px,y+.079+.0275,pz,0,true)}
+    for(let i=0;i<4;i++){const vA=v0-lv/2+.008+(lv-.016)*i/4,vB=v0-lv/2+.008+(lv-.016)*(i+1)/4;for(let k=1;k<6;k++){const[px,pz]=L(uf+.014,vA+(vB-vA)*k/6);pon(new THREE.CylinderGeometry(.0012,.0016,.014,6),GRAV,px,y+.079+.007,pz)}const[px,pz]=L(uf+.014,(vA+vB)/2);caja(.005,.003,vB-vA,GRAV,px,y+.079+.014,pz,a)}
+    Bx(.03,.004,lv+.012,MADV,uf+.004,v0,.134)}
+   // explanada enlosada delante de la torre
+   {const[px,pz]=L(uf+.13,tw*.05);caja(.22,.002,.34,M(0x9b9a95,{roughness:.95}),px,y-.006,pz,a)}
+   BYN2.torrePar=1}
+  if(PR.balaustrada){const[x0,z0,x1,z1,y]=PR.balaustrada,dx=x1-x0,dz=z1-z0,l=Math.hypot(dx,dz),an=Math.atan2(dz,dx),nb=Math.round(l/.007);
+   for(let i=0;i<=nb;i++){const f=i/nb,px=x0+dx*f,pz=z0+dz*f;if(i%9===0){caja(.008,.018,.008,GRA,px,y-.006,pz,an,true);pon(new THREE.SphereGeometry(.0042,10,8),GRA,px,y+.016,pz)}else pon(new THREE.CylinderGeometry(.0016,.0022,.011,6),GRAV,px,y-.004+.0055,pz)}
+   caja(l,.003,.007,GRA,(x0+x1)/2,y+.008,(z0+z1)/2,an);caja(l,.003,.007,GRA,(x0+x1)/2,y-.006,(z0+z1)/2,an)}
+  if(PR.piscina){const[x,z,y,a,l,w]=PR.piscina;caja(l+.02,.004,w+.02,M(0xe9e5dc,{roughness:.8}),x,y-.002,z,a,true);
+   const ag=new THREE.MeshStandardMaterial({color:0x3fb7d6,roughness:.15,metalness:.1,emissive:0x0e4f63,emissiveIntensity:.35});caja(l,.0006,w,ag,x,y+.0018,z,a);
+   const ca=Math.cos(a),sa=Math.sin(a);for(let i=0;i<6;i++){const v=-l/2+l*(i+.5)/6,px=x+(w/2+.016)*-sa+v*ca,pz=z+(w/2+.016)*ca+v*sa;caja(.012,.003,.006,BLA,px,y+.002,pz,a)}}
+  if(PR.tenis){const[x,z,y,a,l,w]=PR.tenis;const cv=document.createElement('canvas');cv.width=256;cv.height=128;const g=cv.getContext('2d');g.fillStyle='#3c7d4f';g.fillRect(0,0,256,128);g.fillStyle='#b5573b';g.fillRect(24,16,208,96);
+    g.strokeStyle='#ffffff';g.lineWidth=2;g.strokeRect(36,26,184,76);g.strokeRect(36,36,184,56);g.beginPath();g.moveTo(128,26);g.lineTo(128,102);g.moveTo(82,64);g.lineTo(174,64);g.moveTo(82,36);g.lineTo(82,92);g.moveTo(174,36);g.lineTo(174,92);g.stroke();
+   const tc=new THREE.CanvasTexture(cv);tc.colorSpace=THREE.SRGBColorSpace;const pl=new THREE.PlaneGeometry(l,w);pl.rotateX(-Math.PI/2);const mm=new THREE.Mesh(pl,new THREE.MeshStandardMaterial({map:tc,roughness:.9,polygonOffset:true,polygonOffsetFactor:-3}));
+   mm.position.set(x,y+.0025,z);mm.rotation.y=-a;mm.receiveShadow=true;G.add(mm);caja(.002,.008,w*.8,NEG,x,y+.002,z,a);
+   const ca=Math.cos(a),sa=Math.sin(a);for(const su of[-1,1])for(const sv of[-1,1])pon(new THREE.CylinderGeometry(.0007,.0007,.03,4),M(0x2e5a3a),x+su*l/2*ca-sv*w/2*sa,y+.015,z+su*l/2*sa+sv*w/2*ca)}
+  BYN2.parador=1}
  // ================= playas de Monterreal: Ribeira, Cuncheira (de cantos rodados), Barbeira y Os Frades, y sus accesos =================
  if(D.praiasM){const PM=D.praiasM;
   // la Cuncheira: la arena se cubre de cantos (suelo de guijarro gris y beige) y encima los cantos sueltos
