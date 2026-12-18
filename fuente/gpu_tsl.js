@@ -55,9 +55,11 @@ function gpuAgua(glob,surfM){GT.ini();const{vec2,vec3,float,normalize,max,min,mi
  const fw=max(length(fwidth(p)),1e-5);
  const calma=smoothstep(.3,.75,GT.vn(p.mul(.35).add(vec2(uT.mul(.012),uT.mul(-.008)))));
  // oleaje: trenes de olas con la velocidad real de cada longitud de onda (1 unidad ≈ 100 m)
+ const uOlOn=GT.U(UOL.uOlOn),uOlK=GT.U(UOL.uOlK),uOlR=GT.U(UOL.uOlR),uoE=p.sub(uOlR.xy).div(uOlR.zw);   // olaszona: mar de fondo según la zona
+ const oE=select(uoE.x.greaterThanEqual(0).and(uoE.y.greaterThanEqual(0)).and(uoE.x.lessThanEqual(1)).and(uoE.y.lessThanEqual(1)),texture(UOL.uOlas.value,uoE).r,float(1));
  const wp=GT.vn(p.mul(.45).add(uT.mul(.01))).mul(2).sub(1);let rx=float(0),gr=vec2(0,0),sa=float(0),ang=.22,L=1.15;
  for(let i=0;i<(LT?5:8);i++){const dx=Math.cos(ang),dz=Math.sin(ang),k=6.2832/L,w=Math.sqrt(.098*k)*1.15;
-  let A=float(.075/k).mul(smoothstep(2,6,float(L).div(fw))).mul(mix(.35,1,aw));if(i>2)A=A.mul(mix(.3,1,calma));
+  let A=float(.075/k).mul(smoothstep(2,6,float(L).div(fw))).mul(mix(.35,1,aw));if(i>2)A=A.mul(mix(.3,1,calma));A=A.mul(mix(float(1),(i<3?mix(.2,1.6,oE):mix(.65,1.15,oE)).mul(uOlK),uOlOn));
   A=A.mul(GT.vn(p.mul(.6+i*.4).add(i*3.1)).mul(.9).add(.55));
   const ph=p.x.mul(dx).add(p.y.mul(dz)).mul(k).sub(uT.mul(w)).add(i*1.7).add(wp.mul(1.2+i*.35)),e=exp(sin(ph).sub(1));
   rx=rx.add(A.mul(e));const g=A.mul(e).mul(cos(ph)).mul(k);gr=gr.add(vec2(g.mul(dx),g.mul(dz)));sa=sa.add(A);ang+=2.39996;L*=.66}
@@ -93,7 +95,7 @@ function gpuAgua(glob,surfM){GT.ini();const{vec2,vec3,float,normalize,max,min,mi
  const fb=sin(cs.mul(34).sub(uT.mul(1.6)).add(GT.vn(p.mul(4)).mul(4)));
  const tx=smoothstep(.15,.6,GT.vn(p.mul(20).add(vec2(uT.mul(.35),uT.mul(-.2)))).mul(.6).add(GT.vn(p.mul(52).sub(uT.mul(.3))).mul(.4)).add(.1));
  const foam=smoothstep(.86,.975,cs).add(smoothstep(.74,.94,cs).mul(smoothstep(.65,.97,fb)).mul(.7)).mul(tx).mul(aw);
- const whc=smoothstep(.9,.99,Ox).mul(smoothstep(.72,.9,GT.vn(p.mul(1.3).add(vec2(uT.mul(.1),uT.mul(.04)))))).mul(smoothstep(.5,.8,GT.vn(p.mul(7).add(uT.mul(.2))))).mul(calma.oneMinus()).mul(prof).mul(.45);
+ const whc=smoothstep(.9,.99,Ox).mul(smoothstep(.72,.9,GT.vn(p.mul(1.3).add(vec2(uT.mul(.1),uT.mul(.04)))))).mul(smoothstep(.5,.8,GT.vn(p.mul(7).add(uT.mul(.2))))).mul(calma.oneMinus()).mul(prof).mul(.45).mul(mix(float(1),oE.mul(1.2).add(.4),uOlOn));
  col=mix(col,vec3(.03,.27,.24),max(sFace,0).mul(.75).mul(uN.mul(.7).oneMinus()));col=col.mul(min(sFace,0).mul(.9).add(1));
  const aS=clamp(aS0.mul(tx.mul(.8).add(.45)),0,1);col=mix(col,vec3(.88,.91,.93),aS.mul(uN.mul(.6).oneMinus()));
  const aF=clamp(foam.add(whc.mul(tx)),0,1);col=mix(col,vec3(.78,.82,.84),aF.mul(uN.mul(.6).oneMinus()));const aFS=max(aF,aS);
