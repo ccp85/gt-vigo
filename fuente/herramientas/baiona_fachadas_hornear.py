@@ -4,7 +4,8 @@
 #      tipo 1 = frente marítimo con galerías blancas (Avenida Elduayen / Joaquín Nogueira), 2 = frente marítimo de granito
 #      con balcón corrido, 3 = casco de granito con balcones de forja (Ventura Misa, Laureano Salgado...), 4 = casco encalado
 #      con recercados de granito. Ficha: [tipo, x0, z0, x1, z1, y_base, plantas, semilla, nx, nz] (n: hacia la calle).
-#  · 'singulares': Pazo de Mendoza, Casa da Navegación e Igrexa e convento da Anunciada, cada uno en el bloque del catastro
+#  · 'singulares': Pazo de Mendoza, Casa da Navegación, Igrexa e convento da Anunciada y, en el Ensanche (B4), la capela de
+#      Santa Liberata, el Pavillón Municipal y el CPI de Cova Terreña, cada uno en el bloque del catastro
 #      que cae donde están de verdad (posición relativa a la Colexiata, de OpenStreetMap), con el polígono que se esconde.
 # Referencias: Street View (2017-2026) y OpenStreetMap; todo lo que sale en el juego es geometría propia.
 # uso: python3 baiona_fachadas_hornear.py tris.json RAIZ_DEL_REPO   (después de baiona2_hornear.py)
@@ -58,7 +59,8 @@ def rel(la, lo):   # lat/lon -> juego, relativo a la Colexiata (42.11803, -8.850
 # ---------- 1) singulares: el bloque del catastro más cercano a su sitio real ----------
 ED = C == CID['edificios']; lab, nl = ndimage.label(ED)
 sizes = ndimage.sum(ED, lab, range(nl + 1)) / RES / RES
-SING = {'mendoza': (42.11912, -8.84831, .008, .06), 'navegacion': (42.11891, -8.84821, .006, .05), 'anunciada': (42.12006, -8.84976, .012, .12)}
+SING = {'mendoza': (42.11912, -8.84831, .008, .06), 'navegacion': (42.11891, -8.84821, .006, .05), 'anunciada': (42.12006, -8.84976, .012, .12),
+        'liberata': (42.11784, -8.85166, .002, .03), 'pabellon': (42.11728, -8.85236, .02, .35), 'covaterrena': (42.11671, -8.85273, .015, .35)}
 sing = {}; usados = set()
 for k, (la, lo, amin, amax) in SING.items():
     tx, tz = rel(la, lo)
@@ -67,7 +69,7 @@ for k, (la, lo, amin, amax) in SING.items():
         if li in usados or not (amin <= sizes[li] <= amax): continue
         ys, xs = np.nonzero(lab == li); px, pz = XX[ys, xs].mean(), ZZ[ys, xs].mean()
         d = math.hypot(px - tx, pz - tz)
-        if k != 'anunciada' and deje(px, pz) > .45: continue          # los dos pazos dan al paseo
+        if k in ('mendoza', 'navegacion') and deje(px, pz) > .45: continue          # los dos pazos dan al paseo
         if best is None or d < best[0]: best = (d, li)
     if k == 'navegacion' and 'mendoza' in sing:                     # la Casa da Navegación está pegada al Pazo de Mendoza
         best = None
@@ -87,7 +89,7 @@ for k, (la, lo, amin, amax) in SING.items():
     best_side = None
     for sg in (1, -1):
         q = cen + nrm * sg * (Wd / 2 + .03)
-        sc = (2 if CALLE[int((q[1] - Z0) * RES), int((q[0] - X0) * RES)] else 0) - (deje(*q) if k != 'anunciada' else 0)
+        sc = (2 if CALLE[int((q[1] - Z0) * RES), int((q[0] - X0) * RES)] else 0) - (deje(*q) if k in ('mendoza', 'navegacion') else 0)
         if best_side is None or sc > best_side[0]: best_side = (sc, sg)
     fa = nrm * best_side[1]; ang = math.atan2(fa[1], fa[0])
     j, i = int((cen[1] - Z0) * RES), int((cen[0] - X0) * RES)
