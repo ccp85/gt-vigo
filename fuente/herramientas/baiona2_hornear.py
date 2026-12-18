@@ -129,6 +129,11 @@ for li in range(1, nl + 1):
     praias.append({'cen': [R4(cen[0]), R4(cen[1])], 'area': round(area, 2), 'pasarelas': pas, 'torres': tor, 'barron': bar})
     print('praia', np.round(cen, 2), round(area, 2), len(pas), len(tor), len(bar))
 OUT['praias'] = praias
+# borde de la arena con el mar (para no poner sillería en el faldón de las playas): un punto cada ~0,03
+borde = PLA & ndimage.binary_dilation(MAR, iterations=2); ys, xs = np.nonzero(borde)
+q = np.round(np.c_[XX[ys, xs], ZZ[ys, xs]] / .03).astype(int); _, iu = np.unique(q, axis=0, return_index=True)
+OUT['arena'] = [[R4(XX[ys[i], xs[i]]), R4(ZZ[ys[i], xs[i]])] for i in sorted(iu)]
+print('borde de arena', len(OUT['arena']))
 # ---------- 5) frente marítimo: eje de la avenida del porto para los colores de las fachadas (se copia en baiona2.js) ----------
 ancho = ndimage.distance_transform_edt(CAL) / RES
 VIA = ndimage.binary_dilation(ancho > .07, iterations=int(.1 * RES)) & CAL & (XX > -49) & (XX < -37) & (ZZ > 171) & (ZZ < 179) & (dmar < .35)

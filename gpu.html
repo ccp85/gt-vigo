@@ -10528,6 +10528,10 @@ setTimeout(()=>{try{if(typeof DESTINOS!=='undefined'&&!DESTINOS.some(d=>/Monterr
 //   y A Ramallosa, y detrás de la duna de la Ladeira está el Camping Praia de Baiona (herramientas/baiona_sabaris_hornear.py):
 //   seto alrededor, calles de jabre, tiendas canadienses e iglú de colores, caravanas y autocaravanas con toldo, pinos de
 //   copa en parasol, la recepción con su letrero y la barrera de la entrada.
+// · Paseo marítimo, porto y Monterreal: los muros del mar (muro_costa) pasan de hormigón gris oscuro a sillería de granito
+//   a hiladas, más oscura y con verdín abajo junto al agua (y también los costados de los peiraos y del paseo, que eran la
+//   calzada bajando al agua en asfalto casi negro); y dentro de la muralla de Monterreal, césped, prado y el pinar
+//   (herramientas/baiona_monterreal_verde.py) en lugar de la explanada beige.
 // En el GPS, en «📍 Direcciones frecuentes»: la Virxe da Rocha, Santa Marta, el Cruceiro da Trindade y la Ladeira.
 // Con ?baiona2=0 no se pone nada (ni los colores); estado en window.__BYN2.
 const BYN2={root:null,datos:null,carga:null,off:/[?&]baiona2=0/.test(location.search)||!!window.__BYN2_OFF};window.__BYN2=BYN2;
@@ -10671,6 +10675,39 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
   bar.forEach(([x,z,y,s],i)=>{e.set(0,s*6.28,0);q.setFromEuler(e);const k=.7+s*.8;sc.set(k,k*(.8+s*.5),k);ps.set(x,y-.001,z);mt.compose(ps,q,sc);im.setMatrixAt(i,mt);
    cc.setRGB(.55+.25*s,.6+.15*s,.3+.08*s);im.setColorAt(i,cc)});
   im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=false;im.receiveShadow=true;G.add(im);BYN2.barron=bar.length}
+ // ================= paseo y porto: los muros del mar pasan de hormigón gris oscuro a sillería de granito =================
+ // (muro_costa de toda la zona: los peiraos, el paseo de la Ribeira, Monterreal y la costa de Nigrán; en Baiona son de granito a hiladas)
+ {const hechos=new Set();root.traverse(o=>{if(!o.isMesh||!/^muro_costa/.test(o.name))return;const real=o.userData&&o.userData.__trozosListos&&o.userData.materialReal?o.userData.materialReal:o.material;
+   for(const m of[].concat(real)){if(!m||hechos.has(m)||m.userData.byn2Sillar)continue;hechos.add(m);m.userData.byn2Sillar=1;if(m.color)m.color.set(0xb2ab9e);
+    const prev=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;
+    m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);sh.vertexShader='varying vec3 vWm2;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWm2=(modelMatrix*vec4(transformed,1.)).xyz;');
+     const anc=['#include <lights_physical_fragment>','#include <roughnessmap_fragment>','#include <emissivemap_fragment>','#include <color_fragment>'].find(k=>sh.fragmentShader.includes(k));if(!anc)return;
+     sh.fragmentShader='varying vec3 vWm2;\nfloat hM2(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}\n'+sh.fragmentShader.replace(anc,`
+      {float ry=vWm2.y*95.;float row=floor(ry);float u=(vWm2.x+vWm2.z)*48.+fract(row*.5)*2.;float jh=smoothstep(.0,.08,fract(ry))*smoothstep(1.,.92,fract(ry)),jv=smoothstep(.0,.05,fract(u))*smoothstep(1.,.95,fract(u));
+       float bl=hM2(vec3(floor(u),row,3.));vec3 g=vec3(.70,.67,.61)*(.84+.22*bl)*mix(.72,1.,jh*jv);
+       float hum=1.-smoothstep(.0,.06,vWm2.y+.01);g=mix(g,g*vec3(.55,.6,.5),hum*.8);                    // abajo, mojado y con verdín
+       diffuseColor.rgb=g;}
+      `+anc).replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n normal=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));   // normales de cara a la cámara (las del muro venían al revés y salía casi negro)')};
+    m.customProgramCacheKey=()=>(pk?pk():'')+'byn2sillar';m.needsUpdate=true}});BYN2.muros=hechos.size}
+ // los costados de los peiraos y del paseo (los «faldones» que bajan al mar, la calzada y muro_costa) salían casi negros:
+ // una piel de sillería encima, con los mismos triángulos verticales, en el porto y la Ribeira
+ {const ARENA=D.arena||[];const pos=[],a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3(),n=new THREE.Vector3();root.updateMatrixWorld(true);
+  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.parent===G||!/^(calzada|aceras|muelles|muro_costa|faldon)/.test(o.name))return;const mc=/^(muro_costa|faldon)/.test(o.name),g=o.geometry,p=g.attributes.position;if(!p)return;if(!g.boundingBox)g.computeBoundingBox();
+   const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bb.max.x<-52.5||bb.min.x>-37.5||bb.max.z<165||bb.min.z>181)return;const ix=g.index,cnt=ix?ix.count:p.count,mw=o.matrixWorld;
+   for(let t=0;t+2<cnt;t+=3){a.fromBufferAttribute(p,ix?ix.getX(t):t).applyMatrix4(mw);if(a.x<-52.5||a.x>-37.5||a.z<165||a.z>181)continue;b.fromBufferAttribute(p,ix?ix.getX(t+1):t+1).applyMatrix4(mw);c.fromBufferAttribute(p,ix?ix.getX(t+2):t+2).applyMatrix4(mw);
+    n.crossVectors(e1.subVectors(b,a),e2.subVectors(c,a));const l=n.length();if(l<1e-9)continue;const ny=Math.abs(n.y/l),y0_=Math.min(a.y,b.y,c.y);if(/^(faldon|muro_costa)/.test(o.name)&&ARENA.length){let cer=false;for(const v of[a,b,c]){for(const q of ARENA)if(Math.abs(q[0]-v.x)<.09&&Math.abs(q[1]-v.z)<.09){cer=true;break}if(cer)break}if(cer)continue}   // el faldón de la arena sigue siendo arena
+    if(!((mc&&ny<.7)||(ny<.9&&y0_<.02&&Math.max(a.y,b.y,c.y)<.09)))continue;   // taludes y muros que bajan al agua y los costados de los peiraos
+    pos.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z);
+    // y fuera el original (se queda en un punto), que tapaba la piel
+    if(ix){const i0=ix.getX(t);ix.setX(t+1,i0);ix.setX(t+2,i0);ix.needsUpdate=true}else{for(const j of[t+1,t+2])p.setXYZ(j,p.getX(t),p.getY(t),p.getZ(t));p.needsUpdate=true}}});
+  if(pos.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+   const mt=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+   mt.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vWm3;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWm3=(modelMatrix*vec4(transformed,1.)).xyz;');
+    sh.fragmentShader='varying vec3 vWm3;\nfloat hM3(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+     {float ry=vWm3.y*95.;float row=floor(ry);float u=(vWm3.x+vWm3.z)*48.+fract(row*.5)*2.;float jh=smoothstep(.0,.08,fract(ry))*smoothstep(1.,.92,fract(ry)),jv=smoothstep(.0,.05,fract(u))*smoothstep(1.,.95,fract(u));
+      float bl=hM3(vec3(floor(u),row,3.));vec3 g=vec3(.70,.67,.61)*(.84+.22*bl)*mix(.72,1.,jh*jv);float hum=1.-smoothstep(-.02,.04,vWm3.y);g=mix(g,g*vec3(.55,.6,.5),hum*.8);diffuseColor.rgb=g;}`)
+     .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n normal=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));')};
+   mt.customProgramCacheKey=()=>'byn2peirao';const mm=new THREE.Mesh(g,mt);mm.name='sillar_peiraos_baiona';mm.receiveShadow=true;G.add(mm);BYN2.peiraos=pos.length/9}}
  // ================= fuera los árboles que caían encima de la Virxe, la capela y el cruceiro =================
  {let k=0;const mt=new THREE.Matrix4(),p=new THREE.Vector3(),Z0=new THREE.Matrix4().makeScale(0,0,0);
   root.traverse(o=>{if(!o.isInstancedMesh||o.parent===G)return;o.updateMatrixWorld(true);const mw=o.matrixWorld;let ch=0;
