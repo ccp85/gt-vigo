@@ -11,7 +11,7 @@
 // La pantalla y las sombras se dibujan igual que siempre. Con ?rend=0 se desactiva para comparar; en la consola, __REND.
 (()=>{if(window.LITE||/[?&]rend=0/.test(location.search))return;
  const RD={on:true,t:-1e9,a:[],b:[],c:[],lj:[],nA:0,nB:0,nC:0,nLJ:0};window.__REND=RD;
- const NOM=/^(hierba|peatones|vida_playa|polvo_arena|charcos|haz)$/,PEQ=.04,MINI=.025;
+ const NOM=/^(hierba|peatones|vida_playa|vida_centro|vida_centro_sentados|polvo_arena|charcos|haz)$/,PEQ=.04,MINI=.025;
  const veh=()=>{const s=new Set();for(const f of [()=>car,()=>moto,()=>persona,()=>heli]){try{const v=f();if(v&&v.isObject3D)v.traverse(o=>s.add(o))}catch(e){}}return s};
  function rehacer(){const A=[],B=[],C=[],LJ=[],V=veh(),cp=pcam.position,W=new THREE.Vector3();
   scene.traverse(o=>{if(!(o.isMesh||o.isPoints||o.isLine||o.isSprite)||V.has(o))return;
@@ -22,7 +22,11 @@
    const r=bs.radius*o.matrixWorld.getMaxScaleOnAxis();if(r<PEQ)B.push(o);if(r<MINI&&!o.isInstancedMesh)C.push(o);
    // en el mar, lo que queda entero a más de ~2,5 km (40 u) y no es un monte ni un suelo grande: en la imagen ondulada
    // del agua son unos pocos píxeles (medido en Teis: 200 de los ~290 dibujos del reflejo estaban a más de 60 u)
-   else if(r<8&&!o.isInstancedMesh){W.copy(bs.center).applyMatrix4(o.matrixWorld);if(W.distanceTo(cp)-r>40)LJ.push(o)}});
+   else if(r<8&&!o.isInstancedMesh){W.copy(bs.center).applyMatrix4(o.matrixWorld);if(W.distanceTo(cp)-r>40)LJ.push(o)}
+   else if(o.isInstancedMesh&&o.count>0){if(!o.boundingSphere)o.computeBoundingSphere();const s2=o.boundingSphere;if(s2&&s2.radius<8){W.copy(s2.center).applyMatrix4(o.matrixWorld);if(W.distanceTo(cp)-s2.radius*o.matrixWorld.getMaxScaleOnAxis()>40)LJ.push(o)}}});
+  // detalles de fachada (ventanas, persianas, balcones...): en el agua ondulada no se distinguen (en el puerto eran
+  // ~110 de los ~530 dibujos del reflejo)
+  if(typeof FACH!=='undefined'&&FACH.trozos)for(const t of FACH.trozos)if(t.g)A.push(t.g);
   RD.a=A;RD.b=B;RD.c=C;RD.lj=LJ;RD.nLJ=LJ.length;RD.nA=A.length;RD.nB=B.length;RD.nC=C.length}
  const tapa=(L,out)=>{for(const o of L)if(o.visible){o.visible=false;out.push(o)}};
  const r0=R.render;
