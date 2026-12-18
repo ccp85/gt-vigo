@@ -29,6 +29,10 @@
 // · Zona B4, Ensanche, singulares: la capela de Santa Liberata (granito, fachada con pináculos, hornacina y espadaña, atrio
 //   con postes y cadenas), el Pavillón Municipal (muros claros, chapa gris, cubierta curva, entrada acristalada) y el CPI
 //   de Cova Terreña (alas de dos y tres plantas encaladas con bandas de ventanas de marco azul, porche y pista).
+// · Zona B5, Sabarís y el camping: las parcelas de las casas (bouzas.js) llegan ahora de la PO-552 hacia Oia hasta Sabarís
+//   y A Ramallosa, y detrás de la duna de la Ladeira está el Camping Praia de Baiona (herramientas/baiona_sabaris_hornear.py):
+//   seto alrededor, calles de jabre, tiendas canadienses e iglú de colores, caravanas y autocaravanas con toldo, pinos de
+//   copa en parasol, la recepción con su letrero y la barrera de la entrada.
 // En el GPS, en «📍 Direcciones frecuentes»: la Virxe da Rocha, Santa Marta, el Cruceiro da Trindade y la Ladeira.
 // Con ?baiona2=0 no se pone nada (ni los colores); estado en window.__BYN2.
 const BYN2={root:null,datos:null,carga:null,off:/[?&]baiona2=0/.test(location.search)||!!window.__BYN2_OFF};window.__BYN2=BYN2;
@@ -391,6 +395,36 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
   // hitos blancos con banda negra y reflectante naranja
   for(const[x,z,y,a]of O.hitos){caja(.0022,.017,.0022,BLA,x,y,z,a);caja(.0024,.003,.0024,NEG,x,y+.011,z,a);if(!LT){const[px,pz]=[x-Math.cos(a)*.0012,z-Math.sin(a)*.0012];caja(.0004,.0025,.0016,NAR,px,y+.0145,pz,a)}}
   BYN2.oia=[O.pretil.length,O.bionda.length,O.hitos.length]}
+ // ================= zona B5: Camping Praia de Baiona detrás de la duna de la Ladeira =================
+ if(D.camping){const K=D.camping,[x0,z0,x1,z1]=K.rect,y0=K.y,cxm=(x0+x1)/2,czm=(z0+z1)/2,SEB=M(0x3d6b34,{roughness:1}),GRV=M(0xbdb3a0,{roughness:1});
+  // seto alrededor (con hueco en la entrada) y calles interiores de jabre
+  const[ex,ez,ey,ea]=K.entrada;
+  const lado=(ax,az,bx,bz)=>{const l=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.round(l/.05));for(let i=0;i<n;i++){const f0=i/n,f1=(i+1)/n,px=ax+(bx-ax)*(f0+f1)/2,pz=az+(bz-az)*(f0+f1)/2;if(Math.hypot(px-ex,pz-ez)<.04)continue;caja(l/n+.001,.018,.008,SEB,px,y0-.003,pz,Math.atan2(bz-az,bx-ax),true)}};
+  lado(x0,z0,x1,z0);lado(x1,z0,x1,z1);lado(x1,z1,x0,z1);lado(x0,z1,x0,z0);
+  for(let z=z0+.02;z<z1-.02;z+=.085)caja(x1-x0-.03,.0015,.016,GRV,cxm,y0-.0005,z,0);
+  caja(.016,.0015,z1-z0-.03,GRV,cxm,y0-.0005,czm,0);
+  // tiendas de campaña: canadienses de colores y alguna iglú
+  const TCOL=[0xe8622c,0x2f7fd0,0x3f9a4a,0xf2c230,0xb8282a,0x6e4aa8].map(c=>M(c,{roughness:.75}));
+  for(const[x,z,y,a,c,iglu]of K.tiendas){if(iglu){const g=new THREE.SphereGeometry(.016,10,6,0,Math.PI*2,0,Math.PI/2);g.scale(1,1.25,1);pon(g,TCOL[c],x,y,z,a)}
+   else{pon(tejado(.03,.04,.026),TCOL[c],x,y,z,a);const[px,pz]=[x+Math.cos(a)*.021,z+Math.sin(a)*.021];caja(.001,.012,.008,M(0x22252a),px,y,pz,a)}}
+  // caravanas y autocaravanas: blancas, con su franja de color, ventanas y la rueda
+  const CB=M(0xf3f1ea,{roughness:.6}),FR=[M(0x2f6aa8),M(0xb8282a),M(0x6b7d4a)],VEN=M(0x2a3540,{roughness:.2,metalness:.3});
+  for(const[x,z,y,a,auto]of K.caravanas){const L=LOC(x,z,a),l=auto?.085:.07;caja(l,.042,.028,CB,x,y+.008,z,a,true);{const[px,pz]=L(0,0);caja(l+.001,.004,.029,FR[Math.abs(Math.round(x*97))%3],px,y+.02,pz,a)}
+   {const[px,pz]=L(.01,0);caja(l*.6,.009,.0295,VEN,px,y+.034,pz,a)}
+   if(auto){const[px,pz]=L(l/2-.004,0);caja(.014,.026,.027,CB,px+Math.cos(a)*.007,y+.008,pz+Math.sin(a)*.007,a,true);caja(.004,.014,.024,VEN,px+Math.cos(a)*.014,y+.02,pz+Math.sin(a)*.014,a)}
+   else{const[px,pz]=L(l/2+.012,0);caja(.022,.002,.002,NEG,px,y+.008,pz,a)}
+   for(const sv of[-1,1]){const[px,pz]=L(0,sv*.0145);const g=new THREE.CylinderGeometry(.007,.007,.004,10);g.rotateX(Math.PI/2);pon(g,M(0x1b1d20,{roughness:.8}),px,y+.007,pz,a+Math.PI/2)}
+   // toldo de rayas en algunas
+   if(Math.abs(x*53)%1<.4){const[px,pz]=L(0,.032);caja(l*.7,.002,.03,FR[1],px,y+.044,pz,a);for(const su of[-1,1]){const[qx,qz]=L(su*l*.33,.046);pon(new THREE.CylinderGeometry(.0006,.0006,.044,4),NEG,qx,y+.022,qz)}}}
+  // pinos: tronco alto y copa en parasol
+  for(const[x,z,y,k]of K.pinos){pon(new THREE.CylinderGeometry(.0018*k,.003*k,.11*k,6),M(0x6b5240,{roughness:1}),x,y+.055*k,z);
+   const c=new THREE.SphereGeometry(.03*k,8,5);c.scale(1,.42,1);pon(c,M(0x2f5a2e,{roughness:1}),x,y+.115*k,z);const c2=new THREE.SphereGeometry(.022*k,7,4);c2.scale(1,.5,1);pon(c2,M(0x38663a,{roughness:1}),x+.012*k,y+.128*k,z-.006*k)}
+  // recepción junto a la entrada, con su letrero, y la barrera roja y blanca
+  {const ca=Math.cos(ea),sa=Math.sin(ea),Lr=(u,v)=>[ex+u*ca-v*sa,ez+u*sa+v*ca],[rx,rz]=Lr(-.045,.05);caja(.04,.05,.06,BLA,rx,ey,rz,ea,true);pon(tejado(.046,.066,.016),TEJ,rx,ey+.05,rz,ea+Math.PI/2,true);
+   const cv=document.createElement('canvas');cv.width=512;cv.height=96;const g=cv.getContext('2d');g.fillStyle='#1f5a3a';g.fillRect(0,0,512,96);g.fillStyle='#ffffff';g.font='700 40px system-ui,sans-serif';g.textAlign='center';g.fillText('⛺ CAMPING',256,44);g.font='600 26px system-ui,sans-serif';g.fillText('PRAIA DE BAIONA',256,82);
+   const tc=new THREE.CanvasTexture(cv);tc.colorSpace=THREE.SRGBColorSpace;const pl=new THREE.PlaneGeometry(.05,.0095);pl.rotateY(Math.PI/2);const[sx,sz]=Lr(-.024,.05);pon(pl,new THREE.MeshStandardMaterial({map:tc,roughness:.6}),sx,ey+.042,sz,ea);
+   const[bx,bz]=Lr(.004,-.025);pon(new THREE.BoxGeometry(.006,.014,.006),ROJ,bx,ey+.007,bz);const[mx,mz]=Lr(.004,0);caja(.002,.002,.05,BLA,mx,ey+.013,mz,ea);for(let i=-2;i<=2;i+=2){const[qx,qz]=Lr(.004,i*.01);caja(.0022,.0022,.008,ROJ,qx,ey+.013,qz,ea)}}
+  BYN2.camping=[K.tiendas.length,K.caravanas.length,K.pinos.length]}
  if(QF.p.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(QF.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(QF.u,2));g.computeVertexNormals();
   const mm=new THREE.Mesh(g,mFv);mm.name='forja_baiona';mm.receiveShadow=true;G.add(mm)}
  // ---------- juntar por material ----------
@@ -405,6 +439,7 @@ setTimeout(()=>{try{if(BYN2.off||typeof DESTINOS==='undefined'||DESTINOS.some(d=
   if(d.marta)L.push(['⛪ Capela de Santa Marta (Baiona)',d.marta[0],d.marta[1]]);
   if(d.trindade)L.push(['✝️ Cruceiro da Trindade (Baiona)',d.trindade[0],d.trindade[1]]);
   const sg=d.singulares||{};if(sg.mendoza)L.push(['🏨 Pazo de Mendoza (Baiona)',sg.mendoza.x,sg.mendoza.z]);if(sg.navegacion)L.push(['⚓ Casa da Navegación (Baiona)',sg.navegacion.x,sg.navegacion.z]);if(sg.anunciada)L.push(['⛪ Igrexa da Anunciada (Baiona)',sg.anunciada.x,sg.anunciada.z]);if(sg.liberata)L.push(['⛪ Capela de Santa Liberata (Baiona)',sg.liberata.x,sg.liberata.z]);if(sg.pabellon)L.push(['🏀 Pavillón Municipal (Baiona)',sg.pabellon.x,sg.pabellon.z]);if(sg.covaterrena)L.push(['🏫 CPI Cova Terreña (Baiona)',sg.covaterrena.x,sg.covaterrena.z]);
+  if(d.camping)L.push(['⛺ Camping Praia de Baiona',(d.camping.rect[0]+d.camping.rect[2])/2,(d.camping.rect[1]+d.camping.rect[3])/2]);
   const la=(d.praias||[]).slice().sort((a,b)=>b.area-a.area)[0];if(la)L.push(['🏖️ Praia da Ladeira (Baiona)',la.cen[0],la.cen[1]]);
   DESTINOS.push(...L)};
  fetch('baiona2_detalle.json').then(x=>x.json()).then(d=>{BYN2.datos=BYN2.datos||d;f()}).catch(()=>{})}catch(e){}},6000);
