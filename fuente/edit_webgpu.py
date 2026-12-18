@@ -41,7 +41,7 @@ s=s[:a]+open(os.path.join(D,'gpu_post.js'),encoding='utf8').read().rstrip('\n')+
 r('new THREE.WebGLRenderer(','new THREE.WebGPURenderer(')
 r("powerPreference:'high-performance'});","powerPreference:'high-performance',forceWebGL:/[?&]webgl=1/.test(location.search)});await R.init();",1)
 # la pantalla de inicio tiene su propio motor 3D: se espera a que arranque antes de preparar la luz y dibujar
-r("try{rd=new THREE.WebGPURenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'low-power'})}","try{rd=new THREE.WebGPURenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'low-power',forceWebGL:/[?&]webgl=1/.test(location.search)})}",1)
+r("try{rd=new THREE.WebGPURenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'low-power'})}","try{rd=new THREE.WebGPURenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'low-power',forceWebGL:true})}/* menú: siempre WebGL2 (con WebGPU las tarjetas salían vacías) */",1)
 r("env=new THREE.PMREMGenerator(rd).fromScene(new RoomEnvironment(),.04).texture;","env=null;rd.__ok=false;rd.init().then(()=>{try{env=new THREE.PMREMGenerator(rd).fromScene(new RoomEnvironment(),.04).texture;for(const v of views||[])v.sc.environment=env}catch(e){console.warn('inicio env',e)}rd.__ok=true}).catch(e=>{console.warn('inicio',e);emojis()});",1)
 r(" requestAnimationFrame(frame);\n const dt=Math.min(.05,(now-last)/1000||0)"," requestAnimationFrame(frame);if(!rd||!rd.__ok||!views)return;\n const dt=Math.min(.05,(now-last)/1000||0)",1)
 r('THREE.WebGLCubeRenderTarget','THREE.CubeRenderTarget')

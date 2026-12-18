@@ -4773,7 +4773,7 @@ function glowTex(hex){const c=document.createElement('canvas');c.width=c.height=
  const gr=x.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,hex+'cc');gr.addColorStop(.45,hex+'44');gr.addColorStop(1,hex+'00');
  x.fillStyle=gr;x.fillRect(0,0,256,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function crear(){
- try{rd=new THREE.WebGPURenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'low-power',forceWebGL:/[?&]webgl=1/.test(location.search)})}catch(e){emojis();return false}
+ try{rd=new THREE.WebGPURenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'low-power',forceWebGL:true})}/* menú: siempre WebGL2 (con WebGPU las tarjetas salían vacías) */catch(e){emojis();return false}
  rd.setPixelRatio(window.LITE?1:Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.5:2));
  rd.toneMapping=THREE.ACESFilmicToneMapping;rd.toneMappingExposure=1.05;rd.outputColorSpace=THREE.SRGBColorSpace;rd.setClearColor(0,0);rd.autoClear=false;
  env=null;rd.__ok=false;rd.init().then(()=>{try{env=new THREE.PMREMGenerator(rd).fromScene(new RoomEnvironment(),.04).texture;for(const v of views||[])v.sc.environment=env}catch(e){console.warn('inicio env',e)}rd.__ok=true}).catch(e=>{console.warn('inicio',e);emojis()});
