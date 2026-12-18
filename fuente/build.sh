@@ -95,3 +95,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 fuente/edit_peatonesvivos.py (peatones que se apartan, esperan en rojo, andan distinto, charlan y se paran; lee peatonesvivos.js; se puede repetir)
 # y al final de todo, en las siete páginas: python3 fuente/edit_arranque3.py (pasos de 6 ms en los tejados del centro y de la Gran Vía al conducir)
 # y al final de todo, en las siete páginas: python3 fuente/edit_trafvivo.py (tráfico vivo: IDM, conductores con personalidad, cortesía en los cruces, frenan antes de las curvas, ámbar con sentido; lee trafvivo.js; se puede repetir; ?trafvivo=0 compara)
+# y al final de todo, en las siete páginas: python3 fuente/edit_subemalla.py (alturas del suelo guardadas al subir edificios y en las fachadas del centro)
+# y al final de todo, en las siete páginas: python3 fuente/edit_cerca.py (Castro, Casco Vello y Berbés se montan al acercarse a ~190 m)
