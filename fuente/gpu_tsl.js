@@ -67,10 +67,19 @@ function gpuAgua(glob,surfM){GT.ini();const{vec2,vec3,float,normalize,max,min,mi
  // rompiente de Patos (edit_olas.py): pendiente, espuma y cara de la ola
  const SV=GT.surfF(p,cs,aw,uT);gr=gr.add(SV.xy);const aS0=SV.z,sFace=SV.w;
  const aN=normalize(vec3(gr.x.negate(),1,gr.y.negate()));
- // color: ría honda, media, poco hondo turquesa y arena bajo el agua junto a la playa
- const prof=smoothstep(.12,.8,cs).oneMinus(),big=GT.vn(p.mul(.12).add(uT.mul(.004)));
- let col=mix(vec3(.012,.080,.100),vec3(.008,.042,.072),smoothstep(0,.6,prof).mul(big.mul(.3).add(.7)));
+ // color según la profundidad (aguaprof.js, Beer-Lambert): la luz baja al fondo y vuelve; el rojo se apaga primero, así lo poco
+ // hondo deja ver la arena o la roca del fondo y lo hondo queda del color del agua. Sin la textura (o con ?aguaprof=0), el de antes.
+ const uPfOn=GT.U(UPF.uPfOn),uPfK=GT.U(UPF.uPfK),tP=texture(aguaProfTex(),uq);UPF.nodos.push(tP);
+ const dP=max(min(select(dentro,tP.r.mul(tP.r).mul(.5),float(.48)),cs.oneMinus().mul(2.8).mul(mix(1/8,1/35,aw)).add(smoothstep(0,.2,cs).oneMinus().mul(.5))),0);
+ const prof=mix(smoothstep(.12,.8,cs).oneMinus(),smoothstep(.04,.3,dP),uPfOn),big=GT.vn(p.mul(.12).add(uT.mul(.004)));
+ const cDeep=vec3(.008,.042,.072),cMid=vec3(.012,.080,.100);
+ let col=mix(cMid,cDeep,smoothstep(0,.6,smoothstep(.12,.8,cs).oneMinus()).mul(big.mul(.3).add(.7)));
  col=mix(col,vec3(.030,.200,.195),smoothstep(.3,.7,cs));col=mix(col,vec3(.13,.36,.29),smoothstep(.7,.9,cs).mul(aw));
+ const vA=abs(normalize(cameraPosition.sub(positionWorld)).y),ct=TSL.sqrt(max(vA.mul(vA).oneMinus().div(1.77).oneMinus(),.01));
+ const Tp=exp(vec3(.40,.10,.095).mul(dP.mul(100).mul(float(1).div(max(ct,.3)).add(1)).mul(uPfK)).negate());
+ const fondo=mix(vec3(.38,.34,.25),vec3(.14,.14,.10),select(dentro,tP.g,float(0))).mul(GT.vn(p.mul(9)).mul(.3).add(.85));
+ const cinf=mix(cMid,cDeep,smoothstep(.05,.22,dP).mul(big.mul(.3).add(.7)));
+ col=mix(col,mix(cinf,fondo,Tp),uPfOn);
  col=mix(col,vec3(.04,.10,.09),aw.oneMinus().mul(.6));
  // cáusticas en el agua poco honda: la luz que enfocan las olas baila sobre la arena del fondo (se mueven con el oleaje;
  // con nubes, lluvia o de noche se apagan; de lejos se funden para no hacer ruido)

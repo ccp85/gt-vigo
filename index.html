@@ -6108,10 +6108,19 @@ function gpuAgua(glob,surfM){GT.ini();const{vec2,vec3,float,normalize,max,min,mi
  // rompiente de Patos (edit_olas.py): pendiente, espuma y cara de la ola
  const SV=GT.surfF(p,cs,aw,uT);gr=gr.add(SV.xy);const aS0=SV.z,sFace=SV.w;
  const aN=normalize(vec3(gr.x.negate(),1,gr.y.negate()));
- // color: ría honda, media, poco hondo turquesa y arena bajo el agua junto a la playa
- const prof=smoothstep(.12,.8,cs).oneMinus(),big=GT.vn(p.mul(.12).add(uT.mul(.004)));
- let col=mix(vec3(.012,.080,.100),vec3(.008,.042,.072),smoothstep(0,.6,prof).mul(big.mul(.3).add(.7)));
+ // color según la profundidad (aguaprof.js, Beer-Lambert): la luz baja al fondo y vuelve; el rojo se apaga primero, así lo poco
+ // hondo deja ver la arena o la roca del fondo y lo hondo queda del color del agua. Sin la textura (o con ?aguaprof=0), el de antes.
+ const uPfOn=GT.U(UPF.uPfOn),uPfK=GT.U(UPF.uPfK),tP=texture(aguaProfTex(),uq);UPF.nodos.push(tP);
+ const dP=max(min(select(dentro,tP.r.mul(tP.r).mul(.5),float(.48)),cs.oneMinus().mul(2.8).mul(mix(1/8,1/35,aw)).add(smoothstep(0,.2,cs).oneMinus().mul(.5))),0);
+ const prof=mix(smoothstep(.12,.8,cs).oneMinus(),smoothstep(.04,.3,dP),uPfOn),big=GT.vn(p.mul(.12).add(uT.mul(.004)));
+ const cDeep=vec3(.008,.042,.072),cMid=vec3(.012,.080,.100);
+ let col=mix(cMid,cDeep,smoothstep(0,.6,smoothstep(.12,.8,cs).oneMinus()).mul(big.mul(.3).add(.7)));
  col=mix(col,vec3(.030,.200,.195),smoothstep(.3,.7,cs));col=mix(col,vec3(.13,.36,.29),smoothstep(.7,.9,cs).mul(aw));
+ const vA=abs(normalize(cameraPosition.sub(positionWorld)).y),ct=TSL.sqrt(max(vA.mul(vA).oneMinus().div(1.77).oneMinus(),.01));
+ const Tp=exp(vec3(.40,.10,.095).mul(dP.mul(100).mul(float(1).div(max(ct,.3)).add(1)).mul(uPfK)).negate());
+ const fondo=mix(vec3(.38,.34,.25),vec3(.14,.14,.10),select(dentro,tP.g,float(0))).mul(GT.vn(p.mul(9)).mul(.3).add(.85));
+ const cinf=mix(cMid,cDeep,smoothstep(.05,.22,dP).mul(big.mul(.3).add(.7)));
+ col=mix(col,mix(cinf,fondo,Tp),uPfOn);
  col=mix(col,vec3(.04,.10,.09),aw.oneMinus().mul(.6));
  // cáusticas en el agua poco honda: la luz que enfocan las olas baila sobre la arena del fondo (se mueven con el oleaje;
  // con nubes, lluvia o de noche se apagan; de lejos se funden para no hacer ruido)
@@ -6831,9 +6840,9 @@ function gppTick(dt){if(!GPP.ini&&driving)gppIni();if(!GPP.on)return;const rain=
  if(GPP.cntH){u.uCntH.value=GPP.cntH;u.uHeadH.value=GPP.headH;GPP.hsp.value.needsUpdate=GPP.hsv.value.needsUpdate=true;R.compute(GPP.cHsal);GPP.headH=(GPP.headH+GPP.cntH)%GPP.NH;GPP.cntH=0}
  R.compute(GPP.cH)}
 // ---------- fin de gpu_particulas.js
-function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Object.assign(m.defines||{},{AGUA_LITE:''});m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,UW,UCO,USURF,URF,{uSun:SKYU.uSun,uZen:SKYU.uZen,uHor:SKYU.uHor});
+function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Object.assign(m.defines||{},{AGUA_LITE:''});m.onBeforeCompile=sh=>{aguaProfTex();Object.assign(sh.uniforms,UW,UCO,aguaProfU(),USURF,URF,{uSun:SKYU.uSun,uZen:SKYU.uZen,uHor:SKYU.uHor});
  sh.vertexShader='varying vec3 vWp;uniform mat4 uRfM;varying vec4 vRfUv;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.0)).xyz;vRfUv=uRfM*vec4(vWp,1.0);');
- sh.fragmentShader='uniform float uT;uniform float uN;uniform sampler2D uCos;uniform vec4 uCoR;uniform vec3 uSun,uZen,uHor;varying vec3 vWp;uniform sampler2D uRf;uniform float uRfOn;varying vec4 vRfUv;vec3 aN;float aF;float aS;\n'+SURF_GLSL+
+ sh.fragmentShader='uniform sampler2D uPf;uniform float uPfOn,uPfK;uniform float uT;uniform float uN;uniform sampler2D uCos;uniform vec4 uCoR;uniform vec3 uSun,uZen,uHor;varying vec3 vWp;uniform sampler2D uRf;uniform float uRfOn;varying vec4 vRfUv;vec3 aN;float aF;float aS;\n'+SURF_GLSL+
  '#ifdef AGUA_LITE\n#define NOLAS 5\n#else\n#define NOLAS 8\n#endif\n'+
  'float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+
  'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}\n'+
@@ -6862,6 +6871,15 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
   float big=vn(p*.12+uT*.004);
   vec3 col=mix(mid,deep,smoothstep(.0,.6,prof)*(.7+.3*big));
   col=mix(col,shal,smoothstep(.3,.7,cs));col=mix(col,arena,smoothstep(.7,.9,cs)*aw);
+  if(uPfOn>.5){   // aguaprof: color según la profundidad (Beer-Lambert): la luz baja al fondo y vuelve; el rojo se apaga primero
+   vec2 uqP=(p-uCoR.xy)/uCoR.zw;vec4 tP=(uqP.x<0.||uqP.y<0.||uqP.x>1.||uqP.y>1.)?vec4(.98,0.,0.,1.):texture2D(uPf,uqP);
+   float dP=max(min(tP.r*tP.r*.5,(1.-cs)*2.8*mix(1./8.,1./35.,aw)+(1.-smoothstep(0.,.2,cs))*.5),0.);   // profundidad (1 u = 100 m)
+   prof=smoothstep(.04,.3,dP);
+   float vA=abs(normalize(cameraPosition-vWp).y),ct=sqrt(max(1.-(1.-vA*vA)/1.77,.01));               // rayo refractado
+   vec3 Tp=exp(-vec3(.40,.10,.095)*dP*100.*(1.+1./max(ct,.3))*uPfK);                                // transmisión ida y vuelta
+   vec3 fondo=mix(vec3(.38,.34,.25),vec3(.14,.14,.10),tP.g)*(.85+.3*vn(p*9.));                       // arena o roca del fondo
+   vec3 cinf=mix(mid,deep,smoothstep(.05,.22,dP)*(.7+.3*big));                                          // color del agua honda
+   col=mix(cinf,fondo,Tp);}
   col=mix(col,vec3(.04,.10,.09),(1.-aw)*.6);                                      // dársenas y charcas: agua más turbia
   col+=vec3(.0,.018,.016)*smoothstep(.6,.95,O.x)*(1.-uN);
   col=mix(col,vec3(.03,.27,.24),max(sFace,0.)*.75*(1.-uN*.7));col*=1.+min(sFace,0.)*.9;   // la luz atraviesa la cara de la ola; valles más oscuros                            // la luz atraviesa las crestas (verde)
@@ -17436,6 +17454,38 @@ function bcjTimon(){const b=P.ferry;if(!b||!window.RIA||!RIA.barcos)return false
   for(let i=APARC.length-1;i>=0;i--){const v=APARC[i];if(v.barco&&v.barco.restaura&&Math.hypot(v.x-P.x,v.y-P.y)>6){APARC.splice(i,1);if(v.g.parent)v.g.parent.remove(v.g);v.g.rotation.set(0,0,0);try{v.barco.restaura()}catch(e){}}}
  }catch(e){}};requestAnimationFrame(paso)})();
 // ---------- fin de barcosj.js
+// ---------- agua: color según la profundidad (aguaprof.js)
+// Absorción de Beer-Lambert: la luz del sol baja hasta el fondo y vuelve a subir, y cada color se apaga a su ritmo
+// (el rojo en pocos metros, el verde y el azul mucho después). Así lo poco hondo deja ver la arena o la roca del fondo
+// (arena clara y turquesa en las playas, roca oscura donde la hay) y lo hondo queda del color del propio agua de la ría.
+// Mirando de lado la luz recorre más agua y el fondo se ve menos (como en la realidad).
+// La profundidad y las rocas son las mismas del fondo marino (fondomar.js): lo que ves desde arriba es lo que encuentras buceando.
+// Junto a la orilla la pendiente sale de la distancia a la costa (playa suave, unos 1:35).
+// Textura (misma rejilla que la de la costa): R = raíz de la profundidad (0…50 m), G = roca del fondo.
+// ?aguaprof=0 o window.__APF_OFF=true antes de cargar: color de antes. UPF.uPfK.value = turbidez (1 = normal; 2 = agua el doble de turbia).
+window.UPF=window.UPF||{uPf:{value:null},uPfOn:{value:0},uPfK:{value:1},nodos:[]};
+(()=>{if(!UPF.uPf.value){const t=new THREE.DataTexture(new Uint8Array([255,0,0,255]),1,1);t.needsUpdate=true;UPF.uPf.value=t}})();
+window.__APF={listo:false,ms:0,off:!!window.__APF_OFF||/[?&]aguaprof=0/.test(location.search)};
+function aguaProfU(){return{uPf:UPF.uPf,uPfOn:UPF.uPfOn,uPfK:UPF.uPfK}}
+function aguaProfTex(){const A=window.__APF;if(A.listo||A.off)return UPF.uPf.value;
+ try{if(typeof MAPA==='undefined'||!MAPA||typeof MI==='undefined'||!MI||typeof UCO==='undefined'||!UCO.uCos.value.image||UCO.uCos.value.image.width<2)return UPF.uPf.value;
+  if(typeof fmProfundidad!=='function'||typeof BUC==='undefined')return UPF.uPf.value;
+  const t0=performance.now(),F=fmProfundidad(BUC);if(!F||F.fn||!F.P)return UPF.uPf.value;
+  const w=F.w,h=F.h,P=F.P,px=new Uint8Array(w*h*4),hay=typeof FMN!=='undefined'&&FMN.fbm;
+  for(let j=0;j<h;j++){const y=F.oy+j*F.cs;for(let i=0;i<w;i++){const n=j*w+i,d=Math.max(0,P[n]);
+   px[n*4]=Math.round(Math.sqrt(Math.min(1,d/.5))*255);
+   px[n*4+1]=hay&&d>0?Math.round(255*FMN.ss(FMN.fbm((F.ox+i*F.cs)*2.6+11,y*2.6-4,3),.56,.74)):0;px[n*4+3]=255}}
+  const t=new THREE.DataTexture(px,w,h,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;
+  UPF.uPf.value=t;for(const nd of UPF.nodos)try{nd.value=t}catch(e){}
+  UPF.uPfOn.value=1;A.listo=true;A.ms=Math.round(performance.now()-t0);A.w=w;A.h=h}
+ catch(e){A.off=true;UPF.uPfOn.value=0;console.warn('aguaprof',e)}
+ return UPF.uPf.value}
+// por si el agua se crea antes de que esté el mapa: se vuelve a intentar hasta que esté
+(()=>{let n=0;const iv=setInterval(()=>{n++;if(window.__APF.listo||window.__APF.off||n>240){clearInterval(iv);return}aguaProfTex()},500)})();
+// profundidad en un punto (en metros), para pruebas desde la consola: __APF.prof(x,z)
+window.__APF.prof=(x,z)=>{const t=UPF.uPf.value,R=UCO.uCoR.value;if(!t||!t.image||t.image.width<2)return -1;const u=(x-R.x)/R.z,v=(z-R.y)/R.w;if(u<0||v<0||u>1||v>1)return 48;
+ const W=t.image.width,H=t.image.height,r=t.image.data[(Math.min(H-1,Math.floor(v*H))*W+Math.min(W-1,Math.floor(u*W)))*4]/255;return Math.round(r*r*50*10)/10};
+// ---------- fin de aguaprof.js
 function subePaso(){const tA=performance.now(),bud=driving&&!window.LITE?5:12;while(SUBE.cola.length&&performance.now()-tA<bud)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,30)}
 function subeUno(){
  // primero el edificio más cercano a donde estás
