@@ -60,8 +60,9 @@ def haciamar(x, z, r=.6):
     return float(math.atan2(dz[o].mean(), dx[o].mean()))
 OUT = {}
 # ---------- 1) Monte Sansón: la Virxe da Rocha en la cima, mirando al mar ----------
-# como la de verdad: en el borde del monte que cae al mar (no en la cima del pinar), en lo más alto de esa franja
-cand = SUELO & ~ED & (np.hypot(XX - (-57.8), ZZ - 174.4) < 3.5) & (ded > .08) & (dcal > .06) & (dmar > .15) & (dmar < 1.05)
+# como la de verdad (ortofoto del IGN y OpenStreetMap): en la ladera norte del Monte Sansón, a unos 140 m de la orilla
+# (la PO-552 pasa abajo, entre ella y el mar) y mirando al mar; en lo más alto de esa franja
+cand = SUELO & ~ED & (np.hypot(XX - (-57.8), ZZ - 174.4) < 3.5) & (ded > .08) & (dcal > .06) & (dmar > 1.6) & (dmar < 1.95) & (ZZ < 174.5)
 k = np.argmax(np.where(cand, Y, -9)); vx, vz = XX.flat[k], ZZ.flat[k]
 OUT['virxe'] = [R4(vx), R4(vz), R4(media(vx, vz, .03)), R4(haciamar(vx, vz, 4.0))]
 # ---------- 2) Santa Marta: la capela en la península, con su cruceiro ----------
