@@ -17460,6 +17460,81 @@ function aguaProfTex(){const A=window.__APF;if(A.listo||A.off)return UPF.uPf.val
 window.__APF.prof=(x,z)=>{const t=UPF.uPf.value,R=UCO.uCoR.value;if(!t||!t.image||t.image.width<2)return -1;const u=(x-R.x)/R.z,v=(z-R.y)/R.w;if(u<0||v<0||u>1||v>1)return 48;
  const W=t.image.width,H=t.image.height,r=t.image.data[(Math.min(H-1,Math.floor(v*H))*W+Math.min(W-1,Math.floor(u*W)))*4]/255;return Math.round(r*r*50*10)/10};
 // ---------- fin de aguaprof.js
+// ---------- Peatones más vivos (peatonesvivos.js)
+// Ideas de lo que se hace hoy con NPCs en three.js (boids, semáforos, andares distintos, escenas de calle), hechas a la
+// manera del juego (sobre las rutas de las aceras que ya existen, sin librerías nuevas):
+//  - separación tipo boids: al cruzarse de frente cada uno se hace a su lado; detrás de alguien más lento frenan o lo adelantan
+//  - esperan en rojo antes de cruzar por un paso de cebra con semáforo (tienen verde cuando lo tienen los coches de su sentido)
+//  - cada uno anda a su manera: normal, con prisa, paseando despacio o mirando el móvil; el paso va con la velocidad (sin patinar)
+//  - a veces dos que se cruzan se paran a charlar un rato, cara a cara
+//  - de vez en cuando alguien se para a mirar un escaparate o el móvil
+// ?pvivos=0 o window.__PV_OFF=true lo quita; estado en window.__PV
+const PV={on:!/[?&]pvivos=0/.test(location.search),n:{charlas:0,semaforo:0,pausas:0,esperan:0,apartados:0,charlando:0},H:new Map()};window.__PV=PV;
+// [velocidad, braceo, cadencia, inclinación hacia delante] de cada forma de andar
+const PV_GAIT=[[1,.55,1,0],[1.25,.62,1.12,.07],[.7,.38,.9,.05],[.8,.4,.92,.04]];
+const PV_HOLA=['¡Boas!','¿Que tal?','¡Canto tempo!','¡Ola!','¿Vas ao centro?','¡Que frío fai!','¡Ei!'];
+function pvOn(){return PV.on&&!window.__PV_OFF}
+function pvIni(q,i){if(q.gt!=null)return;const r=((i*2654435761)>>>0)%100;q.id=i;q.gt=r<58?0:r<74?1:r<90?2:3;q.pzT=10+Math.random()*40;q.chT=Math.random()*8;q.vm=1;q.sig=1;q.sepS=0;q.sepT=0;q.charla=0;q.pausa=0;q.espera=0;q.fase=q.ph||0}
+function pvLibre(q){return !(q.charla>0||q.pausa>0||q.espera>0||q.cruza||q.caido>0||q.esq>0||q.enfT>0)}
+// antes del bucle: rejilla de vecinos y decisiones (apartarse, seguir al de delante, empezar una charla)
+function pvPre(dt){if(!pvOn())return;const H=PV.H,C=.04;H.clear();
+ for(let i=0;i<PEA.length;i++){const q=PEA[i];if(q.x>1e4||!q.r)continue;pvIni(q,i);if(q.nuevo){q.charla=0;q.espera=0;q.pausa=0;q.sepT=0;q.sepS=0}
+  const k=Math.floor(q.x/C)+','+Math.floor(q.y/C);let L=H.get(k);if(!L)H.set(k,L=[]);L.push(q)}
+ let ap=0,es=0,ch=0;const enCoche=driving&&MODO!=='pie';
+ for(const q of PEA){if(q.x>1e4||!q.r||q.gt==null)continue;if(q.chT>0)q.chT-=dt;
+  if(q.espera>0)es++;if(q.charla>0)ch++;
+  q.sepT=0;q.sig=1;if(q.charla>0||q.caido>0)continue;
+  const fx=Math.cos(q.a),fy=-Math.sin(q.a),kx=Math.floor(q.x/C),ky=Math.floor(q.y/C),nx=q.nx||0,ny=q.ny||0;
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=H.get((kx+a)+','+(ky+b));if(!L)continue;
+   for(const o of L){if(o===q||o.caido>0)continue;const dx=o.x-q.x,dy=o.y-q.y,al=dx*fx+dy*fy;if(al<=0||al>.042)continue;   // delante, a menos de ~3 m
+    if(Math.abs(dx*fy-dy*fx)>.015)continue;                                                                         // y en su línea (~1 m)
+    const dot=fx*Math.cos(o.a)-fy*Math.sin(o.a);
+    const lado=()=>{const p=-(dx*nx+dy*ny);return Math.abs(p)>.002?Math.sign(p):(q.id<o.id?1:-1)};
+    if(dot<-.4){// de frente: charla o cada uno a su lado
+     if(al<.024&&q.chT<=0&&o.chT<=0&&pvLibre(q)&&pvLibre(o)&&!(enCoche&&Math.hypot(q.x-P.x,q.y-P.y)<.25)){q.chT=o.chT=30+Math.random()*30;
+      if(Math.random()<.2){const t=5+Math.random()*8;q.charla=o.charla=t;q.chAng=Math.atan2(-dy,dx);o.chAng=Math.atan2(dy,-dx);PV.n.charlas++;
+       if(Math.random()<.6)try{burbuja(Math.random()<.5?q:o,PV_HOLA[(Math.random()*PV_HOLA.length)|0],'')}catch(e){}continue}}
+     q.sepT=lado()*.011;ap++}
+    else if(dot>.4){// mismo sentido: si el de delante va más lento (o parado), se adelanta por un lado o se frena detrás
+     const vo=o.vEf??o.v,vq=q.v*PV_GAIT[q.gt][0];if(vo>=vq*.95)continue;q.sepT=lado()*.011;q.adel=1;if(al<.016)q.sig=Math.min(q.sig,vq>0?Math.max(0,vo/vq):1);ap++}}}}
+ PV.n.esperan=es;PV.n.apartados=ap;PV.n.charlando=ch}
+// ¿lo que tiene delante (~2 m) es un paso de cebra?
+function pvAntesPaso(q){if(!q.r||q.offL==null)return false;const s=Math.max(0,Math.min(q.r.L,q.s+q.dir*.028));const[x,y,a]=posRuta(q.r,s);
+ const c=cell(x+Math.sin(a)*q.side*q.offL,y+Math.cos(a)*q.side*q.offL);return c.t===2&&!!c.c}
+// semáforo del cruce más cercano: rojo o ámbar para quien va en su sentido
+function pvRojo(q){if(typeof SEMA==='undefined'||!SEMA.grid)return false;const fx=Math.cos(q.a),fy=-Math.sin(q.a),k0=Math.floor(q.x/.5),k1=Math.floor(q.y/.5);let b=null,bd=.34;
+ for(let a=-1;a<=1;a++)for(let c_=-1;c_<=1;c_++){const L=SEMA.grid.get((k0+a)+','+(k1+c_));if(!L)continue;for(const c of L){const d=Math.hypot(c.x-q.x,c.y-q.y);if(d<bd){bd=d;b=c}}}
+ if(!b)return false;return faseSem(b,Math.abs(fx*b.ax+fy*b.ay)>.7?0:1)!==0}
+// factor de velocidad: 0 si espera en rojo, charla o se para; si no, el de su forma de andar (y frena detrás de otro)
+function pvVel(q,dt){if(!pvOn()||q.gt==null){q.vEf=q.v;return 1}
+ if(q.caido>0||q.esq>0){q.vEf=q.v;return 1}
+ if(q.charla>0){q.charla-=dt;q.vEf=0;return 0}
+ if(q.pausa>0){q.pausa-=dt;q.vEf=0;return 0}
+ if(!q.cruza){
+  if(q.espera>0){q.espera+=dt;if(q.espera<16&&pvRojo(q)){q.vEf=0;return 0}q.espera=0}
+  else if(pvAntesPaso(q)&&pvRojo(q)){q.espera=dt;PV.n.semaforo++;q.vEf=0;return 0}
+  q.pzT-=dt;if(q.pzT<=0){q.pzT=20+Math.random()*45;if(Math.random()<(q.gt===3?.55:.25)){q.pausa=2+Math.random()*4;q.pzAng=Math.atan2(-(q.ny||0),q.nx||0);PV.n.pausas++;q.vEf=0;return 0}}}
+ q.vm+=((q.sig??1)-q.vm)*Math.min(1,dt*4);const m=PV_GAIT[q.gt][0]*q.vm;q.vEf=q.v*m;return m}
+// desplazamiento lateral sobre la acera (solo si se sigue pisando acera o zona peatonal)
+function pvLat(q,x,y,sd,cd,off,dt){q.nx=sd;q.ny=cd;q.offL=off+(q.oxs||0);if(!pvOn()||q.gt==null)return 0;
+ if(q.cruza){q.sepS=(q.sepS||0)*Math.max(0,1-dt*5);return 0}
+ const ok=v=>{const t=cell(x+sd*(q.offL+v),y+cd*(q.offL+v)).t;return t===1||t===5};
+ let T=q.sepT||0;if(T&&!ok(T))T=0;q.sepS=(q.sepS||0)+(T-(q.sepS||0))*Math.min(1,dt*3);if(q.sepS&&!ok(q.sepS))q.sepS=0;return q.sepS}
+// hacia dónde mira: a quien le habla, al escaparate, o por donde va (girando suave)
+function pvAng(q,ang,dt){if(!pvOn()||q.gt==null)return ang;let t=ang;const rx=q.caido>0||q.esq>0||q.enfT>0;
+ if(!rx){if(q.charla>0)t=q.chAng;else if(q.pausa>0)t=q.pzAng}
+ if(q.dA==null||rx){q.dA=t;return t}let d=t-q.dA;d=Math.atan2(Math.sin(d),Math.cos(d));q.dA+=d*Math.min(1,dt*7);return q.dA}
+// zancada: la cadencia va con la velocidad (no patinan); parados, solo un leve balanceo
+function pvSw(q,corre,huye,dt){if(!pvOn()||q.gt==null)return Math.sin(performance.now()/(corre?75:160)+q.ph)*.55*(q.cruza||corre?1.4:1)*(huye&&!corre?.2:1);
+ if(corre)return Math.sin(performance.now()/75+q.ph)*.77;
+ if(q.charla>0)return Math.sin(performance.now()/700+q.ph)*.07;
+ if(!(q.vEf>0)&&!q.cruza)return Math.sin(performance.now()/1300+q.ph)*.03;
+ const G=PV_GAIT[q.gt],vr=(q.vEf||q.v)/.032,A=G[1]*(q.cruza?1.3:1);let w=6.25*vr*G[2]*(.55/G[1])*(q.cruza?1.8:1);w=Math.max(3,Math.min(14,w));
+ q.fase=((q.fase??q.ph)+dt*w)%62.83;return Math.sin(q.fase)*A*(huye?.2:1)}
+function pvBob(q){return pvOn()&&q.gt!=null&&!(q.vEf>0)&&!q.cruza?0:1}
+PV.dbg={antes:q=>pvAntesPaso(q),rojo:q=>pvRojo(q)};
+function pvLean(q){if(!pvOn()||q.gt==null||q.caido>0||!(q.vEf>0))return 0;return -PV_GAIT[q.gt][3]}
+// ---------- fin de peatonesvivos.js
 function subePaso(){const tA=performance.now(),bud=driving&&!window.LITE?5:12;while(SUBE.cola.length&&performance.now()-tA<bud)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,30)}
 function subeUno(){
  // primero el edificio más cercano a donde estás
@@ -19615,13 +19690,13 @@ function crearPeatones(){const N0=window.LITE?14:matchMedia('(pointer:coarse)').
  for(let i=0;i<N;i++){PEA.push({r:null,s:0,dir:1,v:.025+Math.random()*.015,side:Math.random()<.5?1:-1,x:1e5,y:1e5,a:0,z:0,ph:Math.random()*6,hu:0})}}
 const _M=new THREE.Matrix4(),_Q=new THREE.Quaternion(),_V=new THREE.Vector3(),_S=new THREE.Vector3(1,1,1),_Y=new THREE.Vector3(0,1,0);let frameN=0;
 function updatePeatones(dt){vcTick(dt);if(!PEA_G)return;const vis=F.vida&&!(driving&&MODO==='heli'&&P.z-groundY(P.x,P.y)>.5);PEA_G.vis(vis);if(!vis)return;
- const ANCH={T:.21,P:.16,S:.14,E:.11,m:.065,s:.035},ACW={T:.03,P:.09,S:.08,E:.06,m:.04,s:.025};
+ const ANCH={T:.21,P:.16,S:.14,E:.11,m:.065,s:.035},ACW={T:.03,P:.09,S:.08,E:.06,m:.04,s:.025};pvPre(dt);
  for(let i=0;i<PEA.length;i++){const q=PEA[i];
   if(!q.r||Math.hypot(q.x-F.x,q.y-F.y)>F.Rp){if(!recolocar(q,CERCA_P,driving?.8:0,F.Rp*.9)){q.x=1e5;PEA_G.hide(i);continue}const[x0,y0]=posRuta(q.r,q.s);q.x=x0;q.y=y0;q.hu=0;q.z=null;q.ox=undefined;q.oxs=undefined;q.ex=q.ey=0;q.caido=0;q.esq=0;q.tilt=0;q.nuevo=true;q.vx=null}
   if(i>=PEA.length*QF*DENS.p*(window.__VC.en?1:window.__VC.fo)){if(q.x<1e4){q.x=1e5;q.r=null;PEA_G.hide(i)}continue}
   const dp=Math.hypot(q.x-P.x,q.y-P.y),huye=driving&&MODO!=='pie'&&MODO!=='heli'&&dp<.16&&Math.abs(P.v)>.08;
   if(huye)q.hu=Math.min(.08,q.hu+dt*.5);else q.hu=Math.max(0,q.hu-dt*.05);
-  q.s+=q.dir*(huye||q.esq>0||q.caido>0?0:q.v*(q.cruza?2.5:1))*dt;if(q.s>q.r.L||q.s<0)siguiente(q,true);
+  q.s+=q.dir*(huye||q.esq>0||q.caido>0?0:q.v*(q.cruza?2.5:1)*pvVel(q,dt))*dt;if(q.s>q.r.L||q.s<0)siguiente(q,true);
   const[x,y,a]=posRuta(q.r,q.s);const off=(ANCH[q.r.c]||.07)+(ACW[q.r.c]||.03)*.5+q.hu;let ang=a+(q.dir<0?Math.PI:0);
   let ox=q.ox??0,ok=false;const sd=Math.sin(a)*q.side,cd=Math.cos(a)*q.side;
   {const t=cell(x+sd*(off+ox),y+cd*(off+ox)).t;ok=t===1||t===5}
@@ -19632,13 +19707,13 @@ function updatePeatones(dt){vcTick(dt);if(!PEA_G)return;const vis=F.vida&&!(driv
    else{q.cruza=false;q.dir=-q.dir;q.s+=q.dir*.02;q.mal=(q.mal||0)+.25;if(q.mal<=1.5){if(q.nuevo)PEA_G.hide(i);continue}}}   // calzada sin paso: se da la vuelta
   if(q.mal>1.5){q.r=null;q.mal=0;q.x=1e5;PEA_G.hide(i);continue}
   if(q.cruza){ox=0;q.oxs=0}q.oxs=(q.oxs??ox)+(ox-(q.oxs??ox))*Math.min(1,dt*4);q.ox=ox;if(!q.cruza){const tc=cell(x+sd*(off+q.oxs),y+cd*(off+q.oxs)).t;if(tc!==1&&tc!==5)q.oxs=ox}
-  q.x=x+sd*(off+q.oxs);q.y=y+cd*(off+q.oxs);q.a=ang;
+  {const ls_=pvLat(q,x,y,sd,cd,off,dt);q.x=x+sd*(off+q.oxs+ls_);q.y=y+cd*(off+q.oxs+ls_)}q.a=ang;
   {const vr=peaReacciona(q,dt);q.x+=q.ex||0;q.y+=q.ey||0;if(vr!=null)ang=vr}
   if(!peaPisa(q.x,q.y)){if(q.ex||q.ey){q.x-=q.ex||0;q.y-=q.ey||0;q.ex=q.ey=0;q.esq=0}if(!peaPisa(q.x,q.y)){if(q.vx!=null&&!q.nuevo&&(q.mal||0)<1.5){q.x=q.vx;q.y=q.vy;q.dir=-q.dir;q.s+=q.dir*.02;q.mal=(q.mal||0)+.25;q.cruza=false;ang=q.va}else{q.r=null;q.x=1e5;q.vx=null;PEA_G.hide(i);continue}}}q.vx=q.x;q.vy=q.y;q.va=ang;   // nunca por agua ni calzada (solo cruzando por el paso de cebra) (edit_peatones)
   q.nuevo=false;   // nunca por la calzada fuera del paso de cebra
   if(q.z===null||(i+frameN)%4===0)q.z=sueloPea(q.x,q.y);
   const bob=Math.abs(Math.sin(performance.now()/160+q.ph))*.0025;
-  {const corre=q.esq>0||q.enfT>0;PEA_G.set(i,q.x,q.z+(q.caido>0?0:bob*.6),q.y,ang,q.caido>0?0:Math.sin(performance.now()/(corre?75:160)+q.ph)*.55*(q.cruza||corre?1.4:1)*(huye&&!corre?.2:1),q.esc||(q.esc=.92+((i*37)%17)/100),q.tilt||0)}}
+  {const corre=q.esq>0||q.enfT>0;PEA_G.set(i,q.x,q.z+(q.caido>0?0:bob*.6*pvBob(q)),q.y,pvAng(q,ang,dt),q.caido>0?0:pvSw(q,corre,huye,dt),q.esc||(q.esc=.92+((i*37)%17)/100),(q.tilt||0)+pvLean(q))}}
  PEA_G.done()}
 function posRuta(r,s){const p=r.p,a=r.acc;let i=1;while(i<a.length-1&&a[i]<s)i++;const t=(s-a[i-1])/((a[i]-a[i-1])||1);return[p[i-1][0]+(p[i][0]-p[i-1][0])*t,p[i-1][1]+(p[i][1]-p[i-1][1])*t,Math.atan2(-(p[i][1]-p[i-1][1]),p[i][0]-p[i-1][0])]}
 // menos tráfico (edit_menostrafico): si un coche tiene dos o más pegados y no se ve, se va a otra calle
