@@ -9040,6 +9040,7 @@ setTimeout(()=>{try{if(typeof DESTINOS!=='undefined'&&!DESTINOS.some(d=>/Monterr
 //   en el frente marítimo, bajos comerciales con pilares de granito y galerías blancas de cuarterones en las plantas de
 //   arriba (o granito con balcón corrido); en el Casco Vello (Ventura Misa, Laureano Salgado...), granito a hiladas con
 //   puertas verdes y de madera, balcones de forja con losa de granito y xeranios, o encalado con recercados de granito.
+//   En Monterreal, el Parador (pazo de granito con balcones de forja y almenas en las partes altas) con la misma piel.
 //   Singulares, cada uno en lugar de su bloque del catastro: el Pazo de Mendoza (granito, puerta en arco, balcón corrido,
 //   ventanas verdes, buhardillas y tejado a cuatro aguas), la Casa da Navegación (soportal de arcos, balcones y torre) y
 //   la Igrexa e convento da Anunciada (nave de granito con contrafuertes, portada en arco con hornacina, espadaña de dos
@@ -9300,6 +9301,7 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
    for(let k=0;k<pl;k++){const y0=yb+k*FH,y1=y0+FH;let t;
     if(tipo===1)t=k===0?5:4;else if(tipo===2)t=k===0?5:(k===1?6:0);
     else if(tipo===3){const b=k>0&&r_()<.55;t=k===0?1:(b?6:0);if(b)bal[k].push(j)}
+    else if(tipo===5){const b=k>0&&r_()<.35;t=k===0?(r_()<.3?1:0):(b?6:0);if(b)bal[k].push(j)}   // el Parador: pazo de granito
     else{const b=k>0&&r_()<.3;t=k===0?3:(b?7:2);if(b)bal[k].push(j)}
     if(t===4){// galería: sale un poco de la fachada, con su losa y los costados blancos
      const[gax,gaz]=P(j,.009),[gbx,gbz]=P(j+1,.009);const[u0,v0,u1,v1]=tile(4);cuadro(QA,gax,gaz,gbx,gbz,y0+.004,y1,u0,v0,u1,v1,[1,1,1]);continue}
@@ -9316,7 +9318,9 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
    QF.p.push(qax,y0+.0018,qaz,qbx,y0+.0018,qbz,qbx,y0+.019,qbz,qax,y0+.0018,qaz,qbx,y0+.019,qbz,qax,y0+.019,qaz);const ru=w/.04;QF.u.push(0,0,ru,0,ru,1,0,0,ru,1,0,1);
    if(r_()<.35){caja(w*.7,.004,.004,MADO,cx_+nx*.0035,y0+.019,cz_+nz*.0035,ang);for(let q=0;q<4;q++)pon(new THREE.IcosahedronGeometry(.0022,0),q%2?ROJ:M(0x3f7a35),cx_+tx*(q-1.5)*w*.18+nx*.0035,y0+.024,cz_+tz*(q-1.5)*w*.18+nz*.0035)}}
   // cornisa de granito arriba (casco y frente de granito)
-  if(tipo!==1)caja(L_+.003,.004,.006,GRA,cxm+nx*.002,yb+pl*FH-.004,czm+nz*.002,ang)}
+  if(tipo!==1)caja(L_+.003,.004,.006,GRA,cxm+nx*.002,yb+pl*FH-.004,czm+nz*.002,ang);
+  // en el Parador, las partes altas (torres) rematan en almenas como la muralla
+  if(tipo===5&&pl>=4){const nm=Math.max(2,Math.round(L_/.016));for(let q=0;q<nm;q+=2){const[px,pz]=P((q+.5)*nb/nm,.003);caja(L_/nm*.95,.012,.007,GRS,px,yb+pl*FH,pz,ang,true)}}}
  if(QA.p.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(QA.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(QA.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(QA.c,3));g.computeVertexNormals();
   const mm=new THREE.Mesh(g,mAtl);mm.name='pieles_baiona';mm.receiveShadow=true;mm.castShadow=false;G.add(mm)}
  BYN2.pieles=nPiel;

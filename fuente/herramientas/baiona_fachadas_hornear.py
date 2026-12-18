@@ -3,7 +3,7 @@
 #  · 'pieles': una ficha por fachada que da a la calle (tramo, plantas y tipo), sacada de los muros del catastro de la zona:
 #      tipo 1 = frente marítimo con galerías blancas (Avenida Elduayen / Joaquín Nogueira), 2 = frente marítimo de granito
 #      con balcón corrido, 3 = casco de granito con balcones de forja (Ventura Misa, Laureano Salgado...), 4 = casco encalado
-#      con recercados de granito. Ficha: [tipo, x0, z0, x1, z1, y_base, plantas, semilla, nx, nz] (n: hacia la calle).
+#      con recercados de granito, 5 = el Parador de Monterreal (pazo de granito, balcones y almenas en las torres). Ficha: [tipo, x0, z0, x1, z1, y_base, plantas, semilla, nx, nz] (n: hacia la calle).
 #  · 'singulares': Pazo de Mendoza, Casa da Navegación, Igrexa e convento da Anunciada y, en el Ensanche (B4), la capela de
 #      Santa Liberata, el Pavillón Municipal y el CPI de Cova Terreña, cada uno en el bloque del catastro
 #      que cae donde están de verdad (posición relativa a la Colexiata, de OpenStreetMap), con el polígono que se esconde.
@@ -13,7 +13,7 @@ import json, sys, math, os
 import numpy as np
 from scipy import ndimage
 TRIS, RAIZ = sys.argv[1], sys.argv[2]
-X0, X1, Z0, Z1, RES = -52.0, -38.0, 170.5, 181.0, 50
+X0, X1, Z0, Z1, RES = -52.0, -38.0, 163.5, 181.0, 50
 W, H = int((X1 - X0) * RES), int((Z1 - Z0) * RES)
 T = json.load(open(TRIS))
 ORDER = ['agua', 'tierra', 'verde', 'verde_paseo', 'roca', 'playa', 'muro_costa', 'muelles', 'zocalo', 'aceras', 'calzada', 'edificios']
@@ -65,6 +65,7 @@ sing = {}; usados = set()
 for k, (la, lo, amin, amax) in SING.items():
     tx, tz = rel(la, lo)
     best = None
+
     for li in range(1, nl + 1):
         if li in usados or not (amin <= sizes[li] <= amax): continue
         ys, xs = np.nonzero(lab == li); px, pz = XX[ys, xs].mean(), ZZ[ys, xs].mean()
@@ -107,7 +108,7 @@ def en_sing(x, z):
 # ---------- 2) fachadas: muros verticales del catastro que dan a la calle ----------
 t = np.array(T['edificios'], np.float64).reshape(-1, 3, 3)
 xs, zs = t[:, :, 0], t[:, :, 2]
-t = t[(xs.min(1) > -51.5) & (xs.max(1) < -38.5) & (zs.min(1) > 171) & (zs.max(1) < 180.5)]
+t = t[(xs.min(1) > -51.5) & (xs.max(1) < -38.5) & (zs.min(1) > 164.5) & (zs.max(1) < 180.5)]
 nv = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); nv /= np.linalg.norm(nv, axis=1, keepdims=True) + 1e-12
 t = t[np.abs(nv[:, 1]) < .08]
 SEG = {}
@@ -126,12 +127,13 @@ for (ax, az, bx, bz), (y0, y1) in SEG.items():
     A, B = np.array([ax, az]), np.array([bx, bz]); L = np.hypot(*(B - A)); mid = (A + B) / 2; d = (B - A) / L; n = np.array([-d[1], d[0]])
     if cls(*(mid + n * .02)) == CID['edificios'] or cls(*(mid + n * .02)) == 0: n = -n
     q = mid + n * .025; cq = cls(*q)
-    if cq not in (CID['calzada'], CID['aceras'], CID['verde_paseo'], CID['tierra']): continue
+    if cq not in (CID['calzada'], CID['aceras'], CID['verde_paseo'], CID['tierra'], CID['verde']): continue
     if cls(*(mid - n * .02)) != CID['edificios']: continue                     # detrás tiene que haber edificio
     hgt = y1 - y0; pl = int(round(hgt / .075))
     if pl < 2 or L < .03 or en_sing(*mid): continue
     de = deje(*mid)
-    if de < .42 and (n @ (np.array(EJE[np.argmin(np.hypot(*(EJE - mid).T))]) - mid)) > 0: tipo = 1 if rng.random() < .72 else 2     # mira al paseo
+    if mid[1] < 171.0 and -52.5 < mid[0] < -43.0: tipo = 5                 # el Parador (pazo de granito) dentro de Monterreal
+    elif de < .42 and (n @ (np.array(EJE[np.argmin(np.hypot(*(EJE - mid).T))]) - mid)) > 0: tipo = 1 if rng.random() < .72 else 2     # mira al paseo
     elif -50.6 < mid[0] < -44.2 and 172.4 < mid[1] < 178.4 and cq in (CID['calzada'], CID['aceras']): tipo = 3 if rng.random() < .55 else 4
     else: continue
     pieles.append([tipo, round(ax, 4), round(az, 4), round(bx, 4), round(bz, 4), round(float(y0), 4), pl, round(float(rng.random()), 3), round(float(n[0]), 3), round(float(n[1]), 3)])
