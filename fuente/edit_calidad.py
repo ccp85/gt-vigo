@@ -18,7 +18,7 @@ FILES=sys.argv[1:] or [f for f in ['index.html','indexm.html','gp.html','nav.htm
 MUNDO={'index.html','indexm.html','webgl.html'}
 GAMA_OLD="(()=>{let b=false;const q=/[?&]gama=(baja|alta)/.exec(location.search);\n if(q)b=q[1]==='baja';else try{"
 GAMA_NEW=("(()=>{let b=false;const q=/[?&]gama=(baja|alta)/.exec(location.search);let cal='auto';try{cal=localStorage.getItem('gtvigo_calidad')||'auto'}catch(e){}\n"
- " if(!/^(auto|baja|media|alta|maxima)$/.test(cal))cal='auto';window.CALIDAD=cal;   // 🎨 calidad elegida (edit_calidad.py)\n"
+ " if(!/^(auto|baja|media|alta|maxima)$/.test(cal))cal='auto';if(cal==='auto'&&!q&&navigator.gpu&&/^(index\\.html)?$/.test(location.pathname.split('/').pop()))try{if(!matchMedia('(pointer:coarse)').matches)cal='maxima'}catch(e){}window.CALIDAD=cal;   // 🎨 calidad elegida (edit_calidad.py)\n"
  " if(q)b=q[1]==='baja';else if(cal==='baja')b=true;else if(cal!=='auto')b=false;else try{")
 FIN_OLD="window.GAMA_BAJA=b})();</script>"
 ROUTER=r"""window.GAMA_BAJA=b})();

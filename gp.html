@@ -4701,7 +4701,7 @@ const h=SZ.querySelector('.iHint');if(h)h.textContent='◀ ▶ vehículo · ▲ 
 </script>
 <script>/* gama baja: móviles antiguos o con poca memoria (solo se usa en la versión móvil LITE). ?gama=baja / ?gama=alta lo fuerzan */
 (()=>{let b=false;const q=/[?&]gama=(baja|alta)/.exec(location.search);let cal='auto';try{cal=localStorage.getItem('gtvigo_calidad')||'auto'}catch(e){}
- if(!/^(auto|baja|media|alta|maxima)$/.test(cal))cal='auto';window.CALIDAD=cal;   // 🎨 calidad elegida (edit_calidad.py)
+ if(!/^(auto|baja|media|alta|maxima)$/.test(cal))cal='auto';if(cal==='auto'&&!q&&navigator.gpu&&/^(index\.html)?$/.test(location.pathname.split('/').pop()))try{if(!matchMedia('(pointer:coarse)').matches)cal='maxima'}catch(e){}window.CALIDAD=cal;   // 🎨 calidad elegida (edit_calidad.py)
  if(q)b=q[1]==='baja';else if(cal==='baja')b=true;else if(cal!=='auto')b=false;else try{if(matchMedia('(pointer:coarse)').matches){const n=navigator,ios=/iPhone|iPad|iPod/.test(n.userAgent)||n.platform==='MacIntel'&&n.maxTouchPoints>1;
   if(n.deviceMemory&&n.deviceMemory<=3)b=true;
   if(!ios&&n.hardwareConcurrency&&n.hardwareConcurrency<=4)b=true;
