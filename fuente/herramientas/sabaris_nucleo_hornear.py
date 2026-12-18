@@ -9,7 +9,9 @@
 # todo pasado al mapa del juego con sabaris_geo.py (semejanza + TPS sujeta a la costa, la ría y las carreteras).
 # Salida: sabaris_nucleo.json, con el mismo formato que baiona_nucleo.json más 'zona': 'mascara' (solo se esconde lo viejo
 # cerca de lo nuevo, nunca la otra orilla, que es Nigrán; en el ráster, 3 = zona, 4 = tierra nueva, 5 = río, que no se
-# toca para que se queden los tableros de los puentes, y 6 = borde de la zona, donde las calzadas viejas se quedan), 'tierra' (polígonos
+# toca para que se queden los tableros de los puentes, 6 = borde de la zona 7 = calle
+# nueva en el borde, donde la calzada vieja de debajo se queda para empalmar, y 8 = alrededor de un puente nuevo); 'pu' son los
+# puentes reales de OSM (la Ponte Nova de la PO-552 y los del Groba): tablero recto entre estribos, con pretil, 'tierra' (polígonos
 # de tierra nueva, a la altura 'yt') y 'arb' (árboles: x, z, y, tipo, escala).
 # También mueve el club social de sabaris_detalle.json (piscinas, pistas y edificio) a su sitio real, junto a las
 # piscinas de OSM, y repinta el suelo de las parcelas (baiona_suelo.png) dentro de la zona.
@@ -20,6 +22,7 @@ from shapely import wkt
 from shapely.geometry import Polygon, Point
 from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nucleo_calles import superficies
 from baiona_geo import en
 from sabaris_geo import construye
 TRIS, RAIZ = sys.argv[1], sys.argv[2]
@@ -63,6 +66,16 @@ for nm in ('calzada', 'aceras'):
         a = ((z1 - z2) * (ii - x2) + (x2 - x1) * (jj - z2)) / den; b = ((z2 - z0) * (ii - x2) + (x0 - x2) * (jj - z2)) / den
         ins = (a >= -1e-6) & (b >= -1e-6) & (1 - a - b >= -1e-6); y = (a * tri[0, 1] + b * tri[1, 1] + (1 - a - b) * tri[2, 1]).astype(np.float32)
         blk = CALY[j0:j1 + 1, i0:i1 + 1]; m = ins & (y > blk); blk[m] = y[m]
+def alt_emp(x, z, d, extra=lambda x, z: 0.0):
+    """altura de la superficie de calle en (x, z): el suelo y, a menos de 0,2 del borde (d), subiendo a la calzada vieja"""
+    y = suelo(x, z)
+    i, j = int((x - X0) * RES), int((z - Z0) * RES)
+    blk = CALY[max(0, j - 2):j + 3, max(0, i - 2):i + 3] if (0 <= i < NW and 0 <= j < NH) else np.zeros((0,))
+    yv = float(blk.max()) + extra(x, z) - .003 if blk.size and blk.max() > -8 else None
+    if y is None: return yv if yv is not None else 0.0
+    if d < .2 and yv is not None and yv > y:
+        w = 1 - max(0.0, d) / .2; w = w * w * (3 - 2 * w); y = y + (yv - y) * w
+    return y
 def empalme(calles, dborde, extra=lambda x, z: 0.0):
     """las calles nuevas suben a la altura de la calzada vieja al llegar al borde (dentro de 0,2), sin escalón"""
     n = 0
@@ -167,12 +180,28 @@ print('edificios', len(edif), 'descartados', quit_, 'con tejado a faldones', sum
 # ---- calles
 ANCHO = {'primary': (10, 2.2, 0), 'secondary': (9, 2, 0), 'tertiary': (8, 2, 0), 'residential': (6.5, 1.8, 0), 'unclassified': (6, 1.5, 0),
          'living_street': (5.5, 0, 1), 'service': (4.5, 0, 0), 'pedestrian': (6, 0, 1), 'footway': (2.5, 0, 1), 'steps': (2.5, 0, 2)}
-calles = []; plazas = []
+calles = []; plazas = []; puentes = []
 for w in OSM:
     h = w['t'].get('highway'); p = np.array(w['p'])
     if h not in ANCHO or len(p) < 2 or not any(en_region(a, b) for a, b in p): continue
     if h == 'service' and w['t'].get('service') in ('parking_aisle', 'driveway'): continue
-    if w['t'].get('bridge') == 'yes': continue                    # la Ponte Románica y demás puentes ya están en el juego
+    if w['t'].get('bridge') == 'yes' and h in ('footway', 'pedestrian', 'steps'): continue   # la Ponte Románica tiene su modelo (nigran.js)
+    if w['t'].get('bridge') == 'yes':                             # puentes: tablero recto entre las alturas de sus dos estribos
+        P = W_(en(p[:, 0], p[:, 1])); Q = [P[0]]
+        for a_, b_ in zip(P[:-1], P[1:]):
+            n = max(1, int(np.hypot(*(b_ - a_)) / .02)); Q += [a_ + (b_ - a_) * f for f in np.linspace(0, 1, n + 1)[1:]]
+        Q = np.array(Q)
+        if not all(X0 < x < X1 and Z0 < z < Z1 for x, z in Q[[0, -1]]): continue
+        def ext(x, z):
+            i, j = int((x - X0) * RES), int((z - Z0) * RES)
+            c = CALY[max(0, j - 3):j + 4, max(0, i - 3):i + 4]
+            if c.size and c.max() > -8: return float(c.max())
+            return suelo(x, z)
+        ya, yb = ext(*Q[0]), ext(*Q[-1])
+        if ya is None or yb is None: continue
+        an, ac, cl = ANCHO.get(h, (4, 0, 1)); L = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]; L /= L[-1] or 1
+        seg = [(x, z, ya + (yb - ya) * f + .004) for (x, z), f in zip(Q, L)]
+        calles.append([cl, R4(an * M_), 0.0, [R4(v) for q in seg for v in q]]); puentes.append([R4(an * M_), [R4(v) for q in seg for v in q]]); continue
     P = W_(en(p[:, 0], p[:, 1])); Q = [P[0]]
     for a, b in zip(P[:-1], P[1:]):
         n = max(1, int(np.hypot(*(b - a)) / .02)); Q += [a + (b - a) * f for f in np.linspace(0, 1, n + 1)[1:]]
@@ -218,16 +247,21 @@ nuevo = ((RAS > 0) | NUEVA).astype(np.uint8)
 zona = cv2.dilate(nuevo, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))) > 0      # ~0,25 alrededor de lo nuevo
 zona &= (XX < -8.6)                                                                           # nunca la otra orilla (Nigrán)
 RAS[(RAS == 0) & zona] = 3
-RAS[((RAS == 0) | (RAS == 3)) & NUEVA] = 4
+RAS[((RAS == 0) | (RAS == 3)) & NUEVA] = 4                                     # tierra nueva sin casa ni calle
 # el río (agua del juego que sigue siendo agua): no se toca, para que se queden los tableros de los puentes viejos
 rio = cv2.dilate(((TJUEGO == 0) & ~NUEVA).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
 RAS[rio & (RAS != 2)] = 5
+corr = np.zeros((NH, NW), np.uint8)
+for an_, Pp in puentes:
+    P = np.array(Pp).reshape(-1, 3)[:, :2]; cv2.polylines(corr, [pts(P)], False, 1, thickness=max(1, int((an_ + .2) * RES)), shift=2)
+RAS[(corr > 0) & ((RAS == 0) | (RAS == 5) | (RAS == 3))] = 8                    # alrededor de los puentes nuevos: lo viejo fuera
 DZ = cv2.distanceTransform(((RAS >= 1) & (RAS <= 4)).astype(np.uint8), cv2.DIST_L2, 3) / RES
 def dz(x, z):
     i, j = int((x - X0) * RES), int((z - Z0) * RES)
     return float(DZ[j, i]) if (0 <= i < NW and 0 <= j < NH) else 0.0
 print('vértices empalmados con las calles de fuera', empalme(calles, dz))
-RAS[(RAS == 3) & (DZ < .2)] = 6                                                # borde de la zona: aquí las calzadas viejas se quedan (empalme)                                                  # tierra nueva sin casa ni calle
+RAS[(RAS == 3) & (DZ < .2)] = 6                                                # borde de la zona sin calle nueva
+RAS[(RAS == 1) & (DZ < .2) & ~NUEVA] = 7   # borde con calle nueva (fuera de la tierra nueva): la calzada vieja de debajo se queda (empalme)
 # ---- suelo de las parcelas
 from PIL import Image
 J = json.load(open(os.path.join(RAIZ, 'baiona_jardin.json'))); mx0, mz0, mw, mh = J['mascara']
@@ -249,7 +283,9 @@ for j in range(NH):
     r = RAS[j].astype(int); ch = np.flatnonzero(np.diff(np.r_[-1, r, -1]) != 0); fila = []
     for a, b in zip(ch[:-1], ch[1:]): fila += [int(r[a]), int(b - a)]
     rle.append(fila)
-OUT = {'caja': [X0, Z0, X1, Z1], 'fh': FH, 'zona': 'mascara', 'paleta': 'sabaris', 'ed': edif, 'ca': calles, 'pz': plazas, 'tierra': tierra, 'yt': YN, 'arb': arb, 'bos': bos,
+cap = superficies(calles, plazas, lambda x, z: alt_emp(x, z, (dz)(x, z)))
+print('superficies de calle', {k: (len(v), sum(len(r) // 3 for p in v for r in p)) for k, v in cap.items()})
+OUT = {'caja': [X0, Z0, X1, Z1], 'fh': FH, 'zona': 'mascara', 'paleta': 'sabaris', 'ed': edif, 'ca': [], 'nca': len(calles), 'cap': cap, 'pu': puentes, 'pz': plazas, 'tierra': tierra, 'yt': YN, 'arb': arb, 'bos': bos,
        'ras': {'res': RES, 'nx': NW, 'nz': NH, 'rle': rle}}
 open(os.path.join(RAIZ, 'sabaris_nucleo.json'), 'w').write(json.dumps(OUT, separators=(',', ':')))
 open(os.path.join(RAIZ, 'sabaris_detalle.json'), 'w').write(json.dumps(SD, separators=(',', ':')))
