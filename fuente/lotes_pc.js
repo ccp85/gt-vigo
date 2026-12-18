@@ -89,6 +89,7 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
    ov+=n}
   const geo=new THREE.BufferGeometry();for(const k of nombres){const A0=g0.attributes[k];geo.setAttribute(k,new THREE.BufferAttribute(out[k],A0.itemSize,false))}
   if(col)geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setIndex(new THREE.BufferAttribute(idx,1));geo.computeBoundingSphere();geo.computeBoundingBox();return geo}
+ const MATP=new Map();
  function matPlegado(m){const mm=m.clone();if(propio(m,'onBeforeCompile'))mm.onBeforeCompile=m.onBeforeCompile;
   if(propio(m,'customProgramCacheKey'))mm.customProgramCacheKey=m.customProgramCacheKey;
   if(mm.color)mm.color.setRGB(1,1,1);mm.vertexColors=true;
@@ -102,8 +103,10 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
   L.srcs=L.srcs.filter(o=>EN.get(o)===L);
   if(L.srcs.length){const ks=claveAttr(L.srcs[0].geometry,L.pl);for(const o of L.srcs.slice())if(claveAttr(o.geometry,L.pl)!==ks){soltar(o);const I=INFO.get(o);if(I)I.cambios=9}L.srcs=L.srcs.filter(o=>EN.get(o)===L)}
   if(L.r&&!enEscena(L.r)){for(const o of L.srcs)soltar(o);L.srcs=[]}
-  if(L.srcs.length<2){for(const o of L.srcs)soltar(o);L.srcs=[];if(L.mat&&L.pl){if(L.mat.map)L.mat.map.dispose();L.mat.dispose()}LOTES.delete(L.k);return}
-  if(!L.mat)L.mat=L.pl?matPlegado(L.srcs[0].material):L.srcs[0].material;
+  if(L.srcs.length<2){for(const o of L.srcs)soltar(o);L.srcs=[];LOTES.delete(L.k);return}
+  // un material plegado por clase, compartido por todos sus lotes: cada material nuevo obliga a preparar su sombreado
+  // (20-50 ms la primera vez que se dibuja) y con cientos de lotes eso eran segundos de tirones al arrancar
+  if(!L.mat){if(L.pl){const k=claveMat(L.srcs[0].material);L.mat=MATP.get(k);if(!L.mat){L.mat=matPlegado(L.srcs[0].material);MATP.set(k,L.mat)}}else L.mat=L.srcs[0].material}
   if(L.r)L.r.updateMatrixWorld(true);
   const me=new THREE.Mesh(unir(L.srcs,L.pl,L.r?(o=>relM(o,L.r)):(o=>o.matrixWorld)),L.mat);me.raycast=noop;me.name='lote';me.receiveShadow=L.srcs[0].receiveShadow;me.castShadow=L.srcs[0].castShadow;me.renderOrder=L.srcs[0].renderOrder;me.userData.noLote=1;
   const F=fz(L);me.userData.firmas=new Map(L.srcs.map(o=>[o,F(o)]));

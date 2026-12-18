@@ -7126,7 +7126,7 @@ function tcCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='tejados_cen
   for(const[mat,gs]of L)for(const[geo,A]of gs){const im=new THREE.InstancedMesh(geo,mat,A.length);A.forEach(([x,y,z,ry,a,b,c],i)=>{q.setFromAxisAngle(Y,ry);mm.compose(V.set(x,y,z),q,S.set(a,b,c));im.setMatrixAt(i,mm)});
    im.castShadow=!LT;im.receiveShadow=true;im.computeBoundingSphere();G.add(im);n+=A.length}
   scene.add(G);TC.G=G;TC.piezas=n;TC.lista=1});
- let tU=performance.now();const paso=()=>{const t0=performance.now(),gap=t0-tU;tU=t0;const bud=Math.min(80,Math.max(8,gap*.25));while(tareas.length&&performance.now()-t0<bud){const f_=tareas.shift();try{f_()}catch(e){console.warn('tejados',e);TC.err=String(e)}}TC.quedan=tareas.length;if(tareas.length)setTimeout(paso,20)};paso()}
+ let tU=performance.now();const paso=()=>{const t0=performance.now(),gap=t0-tU;tU=t0;const bud=driving&&!window.LITE?6:Math.min(80,Math.max(8,gap*.25));/*edit_arranque3.py*/while(tareas.length&&performance.now()-t0<bud){const f_=tareas.shift();try{f_()}catch(e){console.warn('tejados',e);TC.err=String(e)}}TC.quedan=tareas.length;if(tareas.length)setTimeout(paso,20)};paso()}
 window.__fachG=()=>FACH;
 // ---------- detalles de fachada juntos (edit_fachjunta.py) ----------
 // Los detalles de fachada (ventanas, persianas, balcones, toldos, galerías...) van en "trozos" de ~250 m, cada uno con una
@@ -12176,7 +12176,7 @@ function gvTejados(){const LT=!!window.LITE,G=new THREE.Group();G.name='tejados_
   for(const[mat,gs]of L)for(const[geo,A]of gs){const im=new THREE.InstancedMesh(geo,mat,A.length);A.forEach(([x,y,z,ry,a,b,c,rx],i)=>{E.set(rx,ry,0,'YXZ');q.setFromEuler(E);mm.compose(V.set(x,y,z),q,S.set(a,b,c));im.setMatrixAt(i,mm)});
    im.castShadow=!LT;im.receiveShadow=true;im.computeBoundingSphere();G.add(im);k+=A.length}
   scene.add(G);GVT.G=G;GVT.piezas=k;GVT.placas=pl;GVT.puntos=n;GVT.lista=1});
- let tU=performance.now();const paso=()=>{const t0=performance.now(),gap=t0-tU;tU=t0;const bud=Math.min(80,Math.max(8,gap*.25));while(tareas.length&&performance.now()-t0<bud){const f_=tareas.shift();try{f_()}catch(e){console.warn('gvtejados',e);GVT.err=String(e)}}GVT.quedan=tareas.length;if(tareas.length)setTimeout(paso,20)};paso()}
+ let tU=performance.now();const paso=()=>{const t0=performance.now(),gap=t0-tU;tU=t0;const bud=driving&&!window.LITE?6:Math.min(80,Math.max(8,gap*.25));/*edit_arranque3.py*/while(tareas.length&&performance.now()-t0<bud){const f_=tareas.shift();try{f_()}catch(e){console.warn('gvtejados',e);GVT.err=String(e)}}GVT.quedan=tareas.length;if(tareas.length)setTimeout(paso,20)};paso()}
 // ---------- fin de gvdetalle.js
 // ---------- O Berbés (berbes.js) ----------
 // Con Google Earth, Street View y fotos como referencia (toda la geometría es propia):
@@ -22654,6 +22654,7 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
    ov+=n}
   const geo=new THREE.BufferGeometry();for(const k of nombres){const A0=g0.attributes[k];geo.setAttribute(k,new THREE.BufferAttribute(out[k],A0.itemSize,false))}
   if(col)geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setIndex(new THREE.BufferAttribute(idx,1));geo.computeBoundingSphere();geo.computeBoundingBox();return geo}
+ const MATP=new Map();
  function matPlegado(m){const mm=m.clone();if(propio(m,'onBeforeCompile'))mm.onBeforeCompile=m.onBeforeCompile;
   if(propio(m,'customProgramCacheKey'))mm.customProgramCacheKey=m.customProgramCacheKey;
   if(mm.color)mm.color.setRGB(1,1,1);mm.vertexColors=true;
@@ -22667,8 +22668,10 @@ if(!window.LITE&&!/[?&]lotes=0/.test(location.search))(()=>{
   L.srcs=L.srcs.filter(o=>EN.get(o)===L);
   if(L.srcs.length){const ks=claveAttr(L.srcs[0].geometry,L.pl);for(const o of L.srcs.slice())if(claveAttr(o.geometry,L.pl)!==ks){soltar(o);const I=INFO.get(o);if(I)I.cambios=9}L.srcs=L.srcs.filter(o=>EN.get(o)===L)}
   if(L.r&&!enEscena(L.r)){for(const o of L.srcs)soltar(o);L.srcs=[]}
-  if(L.srcs.length<2){for(const o of L.srcs)soltar(o);L.srcs=[];if(L.mat&&L.pl){if(L.mat.map)L.mat.map.dispose();L.mat.dispose()}LOTES.delete(L.k);return}
-  if(!L.mat)L.mat=L.pl?matPlegado(L.srcs[0].material):L.srcs[0].material;
+  if(L.srcs.length<2){for(const o of L.srcs)soltar(o);L.srcs=[];LOTES.delete(L.k);return}
+  // un material plegado por clase, compartido por todos sus lotes: cada material nuevo obliga a preparar su sombreado
+  // (20-50 ms la primera vez que se dibuja) y con cientos de lotes eso eran segundos de tirones al arrancar
+  if(!L.mat){if(L.pl){const k=claveMat(L.srcs[0].material);L.mat=MATP.get(k);if(!L.mat){L.mat=matPlegado(L.srcs[0].material);MATP.set(k,L.mat)}}else L.mat=L.srcs[0].material}
   if(L.r)L.r.updateMatrixWorld(true);
   const me=new THREE.Mesh(unir(L.srcs,L.pl,L.r?(o=>relM(o,L.r)):(o=>o.matrixWorld)),L.mat);me.raycast=noop;me.name='lote';me.receiveShadow=L.srcs[0].receiveShadow;me.castShadow=L.srcs[0].castShadow;me.renderOrder=L.srcs[0].renderOrder;me.userData.noLote=1;
   const F=fz(L);me.userData.firmas=new Map(L.srcs.map(o=>[o,F(o)]));
