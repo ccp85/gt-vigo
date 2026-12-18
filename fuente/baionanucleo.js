@@ -30,7 +30,10 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
  // ráster: 1 calle, 2 casa
  const RAS=new Uint8Array(RW*RH);RS.rle.forEach((f,j)=>{let i=0;for(let k=0;k<f.length;k+=2){RAS.fill(f[k],j*RW+i,j*RW+i+f[k+1]);i+=f[k+1]}});
  const cod=(x,z)=>{const i=Math.floor((x-X0)*RR),j=Math.floor((z-Z0)*RR);return(i<0||j<0||i>=RW||j>=RH)?-1:RAS[j*RW+i]};
- const dentro=D.zona==='mascara'?(x,z)=>cod(x,z)>=1:(x,z)=>x>X0&&x<X1&&z>Z0&&z<Z1;
+ const dentro=D.zona==='mascara'?(x,z)=>{const k=cod(x,z);return k>=1&&k!==5}:(x,z)=>x>X0&&x<X1&&z>Z0&&z<Z1;   // 5: río (puentes viejos)
+ // las calzadas y aceras viejas se quedan en una franja de 0,2 junto al borde, debajo de las calles nuevas que llegan hasta él y
+ // suben a su altura (empalme horneado): así no queda hueco ni escalón entre lo nuevo y lo de fuera
+ const dentroC=D.zona==='mascara'?(x,z)=>{const k=cod(x,z);return k>=1&&k<=4}:(x,z)=>x>X0+.2&&x<X1-.2&&z>Z0+.2&&z<Z1-.2,CALLE=/^(calzada|aceras|labio|lineas)/;
  // ---------- 1. esconder lo viejo de dentro del recuadro ----------
  const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),M4=new THREE.Matrix4(),Z4=new THREE.Matrix4().makeScale(0,0,0),V=new THREE.Vector3();
  const TODO=/^(edificios|piezas|zocalo|calzada|aceras|labio|lineas|muros_bouzas|postes|parras|losas_casco)/,ENCIMA=/^(arboles|arbustos)/,FUERA=/^(farolas|charcos)/;
@@ -38,7 +41,7 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
  const quitaTri=(o,cond)=>{const g=o.geometry,ix=g.index,pos=g.attributes.position;if(!pos)return;if(!g.boundingBox)g.computeBoundingBox();
   const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bb.max.x<X0||bb.min.x>X1||bb.max.z<Z0||bb.min.z>Z1)return;const mw=o.matrixWorld,I=j=>ix?ix.getX(j):j,cnt=ix?ix.count:pos.count;let ch=0;
   for(let i=0;i+2<cnt;i+=3){a.fromBufferAttribute(pos,I(i)).applyMatrix4(mw);b.fromBufferAttribute(pos,I(i+1)).applyMatrix4(mw);c.fromBufferAttribute(pos,I(i+2)).applyMatrix4(mw);
-   const mx=(a.x+b.x+c.x)/3,mz=(a.z+b.z+c.z)/3;if((dentro(mx,mz)||(D.zona==='mascara'&&(dentro(a.x,a.z)||dentro(b.x,b.z)||dentro(c.x,c.z))))&&cond(mx,mz)){if(ix){const i0=ix.getX(i);ix.setX(i+1,i0);ix.setX(i+2,i0)}else for(const j of[i+1,i+2])pos.setXYZ(j,pos.getX(i),pos.getY(i),pos.getZ(i));ch++}}
+   const mx=(a.x+b.x+c.x)/3,mz=(a.z+b.z+c.z)/3;if(cond(mx,mz)){if(ix){const i0=ix.getX(i);ix.setX(i+1,i0);ix.setX(i+2,i0)}else for(const j of[i+1,i+2])pos.setXYZ(j,pos.getX(i),pos.getY(i),pos.getZ(i));ch++}}
   if(ch){if(ix)ix.needsUpdate=true;else pos.needsUpdate=true;ocu.tri+=ch;delete o.userData.bbw;if(g.boundsTree&&g.computeBoundsTree)try{g.computeBoundsTree()}catch(e){}}};
  root.traverse(o=>{if(o.isLineSegments&&/^cables/.test(o.name||'')){const p=o.geometry.attributes.position;let ch=0;o.updateMatrixWorld(true);for(let i=0;i+1<p.count;i+=2){a.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);if(dentro(a.x,a.z)){p.setXYZ(i+1,p.getX(i),p.getY(i),p.getZ(i));ch++}}if(ch)p.needsUpdate=true;return}
   if(!o.isMesh||!o.geometry)return;let p=o.parent;while(p&&p!==root){if(p===G||p.userData.nucleo||p===B2G||p.name==='baiona_barcos'||p.name==='nigran_detalle'||p.name==='sabaris_detalle'||p.name==='iglesia_saians')return;p=p.parent}
@@ -46,7 +49,9 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
   if(o.isInstancedMesh){const mw=o.matrixWorld;let ch=0;const q=FUERA.test(n)?1:ENCIMA.test(n)?2:0;if(!q)return;
    for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);V.setFromMatrixPosition(M4).applyMatrix4(mw);if(!dentro(V.x,V.z))continue;if(q===2&&cod(V.x,V.z)<1)continue;o.setMatrixAt(i,Z4);ch++}
    if(ch){o.instanceMatrix.needsUpdate=true;ocu.ins+=ch}return}
-  if(TODO.test(n)||(n===''&&o.parent===root)||(n===''&&o.parent&&o.parent.parent===root&&o.parent.name===''))quitaTri(o,()=>true)});
+  if(TODO.test(n)||(n===''&&o.parent===root)||(n===''&&o.parent&&o.parent.parent===root&&o.parent.name===''))quitaTri(o,CALLE.test(n)?dentroC:dentro);
+  // puentes viejos del glb que ahora caen sobre tierra (en Sabarís el juego tenía la ría donde hay tierra): fuera; sobre el río se quedan
+  else if(D.zona==='mascara'&&/^(puentes|baranda_puente)/.test(n))quitaTri(o,(x,z)=>{const k=cod(x,z);return k>=1&&k<=4})});
  // ---------- 2. colisiones: celdas del mapa ----------
  {let nc=0;const i0=Math.floor((X0-MAPA.ox)*MAPA.res),i1=Math.ceil((X1-MAPA.ox)*MAPA.res),j0=Math.floor((Z0-MAPA.oy)*MAPA.res),j1=Math.ceil((Z1-MAPA.oy)*MAPA.res);
   for(let j=Math.max(0,j0);j<=Math.min(MAPA.h-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(MAPA.w-1,i1);i++){const x=MAPA.ox+i/MAPA.res,z=MAPA.oy+j/MAPA.res,k=cod(x,z);if(k<0)continue;
