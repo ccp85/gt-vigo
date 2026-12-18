@@ -18970,7 +18970,7 @@ function updateCar(dt){if(MR.on){mrUpdate(dt);return}if(BK.on){bkUpdate(dt);retu
  // cámara: detrás y en alto; si un edificio tapa, se acerca suavemente
  const head=new THREE.Vector3(P.x,gy+.05,P.y);const sp=Math.min(1,Math.abs(P.v));
  const MOTOC=!PIE&&!MOTO&&car.userData.tipo==='moto';let wd=(PIE?.2:(MOTOC?.3:.4)+.06*sp)*(MOTO&&window.__BCJ?__BCJ.cam:1),hgt=PIE?.15:MOTO?.28:MOTOC?.26:.34;
- if(window.OBST){const dir=new THREE.Vector3(-dx*wd,hgt-.05,-dz*wd);const L=dir.length();dir.normalize();RC.set(head,dir);RC.far=L;const hit=RC.intersectObjects(window.OBST,false)[0];if(hit)wd*=Math.max(.35,(hit.distance-.04)/L)}
+ if(window.OBST){const OB=window.__OBC||(window.__OBC={k:0,f:1});if(++OB.k>=3||PIE){OB.k=0;const dir=new THREE.Vector3(-dx*wd,hgt-.05,-dz*wd);const L=dir.length();dir.normalize();RC.set(head,dir);RC.far=L;const hit=RC.intersectObjects(window.OBST,false)[0];OB.f=hit?Math.max(.35,(hit.distance-.04)/L):1}wd*=OB.f}/*edit_logica.py*/
  window.CD=window.CD??wd;CD+=(wd-CD)*Math.min(1,dt*(wd<CD?10:2));
  let dist=CD;hgt=MOTO&&window.__BCJ&&__BCJ.cam>1.05?.28*__BCJ.cam*.85:PIE?.15+(.2-dist)*.4:(MOTO?.28:MOTOC?.25:.34)+((MOTOC?.36:.46)-dist)*.6;
  if(!(((REP.on&&REP.red)||(RACE.on&&RACE.nav))&&MODO==='coche')){const mx=dist+.04;let dd=mx;
@@ -23078,7 +23078,7 @@ function fachSegShift(i){if(FSEG.has(i))return FSEG.get(i);const[ax,ay,bx,by,nx,
  if(m==null)return null;const d=Math.max(0,Math.min(.12,m-z0));FSEG.set(i,d);return d}
 function fachSube(t){if(!GROUND.length)return;let ok=true;const M4=new THREE.Matrix4(),p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();
  for(const im of t.g.children){const A=im.userData.A;if(!A)continue;A.forEach(([pp,qq,ss,col,sg],i)=>{const d=fachSegShift(sg);if(d==null){ok=false;return}if(d<.002)return;p.copy(pp);p.y+=d;M4.compose(p,qq,ss);im.setMatrixAt(i,M4)});im.instanceMatrix.needsUpdate=true}
- t.sub=ok}
+ t.int=(t.int||0)+1;t.sub=ok||t.int>=8}
 function fachadasTick(){if(!FACH.ok)return;FACH.t=(FACH.t||0)+1;if(FACH.t%15)return;const fx=driving?P.x:ctl.target.x,fy=driving?P.y:ctl.target.z,R_=driving?(window.LITE?4:6):(cam.zoom>6?7:0);
  for(const t of FACH.trozos){const v=R_>0&&Math.abs(t.x-fx)<R_&&Math.abs(t.y-fy)<R_&&enZona(t.x,t.y,.5);t.g.visible=v;if(v&&!t.sub)fachSube(t)}
  const nf=THREE.MathUtils.smoothstep(CIELO.nf,.3,.75);FACH.mats.esc.emissiveIntensity=1.6*nf;FACH.mats.gal.emissiveIntensity=.5*nf}
@@ -25308,25 +25308,28 @@ window.__G={get CIR(){return CIR},repRuta,gpsCalcular,updateCar,gpsTick,repTick,
 //    (menos de ~1,6 m de radio: bolardos, papeleras, señales, bancos...), nunca las del vehículo que llevas.
 // La pantalla y las sombras se dibujan igual que siempre. Con ?rend=0 se desactiva para comparar; en la consola, __REND.
 (()=>{if(window.LITE||/[?&]rend=0/.test(location.search))return;
- const RD={on:true,t:-1e9,a:[],b:[],c:[],nA:0,nB:0,nC:0};window.__REND=RD;
+ const RD={on:true,t:-1e9,a:[],b:[],c:[],lj:[],nA:0,nB:0,nC:0,nLJ:0};window.__REND=RD;
  const NOM=/^(hierba|peatones|vida_playa|polvo_arena|charcos|haz)$/,PEQ=.04,MINI=.025;
  const veh=()=>{const s=new Set();for(const f of [()=>car,()=>moto,()=>persona,()=>heli]){try{const v=f();if(v&&v.isObject3D)v.traverse(o=>s.add(o))}catch(e){}}return s};
- function rehacer(){const A=[],B=[],C=[],V=veh();
+ function rehacer(){const A=[],B=[],C=[],LJ=[],V=veh(),cp=pcam.position,W=new THREE.Vector3();
   scene.traverse(o=>{if(!(o.isMesh||o.isPoints||o.isLine||o.isSprite)||V.has(o))return;
    if(NOM.test(o.name)){A.push(o);return}
    const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return;
    if(!g.boundingSphere)try{g.computeBoundingSphere()}catch(e){return}
    const bs=g.boundingSphere;if(!bs||!(bs.radius>=0))return;
-   const r=bs.radius*o.matrixWorld.getMaxScaleOnAxis();if(r<PEQ)B.push(o);if(r<MINI&&!o.isInstancedMesh)C.push(o)});
-  RD.a=A;RD.b=B;RD.c=C;RD.nA=A.length;RD.nB=B.length;RD.nC=C.length}
+   const r=bs.radius*o.matrixWorld.getMaxScaleOnAxis();if(r<PEQ)B.push(o);if(r<MINI&&!o.isInstancedMesh)C.push(o);
+   // en el mar, lo que queda entero a más de ~2,5 km (40 u) y no es un monte ni un suelo grande: en la imagen ondulada
+   // del agua son unos pocos píxeles (medido en Teis: 200 de los ~290 dibujos del reflejo estaban a más de 60 u)
+   else if(r<8&&!o.isInstancedMesh){W.copy(bs.center).applyMatrix4(o.matrixWorld);if(W.distanceTo(cp)-r>40)LJ.push(o)}});
+  RD.a=A;RD.b=B;RD.c=C;RD.lj=LJ;RD.nLJ=LJ.length;RD.nA=A.length;RD.nB=B.length;RD.nC=C.length}
  const tapa=(L,out)=>{for(const o of L)if(o.visible){o.visible=false;out.push(o)}};
  const r0=R.render;
  R.render=function(sc,c){
   if(!RD.on||sc!==scene||!c)return r0.call(this,sc,c);
   const cubo=!!(c.parent&&c.parent.type==='CubeCamera'),mar=typeof ARF!=='undefined'&&c===ARF.cam;
   if(!cubo&&!mar){if(c===pcam||c===cam)RD.fr=R.info.frame;return r0.call(this,sc,c)}
-  const now=performance.now();if(now-RD.t>3000){RD.t=now;try{rehacer()}catch(e){console.warn('rendimiento',e)}}
-  const h=[];tapa(RD.a,h);tapa(cubo?RD.b:RD.c,h);
+  const now=performance.now();if(now-RD.t>2000){RD.t=now;try{rehacer()}catch(e){console.warn('rendimiento',e)}}
+  const h=[];tapa(RD.a,h);tapa(cubo?RD.b:RD.c,h);if(mar&&RD.lj)tapa(RD.lj,h);
   // la posición de todas las piezas se calcula para la pantalla en cada imagen: los reflejos usan la de la imagen anterior
   // (1/60 s) en vez de recalcularla para las 15.000 piezas (~2,2 ms cada vez)
   const au=scene.matrixWorldAutoUpdate,ya=RD.fr>=R.info.frame-1;if(ya)scene.matrixWorldAutoUpdate=false;else RD.fr=R.info.frame;

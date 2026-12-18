@@ -10,25 +10,28 @@
 //    (menos de ~1,6 m de radio: bolardos, papeleras, señales, bancos...), nunca las del vehículo que llevas.
 // La pantalla y las sombras se dibujan igual que siempre. Con ?rend=0 se desactiva para comparar; en la consola, __REND.
 (()=>{if(window.LITE||/[?&]rend=0/.test(location.search))return;
- const RD={on:true,t:-1e9,a:[],b:[],c:[],nA:0,nB:0,nC:0};window.__REND=RD;
+ const RD={on:true,t:-1e9,a:[],b:[],c:[],lj:[],nA:0,nB:0,nC:0,nLJ:0};window.__REND=RD;
  const NOM=/^(hierba|peatones|vida_playa|polvo_arena|charcos|haz)$/,PEQ=.04,MINI=.025;
  const veh=()=>{const s=new Set();for(const f of [()=>car,()=>moto,()=>persona,()=>heli]){try{const v=f();if(v&&v.isObject3D)v.traverse(o=>s.add(o))}catch(e){}}return s};
- function rehacer(){const A=[],B=[],C=[],V=veh();
+ function rehacer(){const A=[],B=[],C=[],LJ=[],V=veh(),cp=pcam.position,W=new THREE.Vector3();
   scene.traverse(o=>{if(!(o.isMesh||o.isPoints||o.isLine||o.isSprite)||V.has(o))return;
    if(NOM.test(o.name)){A.push(o);return}
    const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return;
    if(!g.boundingSphere)try{g.computeBoundingSphere()}catch(e){return}
    const bs=g.boundingSphere;if(!bs||!(bs.radius>=0))return;
-   const r=bs.radius*o.matrixWorld.getMaxScaleOnAxis();if(r<PEQ)B.push(o);if(r<MINI&&!o.isInstancedMesh)C.push(o)});
-  RD.a=A;RD.b=B;RD.c=C;RD.nA=A.length;RD.nB=B.length;RD.nC=C.length}
+   const r=bs.radius*o.matrixWorld.getMaxScaleOnAxis();if(r<PEQ)B.push(o);if(r<MINI&&!o.isInstancedMesh)C.push(o);
+   // en el mar, lo que queda entero a más de ~2,5 km (40 u) y no es un monte ni un suelo grande: en la imagen ondulada
+   // del agua son unos pocos píxeles (medido en Teis: 200 de los ~290 dibujos del reflejo estaban a más de 60 u)
+   else if(r<8&&!o.isInstancedMesh){W.copy(bs.center).applyMatrix4(o.matrixWorld);if(W.distanceTo(cp)-r>40)LJ.push(o)}});
+  RD.a=A;RD.b=B;RD.c=C;RD.lj=LJ;RD.nLJ=LJ.length;RD.nA=A.length;RD.nB=B.length;RD.nC=C.length}
  const tapa=(L,out)=>{for(const o of L)if(o.visible){o.visible=false;out.push(o)}};
  const r0=R.render;
  R.render=function(sc,c){
   if(!RD.on||sc!==scene||!c)return r0.call(this,sc,c);
   const cubo=!!(c.parent&&c.parent.type==='CubeCamera'),mar=typeof ARF!=='undefined'&&c===ARF.cam;
   if(!cubo&&!mar){if(c===pcam||c===cam)RD.fr=R.info.frame;return r0.call(this,sc,c)}
-  const now=performance.now();if(now-RD.t>3000){RD.t=now;try{rehacer()}catch(e){console.warn('rendimiento',e)}}
-  const h=[];tapa(RD.a,h);tapa(cubo?RD.b:RD.c,h);
+  const now=performance.now();if(now-RD.t>2000){RD.t=now;try{rehacer()}catch(e){console.warn('rendimiento',e)}}
+  const h=[];tapa(RD.a,h);tapa(cubo?RD.b:RD.c,h);if(mar&&RD.lj)tapa(RD.lj,h);
   // la posición de todas las piezas se calcula para la pantalla en cada imagen: los reflejos usan la de la imagen anterior
   // (1/60 s) en vez de recalcularla para las 15.000 piezas (~2,2 ms cada vez)
   const au=scene.matrixWorldAutoUpdate,ya=RD.fr>=R.info.frame-1;if(ya)scene.matrixWorldAutoUpdate=false;else RD.fr=R.info.frame;
