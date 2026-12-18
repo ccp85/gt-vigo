@@ -9,6 +9,7 @@
 #  · 'farolas': farolas fernandinas de hierro de tres brazos en la acera de las casas (Elduayen y Avenida de Brasil);
 #  · 'terrazas': sombrillas blancas con mesas delante de los bajos de Elduayen (Street View 2026);
 #  · 'arboles': árboles redondos en alcorque en la acera de la Avenida de Brasil;
+#  · 'pasarela': la pasarela de madera del paseo al puerto deportivo (sustituye al pantalán ancho del juego);
 #  · 'acera': acera de baldosa a cuadros rojos y blancos delante de los bloques de la Avenida de Brasil.
 # Referencias: Street View (jun 2026) por la Rúa Elduayen y la Avenida de Brasil, ortofoto del PNOA (IGN).
 # uso: python3 baiona_frente_hornear.py tris.json RAIZ_DEL_REPO   (después de baiona_paseo_hornear.py)
@@ -79,7 +80,7 @@ for c in range(1, nl + 1):
     bloques.append([tipo, R4(ax), R4(az), R4(bx), R4(bz), R4(yb), pl, round(float(rng.random()), 3), R4(nx), R4(nz), R4(fondo), R4(top)])
 # huecos de la primera fila: en el juego la Avenida de Brasil tiene casas sueltas y explanadas de tierra, y de verdad es
 # una fila seguida de bloques de 6-8 plantas. Se recorre el tramo: donde no hay edificio en la franja de la primera fila
-# (ni calle que cruce), se levantan bloques nuevos de 16-27 m con su acera, separados por pasos y escaleras.
+# y queda fondo libre hasta la calle o la casa de detrás (12-17 m), se levantan bloques nuevos de 16-27 m con su acera, separados por pasos y escaleras.
 Ls = np.r_[0, np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]
 def en(d_):
     x = np.interp(d_, Ls, P[:, 0]); z = np.interp(d_, Ls, P[:, 1]); k = min(len(P) - 2, int(np.searchsorted(Ls, d_, side='right') - 1))
@@ -94,11 +95,12 @@ for s_ in np.arange(.05, Ls[-1] - .05, .02):
         if q is None: continue
         if CAL[q] and (borde is None or d_ - borde < .03): borde = d_
     borde = .36 if borde is None else max(.3, borde)
+    libre = .2                                              # fondo libre hasta la primera calle o casa de detrás
     for d_ in np.arange(borde + .04, borde + .2, .01):
         q = pix(x - n[0] * d_, z - n[1] * d_)
-        if q and ED[q]: ocup = True
-        if q and CAL[q] and d_ > borde + .05: cruce = True
-    est.append((s_, borde, ocup, cruce))
+        if q and (ED[q] or (CAL[q] and d_ > borde + .05)): libre = d_ - borde - .04; break
+    ocup = libre < .12; cruce = False
+    est.append((s_, borde, ocup, cruce, libre))
 nuevos = []; run = []
 def cierra(run):
     if len(run) < 5: return
@@ -111,7 +113,8 @@ def cierra(run):
         ax, az = xa - na[0] * fr, za - na[1] * fr; bx, bz = xb - nb_[0] * fr, zb - nb_[1] * fr
         yb = suelo((ax + bx) / 2 + nm[0] * .03, (az + bz) / 2 + nm[1] * .03)
         if yb is None: continue
-        pl = int(rng.choice([6, 6, 7, 7, 7, 8])); nuevos.append([6, R4(ax), R4(az), R4(bx), R4(bz), R4(yb), pl, round(float(rng.random()), 3), R4(nm[0]), R4(nm[1]), .17, R4(yb + pl * .075), 1])
+        fo = min(.17, min(e[4] for e in run if a_ - .01 <= e[0] <= b_ + .01) - .01)
+        pl = int(rng.choice([6, 6, 7, 7, 7, 8])); nuevos.append([6, R4(ax), R4(az), R4(bx), R4(bz), R4(yb), pl, round(float(rng.random()), 3), R4(nm[0]), R4(nm[1]), R4(fo), R4(yb + pl * .075), 1])
 for e in est:
     if not e[2] and not e[3]: run.append(e)
     else: cierra(run); run = []
@@ -135,6 +138,14 @@ for p in D2['pieles']:                                     # Rúa Elduayen y Rib
         x, z = (ax + bx) / 2 + nx * .045, (az + bz) / 2 + nz * .045; farolas.append([R4(x), R4(z), R4(yb)])
     if sd > .45 and L > .06:
         x, z = (ax + bx) / 2 + nx * .026, (az + bz) / 2 + nz * .026; terrazas.append([R4(x), R4(z), R4(yb), R4(math.atan2(bz - az, bx - ax)), min(4, max(1, int(L / .035)))])
-D2['frente'] = {'bloques': bloques, 'farolas': farolas, 'terrazas': terrazas, 'arboles': arboles, 'acera': acera}
+# pasarela del paseo al puerto deportivo: en el juego era un pantalán ancho más, pegado al muro junto a la playa; de verdad
+# es una pasarela de madera estrecha, fija sobre pilotes y con barandilla blanca (fotos del usuario, Street View 2016)
+Tm = np.array(T['muelles'], np.float64).reshape(-1, 3, 3); A0 = np.array([-46.63, 173.97]); B0 = np.array([-44.83, 172.4])
+u = (B0 - A0) / np.linalg.norm(B0 - A0); nn = np.array([-u[1], u[0]]); c = Tm.mean(1)[:, [0, 2]] - A0
+m = (np.abs(c @ nn) < .03) & (c @ u > -.1) & (c @ u < np.linalg.norm(B0 - A0) + .1); Q = Tm[m].reshape(-1, 3)[:, [0, 2]]
+mu = Q.mean(0); _, _, Vt = np.linalg.svd(Q - mu); ss = (Q - mu) @ Vt[0]; pa, pb = mu + Vt[0] * ss.min(), mu + Vt[0] * ss.max()
+if np.hypot(*(pa - A0)) > np.hypot(*(pb - A0)): pa, pb = pb, pa
+pasarela = {'a': [R4(pa[0]), R4(pa[1])], 'b': [R4(pb[0]), R4(pb[1])], 'medio': R4(float(np.abs((Q - mu) @ Vt[1]).max()))}
+D2['frente'] = {'pasarela': pasarela, 'bloques': bloques, 'farolas': farolas, 'terrazas': terrazas, 'arboles': arboles, 'acera': acera}
 print({k: len(v) for k, v in D2['frente'].items()}, 'plantas', sorted(b[6] for b in bloques))
 open(os.path.join(RAIZ, 'baiona2_detalle.json'), 'w').write(json.dumps(D2, separators=(',', ':')))
