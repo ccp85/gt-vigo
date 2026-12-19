@@ -44,6 +44,9 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Baiona, barcos (baionabarcos.js + baiona_barcos.json), justo después de edit_baiona2.py: veleros y yates amarrados en los pantalanes
 # y barcas de pescadores, planeadoras, yates y veleros fondeados frente al paseo (datos con herramientas/baiona_barcos_hornear.py):
 # python3 /home/claude/work/carrera/nav/edit_baionabarcos.py
+# Monterreal, costa de rocas, césped y mar bravo (monterrealroca.js), justo después de edit_baionabarcos.py; pone también olas en Monterreal
+# (segundo sitio de SURF.spots de edit_olas.py). Repetible; ?mrroca=0 compara:
+# python3 fuente/edit_monterrealroca.py
 # Cangas y Moaña con detalle (morrazo.js + cangas/moana_detalle.json), en las siete páginas, después de edit_baiona.py:
 # python3 /home/claude/work/carrera/nav/edit_morrazo.py (y edit_bouzas.py con 'cangas' y 'moana' en PARC); al final de todo: edit_mojadomate.py
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_rande.py (lee rande.js; datos con herramientas/rande_hornear.py)
