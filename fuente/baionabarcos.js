@@ -11,6 +11,9 @@
 //   viento del noroeste: gamelas de pescadores de colores, botes de pesca con fueraborda tapados con su lona (azul,
 //   verde o roja, como en las fotos), planeadoras con su caseta, y yates y veleros. Se mecen por tandas.
 // Datos: baiona_barcos.json (fuente/herramientas/baiona_barcos_hornear.py, sale de los pantalanes y el agua del mapa).
+// · Los barcos viejos de la maqueta (prismas triangulares en los muelles) se quitan, y donde no había ya un barco de los
+//   pantalanes se pone un velero amarrado (clave «viejos» de baiona_barcos.json, herramientas/baiona_viejos_hornear.mjs).
+// · Todos se pueden coger con barcosj.js (BBA.lista: amarrados; BBA.fond: fondeados, con su malla y sus vértices).
 // window.__BBA: estado (amarres, fondeados, ms). Con ?baionabarcos=0 (o window.__BBA_OFF=true) no se ponen.
 const BBA={off:/[?&]baionabarcos=0/.test(location.search)||!!window.__BBA_OFF,root:null,carga:null};window.__BBA=BBA;
 function bbaChk(){if(BBA.off||!MAPA||!MI||typeof BARC==='undefined'||!BARC.casco)return;const z=ZROOTS.find(q=>q.root&&q.root.name==='baiona'&&q.root.parent);if(!z||BBA.root===z.root)return;
@@ -74,12 +77,19 @@ function bbaCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
    if(!P.has(o.material))P.set(o.material,[]);P.get(o.material).push(q)});const out=new Map();for(const[m,gs]of P)out.set(m,mergeGeometries(gs));return out};
  const HULL=[0xffffff,0x1f3150,0xc9ccd0,0xefe6cf],FUNDA=[0x1f4f8f,0x7a2328,0x2b5a3c,0x5c6168],TOLDO=[0xe9e4d6,0x1f3a5f,0x30353b,0xb9ad97];
  const mm=new THREE.Matrix4(),qq=new THREE.Quaternion(),e=new THREE.Euler(),V=new THREE.Vector3(),S=new THREE.Vector3(),co=new THREE.Color();
- const amarres=D.amarres||[];
- for(const[tipo,mk,Lb]of[[0,velero,.17],[1,yate,.16]]){const L_=amarres.filter(a=>a[3]===tipo);if(!L_.length)continue;const geos=porMat(mk(true));
-  for(const[mat,geo]of geos){const im=new THREE.InstancedMesh(geo,mat,L_.length);im.name='barcos_amarrados_baiona';
+ const amarres=(D.amarres||[]).slice();
+ // los barcos viejos de la maqueta (prismas triangulares en los muelles): fuera, y en su sitio veleros (los que no tenían ya
+ // encima uno de los pantalanes; clave «viejos» de baiona_barcos.json, herramientas/baiona_viejos_hornear.mjs)
+ {const vie=root.getObjectByName('barcos');if(vie&&vie.isMesh&&!G.getObjectById(vie.id)){vie.visible=false;if(vie.geometry)vie.geometry.setDrawRange(0,0);vie.userData.bbaFuera=1;BBA.viejosQuitados=1}}
+ (LT?(D.viejos||[]).filter((b,i)=>i%2===0):(D.viejos||[])).forEach(([x,z,a,L],i)=>amarres.push([x,z,a,0,Math.max(.1,L*1.15),(i*7)%9<6?0:1+i%3,i%4,1]));
+ BBA.lista=[];
+ for(const[tipo,mk,Lb]of[[0,velero,.17],[1,yate,.16]]){const L_=amarres.filter(a=>a[3]===tipo);if(!L_.length)continue;const geos=porMat(mk(true)),ims=[];
+  for(const[mat,geo]of geos){const im=new THREE.InstancedMesh(geo,mat,L_.length);im.name='barcos_amarrados_baiona';ims.push(im);
    L_.forEach(([x,z,a,,L,ci,vi],i)=>{e.set(0,-a,0);qq.setFromEuler(e);const s=L/Lb;V.set(x,MAR_Y,z);S.set(s,s,s);im.setMatrixAt(i,mm.compose(V,qq,S));
     if(mat===CASCO)im.setColorAt(i,co.setHex(HULL[ci%HULL.length]));else if(mat===LONA)im.setColorAt(i,co.setHex((tipo?TOLDO:FUNDA)[vi%4]))});
-   im.castShadow=!LT;im.receiveShadow=true;im.frustumCulled=false;G.add(im)}}
+   im.castShadow=!LT;im.receiveShadow=true;im.frustumCulled=false;G.add(im)}
+  L_.forEach(([x,z,a,,L],i)=>BBA.lista.push({x,y:z,a:-a,L,B:L*(tipo?.34:.31),s:L/Lb,tipo:tipo?'yate':'velero',ims,i}))}
+ BBA.viejos=(D.viejos||[]).length;
  BBA.amarres=amarres.length;
  // ======================= 2) fondeados frente al paseo: con boya y cabo, se mecen por tandas =======================
  const PAL=[[0x2f6fb0,0xf2efe6],[0x2e8b57,0xf2efe6],[0xc8352b,0xf2efe6],[0xf2efe6,0x2f6fb0],[0xe9c234,0x2f6fb0],[0x1f4f8f,0xc8352b],[0xf2efe6,0x2e8b57],[0xf2efe6,0xc8352b]];
@@ -113,16 +123,16 @@ function bbaCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
   return g};
  const fondeo=LT?(D.fondeo||[]).filter((b,i)=>i%2===0):(D.fondeo||[]);
  // tandas por sitio (celdas de 1,5) y por fase: cada malla se mece alrededor de su propio centro
- const TANDAS=new Map(),BOY=[],tinte=new Map();
+ const TANDAS=new Map(),BOY=[],tinte=new Map(),FON=[];
  for(const[x,z,a,tipo,L,ci,s]of fondeo){const g=barca(tipo,ci);
   if(tipo>=3){const t_=new Map();g.traverse(o=>{if(!o.isMesh)return;if(o.material===CASCO)t_.set(CASCO,HULL[ci%3===0?1:0]);if(o.material===LONA)t_.set(LONA,(tipo===4?FUNDA:TOLDO)[ci%4])});
-   const k=L/(tipo===3?.16:.17);g.scale.setScalar(k);aplanaT(g,x,z,a,s,t_)}else aplanaT(g,x,z,a,s,null);
+   const k=L/(tipo===3?.16:.17);g.scale.setScalar(k);aplanaT(g,x,z,a,s,t_,[tipo,ci,L,k,t_])}else aplanaT(g,x,z,a,s,null,[tipo,ci,L,1,null]);
   const bl=L/2+.03;BOY.push([x+Math.cos(a)*bl,z+Math.sin(a)*bl,x+Math.cos(a)*L*.48,z+Math.sin(a)*L*.48,ci])}
- function aplanaT(g,x,z,a,s,t_){g.rotation.y=-a;g.position.set(x,0,z);const key=Math.floor(x/1.5)+','+Math.floor(z/1.5)+','+(Math.floor(s*3)%3);if(!TANDAS.has(key))TANDAS.set(key,{p:[],c:[],f:(Math.floor(s*3)%3)*2.1+Math.floor(x/1.5)*.7});aplana(g,TANDAS.get(key),t_)}
+ function aplanaT(g,x,z,a,s,t_,info){g.rotation.y=-a;g.position.set(x,0,z);const key=Math.floor(x/1.5)+','+Math.floor(z/1.5)+','+(Math.floor(s*3)%3);if(!TANDAS.has(key))TANDAS.set(key,{p:[],c:[],f:(Math.floor(s*3)%3)*2.1+Math.floor(x/1.5)*.7});const T=TANDAS.get(key),v0=T.p.length/3;aplana(g,T,t_);if(info)FON.push({x,y:z,a:-a,T,v0,v1:T.p.length/3,tipo:info[0],ci:info[1],L:info[2],k:info[3],t_:info[4]})}
  const mB=M(0xffffff,{vertexColors:true,roughness:.5,side:THREE.DoubleSide}),mallas=[];
  for(const T of TANDAS.values()){if(!T.p.length)continue;let cx=0,cz=0;const n=T.p.length/3;for(let i=0;i<T.p.length;i+=3){cx+=T.p[i];cz+=T.p[i+2]}cx/=n;cz/=n;for(let i=0;i<T.p.length;i+=3){T.p[i]-=cx;T.p[i+2]-=cz}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(T.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(T.c,3));g.computeVertexNormals();
-  const m_=new THREE.Mesh(g,mB);m_.name='barcos_fondeados_baiona';m_.position.set(cx,MAR_Y,cz);m_.castShadow=!LT;m_.receiveShadow=true;m_.userData.fase=T.f;G.add(m_);mallas.push(m_)}
+  const m_=new THREE.Mesh(g,mB);m_.name='barcos_fondeados_baiona';m_.position.set(cx,MAR_Y,cz);m_.castShadow=!LT;m_.receiveShadow=true;m_.userData.fase=T.f;G.add(m_);mallas.push(m_);T.m=m_}
  // boyas de fondeo (naranjas y blancas) con el cabo hasta la proa
  {const NAR=[],BLB=[],CBS=[],lim=q=>{q=q.index?q.toNonIndexed():q;for(const k of Object.keys(q.attributes))if(k!=='position'&&k!=='normal')q.deleteAttribute(k);return q};
   for(const[bx,bz,px,pz,ci]of BOY){const b=lim(new THREE.SphereGeometry(.0042,10,8));b.translate(bx,MAR_Y+.0012,bz);(ci%3?NAR:BLB).push(b);
@@ -133,5 +143,9 @@ function bbaCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
   for(const m_ of mallas){const f=m_.userData.fase;m_.position.y=MAR_Y+Math.sin(t*1.25+f)*.0011;m_.rotation.z=Math.sin(t*.85+f)*.0025;m_.rotation.x=Math.sin(t*1.05+f*1.7)*.002}
   requestAnimationFrame(meces)};requestAnimationFrame(meces);
  BBA.fondeo=fondeo.length;BBA.tandas=mallas.length;
+ // para coger los fondeados (barcosj.js): cada uno sabe su malla y sus vértices; la boya se quita por sitio
+ const TIPOS=['gamela','bote','pla','yate','velero'];
+ BBA.fond=FON.filter(f=>f.T.m).map(f=>({x:f.x,y:f.y,a:f.a,L:f.L,B:f.L*(f.tipo===0?.37:f.tipo===1?.37:.34),tipo:TIPOS[f.tipo],m:f.T.m,v0:f.v0,v1:f.v1,
+  mk:()=>{const g=barca(f.tipo,f.ci);if(f.t_)g.traverse(o=>{if(!o.isMesh)return;const c=f.t_.get(o.material);if(c!=null){o.material=o.material.clone();o.material.color.setHex(c)}});g.scale.setScalar(f.k);return g}}));
  root.add(G);BBA.G=G;BBA.ms=Math.round(performance.now()-t0)}
 // ---------- fin de baionabarcos.js
