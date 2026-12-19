@@ -5,11 +5,11 @@
 # todo pasado al mapa del juego con baiona_geo.py (semejanza + TPS sujeta al muro del paseo y a los monumentos).
 # Salida: baiona_nucleo.json con
 #  'caja': [x0, z0, x1, z1] recuadro del núcleo (lo viejo de dentro se esconde);
-#  'ed': [tipo, paleta, plantas, y_min, y_suelo, [x,z,...] huella, [x,z,...] huella del tejado o []]
+#  'ed': [tipo, paleta, plantas, y_min, y_suelo, [x,z,...] huella, [x,z,...] huella del tejado o [], ancho del faldón, fachada]
 #        tipo 0 casa del casco vello, 1 casa/bloque del ensanche, 2 anexo bajo; el tejado es una huella metida hacia
 #        dentro (faldones a la misma pendiente) o, si no sale limpia, cubierta plana;
 #  'ca': [clase, ancho, acera, [x,z,y,...]] calles (clase 0 asfalto, 1 granito peatonal, 2 escaleiras);
-#  'pz': [[x,z,y,...]] plazas peatonales;  'ras': ráster del núcleo (1 calle, 2 edificio) para las colisiones del
+#  'pz': [[x,z,y,...]] plazas peatonales;  'far': [x, z, y] farolas fernandinas;  'ras': ráster del núcleo (1 calle, 2 edificio) para las colisiones del
 #        juego, los árboles y los muros de parcela que quedaban dentro de las casas o en mitad de la calle.
 # También recoloca en baiona2_detalle.json los edificios singulares (Pazo de Mendoza, Casa da Navegación, Anunciada,
 # Santa Liberata, Pavillón, Cova Terreña) sobre su huella real, y repinta dentro del núcleo el suelo de las parcelas
@@ -264,9 +264,43 @@ for j in range(NH):
     r = RAS[j].astype(int); ch = np.flatnonzero(np.diff(np.r_[-1, r, -1]) != 0); fila = []
     for a, b in zip(ch[:-1], ch[1:]): fila += [int(r[a]), int(b - a)]
     rle.append(fila)
+# ---- fachadas del casco y del frente marítimo (Street View jun 2026): 9.º campo de cada casa, 'fa'
+#  1 · frente marítimo (Elduayen, Ventura Misa, Ribeira): bajo de granito con soportal o tienda y galería blanca corrida en
+#      las plantas, como las de las fotos del paseo;  2 · granito con balcones de forja (casas de piedra del casco y del
+#      frente);  3 · encalado de color con galería blanca solo en la última planta.  Las paredes que no dan a la calle
+#      se quedan genéricas (lo decide baionanucleo.js mirando el ráster).
+rf = np.random.default_rng(31); nfa = [0, 0, 0, 0]
+for e in edif:
+    if e[0] != 0 or e[2] < 2: e.append(0); continue
+    P = np.array(e[5]).reshape(-1, 2); dpas = TRK.query(P.mean(0))[0]
+    if dpas < .55: fa = 1 if rf.random() < .7 else 2
+    else: r_ = rf.random(); fa = 3 if r_ < .35 else (2 if r_ < .6 else 0)
+    e.append(int(fa)); nfa[fa] += 1
+print('fachadas (ninguna, galería, granito, color con galería):', nfa)
+# ---- farolas fernandinas de tres brazos: en las aceras de las calles de coches y, en el casco, junto a la fachada
+far = []; FT = cKDTree(np.zeros((1, 2)) + 999)
+def libre(x, z, r):
+    i, j = int((x - X0) * RES), int((z - Z0) * RES)
+    if not (0 <= i < NW and 0 <= j < NH) or RAS[j, i] == 2: return False
+    return all(math.hypot(x - a[0], z - a[1]) > r for a in far[-60:]) and FT.query([x, z])[0] > r
+for k_, (cl, an, ac, Pp) in enumerate(calles):
+    P = np.array(Pp).reshape(-1, 3)
+    if len(P) < 3 or cl == 2: continue
+    L = np.r_[0, np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]; paso = .28 if cl == 0 else .24
+    off = (an / 2 + ac * .6) if (cl == 0 and ac > 0) else (an / 2 - .006 if cl == 1 else None)
+    if off is None: continue
+    for n_, d_ in enumerate(np.arange(.08, L[-1] - .05, paso)):
+        i = min(len(P) - 2, int(np.searchsorted(L, d_) - 1)); i = max(i, 0); f_ = (d_ - L[i]) / max(1e-6, L[i + 1] - L[i])
+        x, z, y = P[i] + (P[i + 1] - P[i]) * f_; dx, dz = P[i + 1, :2] - P[i, :2]; l = math.hypot(dx, dz) or 1
+        lado = 1 if (n_ + k_) % 2 == 0 else -1; nx, nz = -dz / l * lado, dx / l * lado
+        fx, fz = x + nx * off, z + nz * off
+        if libre(fx, fz, .12): far.append([R4(fx), R4(fz), R4(y + .002)])
+    if len(far) % 200 == 0 and far: FT = cKDTree(np.array(far)[:, :2])
+FT = cKDTree(np.array(far)[:, :2]) if far else FT
+print('farolas', len(far))
 cap = superficies(calles, plazas, lambda x, z: alt_emp(x, z, (lambda x, z: min(x - X0, X1 - x, z - Z0, Z1 - z))(x, z)))
 print('superficies de calle', {k: (len(v), sum(len(r) // 3 for p in v for r in p)) for k, v in cap.items()})
-OUT = {'caja': [X0, Z0, X1, Z1], 'fh': FH, 'ed': edif, 'ca': [], 'nca': len(calles), 'cap': cap, 'pz': plazas, 'ras': {'res': RES, 'nx': NW, 'nz': NH, 'rle': rle}}
+OUT = {'caja': [X0, Z0, X1, Z1], 'fh': FH, 'ed': edif, 'ca': [], 'nca': len(calles), 'cap': cap, 'far': far, 'pz': plazas, 'ras': {'res': RES, 'nx': NW, 'nz': NH, 'rle': rle}}
 open(os.path.join(RAIZ, 'baiona_nucleo.json'), 'w').write(json.dumps(OUT, separators=(',', ':')))
 open(os.path.join(RAIZ, 'baiona2_detalle.json'), 'w').write(json.dumps(D2, separators=(',', ':')))
 print('baiona_nucleo.json', os.path.getsize(os.path.join(RAIZ, 'baiona_nucleo.json')) // 1024, 'KB')
