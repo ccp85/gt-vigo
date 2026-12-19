@@ -128,7 +128,7 @@ body.solo #selCar .volver{display:none}body.solo:not(.rep):not(.carrera) .bar>#b
 #gpsMenu .c{background:var(--panel);color:var(--ink);border-radius:18px;padding:16px;max-width:420px;width:100%;max-height:80vh;overflow:auto}
 #gpsMenu h3{margin:0 0 10px;font:700 18px var(--display)}#gpsMenu button{display:block;width:100%;text-align:left;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 12px;margin:6px 0;font:600 14px var(--body);cursor:pointer}
 #gpsMenu button:hover{background:#1f6fd0;color:#fff}
-body.drive .bar #bGPS,body.drive .bar #bCam,body.drive .bar #bJoy{display:inline-block!important}
+body.drive .bar #bGPS,body.drive .bar #bCam,body.drive .bar #bChoque,body.drive .bar #bJoy{display:inline-block!important}
 @media (max-width:700px){#gps{top:calc(112px + env(safe-area-inset-top,0px));font-size:12px;padding:6px 10px}#gps b{font-size:20px}#gps .d{font-size:15px}}
 
 /* ---- carrera ---- */
@@ -4931,6 +4931,7 @@ html body #selzList button{background:rgba(255,255,255,.07);color:#fff;border-co
   <button id="bRadio" style="display:none" title="Radio: cambiar canción (M)" aria-label="Radio">📻</button>
   <button id="bGPS" style="display:none">🧭 GPS</button>
   <button id="bCam" style="display:none" title="Cambiar cámara (C)">🎥 Cámara</button>
+  <button id="bChoque" style="display:none" aria-pressed="false" title="Choques con otros coches: sí o no (O)">👻 Choques: no</button>
   <button id="bCoche" aria-pressed="false">🚗 Conducir</button>
   <button id="bMotoC">🏍️ Moto</button>
   <button id="bMoto">🌊 Moto de agua</button>
@@ -20487,6 +20488,18 @@ function cabeAplica(k){const p=cabePiezas(),e=CAB_EST[k]||{},B=p.base;
 // ---------- fin de cabestilo.js
 function camCambia(){CAMC=CAMC===0?1:CAMC===1&&cabOK()?3:0;try{localStorage.setItem('gtvigo_cam',CAMC)}catch(e){}if(CAMC!==3)cabOff();camInit=false;window.CD=undefined;const t_=CAMC===3?'🎥 Vista interior':CAMC?'🎥 Cámara pegada al coche':'🎥 Cámara de persecución';if(RACE.on)aviso(t_,1.1,'peq');else mostrar(t_)}
 document.getElementById('bCam').onclick=camCambia;addEventListener('keydown',e=>{if(driving&&e.code==='KeyC'&&!e.repeat)camCambia()});
+// ---------- Choques con otros coches: sí / no (choques.js)
+// Botón en la barra de conducción (y tecla O). Por defecto "no" (como hasta ahora: atraviesas el tráfico);
+// con "sí", tu coche o moto choca con los coches del tráfico (choqueTrafico de edit_vida: empujas, frenas y protestan).
+// Se guarda en localStorage (gtvigo_choques = '1' / '0'). Interruptor: window.__CHOQUE_ON.
+(function(){let on=false;try{on=localStorage.getItem('gtvigo_choques')==='1'}catch(e){}window.__CHOQUE_ON=on;
+ const b=document.getElementById('bChoque');
+ const pinta=()=>{if(!b)return;b.textContent=window.__CHOQUE_ON?'💥 Choques: sí':'👻 Choques: no';b.setAttribute('aria-pressed',String(!!window.__CHOQUE_ON))};
+ const cambia=()=>{window.__CHOQUE_ON=!window.__CHOQUE_ON;try{localStorage.setItem('gtvigo_choques',window.__CHOQUE_ON?'1':'0')}catch(e){}pinta()};
+ pinta();if(b)b.addEventListener('click',e=>{e.preventDefault();cambia();b.blur()});
+ addEventListener('keydown',e=>{if(driving&&e.code==='KeyO'&&!e.repeat&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))cambia()});
+ window.__CHOQUES={cambia}})();
+// ---------- fin de choques.js
 document.getElementById('bCoche').onclick=()=>{if(REP.on){if(REP.ent>0&&!REP.fin)repFin();else salirReparto(true);return}if(RACE.on){salirCarrera(true);return}setDrive(!driving)};
 document.getElementById('bMoto').onclick=()=>setDrive(true,'moto');
 document.getElementById('bHeli').onclick=()=>setDrive(true,'heli');
@@ -20699,6 +20712,7 @@ function updateCar(dt){if(MR.on){mrUpdate(dt);return}if(GJ.on){gjUpdate(dt);retu
   else if(vn<0){if(Math.abs(P.v)>.35&&MODO!=='pie')golpe();dx_-=n[0]*vn;dy_-=n[1]*vn;const imp=-vn/(Math.hypot(Math.cos(P.a),Math.sin(P.a))*Math.abs(P.v*dt)||1);P.v*=1-.6*Math.min(1,imp)*dt*30}
   P.x+=dx_+n[0]*.003;P.y+=dy_+n[1]*.003}
  for(const c of (PIE?[...TRAF,...APARC]:APARC)){const lim=PIE?.045:.058;const dx2=P.x-c.x,dy2=P.y-c.y,d2=Math.hypot(dx2,dy2);if(d2<lim&&d2>1e-4){P.x+=dx2/d2*(lim-d2);P.y+=dy2/d2*(lim-d2);P.v*=.9}}
+ if(window.__CHOQUE_ON&&!PIE&&!MOTO&&!RACE.on&&(MODO==='coche'||MODO==='motoc'))try{choqueTrafico()}catch(e){}/*edit_choques*/
  // anti-atasco: si aceleras y no avanzas en 1 s, el coche salta a la calle libre más cercana
  const moved=Math.hypot(P.x-px0,P.y-py0);if(wantD>1e-5&&moved<wantD*.3&&!P.turn)P.v*=.9;
  if(MODO==='coche'){P.chkT=(P.chkT||0)+dt;if(!P.chk)P.chk=[P.x,P.y];
@@ -27385,6 +27399,7 @@ const PASOS=[
  {sel:['#lim'],t:'🚸 Límite de velocidad',x:'El límite de la calle. '+(TACTIL?'Tócalo':'Haz clic o pulsa <b>L</b>')+' para cambiarlo.'},
  {sel:['#bGPS'],t:'🧭 GPS',x:'Elige a dónde ir y una línea azul te guía hasta allí. Arriba del todo están las <b>🎯 Misiones</b>: taxi, autoescuela, surf en Patos, basket en Samil…'},
  {sel:['#bRadio'],t:'📻 Radio',x:'La radio del coche: elige emisora y canción.'+(TACTIL?'':' Teclado: <b>M</b> siguiente canción, <b>N</b> lista de emisoras.')+' Suena cuando vas en un vehículo.'},
+ {sel:['#bChoque'],t:'💥 Choques',x:'Activa o desactiva los choques con los otros coches: con <b>👻 no</b> los atraviesas; con <b>💥 sí</b> chocas con ellos.'+(TACTIL?'':' Teclado: <b>O</b>.')},
  {sel:['#bCam'],t:'🎥 Cámara',x:'Cambia la vista: detrás del coche, más lejos, desde dentro…'+(TACTIL?'':' Teclado: <b>C</b>.')},
  {sel:['#bSnd'],t:'🔊 Sonido',x:'Enciende o apaga el sonido del juego.'},
  {sel:['#bFps'],t:'⏱ 30 / 60 fps',x:'Imágenes por segundo. Si el juego va a tirones, prueba con 30.'+(TACTIL?'':' Teclado: <b>P</b>.')},
