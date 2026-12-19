@@ -9792,6 +9792,8 @@ setTimeout(()=>{try{if(BYN2.off||typeof DESTINOS==='undefined'||DESTINOS.some(d=
 // Lo mismo en Sabarís y la urbanización Puente Romano (sabaris_nucleo.json, herramientas/sabaris_nucleo_hornear.py, encaje
 // con sabaris_geo.py): allí solo se esconde lo viejo cerca de lo nuevo (la otra orilla es Nigrán), se pone tierra nueva
 // donde el juego tenía la ría metida y de verdad hay tierra, la pradera central con sus árboles, y el club social en su sitio.
+// Fachadas del casco y del frente marítimo (galerías blancas corridas, granito con balcones, encalado con galería arriba) en
+// las paredes que dan a la calle, y farolas fernandinas de tres brazos en las aceras y junto a las fachadas del casco.
 // Las casas nuevas chocan (celdas del mapa y OBST) y las calles son suelo (GROUND). Con ?nucleo=0 se ve como antes.
 window.__BNU_ON=!/[?&]nucleo=0/.test(location.search);window.__BNU_CAJA=[-52.0,172.3,-36.3,184.0];   // recuadro del núcleo (el mismo que baiona_nucleo.json)
 const BNU={};window.__BNU=BNU;
@@ -9884,6 +9886,22 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
  const quad=(m,A,B,C_,D_,uA,uB,uC,uD,col,nrm)=>{const q=cubo(m);tri(q,A,B,C_,uA,uB,uC,col,nrm);tri(q,A,C_,D_,uA,uC,uD,col,nrm)};
  const BW=.042,BLANCO=[1,1,1];let rs=97;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
  const SUELO_EXTRA=[],PARED_EXTRA=[];
+ // ---------- fachadas del casco y del frente marítimo (Street View jun 2026), solo en las paredes que dan a la calle ----------
+ // 1 galería blanca corrida en las plantas sobre bajo de granito; 2 granito con balcones de forja; 3 encalado de color con
+ // galería blanca en la última planta
+ const tGal=tex(128,128,(g)=>{g.fillStyle='#f7f7f4';g.fillRect(0,0,128,128);for(let c=0;c<4;c++)for(let r=0;r<3;r++){vid(g,6+c*30,8+r*34,26,30)}g.fillStyle='#ffffff';g.fillRect(0,106,128,22);g.fillStyle='#e6e4de';for(let c=0;c<8;c++)g.fillRect(4+c*16,110,10,14)});
+ const MGAL=new THREE.MeshStandardMaterial({map:tGal,roughness:.5,metalness:.05}),MGBL=new THREE.MeshStandardMaterial({color:0xf3f2ee,roughness:.7});PARED_EXTRA.push(MGAL,MGBL);
+ const aCalle=(x0,z0,x1,z1,nrm)=>{for(const f of[.25,.5,.75]){const k=cod(x0+(x1-x0)*f+nrm[0]*.025,z0+(z1-z0)*f+nrm[2]*.025);if(k===1||k===7)return true}return false};
+ const galeria=(x0,z0,x1,z1,ya,yb,nrm,L)=>{const m=Math.min(.004,L*.08),tx=(x1-x0)/L,tz=(z1-z0)/L,ax=x0+tx*m,az=z0+tz*m,bx=x1-tx*m,bz=z1-tz*m,o=.009,ox=nrm[0]*o,oz=nrm[2]*o,nv=(yb-ya)/FH,nu=Math.max(1,Math.round((L-2*m)/.03));
+  quad(MGAL,[ax+ox,ya,az+oz],[bx+ox,ya,bz+oz],[bx+ox,yb,bz+oz],[ax+ox,yb,az+oz],[0,0],[nu,0],[nu,nv],[0,nv],BLANCO,nrm);
+  quad(MGAL,[ax,ya,az],[ax+ox,ya,az+oz],[ax+ox,yb,az+oz],[ax,yb,az],[0,0],[.3,0],[.3,nv],[0,nv],BLANCO,[-tx,0,-tz]);quad(MGAL,[bx+ox,ya,bz+oz],[bx,ya,bz],[bx,yb,bz],[bx+ox,yb,bz+oz],[0,0],[.3,0],[.3,nv],[0,nv],BLANCO,[tx,0,tz]);
+  quad(MGBL,[ax,ya,az],[bx,ya,bz],[bx+ox,ya,bz+oz],[ax+ox,ya,az+oz],[0,0],[1,0],[1,1],[0,1],BLANCO,[0,-1,0]);quad(MGBL,[ax,yb,az],[ax+ox,yb,az+oz],[bx+ox,yb,bz+oz],[bx,yb,bz],[0,0],[1,0],[1,1],[0,1],BLANCO,[0,1,0])};
+ const bnuPiel=(fa,x0,z0,x1,z1,y0,nf,col,nrm,L,nb)=>{if(!aCalle(x0,z0,x1,z1,nrm)||L<.02)return false;const yt=y0+nf*FH,G1=[1,1,1];
+  quad(MAT[1][2],[x0,y0,z0],[x1,y0,z1],[x1,y0+FH,z1],[x0,y0+FH,z0],[0,0],[nb,0],[nb,1],[0,1],G1,nrm);            // bajo de granito
+  if(fa===1){quad(MAT[1][0],[x0,y0+FH,z0],[x1,y0+FH,z1],[x1,yt,z1],[x0,yt,z0],[0,0],[nb,0],[nb,nf-1],[0,nf-1],G1,nrm);galeria(x0,z0,x1,z1,y0+FH+.004,yt-.006,nrm,L)}
+  else if(fa===2)quad(MAT[1][1],[x0,y0+FH,z0],[x1,y0+FH,z1],[x1,yt,z1],[x0,yt,z0],[0,0],[nb,0],[nb,nf-1],[0,nf-1],G1,nrm);
+  else{if(nf>2)quad(MAT[0][0],[x0,y0+FH,z0],[x1,y0+FH,z1],[x1,yt-FH,z1],[x0,yt-FH,z0],[0,0],[nb,0],[nb,nf-2],[0,nf-2],col,nrm);quad(MAT[0][0],[x0,yt-FH,z0],[x1,yt-FH,z1],[x1,yt,z1],[x0,yt,z0],[0,0],[nb,0],[nb,1],[0,1],col,nrm);galeria(x0,z0,x1,z1,yt-FH+.003,yt-.006,nrm,L)}
+  return true};
  // ---------- 4. casas ----------
  let ne=0;const OBSN=[];
  for(const[tipo,pal,nf,ymin,ysu,H,TJ,wi,fa]of D.ed){const n=H.length/2,P=[];for(let i=0;i<n;i++)P.push([H[2*i],H[2*i+1]]);
@@ -9895,7 +9913,7 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
    // zócalo hasta la cota más alta del suelo
    if(y0-ymin>.002){const v=(y0-ymin)/.03;quad(MZOC,[x0,ymin,z0],[x1,ymin,z1],[x1,y0,z1],[x0,y0,z0],[0,0],[L/.03,0],[L/.03,v],[0,v],BLANCO,nrm)}
    // en Puente Romano, la piel de su tipo de fachada (sabPiel, sabaris.js); si no, bajo y plantas genéricos
-   if(!(fa&&D.paleta==='sabaris'&&typeof sabPiel==='function'&&sabPiel(fa,quad,x0,z0,x1,z1,y0,nf,FH,col,nrm,L,MTEJ))){
+   if(!(fa&&(D.paleta==='sabaris'?(typeof sabPiel==='function'&&sabPiel(fa,quad,x0,z0,x1,z1,y0,nf,FH,col,nrm,L,MTEJ)):bnuPiel(fa,x0,z0,x1,z1,y0,nf,col,nrm,L,nb)))){
    // bajo
    quad(D.paleta==='sabaris'&&tipo===1&&nf<=3?MAT[2][0]:MAT[fam][2],[x0,y0,z0],[x1,y0,z1],[x1,y0+FH,z1],[x0,y0+FH,z0],[0,0],[nb,0],[nb,1],[0,1],col,nrm);   // en las casas de Sabarís, bajo de vivienda (no de tiendas)
    // plantas
@@ -9954,6 +9972,15 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
    const x=Pp[3*i]+nx*an/2,z=Pp[3*i+1]+nz*an/2,y=Pp[3*i+2];if(prev){const[px,pz,py]=prev;quad(MPU,[px,py-.012,pz],[x,y-.012,z],[x,y+.012,z],[px,py+.012,pz],[0,0],[1,0],[1,1],[0,1],BLANCO,[nx,0,nz]);
     quad(MPU,[px,py+.012,pz],[x,y+.012,z],[x-nx*.003,y+.012,z-nz*.003],[px-nx*.003,py+.012,pz-nz*.003],[0,0],[1,0],[1,1],[0,1],BLANCO,[0,1,0]);quad(MPU,[px-nx*.003,py+.012,pz-nz*.003],[x-nx*.003,y+.012,z-nz*.003],[x-nx*.003,y,z-nz*.003],[px-nx*.003,py,pz-nz*.003],[0,0],[1,0],[1,1],[0,1],BLANCO,[-nx,0,-nz])}prev=[x,z,y]}}}
   if(cubo(MPU).p.length)PARED_EXTRA.push(MPU)}
+ // farolas fernandinas de tres brazos (peana, fuste, cruceta y faroles)
+ if(D.far&&D.far.length){const n=D.far.length,HI=new THREE.MeshStandardMaterial({color:0x24272a,roughness:.55,metalness:.5}),LU=new THREE.MeshStandardMaterial({color:0xfff4dc,emissive:0xffe2a8,emissiveIntensity:.6,roughness:.3});
+  const gP=new THREE.CylinderGeometry(.0017,.0026,.05,8);gP.translate(0,.025,0);const gB=new THREE.BoxGeometry(.007,.006,.007);gB.translate(0,.003,0);const gX=new THREE.BoxGeometry(.019,.0012,.0012);gX.translate(0,.052,0);
+  const gL=new THREE.CylinderGeometry(.0026,.0016,.0065,6);const gC=new THREE.ConeGeometry(.003,.003,6);
+  const IM=(g,m)=>{const x=new THREE.InstancedMesh(g,m,n);x.userData.plano=1;x.name='farolas_nucleo';G.add(x);return x};const P_=IM(gP,HI),B_=IM(gB,HI),X_=IM(gX,HI),L1=IM(gL,LU),L2=IM(gL,LU),L3=IM(gL,LU),C1=IM(gC,HI),C2=IM(gC,HI),C3=IM(gC,HI);
+  const q=new THREE.Quaternion(),e=new THREE.Euler(),s1=new THREE.Vector3(1,1,1),v=new THREE.Vector3();
+  D.far.forEach(([x,z,y],i)=>{const a=(x*37+z*53)%Math.PI;e.set(0,a,0);q.setFromEuler(e);M4.compose(v.set(x,y,z),q,s1);P_.setMatrixAt(i,M4);B_.setMatrixAt(i,M4);X_.setMatrixAt(i,M4);
+   const L=[[.009,0],[-.009,0],[0,.009]];[[L1,C1],[L2,C2],[L3,C3]].forEach(([l,c],k)=>{const dx=Math.cos(a)*L[k][0]+Math.sin(a)*L[k][1],dz=-Math.sin(a)*L[k][0]+Math.cos(a)*L[k][1];
+    M4.compose(v.set(x+dx,y+.057,z+dz),q,s1);l.setMatrixAt(i,M4);M4.compose(v.set(x+dx,y+.0618,z+dz),q,s1);c.setMatrixAt(i,M4)})})}
  // ---------- 6. mallas ----------
  const SUELO=new Set([MASF,MACE,MGRA,MESC,...SUELO_EXTRA]);const PARED=new Set([...MAT.flat(),MZOC,...PARED_EXTRA,...(typeof sabPielMats==='function'?sabPielMats():[])]);
  for(const[m,q]of CUB){if(!q.p.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(q.u,2));
