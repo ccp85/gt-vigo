@@ -10011,6 +10011,8 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
 // · Pradera central con tilos, plátanos, olivos y alguna palmera, y farolas de báculo fino en las calles.
 // En el GPS, en «📍 Direcciones frecuentes»: el club social y la urbanización.
 // Pasada de fachadas una a una (sabPiel, más abajo): cada casa de la urbanización con su tipo de fachada de Street View.
+// Remate (con el núcleo rehecho, sabCierres): cierres de parcela de Street View (muro blanco con cancela, murete de
+// mampostería con sebe o murete con forja al frente, sebe baja entre jardines y sebe alta al fondo) y césped en los jardines.
 // Con el núcleo rehecho (baionanucleo.js, sabaris_nucleo.json) las casas y calles son las reales, así que aquí ya no se
 // ponen tejados, sebes, setos, árboles ni farolas (iban sobre las casas viejas); el club social se queda, movido a su sitio.
 // Con ?sabaris=0 no se pone nada (ni los colores); estado en window.__SAB.
@@ -10243,7 +10245,56 @@ function sabCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
   if(modo)try{colaBVH(mm,modo==='piso')}catch(e){}}};
  junta(PARTS,'piezas_sabaris',null);
  root.add(G);junta(SOLID,'piezas_sabaris_solidas','solido');junta(PISO,'suelo_sabaris','piso');
- SAB.G=G;SAB.ms=Math.round(performance.now()-t0)}
+ SAB.G=G;SAB.ms=Math.round(performance.now()-t0);
+ // los cierres y el césped, cuando ya estén las casas del IGN (baionanucleo.js)
+ if(window.__BNU_ON&&(D.cierres||D.jardines)){const t1=performance.now(),va=()=>{if(!root.parent||SAB.root!==root)return;const E=window.__BNU&&__BNU.z['sabaris_nucleo.json'];
+  if((!E||!E.G)&&performance.now()-t1<40000){setTimeout(va,700);return}try{sabCierres(root,G,D)}catch(e){console.warn('sabaris cierres',e);SAB.err=String(e)+' '+String(e.stack).slice(0,600)}};setTimeout(va,500)}}
+// ---------- remate: cierres de parcela y césped de los jardines de Puente Romano (con el núcleo rehecho) ----------
+// De Street View (herramientas/sabaris_fachadas_hornear.py): 1 muro blanco macizo con albardilla y cancela (Balcagia, Ponte
+// Romana) · 2 murete de mampostería con sebe encima y cancelilla blanca (Abobriga, Estuciana) · 3 murete blanco con barandilla
+// de forja · 4 sebe baja entre jardines · 5 sebe alta al fondo de los jardines; y césped en cada jardín (el suelo viejo de
+// debajo salía gris). Se hace cuando ya están las casas del IGN, y la altura es la del suelo que se ve (un rayo hacia abajo
+// contra el suelo del juego, el más cercano a la cota horneada), para que en las cuestas nada quede en el aire ni enterrado.
+function sabCierres(root,G,D){const t0=performance.now(),LT=!!window.LITE;let rs=97;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
+ const C3=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
+ const rc=new THREE.Raycaster();const o_=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);
+ const GR=(typeof GROUND!=='undefined'?GROUND:[]).filter(o=>{let p=o;while(p){if(p===G)return false;p=p.parent}return o.visible!==false});
+ // arriba=false: el suelo más cercano a la cota horneada (a menos de 0,035); arriba=true: el más alto entre -0,03 y +0,08 de
+ // ella (jardines y sebes: lo que se ve encima, como los taludes grises que dejaba el suelo viejo)
+ let nr=0;const suelo=(x,z,ref,arriba=false)=>{let best=ref,bd=.035,bt=-1e9;for(const o of GR){let b=o.userData.bbw;if(!b){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b=o.userData.bbw=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)}
+   if(x<b.min.x||x>b.max.x||z<b.min.z||z>b.max.z)continue;o_.set(x,b.max.y+.5,z);rc.set(o_,dn);rc.far=b.max.y-b.min.y+1;nr++;for(const h of rc.intersectObject(o,false)){const y=h.point.y,d=Math.abs(y-ref);if(arriba){if(y>ref-.03&&y<ref+.08&&y>bt)bt=y}else if(d<bd){bd=d;best=y}}}return arriba&&bt>-1e9?bt:best};
+ const W=new Map(),wadd=(mat,pos,col)=>{let a=W.get(mat);if(!a)W.set(mat,a={p:[],c:[]});a.p.push(...pos);for(let i=0;i<pos.length/3;i++)a.c.push(...col)};
+ const tramo=(ax,az,ay,bx,bz,by,e,h,y0,mat,col)=>{const dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz);if(l<1e-4)return;const nx=-dz/l*e/2,nz=dx/l*e/2;
+  const a0=ay+y0,b0=by+y0,a1=ay+y0+h,b1=by+y0+h;
+  const P=[[ax+nx,a0,az+nz],[bx+nx,b0,bz+nz],[bx+nx,b1,bz+nz],[ax+nx,a1,az+nz],[ax-nx,a0,az-nz],[bx-nx,b0,bz-nz],[bx-nx,b1,bz-nz],[ax-nx,a1,az-nz]];
+  const F=[[0,1,2,3],[5,4,7,6],[3,2,6,7],[4,0,3,7],[1,5,6,2]];const out=[];for(const[a,b,c,d]of F)out.push(...P[a],...P[b],...P[c],...P[a],...P[c],...P[d]);wadd(mat,out,col)};
+ const mMu=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.85}),mSe=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1});
+ try{if(typeof recorteVista==='function')recorteVista(mSe);if(typeof hojas==='function')hojas(mSe)}catch(e){}
+ const SE=['#365f2e','#3f6b35','#2f5729','#46743a'].map(C3),MAM=C3('#8e877b'),ALB2=C3('#d7d3ca'),CAN=C3('#e2e2dc'),FOR=C3('#1f2124'),BL0=C3('#f1efe9');
+ const sub=(ax,az,ay,bx,bz,by,t0,t1)=>[ax+(bx-ax)*t0,az+(bz-az)*t0,ay+(by-ay)*t0,ax+(bx-ax)*t1,az+(bz-az)*t1,ay+(by-ay)*t1];
+ let ns=0;
+ for(const[ax,az,ay0,bx,bz,by0,t,c]of D.cierres||[]){const ay=suelo(ax,az,ay0,t>3),by=suelo(bx,bz,by0,t>3),L=Math.hypot(bx-ax,bz-az),s=SE[(rn()*4)|0],g0=.5-.016/L,g1=.5+.016/L;
+  if(t===1){tramo(ax,az,ay,bx,bz,by,.011,.036,-.004,mMu,BL0);tramo(ax,az,ay,bx,bz,by,.014,.003,.032,mMu,ALB2);
+   if(c&&L>.045){const[p,q,r,u,v,w]=sub(ax,az,ay,bx,bz,by,g0,g1);tramo(p,q,r,u,v,w,.0135,.03,-.002,mMu,CAN)}
+   if(rn()<.35)tramo(ax,az,ay,bx,bz,by,.012,.022,.035,mSe,s)}
+  else if(t===2){tramo(ax,az,ay,bx,bz,by,.013,.018,-.004,mMu,MAM);tramo(ax,az,ay,bx,bz,by,.014,.026,.014,mSe,s);
+   if(c&&L>.045){const[p,q,r,u,v,w]=sub(ax,az,ay,bx,bz,by,.5-.007/L,.5+.007/L);tramo(p,q,r,u,v,w,.015,.03,-.002,mMu,BL0)}}
+  else if(t===3){tramo(ax,az,ay,bx,bz,by,.011,.015,-.004,mMu,BL0);tramo(ax,az,ay,bx,bz,by,.0022,.018,.011,mMu,FOR);if(rn()<.6)tramo(ax,az,ay,bx,bz,by,.012,.03,.008,mSe,s)}
+  else if(t===4)tramo(ax,az,ay,bx,bz,by,.009,.026,-.004,mSe,s);
+  else tramo(ax,az,ay,bx,bz,by,.014,.046,-.004,mSe,s);ns++}
+ for(const[mat,a]of W){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(a.c,3));
+  if(mat===mSe)g.setAttribute('hoja',new THREE.BufferAttribute(new Float32Array(a.p.length/3).fill(1),1));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,mat);m.name=mat===mSe?'sebes_parcelas_sabaris':'muros_parcelas_sabaris';m.castShadow=!LT;m.receiveShadow=true;m.userData.plano=1;G.add(m);if(mat===mMu)try{colaBVH(m,false)}catch(e){}}
+ // césped de los jardines, siguiendo el suelo en una rejilla de 3 x 3
+ {const P=[],Cc=[],VE=['#5e8f3e','#679a44','#577f39','#6f9a48'].map(C3),N=LT?2:3;
+  for(const q of D.jardines||[]){const col=VE[(rn()*4)|0],V=[];
+   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const u=i/N,v=j/N,bl=(a,b,c,d)=>(1-v)*((1-u)*a+u*b)+v*((1-u)*d+u*c),x=bl(q[0],q[2],q[4],q[6]),z=bl(q[1],q[3],q[5],q[7]),ye=bl(q[8],q[9],q[10],q[11]);V.push([x,suelo(x,z,ye,true)+.0022,z])}
+   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=V[j*(N+1)+i],b=V[j*(N+1)+i+1],c=V[(j+1)*(N+1)+i+1],d=V[(j+1)*(N+1)+i];
+    const up=(p,q2,r2)=>(q2[2]-p[2])*(r2[0]-p[0])-(q2[0]-p[0])*(r2[2]-p[2]);   // componente y de la normal (q-p)×(r-p)
+    for(const[t0,t1,t2]of[[a,b,c],[a,c,d]]){const tr=up(t0,t1,t2)>0?[t0,t1,t2]:[t0,t2,t1];for(const p_ of tr){P.push(...p_);Cc.push(...col)}}}}
+  if(P.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));g.computeVertexNormals();
+   const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.name='cesped_jardines_sabaris';m.receiveShadow=true;m.userData.plano=1;G.add(m);SAB.jardines=P.length/18}}
+ SAB.cierres=ns;SAB.rayos=nr;SAB.msCierres=Math.round(performance.now()-t0)}
 // ---------- pasada de fachadas una a una: pieles de las casas de Puente Romano (sabPiel, desde baionanucleo.js) ----------
 // Cada casa de la urbanización trae en sabaris_nucleo.json su tipo de fachada ('fa', herramientas/sabaris_fachadas_hornear.py)
 // sacado de Street View (junio de 2026); baionanucleo.js llama a sabPiel para cada pared en vez de poner sus ventanas
