@@ -3,6 +3,8 @@
 // orilla, nadando o desde la moto de agua parada, cualquier barco que esté cerca se puede coger y conducir:
 // · veleros, lanchas motoras y lanchas bateeiras que navegan por la ría;
 // · gamelas que reman o faenan y las fondeadas en los portos de Baiona, Cangas y Moaña;
+// · en Baiona, todo: los veleros y yates amarrados en los pantalanes y en los muelles (baionabarcos.js), los fondeados
+//   frente al paseo (gamelas, botes con su lona, planeadoras, yates y veleros) y la réplica de la carabela Pinta;
 // · veleros y lanchas amarrados en los pantalanes del Náutico;
 // · del puerto: pesqueros de arrastre, planeadoras, remolcadores, barcos de coches (ro-ro), graneleros y
 //   portacontenedores, atracados, fondeados o navegando;
@@ -18,6 +20,9 @@ var BCJS={off:/[?&]barcosj=0/.test(location.search)||!!window.__BARCOSJ_OFF,g:nu
 // tipos: nombre con artículo, velocidad máxima y aceleración (en las unidades del juego; la moto de agua es .95 y 1.1)
 const BCJ_T={
  gamela:{n:'la gamela',vmax:.26,acc:.45},
+ bote:{n:'el bote',vmax:.62,acc:.8},
+ yate:{n:'el yate',vmax:.8,acc:.75},
+ carabela:{n:'la carabela Pinta',vmax:.36,acc:.28},
  velero:{n:'el velero',vmax:.5,acc:.45},
  lancha:{n:'la lancha',vmax:.88,acc:1},
  bateeira:{n:'la lancha bateeira',vmax:.55,acc:.7},
@@ -81,6 +86,20 @@ function bcjCandidatos(px,py,R){const out=[],cerca=(x,y)=>Math.abs(x-px)<R&&Math
    out.push({x:b.g.position.x,y:b.g.position.z,a:bcjYaw(b.g),L:b.L,B:b.B,tipo:b.k,tomar:()=>{b.fuera=1;const g=b.g.clone(true);b.g.visible=false;return{obj:g,wy:b.g.position.y}}})}}
  const PQ=window.__PESQ;if(PQ&&PQ.G)for(const o of PQ.G.children){if(o.userData.bcjFuera||!o.visible||!cerca(o.position.x,o.position.z))continue;const D=o.userData.bcjD||(o.userData.bcjD={L:.26,B:.078});
   out.push({x:o.position.x,y:o.position.z,a:bcjYaw(o),L:D.L,B:D.B,tipo:'cerco',tomar:()=>{o.userData.bcjFuera=1;const g=o.clone(true);o.visible=false;return{obj:g,wy:o.position.y}}})}
+ // Baiona (baionabarcos.js): amarrados en pantalanes y muelles (instanciados) y fondeados frente al paseo (tandas juntadas)
+ const BA=window.__BBA;if(BA&&BA.G&&BA.G.parent){
+  if(BA.lista)for(const p of BA.lista){if(p.fuera||!cerca(p.x,p.y))continue;
+   out.push({x:p.x,y:p.y,a:p.a,L:p.L,B:p.B,tipo:p.tipo,tomar:()=>{p.fuera=1;const g=new THREE.Group();for(const im of p.ims){im.setMatrixAt(p.i,_bcjZ);im.instanceMatrix.needsUpdate=true;let mat=im.material;
+     if(im.instanceColor){mat=im.material.clone();im.getColorAt(p.i,mat.color)}const m=new THREE.Mesh(im.geometry,mat);m.castShadow=!window.LITE;m.receiveShadow=true;g.add(m)}g.scale.setScalar(p.s);return{obj:g,wy:-.03}}})}
+  if(BA.fond)for(const p of BA.fond){if(p.fuera||!cerca(p.x,p.y))continue;
+   out.push({x:p.x,y:p.y,a:p.a,L:p.L,B:p.B,tipo:p.tipo,tomar:()=>{p.fuera=1;const pos=p.m.geometry.attributes.position;for(let i=p.v0;i<p.v1;i++)pos.setXYZ(i,0,-.5,0);pos.needsUpdate=true;
+     bcjQuitaBoya(BA.G,p.x,p.y,p.a,p.L);return{obj:p.mk(),wy:-.03}}})}}
+ // la réplica de la carabela Pinta (baiona.js): deja de chocar al cogerla
+ const BY=window.__BYN||window.BYN,CA=BY&&BY.carabela;if(CA&&CA.parent&&!CA.userData.bcjFuera&&cerca(CA.position.x,CA.position.z))
+  out.push({x:CA.position.x,y:CA.position.z,a:CA.rotation.y,L:.27,B:.08,tipo:'carabela',tomar:()=>{CA.userData.bcjFuera=1;
+   if(BY.carINV)scene.traverse(m=>{if(!m.isMesh||m.material!==BY.carINV||!m.geometry)return;const pos=m.geometry.attributes.position;for(let i=0;i<pos.count;i++)pos.setXYZ(i,0,-50,0);pos.needsUpdate=true;
+    m.geometry.computeBoundingBox();m.geometry.computeBoundingSphere();if(m.geometry.boundsTree&&m.geometry.computeBoundsTree)try{m.geometry.computeBoundsTree()}catch(e){}});
+   return{obj:CA,wy:-.03}}});
  const QM=window.__QM2;if(QM&&QM.G&&QM.G.visible&&!QM.G.userData.bcjFuera&&cerca(QM.cx,QM.cy))
   out.push({x:QM.cx,y:QM.cy,a:bcjYaw(QM.G),L:QM.L,B:.36,tipo:'crucero',tomar:()=>{QM.G.userData.bcjFuera=1;const g=QM.G.clone(true);QM.G.visible=false;return{obj:g,wy:QM.G.position.y}}});
  // los que ya has llevado y dejaste amarrados
@@ -93,6 +112,11 @@ function bcjAplasta(p){const ca=Math.cos(p.a),sa=Math.sin(p.a),inv=new THREE.Mat
   for(let i=0;i<pos.count;i++){_bcjV.fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld);const dx=_bcjV.x-p.x,dy=_bcjV.z-p.y,u=dx*ca-dy*sa,v=dx*sa+dy*ca;
    if(Math.abs(u)<.062&&Math.abs(v)<.026&&_bcjV.y>-.06&&_bcjV.y<.05){if(!ch){inv.copy(m.matrixWorld).invert();ch=1}_bcjV.set(p.x,-.2,p.y).applyMatrix4(inv);pos.setXYZ(i,_bcjV.x,_bcjV.y,_bcjV.z)}}
   if(ch){pos.needsUpdate=true;m.geometry.computeBoundingSphere()}})}
+// quita la boya (y su cabo) del barco fondeado que coges en Baiona: vértices de las mallas de boyas entre la proa y la boya
+function bcjQuitaBoya(G,x,y,a,L){const ca=Math.cos(-a),sa=Math.sin(-a),bl=L/2+.03,bx=x+ca*bl,by=y+sa*bl,px=x+ca*L*.48,py=y+sa*L*.48,dx=bx-px,dy=by-py,l2=dx*dx+dy*dy||1e-9;
+ G.traverse(m=>{if(!m.isMesh||m.name!=='boyas_baiona')return;const pos=m.geometry.attributes.position;let ch=0;
+  for(let i=0;i<pos.count;i++){const vx=pos.getX(i),vz=pos.getZ(i),t=Math.max(0,Math.min(1,((vx-px)*dx+(vz-py)*dy)/l2));if(Math.hypot(vx-(px+dx*t),vz-(py+dy*t))<.0065){pos.setXYZ(i,bx,-.5,by);ch=1}}
+  if(ch)pos.needsUpdate=true})}
 // el barco más cercano a tu alcance (a pie, nadando o desde la moto de agua)
 function bcjBusca(){if(BCJS.off&&!APARC.some(v=>v.barco))return null;try{bcjPrepara()}catch(e){if(!BCJS.err){BCJS.err=String(e);console.warn('barcosj',e)}}
  const alc=MODO==='pie'?.11:MODO==='nado'?.05:.06;let best=null,bd=alc;

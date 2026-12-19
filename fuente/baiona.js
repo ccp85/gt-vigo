@@ -210,7 +210,7 @@ function bynCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
   CAR.traverse(o=>{if(o.isMesh){o.castShadow=!LT;o.receiveShadow=true}});
   BYN.carabela=CAR;
   {const solido=new THREE.Mesh(new THREE.BoxGeometry(Lc*.92,Hc+.018,Bc*.9));solido.position.set(x0,MAR_Y+(Hc+.018)/2-.004,z0);solido.rotation.y=-a;solido.updateMatrixWorld(true);
-   const g=solido.geometry.clone();g.applyMatrix4(solido.matrixWorld);const INV=new THREE.MeshBasicMaterial({visible:false});SOLID.set(INV,[g])}
+   const g=solido.geometry.clone();g.applyMatrix4(solido.matrixWorld);const INV=new THREE.MeshBasicMaterial({visible:false});SOLID.set(INV,[g]);BYN.carINV=INV}
   // pasarela de madera del costado al peirao
   {const yb=MAR_Y+top(.5),ym=Math.max(yM,yb-.03),sd=Math.sign((px-x0)*(-sa)+(pz-z0)*ca)||1,bx=x0+(-sa)*sd*wd(.45),bz=z0+ca*sd*wd(.45);
    const vx=px-bx,vz=pz-bz,l=Math.hypot(vx,vz),an=Math.atan2(vz,vx),g=new THREE.BoxGeometry(l,.0015,.012),p=g.attributes.position;
