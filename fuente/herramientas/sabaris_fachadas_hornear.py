@@ -80,4 +80,95 @@ n0 = len(D['ed']); D['ed'] = [e for e in D['ed'] if not enclub(e)]; print('huell
 for e in D['ed']:
     if len(e) > 8 and not PR.contains(Polygon(np.array(e[5]).reshape(-1, 2)).centroid): del e[8:]
 print('casas con fachada', nfa, 'hileras', len(H)); print(sorted(cnt.items()))
+# ---------- remate: cierres de parcela (Street View: cada casa tiene su jardín delantero cerrado a la calle) ----------
+#  fa 1 (visera de teja): muro blanco macizo de ~1,4 m con albardilla y una cancela blanca por casa
+#  fa 2 (mansarda): murete de mampostería de ~0,7 m con sebe recortada encima y una cancelilla blanca
+#  fa 3 (forja): murete blanco bajo con barandilla y sebe detrás
+# entre jardines delanteros, sebe baja; al fondo de los jardines (entre hileras espalda con espalda), sebe alta a media
+# distancia. Cada tramo: [x0,z0,y0,x1,z1,y1,tipo,cancela(0/1)]; tipo 1-3 frente, 4 sebe baja de separación, 5 sebe del fondo.
+# Y el césped de cada jardín (delantero y trasero), cuatro esquinas [x,z]*4 y sus alturas [y]*4: el suelo viejo de debajo salía gris.
+from shapely.geometry import MultiLineString
+from shapely.strtree import STRtree
+if D.get('ca'):   # formato viejo: una cinta por vía [clase, ancho, acera, [x,z,y,...]]
+    calles = [c for c in D['ca'] if c[0] in (0, 1)]   # 0: calle con aceras; 1: las calles de la urba (sin acera)
+    CPOL = unary_union([LineString(np.array(c[3]).reshape(-1, 3)[:, [0, 1]]).buffer(c[1] / 2 + c[2], cap_style=2) for c in calles])   # puntos (x, z, y)
+    CAX = [(np.array(c[3]).reshape(-1, 3)) for c in calles]
+else:             # formato de nucleo_calles.py: contornos con huecos por capa (asfalto, aceras, granito), vértices (x, z, y)
+    PL, CAX = [], []
+    for capa in ('asf', 'ace', 'gra'):
+        for A in D['cap'].get(capa, []):
+            R_ = [np.array(r).reshape(-1, 3) for r in A]
+            if len(R_[0]) < 3: continue
+            PL.append(Polygon(R_[0][:, :2], [r[:, :2] for r in R_[1:] if len(r) >= 3]).buffer(0)); CAX += R_
+    CPOL = unary_union(PL)
+CPOL = CPOL.intersection(PR.buffer(.4))   # solo lo de cerca de la urbanización (más rápido)
+from scipy.spatial import cKDTree
+_CV = np.vstack(CAX); _KD = cKDTree(_CV[:, :2])
+def ycalle(x, z): return float(_CV[_KD.query([x, z])[1], 2])
+from shapely.prepared import prep as _prep
+_CPB = _prep(CPOL.buffer(-.003))
+CASAS = [Polygon(np.array(e[5]).reshape(-1, 2)).buffer(0) for e in D['ed']]
+TREE = STRtree(CASAS)
+clu = [Polygon([(r[0] - .02, r[1] - .02), (r[2] + .02, r[1] - .02), (r[2] + .02, r[3] + .02), (r[0] - .02, r[3] + .02)]) for r in CL.values()]
+CLU = unary_union(clu) if clu else Polygon()
+def choca(seg, propia):
+    for q in TREE.query(seg):
+        P_ = CASAS[int(q)]
+        if P_ is propia: continue
+        if seg.intersects(P_.buffer(-.002)): return True
+    return seg.intersects(CLU) or _CPB.intersects(seg)
+def libre(px, pz, nx, nz, dmax, propia):
+    r = LineString([(px + nx * .002, pz + nz * .002), (px + nx * dmax, pz + nz * dmax)]); best = dmax; hit = None
+    for G_, tag in ((CPOL, 'c'),):
+        x = r.intersection(G_)
+        if not x.is_empty: d = Point(px, pz).distance(x); best, hit = (d, 'c') if d < best else (best, hit)
+    for q in TREE.query(r):
+        P_ = CASAS[int(q)]
+        if P_ is propia: continue
+        x = r.intersection(P_)
+        if not x.is_empty:
+            d = Point(px, pz).distance(x)
+            if d < best: best, hit = d, 'h'
+    return best, hit
+cier, vistos, jard = [], set(), []
+def pon_(x0, z0, y0, x1, z1, y1, t, c=0):
+    k = (round((x0 + x1) / 2, 3), round((z0 + z1) / 2, 3), t)
+    if k in vistos or math.hypot(x1 - x0, z1 - z0) < .006: return
+    vistos.add(k); cier.append([round(x0, 4), round(z0, 4), round(y0, 4), round(x1, 4), round(z1, 4), round(y1, 4), t, c])
+for e in D['ed']:
+    if len(e) < 9: continue
+    fa = e[8]; P_ = np.array(e[5]).reshape(-1, 2); PO_ = Polygon(P_).buffer(0); propia = None
+    for q in TREE.query(PO_.centroid):
+        if CASAS[int(q)].equals(PO_) or CASAS[int(q)].contains(PO_.centroid): propia = CASAS[int(q)]
+    ccw = Polygon(P_).exterior.is_ccw; yg = e[3]
+    for i in range(len(P_)):
+        (ax, az), (bx, bz) = P_[i], P_[(i + 1) % len(P_)]; L = math.hypot(bx - ax, bz - az)
+        if L < .03: continue
+        tx, tz = (bx - ax) / L, (bz - az) / L; nx, nz = (tz, -tx) if ccw else (-tz, tx)   # normal hacia fuera (x a la derecha, z hacia abajo)
+        mx, mz = (ax + bx) / 2, (az + bz) / 2
+        if PO_.contains(Point(mx + nx * .004, mz + nz * .004)): nx, nz = -nx, -nz
+        d, hit = libre(mx, mz, nx, nz, .16, propia)
+        if hit == 'c' and .015 < d < .14:       # jardín delantero: cierre en el borde de la acera
+            o = d - .003; s0 = Point(ax + nx * o, az + nz * o); s1 = Point(bx + nx * o, bz + nz * o)
+            ext = .004; xa, za = s0.x - tx * ext, s0.y - tz * ext; xb, zb = s1.x + tx * ext, s1.y + tz * ext
+            seg = LineString([(xa, za), (xb, zb)])
+            if choca(seg, propia): continue
+            pon_(xa, za, ycalle(xa, za), xb, zb, ycalle(xb, zb), fa, 1)
+            yA, yB = ycalle(ax + nx * o, az + nz * o), ycalle(bx + nx * o, bz + nz * o)
+            jard.append([round(v, 4) for v in (ax, az, bx, bz, bx + nx * (o - .002), bz + nz * (o - .002), ax + nx * (o - .002), az + nz * (o - .002), yg, yg, yB, yA)])
+            for (px, pz) in ((ax, az), (bx, bz)):     # sebes bajas de separación entre jardines
+                sg = LineString([(px + nx * .003, pz + nz * .003), (px + nx * (o - .003), pz + nz * (o - .003))])
+                if not choca(sg, propia): pon_(px + nx * .003, pz + nz * .003, yg, px + nx * (o - .003), pz + nz * (o - .003), ycalle(px + nx * o, pz + nz * o), 4)
+        elif L > .05 and d > .035:                   # fondo del jardín: sebe a media distancia (o a 7 m)
+            o = min(d / 2 if hit else .075, .075)
+            xa, za, xb, zb = ax + nx * o, az + nz * o, bx + nx * o, bz + nz * o
+            seg = LineString([(xa, za), (xb, zb)])
+            if choca(seg, propia) or not PR.buffer(.05).contains(seg): continue
+            pon_(xa, za, yg, xb, zb, yg, 5)
+            jard.append([round(v, 4) for v in (ax, az, bx, bz, xb, zb, xa, za, yg, yg, yg, yg)])
+from collections import Counter as _C
+print('cierres', len(cier), _C(c[6] for c in cier))
+print('jardines', len(jard))
+FD = os.path.join(RAIZ, 'sabaris_detalle.json'); DD = json.load(open(FD)); DD['cierres'] = cier; DD['jardines'] = jard
+open(FD, 'w').write(json.dumps(DD, separators=(',', ':')))
 open(FN, 'w').write(json.dumps(D, separators=(',', ':')))
