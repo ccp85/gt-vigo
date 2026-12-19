@@ -9885,7 +9885,7 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
  const SUELO_EXTRA=[],PARED_EXTRA=[];
  // ---------- 4. casas ----------
  let ne=0;const OBSN=[];
- for(const[tipo,pal,nf,ymin,ysu,H,TJ,wi]of D.ed){const n=H.length/2,P=[];for(let i=0;i<n;i++)P.push([H[2*i],H[2*i+1]]);
+ for(const[tipo,pal,nf,ymin,ysu,H,TJ,wi,fa]of D.ed){const n=H.length/2,P=[];for(let i=0;i<n;i++)P.push([H[2*i],H[2*i+1]]);
   let A2=0;for(let i=0;i<n;i++){const[x0,z0]=P[i],[x1,z1]=P[(i+1)%n];A2+=x0*z1-x1*z0}const sg=A2>0?1:-1;
   const gran=tipo===0&&pal<2,fam=tipo===0?(gran?1:0):2,col=tipo===2?[.93,.92,.9]:(tipo===1&&D.paleta==='sabaris'?PAL_SAB[pal]:PAL[fam===1?1:(tipo===0?0:2)][pal]);
   const conBal=tipo!==2&&rn()<(tipo===0?.45:.55),y0=Math.min(ysu,ymin+.018)+.003,ytop=y0+Math.max(1,nf)*FH;   // en cuesta, la parte alta del bajo queda bajo tierra (zócalo de medio metro como mucho)
@@ -9893,10 +9893,12 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
    const nrm=[sg*dz/L,0,-sg*dx/L],nb=L<BW*.6?L/BW:Math.max(1,Math.round(L/BW));
    // zócalo hasta la cota más alta del suelo
    if(y0-ymin>.002){const v=(y0-ymin)/.03;quad(MZOC,[x0,ymin,z0],[x1,ymin,z1],[x1,y0,z1],[x0,y0,z0],[0,0],[L/.03,0],[L/.03,v],[0,v],BLANCO,nrm)}
+   // en Puente Romano, la piel de su tipo de fachada (sabPiel, sabaris.js); si no, bajo y plantas genéricos
+   if(!(fa&&D.paleta==='sabaris'&&typeof sabPiel==='function'&&sabPiel(fa,quad,x0,z0,x1,z1,y0,nf,FH,col,nrm,L,MTEJ))){
    // bajo
    quad(D.paleta==='sabaris'&&tipo===1&&nf<=3?MAT[2][0]:MAT[fam][2],[x0,y0,z0],[x1,y0,z1],[x1,y0+FH,z1],[x0,y0+FH,z0],[0,0],[nb,0],[nb,1],[0,1],col,nrm);   // en las casas de Sabarís, bajo de vivienda (no de tiendas)
    // plantas
-   if(nf>1){const nv=nf-1;quad(MAT[fam][conBal&&(i%2===0)?1:0],[x0,y0+FH,z0],[x1,y0+FH,z1],[x1,ytop,z1],[x0,ytop,z0],[0,0],[nb,0],[nb,nv],[0,nv],col,nrm)}
+   if(nf>1){const nv=nf-1;quad(MAT[fam][conBal&&(i%2===0)?1:0],[x0,y0+FH,z0],[x1,y0+FH,z1],[x1,ytop,z1],[x0,ytop,z0],[0,0],[nb,0],[nb,nv],[0,nv],col,nrm)}}
    // alero / cornisa
    const ox=nrm[0]*.0035,oz=nrm[2]*.0035;quad(MCOR,[x0,ytop-.004,z0],[x1,ytop-.004,z1],[x1+ox,ytop,z1+oz],[x0+ox,ytop,z0+oz],[0,0],[1,0],[1,1],[0,1],BLANCO,[nrm[0]*.6,.8,nrm[2]*.6])}
   // tejado
@@ -9952,7 +9954,7 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
     quad(MPU,[px,py+.012,pz],[x,y+.012,z],[x-nx*.003,y+.012,z-nz*.003],[px-nx*.003,py+.012,pz-nz*.003],[0,0],[1,0],[1,1],[0,1],BLANCO,[0,1,0]);quad(MPU,[px-nx*.003,py+.012,pz-nz*.003],[x-nx*.003,y+.012,z-nz*.003],[x-nx*.003,y,z-nz*.003],[px-nx*.003,py,pz-nz*.003],[0,0],[1,0],[1,1],[0,1],BLANCO,[-nx,0,-nz])}prev=[x,z,y]}}}
   if(cubo(MPU).p.length)PARED_EXTRA.push(MPU)}
  // ---------- 6. mallas ----------
- const SUELO=new Set([MASF,MACE,MGRA,MESC,...SUELO_EXTRA]);const PARED=new Set([...MAT.flat(),MZOC,...PARED_EXTRA]);
+ const SUELO=new Set([MASF,MACE,MGRA,MESC,...SUELO_EXTRA]);const PARED=new Set([...MAT.flat(),MZOC,...PARED_EXTRA,...(typeof sabPielMats==='function'?sabPielMats():[])]);
  for(const[m,q]of CUB){if(!q.p.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(q.u,2));
   g.setAttribute('normal',new THREE.Float32BufferAttribute(q.n,3));if(m.vertexColors)g.setAttribute('color',new THREE.Float32BufferAttribute(q.c,3));g.computeBoundingBox();g.computeBoundingSphere();
   const mm=new THREE.Mesh(g,m);mm.userData.plano=1;mm.receiveShadow=true;mm.castShadow=PARED.has(m);mm.name=m===MTIE?'tierra_nueva_nucleo':m===MRIB?'ribazo_nucleo':SUELO.has(m)?'calles_nucleo_baiona':(m===MTEJ||m===MAZO?'tejados_nucleo_baiona':'casas_nucleo_baiona');G.add(mm);
@@ -9980,6 +9982,7 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
 //   contenedores de reciclaje. Se esconden los bloques del catastro que caían en su sitio.
 // · Pradera central con tilos, plátanos, olivos y alguna palmera, y farolas de báculo fino en las calles.
 // En el GPS, en «📍 Direcciones frecuentes»: el club social y la urbanización.
+// Pasada de fachadas una a una (sabPiel, más abajo): cada casa de la urbanización con su tipo de fachada de Street View.
 // Con el núcleo rehecho (baionanucleo.js, sabaris_nucleo.json) las casas y calles son las reales, así que aquí ya no se
 // ponen tejados, sebes, setos, árboles ni farolas (iban sobre las casas viejas); el club social se queda, movido a su sitio.
 // Con ?sabaris=0 no se pone nada (ni los colores); estado en window.__SAB.
@@ -10016,14 +10019,19 @@ function sabCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
   GRI=M(0x8d9196,{roughness:.5,metalness:.5}),VER=M(0x2f6b3a,{roughness:.6,metalness:.2}),VID=M(0x1f2b33,{roughness:.15,metalness:.35}),
   TEJ=M(0xa9512f,{roughness:.85}),ALM=M(0xb0412f,{roughness:.9}),LOS=M(0xd8d2c4,{roughness:.9}),MAD=M(0x7a5a3a,{roughness:.85});
  // ---------- esconder lo del catastro que cae donde va el club ----------
- const oculta=(x0,z0,x1,z1,y0)=>{const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();let k=0;root.updateMatrixWorld(true);
-  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.parent===G||!/^(edificios|piezas)/.test(o.name))return;const g=o.geometry,ix=g.index,pos=g.attributes.position;if(!pos)return;if(!g.boundingBox)g.computeBoundingBox();
+ const oculta=(x0,z0,x1,z1,y0,todo=false,re=null)=>{const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();let k=0;root.updateMatrixWorld(true);
+  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.parent===G||!(re||(todo?/^(edificios|piezas|zocalo)/:/^(edificios|piezas)/)).test(o.name))return;const g=o.geometry,ix=g.index,pos=g.attributes.position;if(!pos)return;if(!g.boundingBox)g.computeBoundingBox();
    const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bb.max.x<x0||bb.min.x>x1||bb.max.z<z0||bb.min.z>z1)return;const mw=o.matrixWorld;let ch=0;const I=j=>ix?ix.getX(j):j,cnt=ix?ix.count:pos.count;
    for(let i=0;i+2<cnt;i+=3){a.fromBufferAttribute(pos,I(i)).applyMatrix4(mw);b.fromBufferAttribute(pos,I(i+1)).applyMatrix4(mw);c.fromBufferAttribute(pos,I(i+2)).applyMatrix4(mw);
-    const mx=(a.x+b.x+c.x)/3,mz=(a.z+b.z+c.z)/3;if(mx>x0&&mx<x1&&mz>z0&&mz<z1&&Math.max(a.y,b.y,c.y)>y0+.008){if(ix){const i0=ix.getX(i);ix.setX(i+1,i0);ix.setX(i+2,i0)}else for(const j of[i+1,i+2])pos.setXYZ(j,pos.getX(i),pos.getY(i),pos.getZ(i));ch++}}
+    const mx=(a.x+b.x+c.x)/3,mz=(a.z+b.z+c.z)/3,den=(p)=>p.x>x0&&p.x<x1&&p.z>z0&&p.z<z1;if(todo?(den(a)||den(b)||den(c)):(mx>x0&&mx<x1&&mz>z0&&mz<z1&&Math.max(a.y,b.y,c.y)>y0+.008)){if(ix){const i0=ix.getX(i);ix.setX(i+1,i0);ix.setX(i+2,i0)}else for(const j of[i+1,i+2])pos.setXYZ(j,pos.getX(i),pos.getY(i),pos.getZ(i));ch++}}
    if(ch){if(ix)ix.needsUpdate=true;else pos.needsUpdate=true;k+=ch;if(g.boundsTree)try{g.computeBoundsTree()}catch(e){}}});return k};
  const CL=D.club||{};let nq=0;
  for(const k of Object.keys(CL)){const[x0,z0,x1,z1,lo]=CL[k],m=k==='casa'?.02:.004;nq+=oculta(x0-m,z0-m,x1+m,z1+m,lo)}
+ // con el núcleo rehecho (baionanucleo.js), el club está en su sitio real: fuera todo lo viejo del glb (casas, piezas y
+ // zócalos) en su recuadro, que dejaba trozos de pared sueltos entre las pistas
+ {const R_=Object.values(CL);if(window.__BNU_ON&&R_.length)nq+=oculta(Math.min(...R_.map(r=>r[0]))-.05,Math.min(...R_.map(r=>r[1]))-.05,Math.max(...R_.map(r=>r[2]))+.05,Math.max(...R_.map(r=>r[3]))+.05,-9,true)
+  // y las aceras, calzadas y taludes viejos que asomaban por encima de las pistas y de la playa de las piscinas
+  if(window.__BNU_ON)for(const k of['tenis','futbito','piscina','infantil'])if(CL[k]){const[x0,z0,x1,z1,lo,hi]=CL[k],m=k==='piscina'||k==='infantil'?.03:.01;nq+=oculta(x0-m,z0-m,x1+m,z1+m,hi-.004,false,/^(aceras|calzada|lineas|labio|faldon)/)}}
  SAB.quitados=nq;
  // fuera los árboles del mapa que caían en las pistas, las piscinas y el edificio social (otra vez a los 8 s, por si llegan tarde)
  const sinArboles=()=>{let k=0;const mt=new THREE.Matrix4(),p=new THREE.Vector3(),Z0=new THREE.Matrix4().makeScale(0,0,0),R_=Object.values(CL);
@@ -10208,6 +10216,84 @@ function sabCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
  junta(PARTS,'piezas_sabaris',null);
  root.add(G);junta(SOLID,'piezas_sabaris_solidas','solido');junta(PISO,'suelo_sabaris','piso');
  SAB.G=G;SAB.ms=Math.round(performance.now()-t0)}
+// ---------- pasada de fachadas una a una: pieles de las casas de Puente Romano (sabPiel, desde baionanucleo.js) ----------
+// Cada casa de la urbanización trae en sabaris_nucleo.json su tipo de fachada ('fa', herramientas/sabaris_fachadas_hornear.py)
+// sacado de Street View (junio de 2026); baionanucleo.js llama a sabPiel para cada pared en vez de poner sus ventanas
+// genéricas. Una casa es un tramo de ~6,5 m (una textura de 256 px de ancho) y cada planta, 256 px de alto; donde la
+// textura es transparente se ve el color de la casa (el de su hilera), y lo demás (carpinterías, teja, forja, zócalo) va
+// con su color. Las casas vecinas alternan la puerta a izquierda y derecha.
+//  1 · visera de teja: ventanas blancas con cuarterones bajo viseras de teja que las envuelven; porche con puerta y
+//      ventana en el bajo, y tejaroz corrido de teja (en relieve) entre el bajo y la planta.
+//  2 · mansarda: bajo blanco con puerta y ventana; la planta, un faldón de teja muy inclinado que vuela sobre el bajo,
+//      con una buhardilla de marco blanco.
+//  3 · balcones de forja: puertas balconeras con balcón de losa y barandilla de forja negra (en relieve).
+//  4 · bloque de sillería clara con ventanas blancas y persianas.
+const SABP={};
+function sabPielIni(){if(SABP.m)return SABP.m;
+ const TX=(f)=>{const cv=document.createElement('canvas');cv.width=256;cv.height=256;const g=cv.getContext('2d');g.clearRect(0,0,256,256);f(g);
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
+ const X=m=>m*39.4,Y=m=>256-m*85.3;          // metros de la casa (6,5 m de ancho, 3 m de alto) a píxeles; y desde abajo
+ const R=(g,c,x0,y0,x1,y1)=>{g.fillStyle=c;g.fillRect(X(x0),Y(y1),X(x1)-X(x0),Y(y0)-Y(y1))};
+ // ventana de carpintería blanca: cx centro, s antepecho, w ancho, h alto (m); cua: cuarterones; per: persiana medio bajada
+ const ven=(g,cx,s,w,h,cua=true,per=false,marco='#f6f5f1')=>{R(g,marco,cx-w/2,s,cx+w/2,s+h);R(g,'#2d3842',cx-w/2+.07,s+.07,cx+w/2-.07,s+h-.07);
+  g.fillStyle='rgba(175,200,220,.38)';g.fillRect(X(cx-w/2+.1),Y(s+h-.1),X(w*.35)-X(0),Y(0)-Y(h-.2));
+  R(g,marco,cx-.03,s+.07,cx+.03,s+h-.07);
+  if(cua){for(const f of[1/3,2/3])R(g,marco,cx-w/2+.07,s+h*f-.015,cx+w/2-.07,s+h*f+.015);for(const f of[.25,.75])R(g,marco,cx-w/2+(w)*f-.015,s+.07,cx-w/2+(w)*f+.015,s+h-.07)}
+  if(per)R(g,'#e9e6df',cx-w/2+.07,s+h*.6,cx+w/2-.07,s+h-.07);
+  R(g,'#cfcabf',cx-w/2-.08,s-.07,cx+w/2+.08,s)};
+ const puerta=(g,cx,w,h,c='#f3f2ee')=>{R(g,'#e2ded5',cx-w/2-.08,0,cx+w/2+.08,h+.08);R(g,c,cx-w/2,0,cx+w/2,h);R(g,'#2d3842',cx-w/2+.15,h*.55,cx+w/2-.15,h-.15);
+  g.fillStyle='rgba(175,200,220,.35)';g.fillRect(X(cx-w/2+.17),Y(h-.17),X(.2)-X(0),Y(0)-Y(h*.4-.3));R(g,'#b9b2a4',cx+w/2-.2,1.0,cx+w/2-.12,1.06)};
+ const teja=(g,x0,y0,x1,y1)=>{R(g,'#b4593a',x0,y0,x1,y1);let r_=0;for(let y=y0;y<y1;y+=.16,r_++){R(g,r_%2?'#a24f33':'#c0653f',x0,y,x1,y+.12);for(let x=x0+(r_%2?.1:0);x<x1;x+=.2)R(g,'rgba(60,20,10,.35)',x,y,x+.025,y+.16)}};   // como la teja de baionanucleo
+ const zocalo=(g,c='#b9b4aa')=>{R(g,c,0,0,6.5,.32);R(g,'rgba(0,0,0,.12)',0,.3,6.5,.33)};
+ // texturas
+ const T={};
+ T.Bb=TX(g=>{zocalo(g);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(X(.4),Y(2.7),X(2.9)-X(.4),Y(.32)-Y(2.7));puerta(g,1.55,1.0,2.25);ven(g,4.6,.9,1.6,1.35,true)});
+ T.Bp=TX(g=>{for(const cx of[1.65,4.8]){const w=1.25,s=.85,h=1.3;g.fillStyle='#bd6340';g.beginPath();g.moveTo(X(cx-w/2-.35),Y(s-.05));g.lineTo(X(cx-w/2-.35),Y(s+h+.15));g.lineTo(X(cx-w/2-.05),Y(s+h+.62));
+   g.lineTo(X(cx+w/2+.05),Y(s+h+.62));g.lineTo(X(cx+w/2+.35),Y(s+h+.15));g.lineTo(X(cx+w/2+.35),Y(s-.05));g.closePath();g.fill();g.save();g.clip();
+   for(let y=s-.05;y<s+h+.65;y+=.13){g.fillStyle='rgba(120,45,25,.3)';g.fillRect(0,Y(y+.03),256,Y(y)-Y(y+.03))}g.restore();ven(g,cx,s,w,h,true)}});
+ T.Ab=TX(g=>{zocalo(g,'#9e968a');puerta(g,1.5,1.0,2.25);ven(g,4.5,.95,1.4,1.3,false,true);R(g,'rgba(0,0,0,.18)',0,2.85,6.5,3)});
+ T.Ap=TX(g=>{teja(g,0,0,6.5,3);R(g,'#8c3f2a',0,0,6.5,.08);const cx=3.25,w=2.1;R(g,'#f3f1ec',cx-w/2,.3,cx+w/2,2.1);ven(g,cx,.45,w-.4,1.4,false);
+  g.fillStyle='#9d4a31';g.beginPath();g.moveTo(X(cx-w/2-.2),Y(2.05));g.lineTo(X(cx),Y(2.7));g.lineTo(X(cx+w/2+.2),Y(2.05));g.closePath();g.fill()});
+ T.Cb=TX(g=>{zocalo(g,'#a39c8f');puerta(g,1.6,1.0,2.25,'#6b4a30');ven(g,4.7,.9,1.5,1.35,false,true)});
+ T.Cp=TX(g=>{for(const cx of[1.65,4.85]){R(g,'#f4f2ed',cx-.62,.05,cx+.62,2.3);R(g,'#2d3842',cx-.52,.12,cx+.52,2.2);R(g,'#f4f2ed',cx-.03,.12,cx+.03,2.2);
+   g.fillStyle='rgba(175,200,220,.35)';g.fillRect(X(cx-.48),Y(2.15),X(.3)-X(0),Y(0)-Y(1.6));R(g,'#e9e6df',cx-.52,1.75,cx+.52,2.2)}});
+ T.Dp=TX(g=>{R(g,'#cfc6b4',0,0,6.5,3);for(let r=0;r<10;r++)for(let k=0;k<9;k++){const v=188+((r*7+k*13)%28);g.fillStyle=`rgb(${v},${v-6},${v-18})`;g.fillRect(X(k*.75+(r%2)*.37-.37)+1,Y(r*.3+.3)+1,X(.72)-X(0),Y(0)-Y(.27))}
+  for(const cx of[1.65,4.85])ven(g,cx,.9,1.3,1.35,false,true)});
+ T.Db=TX(g=>{g.drawImage(T.Dp.image,0,0);zocalo(g,'#8f887c')});
+ T.Ps=TX(g=>{for(const cx of[1.65,4.85])ven(g,cx,.9,1.25,1.3,true)});
+ T.La=TX(g=>{ven(g,3.25,1.0,.9,1.1,false)});
+ T.forja=TX(g=>{g.fillStyle='#1d1f22';const y0=0,y1=1.0;R(g,'#1d1f22',0,y1-.05,6.5,y1);R(g,'#1d1f22',0,.02,6.5,.07);for(let x=.06;x<6.5;x+=.12)R(g,'#1d1f22',x,.02,x+.025,y1);
+  for(let x=.5;x<6.5;x+=1.2){g.strokeStyle='#1d1f22';g.lineWidth=2;g.beginPath();g.arc(X(x),Y(.55),9,0,7);g.stroke()}});
+ // carpinterías y teja con su color; lo transparente, del color de la casa (color de vértice)
+ const MX=t=>{const m=new THREE.MeshStandardMaterial({map:t,vertexColors:true,roughness:.88});
+  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','vec4 skT=texture2D(map,vMapUv);').replace('#include <color_fragment>','diffuseColor.rgb=mix(vColor.rgb,skT.rgb,skT.a);')};
+  m.customProgramCacheKey=()=>'sabPiel';return m};
+ const M={};for(const k of['Bb','Bp','Ab','Ap','Cb','Cp','Db','Dp','Ps','La'])M[k]=MX(T[k]);
+ M.losa=new THREE.MeshStandardMaterial({color:0xeeeae2,roughness:.8});
+ M.forja=new THREE.MeshStandardMaterial({map:T.forja,alphaTest:.5,side:THREE.DoubleSide,roughness:.6,metalness:.3});
+ SABP.m=M;SABP.n=0;return M}
+function sabPielMats(){if(SAB.off)return[];const M=sabPielIni();return['Bb','Bp','Ab','Ap','Cb','Cp','Db','Dp','Ps','La'].map(k=>M[k])}
+function sabPiel(fa,quad,x0,z0,x1,z1,y0,nf,FH,col,nrm,L,MTEJ){if(SAB.off||!fa)return false;const M=sabPielIni();
+ const lado=L<.05,nh=lado?1:Math.max(1,Math.round(L/.071)),n2=Math.max(1,nf),W1=[1,1,1];
+ const P=(t,y,o=0)=>[x0+(x1-x0)*t+nrm[0]*o,y,z0+(z1-z0)*t+nrm[2]*o];
+ const uvw=p=>[p[0]/.03,p[2]/.03+p[1]/.03];
+ for(let f=0;f<n2;f++){const yb=y0+f*FH,yt=yb+FH,ult=f===n2-1&&n2>1;
+  const m=lado?M.La:f===0?(fa===1?M.Bb:fa===2?M.Ab:fa===3?M.Cb:M.Db):fa===1?M.Bp:fa===2?(ult?M.Ap:M.Ps):fa===3?M.Cp:M.Dp;
+  for(let k=0;k<nh;k++){const t0=k/nh,t1=(k+1)/nh,fl=(k+(SABP.n&1))%2,u0=fl?1:0,u1=fl?0:1;
+   if(m===M.Ap){// faldón de mansarda: abajo vuela 7 mm sobre el bajo; debajo, el alero blanco
+    const o=.007,A=P(t0,yb,o),B=P(t1,yb,o),C=P(t1,yt),Dd=P(t0,yt);quad(m,A,B,C,Dd,[u0,0],[u1,0],[u1,1],[u0,1],col,[nrm[0]*.99,.09,nrm[2]*.99]);
+    quad(M.losa,P(t0,yb),P(t1,yb),P(t1,yb,o),P(t0,yb,o),[0,0],[1,0],[1,1],[0,1],W1,[0,-1,0])}
+   else quad(m,P(t0,yb),P(t1,yb),P(t1,yt),P(t0,yt),[u0,0],[u1,0],[u1,1],[u0,1],col,nrm)}
+  if(lado)continue;
+  // tejaroz corrido de teja entre el bajo y la planta
+  if(fa===1&&f===0&&n2>1){const o=.0075,A=P(0,yt-.005,o),B=P(1,yt-.005,o),C=P(1,yt+.009),Dd=P(0,yt+.009);quad(MTEJ,A,B,C,Dd,uvw(A),uvw(B),uvw(C),uvw(Dd),W1,[nrm[0]*.55,.83,nrm[2]*.55])}
+  // balcones de forja: losa en vuelo y barandilla
+  if(fa===3&&f>0)for(let k=0;k<nh;k++){const t0=k/nh+.05/nh,t1=(k+1)/nh-.05/nh,o=.0065;
+   quad(M.losa,P(t0,yb+.002),P(t1,yb+.002),P(t1,yb+.002,o),P(t0,yb+.002,o),[0,0],[1,0],[1,1],[0,1],W1,[0,1,0]);
+   quad(M.losa,P(t0,yb-.001,o),P(t1,yb-.001,o),P(t1,yb+.002,o),P(t0,yb+.002,o),[0,0],[1,0],[1,1],[0,1],W1,nrm);
+   quad(M.forja,P(t0,yb+.002,o),P(t1,yb+.002,o),P(t1,yb+.027,o),P(t0,yb+.027,o),[0,0],[1,0],[1,1/3],[0,1/3],W1,nrm)}}
+ SABP.n++;return true}
+// ---------- fin de la piel de Puente Romano
 // en el GPS, en «📍 Direcciones frecuentes»
 setTimeout(()=>{try{if(SAB.off||typeof DESTINOS==='undefined'||DESTINOS.some(d=>/Puente Romano/.test(d[0])))return;
  const f=d=>{const L=[],c=d.club||{};
