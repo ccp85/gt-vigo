@@ -20,6 +20,7 @@ import numpy as np, cv2
 from shapely import wkt
 from shapely.geometry import Polygon, Point, LineString
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nucleo_calles import superficies
 from baiona_geo import construye, en
 TRIS, RAIZ = sys.argv[1], sys.argv[2]
 W_, sim = construye(RAIZ)
@@ -29,6 +30,24 @@ RES = 80; NW, NH = int((X1 - X0) * RES), int((Z1 - Z0) * RES)
 M_ = 1 / 90.0                                                # 1 m en unidades del juego (horizontal, por la semejanza)
 FH = .075                                                    # una planta
 T = json.load(open(TRIS))
+# el aplanado del paseo (baiona2.js) se aplica en el juego vértice a vértice a la malla del suelo: aquí igual, para que las
+# alturas horneadas sean las del suelo ya aplanado (con triángulos grandes, no es lo mismo que sumarlo punto a punto)
+_D2 = json.load(open(os.path.join(RAIZ, 'baiona2_detalle.json')))
+PL = _D2['paseoB'].get('plano')
+def plano(x, z):
+    if not PL: return 0.0
+    fx = (x - PL['x0']) * PL['res'] - .5; fz = (z - PL['z0']) * PL['res'] - .5; i, j = int(math.floor(fx)), int(math.floor(fz))
+    if not hasattr(plano, 'F'):
+        F = np.zeros((PL['nz'], PL['nx']), np.float32)
+        for r in PL['f']: F[r[0], r[1]:r[1] + len(r) - 2] = np.array(r[2:]) * 1e-4
+        plano.F = F
+    F = plano.F
+    if i < 0 or j < 0 or i >= PL['nx'] - 1 or j >= PL['nz'] - 1: return 0.0
+    u, v = fx - i, fz - j; return float((F[j, i] * (1 - u) + F[j, i + 1] * u) * (1 - v) + (F[j + 1, i] * (1 - u) + F[j + 1, i + 1] * u) * v)
+def aplana(tri):
+    tri = tri.copy()
+    for v in tri: v[1] += plano(v[0], v[2])
+    return tri
 def sel(nm, pad=.3):
     t = np.array(T.get(nm, []), np.float64).reshape(-1, 3, 3)
     return t[(t[:, :, 0].max(1) > X0 - pad) & (t[:, :, 0].min(1) < X1 + pad) & (t[:, :, 2].max(1) > Z0 - pad) & (t[:, :, 2].min(1) < Z1 + pad)]
@@ -38,7 +57,7 @@ GY = np.full((NH, NW), -9.0, np.float32); TIERRA = np.zeros((NH, NW), np.uint8);
 for nm in ('tierra', 'verde', 'verde_paseo', 'roca', 'playa', 'muelles'):
     t = sel(nm); nr = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); t = t[np.abs(nr[:, 1]) > .5 * np.linalg.norm(nr, axis=1) + 1e-12]
     for tri in t:
-        px = (tri[:, 0] - X0) * RES; pz = (tri[:, 2] - Z0) * RES
+        tri = aplana(tri); px = (tri[:, 0] - X0) * RES; pz = (tri[:, 2] - Z0) * RES
         i0, i1 = max(0, int(np.floor(px.min()))), min(NW - 1, int(np.ceil(px.max()))); j0, j1 = max(0, int(np.floor(pz.min()))), min(NH - 1, int(np.ceil(pz.max())))
         if i1 < i0 or j1 < j0: continue
         ii, jj = np.meshgrid(np.arange(i0, i1 + 1) + .5, np.arange(j0, j1 + 1) + .5); (x0, x1, x2), (z0, z1, z2) = px, pz
@@ -55,7 +74,7 @@ CALY = np.full((NH, NW), -9.0, np.float32)
 for nm in ('calzada', 'aceras'):
     t = sel(nm); nr = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); t = t[np.abs(nr[:, 1]) > .7 * np.linalg.norm(nr, axis=1) + 1e-12]
     for tri in t:
-        px = (tri[:, 0] - X0) * RES; pz = (tri[:, 2] - Z0) * RES
+        tri = aplana(tri); px = (tri[:, 0] - X0) * RES; pz = (tri[:, 2] - Z0) * RES
         i0, i1 = max(0, int(np.floor(px.min()))), min(NW - 1, int(np.ceil(px.max()))); j0, j1 = max(0, int(np.floor(pz.min()))), min(NH - 1, int(np.ceil(pz.max())))
         if i1 < i0 or j1 < j0: continue
         ii, jj = np.meshgrid(np.arange(i0, i1 + 1) + .5, np.arange(j0, j1 + 1) + .5); (x0, x1, x2), (z0, z1, z2) = px, pz
@@ -64,6 +83,16 @@ for nm in ('calzada', 'aceras'):
         a = ((z1 - z2) * (ii - x2) + (x2 - x1) * (jj - z2)) / den; b = ((z2 - z0) * (ii - x2) + (x0 - x2) * (jj - z2)) / den
         ins = (a >= -1e-6) & (b >= -1e-6) & (1 - a - b >= -1e-6); y = (a * tri[0, 1] + b * tri[1, 1] + (1 - a - b) * tri[2, 1]).astype(np.float32)
         blk = CALY[j0:j1 + 1, i0:i1 + 1]; m = ins & (y > blk); blk[m] = y[m]
+def alt_emp(x, z, d, extra=lambda x, z: 0.0):
+    """altura de la superficie de calle en (x, z): el suelo y, a menos de 0,2 del borde (d), subiendo a la calzada vieja"""
+    y = suelo(x, z)
+    i, j = int((x - X0) * RES), int((z - Z0) * RES)
+    blk = CALY[max(0, j - 2):j + 3, max(0, i - 2):i + 3] if (0 <= i < NW and 0 <= j < NH) else np.zeros((0,))
+    yv = float(blk.max()) + extra(x, z) - .003 if blk.size and blk.max() > -8 else None
+    if y is None: return yv if yv is not None else 0.0
+    if d < .2 and yv is not None and yv > y:
+        w = 1 - max(0.0, d) / .2; w = w * w * (3 - 2 * w); y = y + (yv - y) * w
+    return y
 def empalme(calles, dborde, extra=lambda x, z: 0.0):
     """las calles nuevas suben a la altura de la calzada vieja al llegar al borde (dentro de 0,2), sin escalón"""
     n = 0
@@ -80,22 +109,11 @@ def empalme(calles, dborde, extra=lambda x, z: 0.0):
             if yv > P[k + 2]: P[k + 2] = R4(P[k + 2] + (yv - P[k + 2]) * w); n += 1
     return n
 D2 = json.load(open(os.path.join(RAIZ, 'baiona2_detalle.json')))
-PL = D2['paseoB'].get('plano')
-def plano(x, z):
-    if not PL: return 0.0
-    fx = (x - PL['x0']) * PL['res'] - .5; fz = (z - PL['z0']) * PL['res'] - .5; i, j = int(math.floor(fx)), int(math.floor(fz))
-    if not hasattr(plano, 'F'):
-        F = np.zeros((PL['nz'], PL['nx']), np.float32)
-        for r in PL['f']: F[r[0], r[1]:r[1] + len(r) - 2] = np.array(r[2:]) * 1e-4
-        plano.F = F
-    F = plano.F
-    if i < 0 or j < 0 or i >= PL['nx'] - 1 or j >= PL['nz'] - 1: return 0.0
-    u, v = fx - i, fz - j; return float((F[j, i] * (1 - u) + F[j, i + 1] * u) * (1 - v) + (F[j + 1, i] * (1 - u) + F[j + 1, i + 1] * u) * v)
 def suelo(x, z):
     i, j = int((x - X0) * RES), int((z - Z0) * RES)
     for r in range(0, 6):
         blk = GY[max(0, j - r):j + r + 1, max(0, i - r):i + r + 1]
-        if blk.size and blk.max() > -8: return float(blk.max()) + plano(x, z)
+        if blk.size and blk.max() > -8: return float(blk.max())
     return None
 # ---- lo que no se toca: el paseo (muro y su enlosado), los monumentos con modelo propio, el puerto
 TR = [np.array(t['p'])[:, :2] for t in D2['paseoB']['tramos'] if len(t['p']) > 1]
@@ -217,7 +235,7 @@ for w in OSMc:
             if len(seg) > 1: calles.append([cl, R4(an * M_), R4(ac * M_), [R4(v) for q in seg for v in q]])
             seg = []
     if len(seg) > 1: calles.append([cl, R4(an * M_), R4(ac * M_), [R4(v) for q in seg for v in q]])
-print('vértices empalmados con las calles de fuera', empalme(calles, lambda x, z: min(x - X0, X1 - x, z - Z0, Z1 - z), plano))
+print('vértices empalmados con las calles de fuera', empalme(calles, lambda x, z: min(x - X0, X1 - x, z - Z0, Z1 - z)))
 for c in calles:
     P = np.array(c[3]).reshape(-1, 3)[:, :2]; w = int(round((c[1] + 2 * c[2]) * RES))
     cv2.polylines(RAS, [pts(P)], False, 1, thickness=max(1, w), shift=2)
@@ -246,7 +264,9 @@ for j in range(NH):
     r = RAS[j].astype(int); ch = np.flatnonzero(np.diff(np.r_[-1, r, -1]) != 0); fila = []
     for a, b in zip(ch[:-1], ch[1:]): fila += [int(r[a]), int(b - a)]
     rle.append(fila)
-OUT = {'caja': [X0, Z0, X1, Z1], 'fh': FH, 'ed': edif, 'ca': calles, 'pz': plazas, 'ras': {'res': RES, 'nx': NW, 'nz': NH, 'rle': rle}}
+cap = superficies(calles, plazas, lambda x, z: alt_emp(x, z, (lambda x, z: min(x - X0, X1 - x, z - Z0, Z1 - z))(x, z)))
+print('superficies de calle', {k: (len(v), sum(len(r) // 3 for p in v for r in p)) for k, v in cap.items()})
+OUT = {'caja': [X0, Z0, X1, Z1], 'fh': FH, 'ed': edif, 'ca': [], 'nca': len(calles), 'cap': cap, 'pz': plazas, 'ras': {'res': RES, 'nx': NW, 'nz': NH, 'rle': rle}}
 open(os.path.join(RAIZ, 'baiona_nucleo.json'), 'w').write(json.dumps(OUT, separators=(',', ':')))
 open(os.path.join(RAIZ, 'baiona2_detalle.json'), 'w').write(json.dumps(D2, separators=(',', ':')))
 print('baiona_nucleo.json', os.path.getsize(os.path.join(RAIZ, 'baiona_nucleo.json')) // 1024, 'KB')
