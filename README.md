@@ -2,6 +2,8 @@
 
 Juego 3D en el navegador (three.js) ambientado en Vigo y su ría: calles de OpenStreetMap, edificios del Catastro con sus plantas reales, tráfico, peatones, barcos, ferris, helicópteros y misiones.
 
+> ¿Vas a seguir el proyecto con otra herramienta o IA? Empieza por [`COMO_EDITAR.md`](COMO_EDITAR.md).
+
 ## Juegos
 
 | Archivo | Qué es |
