@@ -17465,7 +17465,7 @@ function pvPre(dt){if(!pvOn())return;const H=PV.H,C=.04;H.clear();
     const lado=()=>{const p=-(dx*nx+dy*ny);return Math.abs(p)>.002?Math.sign(p):(q.id<o.id?1:-1)};
     if(dot<-.4){// de frente: charla o cada uno a su lado
      if(al<.024&&q.chT<=0&&o.chT<=0&&pvLibre(q)&&pvLibre(o)&&!(enCoche&&Math.hypot(q.x-P.x,q.y-P.y)<.25)){q.chT=o.chT=30+Math.random()*30;
-      if(Math.random()<.2){const t=5+Math.random()*8;q.charla=o.charla=t;q.chAng=Math.atan2(-dy,dx);o.chAng=Math.atan2(dy,-dx);PV.n.charlas++;
+      if(Math.random()<(pdOn()?.1:.2)){const t=5+Math.random()*8;q.charla=o.charla=t;q.chAng=Math.atan2(-dy,dx);o.chAng=Math.atan2(dy,-dx);PV.n.charlas++;
        if(Math.random()<.6)try{burbuja(Math.random()<.5?q:o,PV_HOLA[(Math.random()*PV_HOLA.length)|0],'')}catch(e){}continue}}
      q.sepT=lado()*.011;ap++}
     else if(dot>.4){// mismo sentido: si el de delante va más lento (o parado), se adelanta por un lado o se frena detrás
@@ -17484,7 +17484,7 @@ function pvVel(q,dt){if(!pvOn()||q.gt==null){q.vEf=q.v;return 1}
  if(q.charla>0){q.charla-=dt;q.vEf=0;return 0}
  if(q.pausa>0){q.pausa-=dt;q.vEf=0;return 0}
  if(!q.cruza){
-  if(q.espera>0){q.espera+=dt;if(q.espera<16&&pvRojo(q)){q.vEf=0;return 0}q.espera=0}
+  if(q.espera>0){q.espera+=dt;if(q.espera<(pdOn()?10:16)&&pvRojo(q)){q.vEf=0;return 0}q.espera=0}
   else if(pvAntesPaso(q)&&pvRojo(q)){q.espera=dt;PV.n.semaforo++;q.vEf=0;return 0}
   q.pzT-=dt;if(q.pzT<=0){q.pzT=20+Math.random()*45;if(Math.random()<(q.gt===3?.55:.25)){q.pausa=2+Math.random()*4;q.pzAng=Math.atan2(-(q.ny||0),q.nx||0);PV.n.pausas++;q.vEf=0;return 0}}}
  q.vm+=((q.sig??1)-q.vm)*Math.min(1,dt*4);const m=PV_GAIT[q.gt][0]*q.vm;q.vEf=q.v*m;return m}
@@ -17508,6 +17508,38 @@ function pvBob(q){return pvOn()&&q.gt!=null&&!(q.vEf>0)&&!q.cruza?0:1}
 PV.dbg={antes:q=>pvAntesPaso(q),rojo:q=>pvRojo(q)};
 function pvLean(q){if(!pvOn()||q.gt==null||q.caido>0||!(q.vEf>0))return 0;return -PV_GAIT[q.gt][3]}
 // ---------- fin de peatonesvivos.js
+// ---------- Peatones repartidos (peadispersa.js)
+// Menos gente y mejor repartida por las aceras, sin corros que parecen una manifestación:
+//  - al colocar un peatón se elige el tramo de acera según su longitud (antes, cualquier tramo con la misma probabilidad:
+//    las plazas y cruces con muchos tramos cortos se llenaban y las calles largas quedaban vacías) y lejos de los demás
+//  - cada ~0,8 s, si alguien tiene demasiada gente alrededor (~15 m) o lleva varios rebotes seguidos en el mismo bordillo,
+//    se lleva a otra acera de la zona, solo si no se le ve en pantalla
+//  - menos charlas en mitad de la acera y esperas en rojo más cortas
+// ?pdisp=0 o window.__PD_OFF=true lo quitan; estado en window.__PD
+const PD={on:!/[?&]pdisp=0/.test(location.search),t:0,L:null,W:[],WT:0,lim:4,n:{movidos:0,rebotes:0,corros:0},fr:null,m:null};window.__PD=PD;
+function pdOn(){return PD.on&&!window.__PD_OFF}
+// tramo de acera al azar, con probabilidad según su longitud
+function pdRuta(lista){if(PD.L!==lista){PD.L=lista;PD.W=[];PD.WT=0;for(const r of lista){PD.WT+=(r.dead||r.ring)?0:Math.min(r.L,4);PD.W.push(PD.WT)}}
+ if(!(PD.WT>0))return lista[Math.floor(Math.random()*lista.length)];const t=Math.random()*PD.WT;let lo=0,hi=PD.W.length-1;
+ while(lo<hi){const m=(lo+hi)>>1;if(PD.W[m]<t)lo=m+1;else hi=m}return lista[lo]}
+function pdRebote(q){const now=performance.now();q.rb=(now-(q.rbT||0)<20000?(q.rb||0):0)+1;q.rbT=now;PD.n.rebotes++}
+// ¿se ve en pantalla?
+function pdVisto(q){try{if(typeof pcam==='undefined')return true;const d=Math.hypot(q.x-pcam.position.x,q.y-pcam.position.z);if(d>1.6)return false;
+ if(!PD.fr){PD.fr=new THREE.Frustum();PD.m=new THREE.Matrix4();PD.v=new THREE.Vector3()}return PD.fr.containsPoint(PD.v.set(q.x,(q.z||0)+.02,q.y))}catch(e){return true}}
+function pdMover(q,i){if(!recolocar(q,CERCA_P,driving?.9:.5,F.Rp*.9))return false;const[x0,y0]=posRuta(q.r,q.s);q.x=x0;q.y=y0;q.hu=0;q.z=null;q.ox=undefined;q.oxs=undefined;
+ q.ex=q.ey=0;q.caido=0;q.esq=0;q.tilt=0;q.nuevo=true;q.vx=null;q.cruza=false;q.mal=0;q.rb=0;q.charla=0;q.espera=0;q.pausa=0;PD.n.movidos++;return true}
+function pdTick(dt){if(!pdOn()||!PEA.length)return;PD.t-=dt;if(PD.t>0)return;PD.t=.8;
+ try{pcam.updateMatrixWorld();PD.m||(PD.m=new THREE.Matrix4(),PD.fr=new THREE.Frustum(),PD.v=new THREE.Vector3());
+  PD.m.multiplyMatrices(pcam.projectionMatrix,pcam.matrixWorldInverse);PD.fr.setFromProjectionMatrix(PD.m)}catch(e){}
+ const C=.07,H=new Map();
+ for(const q of PEA){if(q.x>1e4||!q.r)continue;const k=Math.floor(q.x/C)+','+Math.floor(q.y/C);H.set(k,(H.get(k)||0)+1)}
+ let co=0;
+ for(let i=0;i<PEA.length;i++){const q=PEA[i];if(q.x>1e4||!q.r||q.caido>0||q.charla>0)continue;
+  const kx=Math.floor(q.x/C),ky=Math.floor(q.y/C);let n=-1;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)n+=H.get((kx+a)+','+(ky+b))||0;
+  const muchos=n>PD.lim,rebota=(q.rb||0)>=3&&performance.now()-(q.rbT||0)<20000;if(!muchos&&!rebota)continue;if(muchos)co++;
+  if(pdVisto(q))continue;const k0=kx+','+ky;if(pdMover(q,i)){H.set(k0,(H.get(k0)||1)-1);const k1=Math.floor(q.x/C)+','+Math.floor(q.y/C);H.set(k1,(H.get(k1)||0)+1)}}
+ PD.n.corros=co}
+// ---------- fin de peadispersa.js
 function subePaso(){const tA=performance.now(),bud=driving&&!window.LITE?5:12;while(SUBE.cola.length&&performance.now()-tA<bud)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,30)}
 function subeUno(){
  // primero el edificio más cercano a donde estás
@@ -19526,7 +19558,7 @@ setInterval(()=>{const el=document.getElementById('contra');if(!el)return;let ma
 const WRUTA=r=>(r.c==='P'?6:r.c==='S'?4.5:r.c==='T'?3:r.c==='E'?3:.5)*Math.min(r.L,3)*(r.dead?.15:1);let CERCA_W=[],CERCA_WT=0;
 function rutaPeso(){const t=Math.random()*CERCA_WT;let lo=0,hi=CERCA_W.length-1;while(lo<hi){const m=(lo+hi)>>1;if(CERCA_W[m]<t)lo=m+1;else hi=m}return CERCA[lo]}
 function rutasCerca(){const R2=F.R+.5;CERCA=[];CERCA_P=[];CERCA_W=[];CERCA_WT=0;if(!RUTAS)return;for(const r of RUTAS){const b=r.bb;if(F.x<b[0]-R2||F.x>b[2]+R2||F.y<b[1]-R2||F.y>b[3]+R2)continue;CERCA.push(r);CERCA_WT+=r.ring?0:WRUTA(r);CERCA_W.push(CERCA_WT);if((r.c==='m'||r.c==='E'||r.c==='S'||r.c==='P')&&!r.b&&!r.ring)CERCA_P.push(r)}}
-function recolocar(o,lista,dmin,dmax){const grupo=o.g?TRAF:PEA,sep=o.g?1:.18;for(let k=0;k<16;k++){const r=(o.g&&lista===CERCA&&CERCA_WT>0)?rutaPeso():lista[Math.floor(Math.random()*lista.length)];if(!r)return false;if(r.L<(o.g?.6:.25)||r.dead||(o.g&&r.ring))continue;const s=Math.random()*r.L;const[x,y]=posRuta(r,s);const d=Math.hypot(x-F.x,y-F.y);
+function recolocar(o,lista,dmin,dmax){const grupo=o.g?TRAF:PEA,sep=o.g?1:(pdOn()?.3:.18);for(let k=0;k<16;k++){const r=(o.g&&lista===CERCA&&CERCA_WT>0)?rutaPeso():(!o.g&&pdOn()?pdRuta(lista):lista[Math.floor(Math.random()*lista.length)]);if(!r)return false;if(r.L<(o.g?.6:.25)||r.dead||(o.g&&r.ring))continue;const s=Math.random()*r.L;const[x,y]=posRuta(r,s);const d=Math.hypot(x-F.x,y-F.y);
   if(d<dmin||d>dmax)continue;if((o.g||k<13)&&grupo.some(q=>q!==o&&!q.inact&&Math.abs(q.x-x)<sep&&Math.abs(q.y-y)<sep))continue;if(!o.g&&k<13){const t=cell(x,y).t;if(t===0||t===6)continue}const fx=Math.cos(F.a),fy=-Math.sin(F.a);if(driving&&((x-F.x)*fx+(y-F.y)*fy)/d>.35&&k<9)continue;o.r=r;o.s=s;o.dir=(o.g&&r.u)||(Math.random()<.5?1:-1);return true}return false}
 
 // ---------- semáforos que cambian (verde, ámbar, rojo) y paradas de bus: los coches paran en rojo, los autobuses en sus paradas
@@ -19648,13 +19680,13 @@ function geoPublico(){const S=.0465/1.78,HIP=.92;
  const brazos=J(brazo(-1),brazo(1));
  return {cuerpo,cabeza,brazos}}
 const PEA=[];window.PEA=PEA;let PEA_G=null;const PCOL=[0xe0553a,0x2c347f,0x3d8a55,0xe8c547,0xf4f4f2,0x9b59d0,0x5d7fb0,0x2b2f3a,0xd98a4a];
-function crearPeatones(){const N0=window.LITE?14:matchMedia('(pointer:coarse)').matches?60:96,N=Math.round(N0*(window.LITE||matchMedia('(pointer:coarse)').matches?1.7:2.2));window.__VC.fo=N0/N;   // más gente para el centro (edit_vidacentro.py)
+function crearPeatones(){const N0=window.LITE?14:matchMedia('(pointer:coarse)').matches?40:64,N=Math.round(N0*(window.LITE?1.7:matchMedia('(pointer:coarse)').matches?1.4:1.5));window.__VC.fo=N0/N;   // más gente para el centro (edit_vidacentro.py)
 
  PEA_G=crearGente(N,'peatones');for(const m of PEA_G.all)scene.add(m);PEA_G.vis(false);
  for(let i=0;i<N;i++){PEA.push({r:null,s:0,dir:1,v:.025+Math.random()*.015,side:Math.random()<.5?1:-1,x:1e5,y:1e5,a:0,z:0,ph:Math.random()*6,hu:0})}}
 const _M=new THREE.Matrix4(),_Q=new THREE.Quaternion(),_V=new THREE.Vector3(),_S=new THREE.Vector3(1,1,1),_Y=new THREE.Vector3(0,1,0);let frameN=0;
 function updatePeatones(dt){vcTick(dt);if(!PEA_G)return;const vis=F.vida&&!(driving&&MODO==='heli'&&P.z-groundY(P.x,P.y)>.5);PEA_G.vis(vis);if(!vis)return;
- const ANCH={T:.21,P:.16,S:.14,E:.11,m:.065,s:.035},ACW={T:.03,P:.09,S:.08,E:.06,m:.04,s:.025};pvPre(dt);
+ const ANCH={T:.21,P:.16,S:.14,E:.11,m:.065,s:.035},ACW={T:.03,P:.09,S:.08,E:.06,m:.04,s:.025};pvPre(dt);pdTick(dt);
  for(let i=0;i<PEA.length;i++){const q=PEA[i];
   if(!q.r||Math.hypot(q.x-F.x,q.y-F.y)>F.Rp){if(!recolocar(q,CERCA_P,driving?.8:0,F.Rp*.9)){q.x=1e5;PEA_G.hide(i);continue}const[x0,y0]=posRuta(q.r,q.s);q.x=x0;q.y=y0;q.hu=0;q.z=null;q.ox=undefined;q.oxs=undefined;q.ex=q.ey=0;q.caido=0;q.esq=0;q.tilt=0;q.nuevo=true;q.vx=null}
   if(i>=PEA.length*QF*DENS.p*(window.__VC.en?1:window.__VC.fo)){if(q.x<1e4){q.x=1e5;q.r=null;PEA_G.hide(i)}continue}
@@ -19668,7 +19700,7 @@ function updatePeatones(dt){vcTick(dt);if(!PEA_G)return;const vis=F.vida&&!(driv
   if(ok){q.cruza=false;q.mal=0}
   else{const cz=cell(x+sd*off,y+cd*off);
    if(cz.c||cz.t===1||cz.t===5){q.cruza=true}                       // cruza por el paso de cebra
-   else{q.cruza=false;q.dir=-q.dir;q.s+=q.dir*.02;q.mal=(q.mal||0)+.25;if(q.mal<=1.5){if(q.nuevo)PEA_G.hide(i);continue}}}   // calzada sin paso: se da la vuelta
+   else{q.cruza=false;q.dir=-q.dir;q.s+=q.dir*.02;q.mal=(q.mal||0)+.25;pdRebote(q);if(q.mal<=1.5){if(q.nuevo)PEA_G.hide(i);continue}}}   // calzada sin paso: se da la vuelta
   if(q.mal>1.5){q.r=null;q.mal=0;q.x=1e5;PEA_G.hide(i);continue}
   if(q.cruza){ox=0;q.oxs=0}q.oxs=(q.oxs??ox)+(ox-(q.oxs??ox))*Math.min(1,dt*4);q.ox=ox;if(!q.cruza){const tc=cell(x+sd*(off+q.oxs),y+cd*(off+q.oxs)).t;if(tc!==1&&tc!==5)q.oxs=ox}
   {const ls_=pvLat(q,x,y,sd,cd,off,dt);q.x=x+sd*(off+q.oxs+ls_);q.y=y+cd*(off+q.oxs+ls_)}q.a=ang;
