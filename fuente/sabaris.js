@@ -180,7 +180,7 @@ function sabCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
   // borde (albardilla) blanco alrededor del agua
   caja(x1-x0+.004,.0015,.003,BLA,(x0+x1)/2,yt,z0);caja(x1-x0+.004,.0015,.003,BLA,(x0+x1)/2,yt,z1);caja(.003,.0015,z1-z0,BLA,x0,yt,(z0+z1)/2);caja(.003,.0015,z1-z0,BLA,x1,yt,(z0+z1)/2);
   zocalo(x1,z0,x0,z1,yt-.03,yt,GRE);   // vaso (recorrido al revés: mira hacia dentro)
-  const g=new THREE.PlaneGeometry(x1-x0,z1-z0);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,yt-.004,(z0+z1)/2);const m=new THREE.Mesh(g,AGUA);m.name='agua_'+nombre;m.receiveShadow=true;G.add(m);
+  const g=new THREE.PlaneGeometry(x1-x0,z1-z0);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,yt-.004,(z0+z1)/2);const m=new THREE.Mesh(g,AGUA);m.name='agua_'+nombre;m.receiveShadow=true;aguaPisc(m);G.add(m);
   return yt};
  if(CL.piscina){const r=CL.piscina,yt=piscina(r,.024,'piscina_sabaris');const[x0,z0,x1,z1]=r;
   // corcheras y escalerilla

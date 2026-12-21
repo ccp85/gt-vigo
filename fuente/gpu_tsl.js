@@ -66,6 +66,17 @@ function gpuAgua(glob,surfM){GT.ini();const{vec2,vec3,float,normalize,max,min,mi
   gr=gr.add(vec2(nx.sub(n0),nz.sub(n0)).div(.35).mul(45*.0016).mul(rz))}               // rizos de viento
  // rompiente de Patos (edit_olas.py): pendiente, espuma y cara de la ola
  const SV=GT.surfF(p,cs,aw,uT);gr=gr.add(SV.xy);const aS0=SV.z,sFace=SV.w;
+ // aguaviva: mo = mar abierto (hondo), 0 = junto a la costa
+ const tA=texture(aguaProfTex(),uq);UPF.nodos.push(tA);const mo=smoothstep(.06,.30,select(dentro,tA.r.mul(tA.r).mul(.5),float(.48))).mul(aw).toVar();gr=gr.mul(mix(float(.75),float(1.45),mo));
+ const avR=q=>{const n=GT.vn(q.add(GT.vn(q.mul(.7).add(4)).mul(1.3))).mul(2).sub(1).abs().oneMinus();return n.mul(n).mul(n)};
+ if(!LT)for(const[c,s,f,vx,vz,a0,a1,L0]of[[.8,.6,17,.55,-.32,.030,.125,.06],[.28,.96,112,-1.3,.9,.035,.085,.009]]){   // rizo del viento de 6 m y de 1 m
+  const q=vec2(p.x.mul(c).sub(p.y.mul(s)),p.x.mul(s).add(p.y.mul(c))).mul(f).add(vec2(uT.mul(vx),uT.mul(vz))).toVar(),e=.3,n0=GT.vn(q).toVar(),dx=GT.vn(q.add(vec2(e,0))).sub(n0),dz=GT.vn(q.add(vec2(0,e))).sub(n0);
+  gr=gr.add(vec2(dx.mul(c).add(dz.mul(s)),dz.mul(c).sub(dx.mul(s))).div(e).mul(mix(float(a0),float(a1),mo)).mul(calma.mul(.55).add(.45)).mul(smoothstep(1.2,3.5,float(L0).div(fw))))}
+ // orilla: olitas que entran hacia la arena, una detrás de otra, cada una con su frente
+ const cS=GT.surfCos(p).toVar(),dc0=vec2(GT.surfCos(p.add(vec2(.06,0))).sub(cS),GT.surfCos(p.add(vec2(0,.06))).sub(cS)).toVar(),dc=dc0.div(max(length(dc0),1e-4)).mul(smoothstep(5e-5,2e-4,length(dc0)));
+ const qo=cS.div(.07).sub(uT.div(6.5)).add(GT.vn(p.mul(1.1)).mul(1.5)).add(GT.vn(p.mul(4.3).add(7)).mul(.45)).toVar(),fo=TSL.fract(qo).toVar();
+ const eo=smoothstep(.80,.93,cS).mul(smoothstep(.985,1,cs).oneMinus()).mul(aw).mul(min(GT.surfK(p),1).oneMinus()).mul(GT.h21(vec2(TSL.floor(qo),3)).mul(.6).add(.4)).toVar();
+ gr=gr.add(dc.mul(eo).mul(fo.mul(fo).mul(fo).mul(.13).sub(smoothstep(0,.12,fo).oneMinus().mul(.34)))).toVar();
  const aN=normalize(vec3(gr.x.negate(),1,gr.y.negate()));
  // color según la profundidad (aguaprof.js, Beer-Lambert): la luz baja al fondo y vuelve; el rojo se apaga primero, así lo poco
  // hondo deja ver la arena o la roca del fondo y lo hondo queda del color del agua. Sin la textura (o con ?aguaprof=0), el de antes.
@@ -77,23 +88,28 @@ function gpuAgua(glob,surfM){GT.ini();const{vec2,vec3,float,normalize,max,min,mi
  col=mix(col,vec3(.030,.200,.195),smoothstep(.3,.7,cs));col=mix(col,vec3(.13,.36,.29),smoothstep(.7,.9,cs).mul(aw));
  const vA=abs(normalize(cameraPosition.sub(positionWorld)).y),ct=TSL.sqrt(max(vA.mul(vA).oneMinus().div(1.77).oneMinus(),.01));
  const Tp=exp(vec3(.40,.10,.095).mul(dP.mul(100).mul(float(1).div(max(ct,.3)).add(1)).mul(uPfK)).negate());
- const fondo=mix(vec3(.38,.34,.25),vec3(.14,.14,.10),select(dentro,tP.g,float(0))).mul(GT.vn(p.mul(9)).mul(.3).add(.85));
- const cinf=mix(cMid,cDeep,smoothstep(.05,.22,dP).mul(big.mul(.3).add(.7)));
+ const vF=normalize(positionWorld.sub(cameraPosition)),pf=p.add(vF.xz.div(max(ct,.4)).mul(.75).mul(min(dP,.12))).add(gr.mul(min(dP,.06)).mul(.9)).toVar();   // aguaviva: el fondo se ve refractado y tiembla con las olas
+ const rza=sin(dot(pf,vec2(.83,.55)).mul(420).add(GT.vn(pf.mul(22)).mul(5))).mul(smoothstep(.0012,.004,fw).oneMinus());   // rizos de la arena
+ const fondo=mix(vec3(.47,.41,.29).mul(rza.mul(.10).add(1)),vec3(.13,.14,.09),clamp(select(dentro,tP.g,float(0)).add(smoothstep(.62,.80,GT.vn(pf.mul(3.1).add(9))).mul(.55)),0,1)).mul(GT.vn(pf.mul(9)).mul(.25).add(GT.vn(pf.mul(60)).mul(.15)).add(.80));
+ const cinf=mix(cMid,mix(cDeep,vec3(.0035,.030,.074),mo),smoothstep(.05,.22,dP).mul(big.mul(.3).add(.7)));
  col=mix(col,mix(cinf,fondo,Tp),uPfOn);
  col=mix(col,vec3(.04,.10,.09),aw.oneMinus().mul(.6));
  // cáusticas en el agua poco honda: la luz que enfocan las olas baila sobre la arena del fondo (se mueven con el oleaje;
  // con nubes, lluvia o de noche se apagan; de lejos se funden para no hacer ruido)
  const cSol=smoothstep(.02,.35,normalize(uSun).y).mul(uN.oneMinus()).mul(GT.U(SKYU.uCov).mul(.85).oneMinus()).mul(GT.U(UMO.uWet).mul(.7).oneMinus());
  const zc=smoothstep(.6,.8,cs).mul(smoothstep(.985,.94,cs)).mul(aw).mul(smoothstep(.004,.0013,fw)).mul(cSol);
- const cq=p.add(gr.mul(.006)).div(.028),cT=uT.mul(.7),ca1=GT.caus(cq,cT);
+ const cq=pf.div(.028),cT=uT.mul(.7),ca1=GT.caus(cq,cT);
  const caR=LT?ca1:ca1.mul(.6).add(GT.caus(cq.mul(1.37).add(.41),cT.mul(.83).add(5)).mul(.45)),caB=LT?caR:caR.mul(.85).add(GT.caus(cq.add(.012),cT).mul(.15));   // un poco de arcoíris en los bordes
  col=col.add(vec3(caR.mul(.5),caR.mul(.68),caB.mul(.56)).mul(zc).mul(.8));
  col=col.add(vec3(0,.018,.016).mul(smoothstep(.6,.95,Ox)).mul(uN.oneMinus()));
+ col=col.add(vec3(.001,.022,.026).mul(smoothstep(.45,1,Ox)).mul(mo).mul(smoothstep(.004,.03,fw).oneMinus()).mul(uN.oneMinus()));   // aguaviva: la luz atraviesa las crestas
  // espuma de orilla (franjas que van y vienen) y borreguillos mar adentro
  const fb=sin(cs.mul(34).sub(uT.mul(1.6)).add(GT.vn(p.mul(4)).mul(4)));
  const tx=smoothstep(.15,.6,GT.vn(p.mul(20).add(vec2(uT.mul(.35),uT.mul(-.2)))).mul(.6).add(GT.vn(p.mul(52).sub(uT.mul(.3))).mul(.4)).add(.1));
- const foam=smoothstep(.86,.975,cs).add(smoothstep(.74,.94,cs).mul(smoothstep(.65,.97,fb)).mul(.7)).mul(tx).mul(aw);
- const whc=smoothstep(.9,.99,Ox).mul(smoothstep(.72,.9,GT.vn(p.mul(1.3).add(vec2(uT.mul(.1),uT.mul(.04)))))).mul(smoothstep(.5,.8,GT.vn(p.mul(7).add(uT.mul(.2))))).mul(calma.oneMinus()).mul(prof).mul(.45);
+ const enc0=clamp(smoothstep(.30,.85,avR(p.mul(23).add(vec2(uT.mul(.05),uT.mul(-.03))))).add(smoothstep(.35,.9,avR(p.mul(67).sub(uT.mul(.06)))).mul(.7)),0,1),enc=mix(enc0,float(.40),smoothstep(.004,.02,fw)).toVar();   // aguaviva: encaje de espuma
+ const frente=max(smoothstep(.02,.13,fo).oneMinus(),smoothstep(.93,1,fo)),cola=smoothstep(.10,.95,fo);
+ const foam=eo.mul(frente.mul(tx.mul(.75).add(.45)).add(cola.mul(cola).mul(enc).mul(.75))).add(smoothstep(.945,.985,cs).mul(aw).mul(tx.mul(.25).add(enc.mul(.75))));
+ const whc=smoothstep(.9,.99,Ox).mul(smoothstep(.72,.9,GT.vn(p.mul(1.3).add(vec2(uT.mul(.1),uT.mul(.04)))))).mul(smoothstep(.5,.8,GT.vn(p.mul(7).add(uT.mul(.2))))).mul(calma.mul(.6).oneMinus()).mul(prof).mul(enc.mul(.9).add(.35)).mul(mo.mul(.65).add(.35));
  col=mix(col,vec3(.03,.27,.24),max(sFace,0).mul(.75).mul(uN.mul(.7).oneMinus()));col=col.mul(min(sFace,0).mul(.9).add(1));
  const aS=clamp(aS0.mul(tx.mul(.8).add(.45)),0,1);col=mix(col,vec3(.88,.91,.93),aS.mul(uN.mul(.6).oneMinus()));
  const aF=clamp(foam.add(whc.mul(tx)),0,1);col=mix(col,vec3(.78,.82,.84),aF.mul(uN.mul(.6).oneMinus()));const aFS=max(aF,aS);
@@ -105,7 +121,7 @@ function gpuAgua(glob,surfM){GT.ini();const{vec2,vec3,float,normalize,max,min,mi
  const uRfOn=GT.U(URF.uRfOn),uRfM=GT.U(URF.uRfM),rcp=uRfM.mul(TSL.vec4(positionWorld,1)),ru0=rcp.xy.div(rcp.w).add(N.xz.mul(.06)),ru=clamp(vec2(ru0.x,ru0.y.oneMinus()),.001,.999),   // TSL: las texturas de render tienen el origen arriba (WebGPU), hay que darle la vuelta a la v
  rc=texture(ARF.rt.texture,ru);
  const rfl=select(uRfOn.greaterThan(.5),mix(sky,rc.rgb.mul(.92),clamp(rc.a,0,1)),sky);
- const F=min(pow(nv.oneMinus(),5).mul(.98).add(.02).mul(1.2).add(.07).add(calma.mul(.06)),mix(.58,.74,uRfOn)).mul(aFS.oneMinus());
+ const sg=mix(float(.050),float(.170),mo).mul(calma.mul(.4).add(.75)),F=min(pow(nv.oneMinus(),exp(sg.mul(-2.69)).mul(5)).mul(.98).div(pow(sg,1.5).mul(22.7).add(1)).add(.02),.80).mul(aFS.oneMinus());   // aguaviva: Fresnel según lo picada que está la mar: abierta, honda y azul; al abrigo, espejo
  const Ls=normalize(uSun),sd=max(dot(Rf,Ls),0),up=smoothstep(-.02,.12,Ls.y).mul(uN.oneMinus());
  const sc=mix(vec3(1,.5,.25),vec3(1,.95,.86),smoothstep(.05,.4,Ls.y));
  const glint=sc.mul(pow(sd,700).mul(10).add(pow(sd,60).mul(.35))).mul(up).mul(aFS.oneMinus());

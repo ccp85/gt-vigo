@@ -504,7 +504,7 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
    for(let i=0;i<=nb;i++){const f=i/nb,px=x0+dx*f,pz=z0+dz*f;if(i%9===0){caja(.008,.018,.008,GRA,px,y-.006,pz,an,true);pon(new THREE.SphereGeometry(.0042,10,8),GRA,px,y+.016,pz)}else pon(new THREE.CylinderGeometry(.0016,.0022,.011,6),GRAV,px,y-.004+.0055,pz)}
    caja(l,.003,.007,GRA,(x0+x1)/2,y+.008,(z0+z1)/2,an);caja(l,.003,.007,GRA,(x0+x1)/2,y-.006,(z0+z1)/2,an)}
   if(PR.piscina){const[x,z,y,a,l,w]=PR.piscina;caja(l+.02,.004,w+.02,M(0xe9e5dc,{roughness:.8}),x,y-.002,z,a,true);
-   const ag=new THREE.MeshStandardMaterial({color:0x3fb7d6,roughness:.15,metalness:.1,emissive:0x0e4f63,emissiveIntensity:.35});caja(l,.0006,w,ag,x,y+.0018,z,a);
+   const ag=new THREE.MeshStandardMaterial({color:0x3fb7d6,roughness:.15,metalness:.1,emissive:0x0e4f63,emissiveIntensity:.35});{const pg=new THREE.PlaneGeometry(l,w);pg.rotateX(-Math.PI/2);const pm=new THREE.Mesh(pg,ag);pm.position.set(x,y+.0026,z);pm.rotation.y=-a;pm.name='agua_parador';aguaPisc(pm);G.add(pm)}
    const ca=Math.cos(a),sa=Math.sin(a);for(let i=0;i<6;i++){const v=-l/2+l*(i+.5)/6,px=x+(w/2+.016)*-sa+v*ca,pz=z+(w/2+.016)*ca+v*sa;caja(.012,.003,.006,BLA,px,y+.002,pz,a)}}
   if(PR.tenis){const[x,z,y,a,l,w]=PR.tenis;const cv=document.createElement('canvas');cv.width=256;cv.height=128;const g=cv.getContext('2d');g.fillStyle='#3c7d4f';g.fillRect(0,0,256,128);g.fillStyle='#b5573b';g.fillRect(24,16,208,96);
     g.strokeStyle='#ffffff';g.lineWidth=2;g.strokeRect(36,26,184,76);g.strokeRect(36,36,184,56);g.beginPath();g.moveTo(128,26);g.lineTo(128,102);g.moveTo(82,64);g.lineTo(174,64);g.moveTo(82,36);g.lineTo(82,92);g.moveTo(174,36);g.lineTo(174,92);g.stroke();

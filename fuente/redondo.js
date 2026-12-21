@@ -156,7 +156,7 @@ function rdCrea(root){const t0=performance.now(),LT=!!window.LITE,D=RDD,G=new TH
    const plano=mat===HOR||mat===JUN||mat===TIE||mat===HIE||mat===TAP||mat===AGUA||mat===BAL;mm.castShadow=!LT&&!plano;mm.receiveShadow=true;G.add(mm);if(solido)try{colaBVH(mm)}catch(e){}
    if(mat===LUZ)mm.onBeforeRender=()=>{const nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0;LUZ.emissiveIntensity=.05+nf*2.4};
    // de noche la piscina se ilumina por dentro
-   if(mat===AGUA)mm.onBeforeRender=()=>{const nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0;AGUA.emissiveIntensity=.12+nf*1.1}}};
+   if(mat===AGUA)mm.onBeforeRender=()=>{const nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0;AGUA.emissiveIntensity=.12+nf*1.1};if(mat===AGUA)aguaPisc(mm)}};
  junta(PARTS,false);junta(SOLID,true);
  // el detalle cuelga de la zona: se va con ella cuando se descarga
  root.add(G);RD.G=G;RD.ms=Math.round(performance.now()-t0);RD.hecha=1;

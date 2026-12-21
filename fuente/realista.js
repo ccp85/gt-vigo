@@ -1,8 +1,8 @@
 // ---------- Modo realista (realista.js)
 // Texturas fotográficas (Poly Haven, CC0) y fachadas horneadas con relieve (herramientas/realista_hornear.py), luz de día neutra
-// y gradación de cámara. Solo en la versión WebGPU de ordenador. Se apaga con ?realista=0 para comparar.
+// y gradación de cámara. Solo en la versión WebGPU de ordenador. Apagado por defecto: se ve con ?realista=1.
 // Escala del juego: 1 m = 0,0139 en horizontal y 0,025 en vertical.
-const RL={on:!window.LITE&&!/[?&]realista=0/.test(location.search),T:{},MH:.0139,MV:.025,err:0};window.__RL=RL;
+const RL={on:!window.LITE&&/[?&]realista=1/.test(location.search),T:{},MH:.0139,MV:.025,err:0};window.__RL=RL;
 // media lineal de cada foto: se divide por ella para que la foto dé el detalle y el juego siga mandando en el color
 RL.media={losa:[.2308,.2193,.1968],sillar:[.2984,.282,.257],revoco:[.385,.3811,.3794],asfalto:[.237,.2289,.2225]};
 RL.tex=n=>{if(RL.T[n])return RL.T[n];const t=new THREE.TextureLoader().load('realista/'+n+'.webp',undefined,undefined,()=>{RL.err++;console.warn('realista: falta',n)});
