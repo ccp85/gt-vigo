@@ -5342,15 +5342,16 @@ function aguaReflejo(){if(!window.LITE&&!/[?&]reflejo60=1/.test(location.search)
  finally{WATERS.forEach((m,i)=>m.visible=wv[i]);for(const m of ARF.ds)m.side=THREE.DoubleSide;sky.visible=sv;sky.position.copy(sp);sky.scale.copy(ss);sky.updateMatrixWorld();if(fm!==null)FONDO.mar.visible=fm;if(fu){FONDO.U.uCam.value.copy(fu);FONDO.U.uCorte.value=-99;FONDO.U.uNear.value-=12}
   sh.autoUpdate=au;sh.needsUpdate=nu;UCUT.uCut.value=cut;R.setClearColor(cc,ca);R.setRenderTarget(prev)}
  URF.uRfOn.value=1}
-function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Object.assign(m.defines||{},{AGUA_LITE:''});m.onBeforeCompile=sh=>{aguaProfTex();Object.assign(sh.uniforms,UW,UCO,aguaProfU(),USURF,URF,{uSun:SKYU.uSun,uZen:SKYU.uZen,uHor:SKYU.uHor});
+function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Object.assign(m.defines||{},{AGUA_LITE:''});m.onBeforeCompile=sh=>{aguaProfTex();Object.assign(sh.uniforms,UW,UCO,aguaProfU(),USURF,URF,{uMv:MAR3.uA,uSun:SKYU.uSun,uZen:SKYU.uZen,uHor:SKYU.uHor});
  sh.vertexShader='varying vec3 vWp;uniform mat4 uRfM;varying vec4 vRfUv;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.0)).xyz;vRfUv=uRfM*vec4(vWp,1.0);');
  sh.fragmentShader='uniform sampler2D uPf;uniform float uPfOn,uPfK;uniform float uT;uniform float uN;uniform sampler2D uCos;uniform vec4 uCoR;uniform vec3 uSun,uZen,uHor;varying vec3 vWp;uniform sampler2D uRf;uniform float uRfOn;varying vec4 vRfUv;vec3 aN;float aF;float aS;\n'+SURF_GLSL+
  '#ifdef AGUA_LITE\n#define NOLAS 5\n#else\n#define NOLAS 8\n#endif\n'+
  'float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+
  'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}\n'+
  // oleaje: x = altura relativa (0 valle … 1 cresta), yz = pendiente; 1 unidad ≈ 100 m, g = 0.098 u/s²
+ mvGLSL()+
  'vec3 olas(vec2 p,float t,float fw,float calma,float aw){vec3 r=vec3(0.);float ang=.22,L=1.15,sa=0.;float wp=vn(p*.45+t*.01)*2.-1.;\n'+
- ' for(int i=0;i<NOLAS;i++){vec2 d=vec2(cos(ang),sin(ang));float k=6.2832/L;float w=sqrt(.098*k)*1.15;\n'+
+ ' for(int i=0;i<NOLAS;i++){if(i<3){ang+=2.39996;L*=.66;continue;}vec2 d=vec2(cos(ang),sin(ang));float k=6.2832/L;float w=sqrt(.098*k)*1.15;\n'+
  '  float A=.075/k*smoothstep(2.,6.,L/fw)*(i>2?mix(.3,1.,calma):1.)*mix(.35,1.,aw);\n'+
  '  float ph=dot(d,p)*k-w*t+float(i)*1.7+wp*(1.2+float(i)*.35);A*=.55+.9*vn(p*(.6+float(i)*.4)+float(i)*3.1);float e=exp(sin(ph)-1.);r.x+=A*e;r.yz+=A*e*cos(ph)*k*d;sa+=A;\n'+
  '  ang+=2.39996;L*=.66;}\n'+
@@ -5370,8 +5371,9 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
   {float rz=mix(.25,1.,calma)*smoothstep(1.5,5.,.045/fw);if(rz>.001){vec2 q=p*45.+vec2(uT*.9,-uT*.6);float e=.35,n0=vn(q),nx=vn(q+vec2(e,0.)),nz=vn(q+vec2(0.,e));gr+=vec2(nx-n0,nz-n0)/e*45.*.0016*rz;}}
   #endif
   // aguaviva: mo = mar abierto (hondo), 0 = junto a la costa
-  float dA=.48;{vec2 uA=(p-uCoR.xy)/uCoR.zw;if(uA.x>0.&&uA.y>0.&&uA.x<1.&&uA.y<1.){float rA=texture2D(uPf,uA).r;dA=rA*rA*.5;}}
+  float dA=.48,kM=0.;{vec2 uA=(p-uCoR.xy)/uCoR.zw;if(uA.x>0.&&uA.y>0.&&uA.x<1.&&uA.y<1.){vec4 tA=texture2D(uPf,uA);dA=tA.r*tA.r*.5;kM=tA.b;}}
   float mo=smoothstep(.06,.30,dA)*aw;gr*=mix(.75,1.45,mo);
+  {vec3 VM=mvO(p,uT,fw);gr+=VM.yz*uMv*mix(.35,1.,kM)*mix(.35,1.,aw);O.x=mix(O.x,VM.x*1.35,.7);}   // mar3d: las olas con volumen
   #ifndef AGUA_LITE
   {float r1=smoothstep(1.2,3.5,.06/fw),r2=smoothstep(1.2,3.5,.009/fw);mat2 M1=mat2(.8,.6,-.6,.8),M2=mat2(.28,.96,-.96,.28);float e=.3;   // rizo del viento de 6 m y de 1 m
    if(r1>.001){vec2 q=M1*p*17.+uT*vec2(.55,-.32);float n0=vn(q);gr+=(vec2(vn(q+vec2(e,0.)),vn(q+vec2(0.,e)))-n0)*M1/e*mix(.030,.125,mo)*mix(.45,1.,calma)*r1;}
@@ -5402,6 +5404,7 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
    vec3 cinf=mix(mid,mix(deep,vec3(.0035,.030,.074),mo),smoothstep(.05,.22,dP)*(.7+.3*big));                                          // color del agua honda
    col=mix(cinf,fondo,Tp);}
   col=mix(col,vec3(.04,.10,.09),(1.-aw)*.6);                                      // dársenas y charcas: agua más turbia
+  col*=mix(1.,.62+.95*O.x,mo);   // mar3d: valles oscuros, crestas claras
   col+=vec3(.0,.018,.016)*smoothstep(.6,.95,O.x)*(1.-uN);
   col+=vec3(.001,.022,.026)*smoothstep(.45,1.,O.x)*mo*(1.-smoothstep(.004,.03,fw))*(1.-uN);   // aguaviva: la luz atraviesa las crestas
   col=mix(col,vec3(.03,.27,.24),max(sFace,0.)*.75*(1.-uN*.7));col*=1.+min(sFace,0.)*.9;   // la luz atraviesa la cara de la ola; valles más oscuros                            // la luz atraviesa las crestas (verde)
@@ -5410,7 +5413,7 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
   float en1=avR(p*23.+uT*vec2(.05,-.03)),en2=avR(p*67.-uT*.06),enc=clamp(smoothstep(.30,.85,en1)+.7*smoothstep(.35,.9,en2),0.,1.);enc=mix(.40,enc,(1.-smoothstep(.004,.02,fw)));   // aguaviva: encaje de espuma
   float frente=max(1.-smoothstep(.02,.13,fo),smoothstep(.93,1.,fo)),cola=smoothstep(.10,.95,fo);
   float foam=eo*(frente*(.45+.75*tx)+cola*cola*enc*.75)+smoothstep(.945,.985,cs)*aw*(.25*tx+.75*enc);
-  float whc=smoothstep(.9,.99,O.x)*smoothstep(.72,.9,vn(p*1.3+uT*vec2(.1,.04)))*smoothstep(.5,.8,vn(p*7.+uT*.2))*(1.-.6*calma)*prof*(.35+.9*enc)*mix(.35,1.,mo);   // borreguillos mar adentro
+  float whc=smoothstep(.66,.88,O.x+.10*(uMv-1.))*smoothstep(.50,.78,vn(p*1.3+uT*vec2(.1,.04)))*smoothstep(.5,.8,vn(p*7.+uT*.2))*(1.-.6*calma)*prof*(.35+.9*enc)*mix(.35,1.,mo);   // borreguillos mar adentro
   aF=clamp(foam+whc*tx,0.,1.);aS=clamp(aS*(.45+.8*tx),0.,1.);col=mix(col,vec3(.88,.91,.93),aS*(1.0-uN*.6));
   col=mix(col,vec3(.78,.82,.84),aF*(1.0-uN*.6));
   diffuseColor.rgb=col;`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
@@ -5418,7 +5421,7 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
    vec3 Rf=reflect(-V,N);Rf.y=abs(Rf.y);
    vec3 sky=mix(uHor,uZen,.35+.65*smoothstep(.0,.5,Rf.y))*.82;
    float sg=mix(.050,.170,mo)*mix(.75,1.15,calma),F=min(.02+.98*pow(1.-nv,5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5)),.80)*(1.-max(aF,aS));   // aguaviva: Fresnel según lo picada que está la mar: abierta, honda y azul; al abrigo, espejo
-   vec3 rfl=sky;if(uRfOn>.5){vec2 ru=clamp(vRfUv.xy/vRfUv.w+N.xz*.06,.001,.999);vec4 rc=texture2D(uRf,ru);rfl=mix(sky,rc.rgb*.92,clamp(rc.a,0.,1.));}   // edit_aguapro.py: reflejo de verdad
+   vec3 rfl=sky;if(uRfOn>.5){vec2 ru=clamp(vRfUv.xy/vRfUv.w+N.xz*mix(.06,.20,mo),.001,.999);vec4 rc=texture2D(uRf,ru);rfl=mix(sky,rc.rgb*.92,clamp(rc.a,0.,1.));}   // edit_aguapro.py: reflejo de verdad
    outgoingLight=mix(outgoingLight,rfl,F);
    vec3 Ls=normalize(uSun);float sd=max(dot(Rf,Ls),0.);float up=smoothstep(-.02,.12,Ls.y)*(1.-uN);
    vec3 sc=mix(vec3(1.,.5,.25),vec3(1.,.95,.86),smoothstep(.05,.4,Ls.y));
@@ -18329,6 +18332,81 @@ function aguaSupTSL(e){GT.ini();const{vec2,vec3,float,normalize,max,min,mix,pow,
  m.colorNode=mix(vec3(.03,.34,.46),vec3(.75,.95,.95),clamp(ca.mul(.6),0,1)).mul(k.oneMinus());m.opacityNode=at;m.normalNode=transformNormalToView(normalize(mix(N,vec3(0,1,0),.6)));
  m.emissiveNode=sky.mul(k).add(vec3(.01,.16,.22).mul(uN)).add(mix(vec3(1,.5,.25),vec3(1,.95,.86),smoothstep(.05,.4,Ls.y)).mul(g));return m}
 // ---------- fin de aguaviva.js
+// ---------- mar con volumen: olas de verdad y barcos que las suben y bajan (mar3d.js)
+// Una malla de mar sigue al jugador (hasta unos 1.100 m; celdas de 3,5 m cerca y más grandes lejos, cosidas sin rendijas y
+// ancladas al mundo, para que no bailen al moverse) y sube con seis trenes de olas que entran por la ría. Las mismas olas, con la
+// misma tabla MAR3.O, se calculan aquí (mvH) para que la moto de agua, la lancha, los barcos, las gamelas, los veleros, el nadador
+// y la espuma floten justo encima, con su cabeceo. Solo donde hay fondo: se apagan hacia la costa, entre las bateas, en Patos (que
+// tiene su rompiente) y en el circuito de motos de agua de Samil (sus rampas y boyas van a ras del agua). Con lluvia hay más mar.
+// La altura se pone justo antes de dibujar y se quita después: la física, las misiones y las cámaras siguen como estaban.
+// En el móvil (LITE) no hay malla. ?mar3d=0 lo quita. En la consola: __MAR3.h(x,z) da la altura de la ola y __MAR3.fza la fuerza.
+var MAR3=window.__MAR3={off:!!window.LITE||!!window.__MAR3_OFF||/[?&]mar3d=0/.test(location.search),m:null,uA:{value:1},uC:{value:null},fza:null,BY:-.0282,L:[],tL:-1e9,yB:0,yC:0,mk:0};
+// ángulo, longitud (1 = 100 m), altura y dos números para los grupos de olas
+var MAR3_O=[[-.20,1.55,.0240,.9,.31],[.30,1.02,.0175,2.3,-.47],[-.62,.72,.0118,4.1,.63],[.12,.50,.0078,.4,-.83],[-.95,.36,.0046,5.2,1.1],[.78,.27,.0028,3.3,1.37]].map(([a,L,A,f,g])=>{const k=6.2832/L;return{x:Math.cos(a),z:Math.sin(a),k,w:Math.sqrt(.098*k)*1.1,A,f,gx:g,gz:.9-g*.6,L}});
+var MAR3_S=MAR3_O.reduce((s,o)=>s+o.A,0);
+// x = altura relativa (0..1), yz = pendiente; las olas pequeñas se apagan de lejos (fw = tamaño del píxel)
+function mvGLSL(){const f=v=>{const s=v.toFixed(5);return s};return 'uniform float uMv;\nvec3 mvO(vec2 p,float t,float fw){vec3 r=vec3(0.);float a,e,f;\n'+MAR3_O.map(o=>` a=dot(p,vec2(${f(o.x*o.k)},${f(o.z*o.k)}))-t*${f(o.w)}+${f(o.f)};e=${f(o.A)}*(.62+.38*sin(dot(p,vec2(${f(o.gx)},${f(o.gz)}))+t*.05+${f(o.f*2)}))*exp(sin(a)-1.);f=smoothstep(1.5,5.,${f(o.L)}/fw);r.x+=e;e*=cos(a)*f*${f(o.k)};r.yz+=e*vec2(${f(o.x)},${f(o.z)});\n`).join('')+` r.x/=${f(MAR3_S)};return r;}\n`+
+ // para el vértice: altura en el mundo, con la distancia al centro de la malla
+ 'float mvV(vec2 p,float t,float d){float r=0.,a;\n'+MAR3_O.map(o=>` a=dot(p,vec2(${f(o.x*o.k)},${f(o.z*o.k)}))-t*${f(o.w)}+${f(o.f)};r+=${f(o.A)}*(.62+.38*sin(dot(p,vec2(${f(o.gx)},${f(o.gz)}))+t*.05+${f(o.f*2)}))*exp(sin(a)-1.)*(1.-smoothstep(${f(o.L*3.6)},${f(o.L*7.2)},d));\n`).join('')+' return r*(1.-smoothstep(7.5,10.5,d));}\n'}
+function mvTSL(p,t,fw){const{vec2,vec3,float,sin,cos,exp,dot,smoothstep}=TSL;let h=float(0),g=vec2(0,0);for(const o of MAR3_O){const a=dot(p,vec2(o.x*o.k,o.z*o.k)).sub(t.mul(o.w)).add(o.f).toVar(),e=sin(dot(p,vec2(o.gx,o.gz)).add(t.mul(.05)).add(o.f*2)).mul(.38).add(.62).mul(o.A).mul(exp(sin(a).sub(1))).toVar();
+  h=h.add(e);g=g.add(vec2(o.x,o.z).mul(e.mul(cos(a)).mul(o.k).mul(smoothstep(1.5,5,float(o.L).div(fw)))))}return vec3(h.div(MAR3_S),g).toVar()}
+function mvTSLv(p,t,d){const{vec2,float,sin,exp,dot,smoothstep}=TSL;let h=float(0);for(const o of MAR3_O)h=h.add(sin(dot(p,vec2(o.gx,o.gz)).add(t.mul(.05)).add(o.f*2)).mul(.38).add(.62).mul(o.A).mul(exp(sin(dot(p,vec2(o.x*o.k,o.z*o.k)).sub(t.mul(o.w)).add(o.f)).sub(1))).mul(smoothstep(o.L*3.6,o.L*7.2,d).oneMinus()));
+ return h.mul(smoothstep(7.5,10.5,d).oneMinus())}
+// dónde hay olas: en el azul de la textura de profundidad (aguaprof.js)
+function mvMasc(){const t=UPF.uPf.value,A=window.__APF;if(!A||!A.listo||!t.image||t.image.width<2)return false;const W=t.image.width,H=t.image.height,D=t.image.data,R4=UCO.uCoR.value,co=UCO.uCos.value.image;if(!co||!co.data)return false;
+ const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const n=(j*W+i)*4,d=D[n]*D[n]/65025*.5;let v=0;if(d>.08){const x=R4.x+(i+.5)/W*R4.z,z=R4.y+(j+.5)/H*R4.w,ci=(Math.min(co.height-1,Math.floor((j+.5)/H*co.height))*co.width+Math.min(co.width-1,Math.floor((i+.5)/W*co.width)))*4;
+   v=ss(.08,.30,d)*co.data[ci+1]/255;for(const s of SURF.spots)v*=ss(s[2]*.7,s[2]*1.15,Math.hypot(x-s[0],z-s[1]));v*=ss(1,1.35,Math.hypot((x-20.5)/6.2,(z-60)/9.6))}
+  D[n+2]=Math.round(v*255)}
+ const B=typeof RIA!=='undefined'&&RIA.bateasL||[],rx=R4.z/W,rz=R4.w/H;MAR3.nb=B.length;
+ for(const b of B){const i0=Math.floor((b[0]-R4.x)/rx),j0=Math.floor((b[1]-R4.y)/rz),q=Math.ceil(1/rx);for(let j=j0-q;j<=j0+q;j++)for(let i=i0-q;i<=i0+q;i++){if(i<0||j<0||i>=W||j>=H)continue;const n=(j*W+i)*4+2;D[n]=Math.round(D[n]*ss(.3,.95,Math.hypot(R4.x+(i+.5)*rx-b[0],R4.y+(j+.5)*rz-b[1])))}}
+ t.needsUpdate=true;MAR3.D=D;MAR3.W=W;MAR3.H=H;return true}
+function mvK(x,z){const D=MAR3.D;if(!D)return 0;const R4=UCO.uCoR.value,u=(x-R4.x)/R4.z*MAR3.W-.5,v=(z-R4.y)/R4.w*MAR3.H-.5,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>=MAR3.W-1||j>=MAR3.H-1)return 0;const a=u-i,b=v-j,n=(j*MAR3.W+i)*4+2,s=MAR3.W*4;return((D[n]*(1-a)+D[n+4]*a)*(1-b)+(D[n+s]*(1-a)+D[n+s+4]*a)*b)/255}
+function mvH(x,z){if(MAR3.off||!MAR3.m||!MAR3.m.visible)return 0;const k=mvK(x,z);if(k<.004)return 0;const c=MAR3.m.position,d=Math.hypot(x-c.x,z-c.z),t=UW.uT.value,ss=(a,b)=>{const q=Math.max(0,Math.min(1,(d-a)/(b-a)));return 1-q*q*(3-2*q)};let r=0;if(d>10.5)return 0;
+ for(const o of MAR3_O)r+=o.A*(.62+.38*Math.sin(x*o.gx+z*o.gz+t*.05+o.f*2))*Math.exp(Math.sin((x*o.x+z*o.z)*o.k-t*o.w+o.f)-1)*ss(o.L*3.6,o.L*7.2);return r*ss(7.5,10.5)*k*MAR3.uA.value}
+MAR3.h=(x,z)=>mvH(x,z);
+// malla por niveles: 80 celdas de .035, y tres coronas con la celda el doble cada vez; las caras que tocan un nivel más fino llevan su punto medio
+function mvMalla(){const pos=[],idx=[],mp=new Map(),id=(x,z)=>{const k=Math.round(x/.0175)+20000+(Math.round(z/.0175)+20000)*50000;let v=mp.get(k);if(v===undefined){v=pos.length/3;pos.push(x,0,z);mp.set(k,v)}return v};
+ let s=.035,h=1.4,hi=0;for(let n=0;n<4;n++){const N=Math.round(h/s),I=Math.round(hi/s);for(let j=-N;j<N;j++)for(let i=-N;i<N;i++){if(i>=-I&&i<I&&j>=-I&&j<I)continue;
+   const x0=i*s,z0=j*s,x1=x0+s,z1=z0+s,m=s/2,dj=j>=-I&&j<I,di=i>=-I&&i<I,P=[[x0,z0]];if(n&&dj&&i===I)P.push([x0,z0+m]);P.push([x0,z1]);if(n&&di&&j===-I-1)P.push([x0+m,z1]);P.push([x1,z1]);if(n&&dj&&i===-I-1)P.push([x1,z0+m]);P.push([x1,z0]);if(n&&di&&j===I)P.push([x0+m,z0]);
+   const V=P.map(p=>id(p[0],p[1]));if(V.length===4)idx.push(V[0],V[1],V[3],V[3],V[1],V[2]);else{const c=id(x0+m,z0+m);V.forEach((a,q)=>idx.push(c,a,V[(q+1)%V.length]))}}
+  hi=h;h*=2;s*=2}
+ const g=new THREE.BufferGeometry(),nr=new Float32Array(pos.length);for(let i=1;i<nr.length;i+=3)nr[i]=1;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));g.setAttribute('normal',new THREE.BufferAttribute(nr,3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(idx),1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),17);
+ let ms;if(typeof gpuAgua==='function'&&typeof TSL!=='undefined')ms=gpuAgua(false,false,true);
+ else{ms=new THREE.MeshStandardMaterial({color:0x2a3f9a});aguaSamil(ms);const prev=ms.onBeforeCompile;ms.onBeforeCompile=(sh,r)=>{prev(sh,r);sh.uniforms.uMc=MAR3.uC;
+   sh.vertexShader='uniform sampler2D uPf,uCos;uniform vec4 uCoR;uniform float uT;uniform vec3 uMc;\n'+mvGLSL()+sh.vertexShader.replace('vRfUv=uRfM*vec4(vWp,1.0);','vRfUv=uRfM*vec4(vWp,1.0);{vec2 q=(vWp.xz-uCoR.xy)/uCoR.zw;float k=(q.x<0.||q.y<0.||q.x>1.||q.y>1.)?0.:texture2D(uPf,q).b;float h=mvV(vWp.xz,uT,length(vWp.xz-uMc.xz))*k*uMv;transformed.y+=h;vWp.y+=h;}');
+   sh.fragmentShader=sh.fragmentShader.replace('vec2 p=vWp.xz;float cs=costa();','vec2 p=vWp.xz;float cs=costa();{vec2 q=(p-uCoR.xy)/uCoR.zw;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.||texture2D(uPf,q).b<.012)discard;}')};
+  ms.customProgramCacheKey=()=>'mar3d'}
+ WATERS.push(ms);const me=new THREE.Mesh(g,ms);me.name='olas_mar';me.renderOrder=-2;me.receiveShadow=false;me.castShadow=false;me.raycast=()=>{};me.visible=false;me.position.y=MAR3.BY;MAR3.uC.value=me.position;scene.add(me);MAR3.m=me}
+// lo que flota: [objeto, largo, ancho]
+function mvFlota(){const L=[],p=(g,l,b)=>{if(g&&g.isObject3D&&g.visible&&g.parent===scene)L.push([g,l,b])};
+ if(typeof RIA!=='undefined')for(const b of RIA.barcos)p(b.g,.34,.1);if(typeof VELAS!=='undefined')for(const b of VELAS.lista)p(b.g,.24,.08);
+ if(typeof GAM!=='undefined')for(const b of GAM.lista){p(b.g,.1,.04);p(b.boya,.01,.01)}
+ for(const v of APARC)if(v.tipo==='moto')p(v.g,v.barco?(v.barco.L||.2):v.lancha?.2:.1,.06);
+ if(typeof BUC!=='undefined'){p(BUC.boya,.05,.05);p(BUC.moto,.1,.05)}
+ const Q=window.__PESQ;if(Q&&Q.G&&Q.G.parent===scene)for(const o of Q.G.children)if(o.visible)L.push([o,.26,.08]);return L}
+const MAR3T={q:null,q0:null,a:null,b:null,R:[]};
+// justo antes de dibujar: coloca la malla y sube lo que flota
+function mvPon(dt){MAR3T.R.length=0;MAR3.cam=null;if(MAR3.off||!driving||!MAPA||window.__BAJO)return void(MAR3.m&&(MAR3.m.visible=false));
+ if(!MAR3.D||(MAR3.nb===0&&typeof RIA!=='undefined'&&RIA.bateasL)){if(!mvMasc())return}
+ if(!MAR3.m){mvMalla();MAR3T.q=new THREE.Quaternion();MAR3T.a=new THREE.Vector3(0,1,0);MAR3T.b=new THREE.Vector3()}
+ const O=window.__CAMV,cx=O?O.p[0]:P.x,cz=O?O.p[2]:P.y,me=MAR3.m;me.position.x=Math.round(cx/.28)*.28;me.position.z=Math.round(cz/.28)*.28;
+ let hay=false;for(let j=-3;j<=3&&!hay;j++)for(let i=-3;i<=3;i++)if(mvK(cx+i*3,cz+j*3)>.01){hay=true;break}
+ const juego=(typeof MR!=='undefined'&&MR.on)||(typeof SG!=='undefined'&&SG.on);me.visible=hay&&!juego;if(!me.visible)return;
+ const W=(window.TIEMPO&&TIEMPO.W)||{rain:0,cov:0},f=MAR3.fza??(1.1+.75*(W.rain||0)+.25*(W.cov||0));MAR3.uA.value+=(f-MAR3.uA.value)*Math.min(1,dt*.25);
+ const sube=(g,L,B,k)=>{const x=g.position.x,z=g.position.z;if(Math.abs(x-me.position.x)>10||Math.abs(z-me.position.z)>10||mvK(x,z)<.004)return 0;
+  const e=MAR3T.b.set(1,0,0).applyQuaternion(g.quaternion),n=Math.hypot(e.x,e.z)||1,ux=e.x/n,uz=e.z/n,l=L*.42,b=B*.45,h0=mvH(x,z),hp=mvH(x+ux*l,z+uz*l),hr=mvH(x-ux*l,z-uz*l),he=mvH(x-uz*b,z+ux*b),hb=mvH(x+uz*b,z-ux*b);
+  const h=Math.max((h0*2+hp+hr)/4,h0-.004),sx=(hp-hr)/(2*l)*.85,sz=(he-hb)/(2*b)*.6;MAR3T.R.push([g,g.position.y,g.rotation.x,g.rotation.y,g.rotation.z]);
+  g.position.y+=h;MAR3T.b.set(-(sx*ux-sz*uz),1,-(sx*uz+sz*ux)).normalize();MAR3T.q.setFromUnitVectors(MAR3T.a,MAR3T.b);g.quaternion.premultiply(MAR3T.q);return h};
+ const now=performance.now();if(now-MAR3.tL>500){MAR3.tL=now;MAR3.L=mvFlota()}for(const[g,L,B]of MAR3.L)if(g.visible)sube(g,L,B);
+ let hj=null;if(MODO==='moto'){const C=window.__BCJ;hj=sube(moto,C?C.L||.2:P.lancha?.2:.1,C?(C.L||.2)*.3:.06)}
+ else if(MODO==='nado'&&BUC.nad&&P.z>BUC.WY-.03)hj=sube(BUC.nad,.08,.03);
+ else if(P.ferry){hj=mvH(P.x,P.y);MAR3T.R.push([persona,persona.position.y,persona.rotation.x,persona.rotation.y,persona.rotation.z]);persona.position.y+=hj}
+ if(typeof DEL!=='undefined'&&DEL.G&&DEL.G.visible){MAR3T.R.push([DEL.G,DEL.G.position.y,0,DEL.G.rotation.y,0]);DEL.G.position.y+=.011*MAR3.uA.value*mvK(P.x,P.y)}
+ // la cámara acompaña a medias (se nota el sube y baja) y nunca se mete dentro de una ola
+ MAR3.yC+=((hj||0)*.55-MAR3.yC)*Math.min(1,dt*3.5);if(!O&&!window.__CAMO&&(hj!=null||MAR3.yC>1e-4)){const y0=pcam.position.y,piso=me.position.y+mvH(pcam.position.x,pcam.position.z)+.03;MAR3.cam=y0;pcam.position.y=Math.max(y0+MAR3.yC,y0>me.position.y?piso:-9);pcam.updateMatrixWorld()}}
+function mvQuita(){const L=MAR3T.R;for(let i=L.length-1;i>=0;i--){const[g,y,a,b,c]=L[i];g.position.y=y;g.rotation.x=a;g.rotation.y=b;g.rotation.z=c}L.length=0;if(MAR3.cam!=null){pcam.position.y=MAR3.cam;MAR3.cam=null}}
+// ---------- fin de mar3d.js
 function subePaso(){const tA=performance.now(),bud=driving&&!window.LITE?5:12;while(SUBE.cola.length&&performance.now()-tA<bud)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,30)}
 function subeUno(){
  // primero el edificio más cercano a donde estás
@@ -19842,7 +19920,7 @@ const ESPD=[...Array(ESP_N)].map(()=>({t:9,x:0,y:0,vx:0,vy:0,r:0}));let espK=0,e
 function espuma(dt,on,x,y,a,v){if(on){espAcc+=dt*(30+v*60);while(espAcc>1){espAcc--;const d=ESPD[espK++%ESP_N];const sd=(Math.random()-.5);
   d.t=0;d.x=x+Math.sin(a)*sd*.03;d.y=y+Math.cos(a)*sd*.03;const s2=(Math.random()<.5?1:-1);d.vx=-Math.cos(a)*v*.12+Math.sin(a)*s2*v*.08;d.vy=Math.sin(a)*v*.12+Math.cos(a)*s2*v*.08;d.r=.006+Math.random()*.006;d.L=1.8+Math.random()*1.6}}
  for(let i=0;i<ESP_N;i++){const d=ESPD[i];if(d.t>d.L){_M.makeScale(0,0,0);ESP.setMatrixAt(i,_M);continue}d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vx*=.97;d.vy*=.97;
-  const k=d.t/d.L,r=d.r*(1+k*2.6);_M.compose(_V.set(d.x,-.026+k*.001,d.y),_EQ,_S.set(r,r,r));ESP.setMatrixAt(i,_M);const c=.6*(1-k)*(1-k);ESP.instanceColor.setXYZ(i,c,c,c)}
+  const k=d.t/d.L,r=d.r*(1+k*2.6);_M.compose(_V.set(d.x,-.026+k*.001+mvH(d.x,d.y),d.y),_EQ,_S.set(r,r,r));ESP.setMatrixAt(i,_M);const c=.6*(1-k)*(1-k);ESP.instanceColor.setXYZ(i,c,c,c)}
  ESP.instanceMatrix.needsUpdate=true;ESP.instanceColor.needsUpdate=true;ESP.material.blending=THREE.AdditiveBlending;_S.set(1,1,1)}
 const APARC=[];window.APARC=APARC;   // vehículos aparcados (coches que dejas y motos de agua)
 function copiaCoche(col){try{if(typeof window.cabOff==='function')window.cabOff()}catch(_){}/* edit_cochevisible.py */const g=car.clone(true);g.userData={modelo:car.userData.tipo,vsc:car.scale.x<.59};g.children=g.children.filter(c=>c.isMesh);g.traverse(o=>{if(o.isMesh)o.material=o.material.clone()});const pm=new THREE.MeshStandardMaterial({color:col,roughness:.35,metalness:.15});g.children.forEach(c=>{if(c.name==='carroceria')c.material=pm});g.visible=true;scene.add(g);return g}
@@ -27717,7 +27795,7 @@ window.__G={get CIR(){return CIR},repRuta,gpsCalcular,updateCar,gpsTick,repTick,
 })();
 // ---------- fin de rendimiento.js
 R.setAnimationLoop(()=>{if(FPSLIM.on){const n_=performance.now();if(n_-FPSLIM.t<29)return;FPSLIM.t=n_}if(window.LITE&&FPSLIM.on){const n_=performance.now();if(n_-(window.__LT||0)<28)return;window.__LT=n_}let dt=Math.min(.25,clock.getDelta());reflejosCoches();reflejosTick();zepelinTick(dt);fuentesTick(clock.elapsedTime);fachadasTick();gaviotasTick(dt);try{huellasTick(dt)}catch(e){if(!window.__huE){window.__huE=1;console.warn('huellas',e)}}try{nieveTick(dt)}catch(e){if(!window.__nvErr){window.__nvErr=1;console.error(e)}}try{delfinesTick(dt)}catch(e){if(!window.__delErr){window.__delErr=1;console.error(e)}}fondoTick();farosTick();resolucionAdaptativa(dt);if(MAPA&&UCO.uCos.value.image.width===1)texturaCosta();gestionarZonas(dt);const t=clock.elapsedTime;UW.uT.value=t;try{surfTick()}catch(e){if(!window.__surfErr){window.__surfErr=1;console.error(e)}}cielo(dt);nubesTick(dt,t);tiempoTick(dt,t);luzEntorno(dt);riaTick(dt,t);audioTick(t,dt);foco();semaforosTick(dt);paseoTick(t);try{playaSolTick(dt);if(!driving&&PAL.chica&&PAL.chica.visible)palasTick(0)}catch(e){}if(!driving&&F.vida)updateTraffic(Math.min(dt,.05));else if(!driving&&PEA_G){PEA_G.vis(false);for(const c of TRAF)c.g.visible=false}
- if(!driving)cabOff();if(driving){pcam.up.set(0,1,0);car.scale.setScalar(.6*(RACE.on?1:VSC));const d0=Math.min(dt,.05);if(RACE.on){carreraTick(d0);if(RACE.nav)navLuz()}else{updateTraffic(d0);const ns=d0>1/45?2:1;for(let i=0;i<ns;i++)updateCar(d0/ns);if(REP.on)repTick(d0)}try{palasTick(d0)}catch(e){console.error(e)}try{mundoNavTick(d0)}catch(e){console.error(e)}}for(const w of WATERS)w.emissive?.setRGB(.02+.02*Math.sin(t*1.3),.03+.02*Math.sin(t*1.3),.08+.03*Math.sin(t*1.1));if(window.__CAM)window.__CAM(dt,window.__G);if(driving){recortar(dt);nombreCalle(dt);gpsTick(dt);try{taxiTick(dt)}catch(e){console.error(e)}try{aeTick(dt)}catch(e){console.error(e)}try{surfgTick(dt)}catch(e){if(!window.__sgErr){window.__sgErr=1;console.error(e)}}try{basketTick(dt)}catch(e){if(!window.__bkErr){window.__bkErr=1;console.error(e)}}try{motosTick(dt)}catch(e){if(!window.__mrErr){window.__mrErr=1;console.error(e)}}try{navmisTick(dt)}catch(e){if(!window.__nvmErr){window.__nvmErr=1;console.error(e)}}pcam.far=MR.on?260:BK.on?200:SG.on?230:/*fondoheli*/FONDO.m&&!window.LITE?260:FOG.far+4;UCUT.uCut.value=MODO==='heli'||window.__CAM||MR.on||BK.on?0:1;{const vh=MODO==='moto'?moto:MODO==='pie'?persona:MODO==='skate'&&(SKC.sk||SKT.sk)?(SKC.sk||SKT.sk):car;UCUT.uCar.value.set(P.x,vh.position.y+.03,P.y)}UCUT.uCamP.value.copy(pcam.position)}else UCUT.uCut.value=0;if(driving)drawMini();if(!driving){URF.uRfOn.value=0;ctl.update();R.render(scene,cam)}else{pcam.aspect=cv.clientWidth/cv.clientHeight;pcam.updateProjectionMatrix();if(window.__CAMO){const o=window.__CAMO;pcam.position.set(o[0],o[1],o[2]);pcam.lookAt(o[3],o[4],o[5]);FONDO.U.uCam.value.copy(pcam.position)}try{aguaReflejo()}catch(e){ARF.mal=true;URF.uRfOn.value=0;console.warn('reflejo agua',e)}sombrasTick();if(COMIC.on)comicRender();else if(POST.on)postRender();else R.render(scene,pcam)}});
+ if(!driving)cabOff();if(driving){pcam.up.set(0,1,0);car.scale.setScalar(.6*(RACE.on?1:VSC));const d0=Math.min(dt,.05);if(RACE.on){carreraTick(d0);if(RACE.nav)navLuz()}else{updateTraffic(d0);const ns=d0>1/45?2:1;for(let i=0;i<ns;i++)updateCar(d0/ns);if(REP.on)repTick(d0)}try{palasTick(d0)}catch(e){console.error(e)}try{mundoNavTick(d0)}catch(e){console.error(e)}}for(const w of WATERS)w.emissive?.setRGB(.02+.02*Math.sin(t*1.3),.03+.02*Math.sin(t*1.3),.08+.03*Math.sin(t*1.1));if(window.__CAM)window.__CAM(dt,window.__G);if(driving){recortar(dt);nombreCalle(dt);gpsTick(dt);try{taxiTick(dt)}catch(e){console.error(e)}try{aeTick(dt)}catch(e){console.error(e)}try{surfgTick(dt)}catch(e){if(!window.__sgErr){window.__sgErr=1;console.error(e)}}try{basketTick(dt)}catch(e){if(!window.__bkErr){window.__bkErr=1;console.error(e)}}try{motosTick(dt)}catch(e){if(!window.__mrErr){window.__mrErr=1;console.error(e)}}try{navmisTick(dt)}catch(e){if(!window.__nvmErr){window.__nvmErr=1;console.error(e)}}pcam.far=MR.on?260:BK.on?200:SG.on?230:/*fondoheli*/FONDO.m&&!window.LITE?260:FOG.far+4;UCUT.uCut.value=MODO==='heli'||window.__CAM||MR.on||BK.on?0:1;{const vh=MODO==='moto'?moto:MODO==='pie'?persona:MODO==='skate'&&(SKC.sk||SKT.sk)?(SKC.sk||SKT.sk):car;UCUT.uCar.value.set(P.x,vh.position.y+.03,P.y)}UCUT.uCamP.value.copy(pcam.position)}else UCUT.uCut.value=0;if(driving)drawMini();if(!driving){URF.uRfOn.value=0;ctl.update();R.render(scene,cam)}else{try{mvPon(dt)}catch(e){MAR3.off=true;mvQuita();if(MAR3.m)MAR3.m.visible=false;MAR3.err=String(e);console.warn('mar3d',e)}pcam.aspect=cv.clientWidth/cv.clientHeight;pcam.updateProjectionMatrix();if(window.__CAMO){const o=window.__CAMO;pcam.position.set(o[0],o[1],o[2]);pcam.lookAt(o[3],o[4],o[5]);FONDO.U.uCam.value.copy(pcam.position)}try{aguaReflejo()}catch(e){ARF.mal=true;URF.uRfOn.value=0;console.warn('reflejo agua',e)}sombrasTick();if(COMIC.on)comicRender();else if(POST.on)postRender();else R.render(scene,pcam);mvQuita()}});
 </script>
 <script>/* tutorial: al empezar a jugar por primera vez, recorrido por los botones con «Siguiente» y «Saltar tutorial» */
 (()=>{

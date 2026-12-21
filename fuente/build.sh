@@ -118,3 +118,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas, después de edit_peatonesvivos.py: python3 fuente/edit_peadispersa.py (menos peatones y repartidos por las aceras, sin corros; lee peadispersa.js; se puede repetir; ?pdisp=0 compara)
 # y al final de todo, en las siete páginas, después de edit_aguaprof.py: python3 fuente/edit_aguaviva.py (mar abierto, orilla y piscinas; lee aguaviva.js; se puede repetir; ?aguaviva=0 deja las piscinas de antes)
 # y al final de todo, en las siete páginas: python3 fuente/edit_chalet.py (chalet de O Castro: la partida empieza en casa, con piscina y garaje; lee chalet.js; se puede repetir; ?chalet=0 lo quita)
+# y justo después de edit_aguaviva.py, en las siete páginas: python3 fuente/edit_mar3d.py (mar con volumen y barcos que suben y bajan; lee mar3d.js; se puede repetir; ?mar3d=0 lo quita)

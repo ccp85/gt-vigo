@@ -47,7 +47,7 @@ function gpuCielo(){GT.ini();const{vec2,vec3,float,normalize,max,mix,pow,dot,smo
  col=mix(col,cl,c.mul(.92));
  const m=new THREE.MeshBasicNodeMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false});
  m.colorNode=select(d.y.lessThan(0),uHor,col);return m}
-function gpuAgua(glob,surfM){GT.ini();const{vec2,vec3,float,normalize,max,min,mix,pow,dot,smoothstep,sin,cos,exp,abs,clamp,select,length,fwidth,texture,reflect,positionWorld,cameraPosition,transformNormalToView}=TSL;
+function gpuAgua(glob,surfM,mar3){GT.ini();const{vec2,vec3,float,normalize,max,min,mix,pow,dot,smoothstep,sin,cos,exp,abs,clamp,select,length,fwidth,texture,reflect,positionWorld,cameraPosition,transformNormalToView}=TSL;
  const LT=!!window.LITE,uT=GT.U(UW.uT),uN=GT.U(UW.uN),uSun=GT.U(SKYU.uSun),uZen=GT.U(SKYU.uZen),uHor=GT.U(SKYU.uHor),uCoR=GT.U(UCO.uCoR);
  const p=positionWorld.xz,uq=p.sub(uCoR.xy).div(uCoR.zw);
  const dentro=uq.x.greaterThanEqual(0).and(uq.y.greaterThanEqual(0)).and(uq.x.lessThanEqual(1)).and(uq.y.lessThanEqual(1));
@@ -56,18 +56,19 @@ function gpuAgua(glob,surfM){GT.ini();const{vec2,vec3,float,normalize,max,min,mi
  const calma=smoothstep(.3,.75,GT.vn(p.mul(.35).add(vec2(uT.mul(.012),uT.mul(-.008)))));
  // oleaje: trenes de olas con la velocidad real de cada longitud de onda (1 unidad ≈ 100 m)
  const wp=GT.vn(p.mul(.45).add(uT.mul(.01))).mul(2).sub(1);let rx=float(0),gr=vec2(0,0),sa=float(0),ang=.22,L=1.15;
- for(let i=0;i<(LT?5:8);i++){const dx=Math.cos(ang),dz=Math.sin(ang),k=6.2832/L,w=Math.sqrt(.098*k)*1.15;
+ for(let i=0;i<(LT?5:8);i++){if(i<3){ang+=2.39996;L*=.66;continue}const dx=Math.cos(ang),dz=Math.sin(ang),k=6.2832/L,w=Math.sqrt(.098*k)*1.15;
   let A=float(.075/k).mul(smoothstep(2,6,float(L).div(fw))).mul(mix(.35,1,aw));if(i>2)A=A.mul(mix(.3,1,calma));
   A=A.mul(GT.vn(p.mul(.6+i*.4).add(i*3.1)).mul(.9).add(.55));
   const ph=p.x.mul(dx).add(p.y.mul(dz)).mul(k).sub(uT.mul(w)).add(i*1.7).add(wp.mul(1.2+i*.35)),e=exp(sin(ph).sub(1));
   rx=rx.add(A.mul(e));const g=A.mul(e).mul(cos(ph)).mul(k);gr=gr.add(vec2(g.mul(dx),g.mul(dz)));sa=sa.add(A);ang+=2.39996;L*=.66}
- const Ox=select(sa.greaterThan(0),rx.div(max(sa,1e-6)),float(0));
+ let Ox=select(sa.greaterThan(0),rx.div(max(sa,1e-6)),float(0));
  if(!LT){const rz=mix(.25,1,calma).mul(smoothstep(1.5,5,float(.045).div(fw))),q=p.mul(45).add(vec2(uT.mul(.9),uT.mul(-.6))),n0=GT.vn(q),nx=GT.vn(q.add(vec2(.35,0))),nz=GT.vn(q.add(vec2(0,.35)));
   gr=gr.add(vec2(nx.sub(n0),nz.sub(n0)).div(.35).mul(45*.0016).mul(rz))}               // rizos de viento
  // rompiente de Patos (edit_olas.py): pendiente, espuma y cara de la ola
  const SV=GT.surfF(p,cs,aw,uT);gr=gr.add(SV.xy);const aS0=SV.z,sFace=SV.w;
  // aguaviva: mo = mar abierto (hondo), 0 = junto a la costa
  const tA=texture(aguaProfTex(),uq);UPF.nodos.push(tA);const mo=smoothstep(.06,.30,select(dentro,tA.r.mul(tA.r).mul(.5),float(.48))).mul(aw).toVar();gr=gr.mul(mix(float(.75),float(1.45),mo));
+ {const VM=mvTSL(p,uT,fw);gr=gr.add(VM.yz.mul(GT.U(MAR3.uA)).mul(mix(float(.35),float(1),select(dentro,tA.b,float(0)))).mul(mix(float(.35),float(1),aw)));Ox=mix(Ox,VM.x.mul(1.35),.7)}   // mar3d: las olas con volumen
  const avR=q=>{const n=GT.vn(q.add(GT.vn(q.mul(.7).add(4)).mul(1.3))).mul(2).sub(1).abs().oneMinus();return n.mul(n).mul(n)};
  if(!LT)for(const[c,s,f,vx,vz,a0,a1,L0]of[[.8,.6,17,.55,-.32,.030,.125,.06],[.28,.96,112,-1.3,.9,.035,.085,.009]]){   // rizo del viento de 6 m y de 1 m
   const q=vec2(p.x.mul(c).sub(p.y.mul(s)),p.x.mul(s).add(p.y.mul(c))).mul(f).add(vec2(uT.mul(vx),uT.mul(vz))).toVar(),e=.3,n0=GT.vn(q).toVar(),dx=GT.vn(q.add(vec2(e,0))).sub(n0),dz=GT.vn(q.add(vec2(0,e))).sub(n0);
@@ -101,6 +102,7 @@ function gpuAgua(glob,surfM){GT.ini();const{vec2,vec3,float,normalize,max,min,mi
  const cq=pf.div(.028),cT=uT.mul(.7),ca1=GT.caus(cq,cT);
  const caR=LT?ca1:ca1.mul(.6).add(GT.caus(cq.mul(1.37).add(.41),cT.mul(.83).add(5)).mul(.45)),caB=LT?caR:caR.mul(.85).add(GT.caus(cq.add(.012),cT).mul(.15));   // un poco de arcoíris en los bordes
  col=col.add(vec3(caR.mul(.5),caR.mul(.68),caB.mul(.56)).mul(zc).mul(.8));
+ col=col.mul(mix(float(1),Ox.mul(.95).add(.62),mo));   // mar3d: valles oscuros, crestas claras
  col=col.add(vec3(0,.018,.016).mul(smoothstep(.6,.95,Ox)).mul(uN.oneMinus()));
  col=col.add(vec3(.001,.022,.026).mul(smoothstep(.45,1,Ox)).mul(mo).mul(smoothstep(.004,.03,fw).oneMinus()).mul(uN.oneMinus()));   // aguaviva: la luz atraviesa las crestas
  // espuma de orilla (franjas que van y vienen) y borreguillos mar adentro
@@ -109,7 +111,7 @@ function gpuAgua(glob,surfM){GT.ini();const{vec2,vec3,float,normalize,max,min,mi
  const enc0=clamp(smoothstep(.30,.85,avR(p.mul(23).add(vec2(uT.mul(.05),uT.mul(-.03))))).add(smoothstep(.35,.9,avR(p.mul(67).sub(uT.mul(.06)))).mul(.7)),0,1),enc=mix(enc0,float(.40),smoothstep(.004,.02,fw)).toVar();   // aguaviva: encaje de espuma
  const frente=max(smoothstep(.02,.13,fo).oneMinus(),smoothstep(.93,1,fo)),cola=smoothstep(.10,.95,fo);
  const foam=eo.mul(frente.mul(tx.mul(.75).add(.45)).add(cola.mul(cola).mul(enc).mul(.75))).add(smoothstep(.945,.985,cs).mul(aw).mul(tx.mul(.25).add(enc.mul(.75))));
- const whc=smoothstep(.9,.99,Ox).mul(smoothstep(.72,.9,GT.vn(p.mul(1.3).add(vec2(uT.mul(.1),uT.mul(.04)))))).mul(smoothstep(.5,.8,GT.vn(p.mul(7).add(uT.mul(.2))))).mul(calma.mul(.6).oneMinus()).mul(prof).mul(enc.mul(.9).add(.35)).mul(mo.mul(.65).add(.35));
+ const whc=smoothstep(.66,.88,Ox.add(GT.U(MAR3.uA).sub(1).mul(.10))).mul(smoothstep(.50,.78,GT.vn(p.mul(1.3).add(vec2(uT.mul(.1),uT.mul(.04)))))).mul(smoothstep(.5,.8,GT.vn(p.mul(7).add(uT.mul(.2))))).mul(calma.mul(.6).oneMinus()).mul(prof).mul(enc.mul(.9).add(.35)).mul(mo.mul(.65).add(.35));
  col=mix(col,vec3(.03,.27,.24),max(sFace,0).mul(.75).mul(uN.mul(.7).oneMinus()));col=col.mul(min(sFace,0).mul(.9).add(1));
  const aS=clamp(aS0.mul(tx.mul(.8).add(.45)),0,1);col=mix(col,vec3(.88,.91,.93),aS.mul(uN.mul(.6).oneMinus()));
  const aF=clamp(foam.add(whc.mul(tx)),0,1);col=mix(col,vec3(.78,.82,.84),aF.mul(uN.mul(.6).oneMinus()));const aFS=max(aF,aS);
@@ -118,7 +120,7 @@ function gpuAgua(glob,surfM){GT.ini();const{vec2,vec3,float,normalize,max,min,mi
  const R0=reflect(V.negate(),N),Rf=vec3(R0.x,abs(R0.y),R0.z);
  const sky=mix(uHor,uZen,smoothstep(0,.5,Rf.y).mul(.65).add(.35)).mul(.82);
  // reflejo de la ciudad, los barcos y los montes: foto desde la cámara reflejada bajo el agua (aguaReflejo)
- const uRfOn=GT.U(URF.uRfOn),uRfM=GT.U(URF.uRfM),rcp=uRfM.mul(TSL.vec4(positionWorld,1)),ru0=rcp.xy.div(rcp.w).add(N.xz.mul(.06)),ru=clamp(vec2(ru0.x,ru0.y.oneMinus()),.001,.999),   // TSL: las texturas de render tienen el origen arriba (WebGPU), hay que darle la vuelta a la v
+ const uRfOn=GT.U(URF.uRfOn),uRfM=GT.U(URF.uRfM),rcp=uRfM.mul(TSL.vec4(positionWorld.x,mar3?float(MAR3.BY):positionWorld.y,positionWorld.z,1)),ru0=rcp.xy.div(rcp.w).add(N.xz.mul(mix(float(.06),float(.20),mo))),ru=clamp(vec2(ru0.x,ru0.y.oneMinus()),.001,.999),   // TSL: las texturas de render tienen el origen arriba (WebGPU), hay que darle la vuelta a la v
  rc=texture(ARF.rt.texture,ru);
  const rfl=select(uRfOn.greaterThan(.5),mix(sky,rc.rgb.mul(.92),clamp(rc.a,0,1)),sky);
  const sg=mix(float(.050),float(.170),mo).mul(calma.mul(.4).add(.75)),F=min(pow(nv.oneMinus(),exp(sg.mul(-2.69)).mul(5)).mul(.98).div(pow(sg,1.5).mul(22.7).add(1)).add(.02),.80).mul(aFS.oneMinus());   // aguaviva: Fresnel según lo picada que está la mar: abierta, honda y azul; al abrigo, espejo
@@ -128,6 +130,9 @@ function gpuAgua(glob,surfM){GT.ini();const{vec2,vec3,float,normalize,max,min,mi
  const m=new THREE.MeshStandardNodeMaterial({roughness:.6,metalness:0});
  m.colorNode=col.mul(F.oneMinus());m.normalNode=transformNormalToView(normalize(mix(aN,vec3(0,1,0),aF.mul(.8))));m.emissiveNode=rfl.mul(F).add(glint);
  if(glob){m.alphaTest=.5;m.opacityNode=select(cs.greaterThan(.97).or(C.b.greaterThan(.5).and(dentro)),float(0),float(1))}   // la lámina global no tapa la tierra
+ if(mar3){m.alphaTest=.5;m.opacityNode=select(dentro.and(tA.b.greaterThan(.012)),float(1),float(0));   // mar3d: la malla que sigue al jugador
+  const{positionLocal,modelWorldMatrix,vec4}=TSL,wp=modelWorldMatrix.mul(vec4(positionLocal,1)).xz,uv=wp.sub(uCoR.xy).div(uCoR.zw),tV=texture(aguaProfTex(),uv);UPF.nodos.push(tV);
+  m.positionNode=positionLocal.add(vec3(0,mvTSLv(wp,uT,length(positionLocal.xz)).mul(select(uv.x.greaterThan(0).and(uv.y.greaterThan(0)).and(uv.x.lessThan(1)).and(uv.y.lessThan(1)),tV.b,float(0))).mul(GT.U(MAR3.uA)),0))}
  if(surfM){m.alphaTest=.5;m.opacityNode=select(cs.greaterThan(.985),float(0),float(1));m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-2;
   const{positionLocal,modelWorldMatrix,vec4}=TSL,wp=modelWorldMatrix.mul(vec4(positionLocal,1)).xz,sc2=GT.surfCos(wp),k2=GT.surfK(wp);   // la malla fina de Patos sube y baja con cada ola
   m.positionNode=positionLocal.add(vec3(0,GT.surf(wp,sc2,uT).x.mul(GT.U(USURF.uSurfA)).mul(k2).mul(smoothstep(.97,.995,sc2).oneMinus()),0))}
