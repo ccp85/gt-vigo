@@ -6082,6 +6082,17 @@ function gpuAgua(glob,surfM){GT.ini();const{vec2,vec3,float,normalize,max,min,mi
   gr=gr.add(vec2(nx.sub(n0),nz.sub(n0)).div(.35).mul(45*.0016).mul(rz))}               // rizos de viento
  // rompiente de Patos (edit_olas.py): pendiente, espuma y cara de la ola
  const SV=GT.surfF(p,cs,aw,uT);gr=gr.add(SV.xy);const aS0=SV.z,sFace=SV.w;
+ // aguaviva: mo = mar abierto (hondo), 0 = junto a la costa
+ const tA=texture(aguaProfTex(),uq);UPF.nodos.push(tA);const mo=smoothstep(.06,.30,select(dentro,tA.r.mul(tA.r).mul(.5),float(.48))).mul(aw).toVar();gr=gr.mul(mix(float(.75),float(1.45),mo));
+ const avR=q=>{const n=GT.vn(q.add(GT.vn(q.mul(.7).add(4)).mul(1.3))).mul(2).sub(1).abs().oneMinus();return n.mul(n).mul(n)};
+ if(!LT)for(const[c,s,f,vx,vz,a0,a1,L0]of[[.8,.6,17,.55,-.32,.030,.125,.06],[.28,.96,112,-1.3,.9,.035,.085,.009]]){   // rizo del viento de 6 m y de 1 m
+  const q=vec2(p.x.mul(c).sub(p.y.mul(s)),p.x.mul(s).add(p.y.mul(c))).mul(f).add(vec2(uT.mul(vx),uT.mul(vz))).toVar(),e=.3,n0=GT.vn(q).toVar(),dx=GT.vn(q.add(vec2(e,0))).sub(n0),dz=GT.vn(q.add(vec2(0,e))).sub(n0);
+  gr=gr.add(vec2(dx.mul(c).add(dz.mul(s)),dz.mul(c).sub(dx.mul(s))).div(e).mul(mix(float(a0),float(a1),mo)).mul(calma.mul(.55).add(.45)).mul(smoothstep(1.2,3.5,float(L0).div(fw))))}
+ // orilla: olitas que entran hacia la arena, una detrás de otra, cada una con su frente
+ const cS=GT.surfCos(p).toVar(),dc0=vec2(GT.surfCos(p.add(vec2(.06,0))).sub(cS),GT.surfCos(p.add(vec2(0,.06))).sub(cS)).toVar(),dc=dc0.div(max(length(dc0),1e-4)).mul(smoothstep(5e-5,2e-4,length(dc0)));
+ const qo=cS.div(.07).sub(uT.div(6.5)).add(GT.vn(p.mul(1.1)).mul(1.5)).add(GT.vn(p.mul(4.3).add(7)).mul(.45)).toVar(),fo=TSL.fract(qo).toVar();
+ const eo=smoothstep(.80,.93,cS).mul(smoothstep(.985,1,cs).oneMinus()).mul(aw).mul(min(GT.surfK(p),1).oneMinus()).mul(GT.h21(vec2(TSL.floor(qo),3)).mul(.6).add(.4)).toVar();
+ gr=gr.add(dc.mul(eo).mul(fo.mul(fo).mul(fo).mul(.13).sub(smoothstep(0,.12,fo).oneMinus().mul(.34)))).toVar();
  const aN=normalize(vec3(gr.x.negate(),1,gr.y.negate()));
  // color según la profundidad (aguaprof.js, Beer-Lambert): la luz baja al fondo y vuelve; el rojo se apaga primero, así lo poco
  // hondo deja ver la arena o la roca del fondo y lo hondo queda del color del agua. Sin la textura (o con ?aguaprof=0), el de antes.
@@ -6093,23 +6104,28 @@ function gpuAgua(glob,surfM){GT.ini();const{vec2,vec3,float,normalize,max,min,mi
  col=mix(col,vec3(.030,.200,.195),smoothstep(.3,.7,cs));col=mix(col,vec3(.13,.36,.29),smoothstep(.7,.9,cs).mul(aw));
  const vA=abs(normalize(cameraPosition.sub(positionWorld)).y),ct=TSL.sqrt(max(vA.mul(vA).oneMinus().div(1.77).oneMinus(),.01));
  const Tp=exp(vec3(.40,.10,.095).mul(dP.mul(100).mul(float(1).div(max(ct,.3)).add(1)).mul(uPfK)).negate());
- const fondo=mix(vec3(.38,.34,.25),vec3(.14,.14,.10),select(dentro,tP.g,float(0))).mul(GT.vn(p.mul(9)).mul(.3).add(.85));
- const cinf=mix(cMid,cDeep,smoothstep(.05,.22,dP).mul(big.mul(.3).add(.7)));
+ const vF=normalize(positionWorld.sub(cameraPosition)),pf=p.add(vF.xz.div(max(ct,.4)).mul(.75).mul(min(dP,.12))).add(gr.mul(min(dP,.06)).mul(.9)).toVar();   // aguaviva: el fondo se ve refractado y tiembla con las olas
+ const rza=sin(dot(pf,vec2(.83,.55)).mul(420).add(GT.vn(pf.mul(22)).mul(5))).mul(smoothstep(.0012,.004,fw).oneMinus());   // rizos de la arena
+ const fondo=mix(vec3(.47,.41,.29).mul(rza.mul(.10).add(1)),vec3(.13,.14,.09),clamp(select(dentro,tP.g,float(0)).add(smoothstep(.62,.80,GT.vn(pf.mul(3.1).add(9))).mul(.55)),0,1)).mul(GT.vn(pf.mul(9)).mul(.25).add(GT.vn(pf.mul(60)).mul(.15)).add(.80));
+ const cinf=mix(cMid,mix(cDeep,vec3(.0035,.030,.074),mo),smoothstep(.05,.22,dP).mul(big.mul(.3).add(.7)));
  col=mix(col,mix(cinf,fondo,Tp),uPfOn);
  col=mix(col,vec3(.04,.10,.09),aw.oneMinus().mul(.6));
  // cáusticas en el agua poco honda: la luz que enfocan las olas baila sobre la arena del fondo (se mueven con el oleaje;
  // con nubes, lluvia o de noche se apagan; de lejos se funden para no hacer ruido)
  const cSol=smoothstep(.02,.35,normalize(uSun).y).mul(uN.oneMinus()).mul(GT.U(SKYU.uCov).mul(.85).oneMinus()).mul(GT.U(UMO.uWet).mul(.7).oneMinus());
  const zc=smoothstep(.6,.8,cs).mul(smoothstep(.985,.94,cs)).mul(aw).mul(smoothstep(.004,.0013,fw)).mul(cSol);
- const cq=p.add(gr.mul(.006)).div(.028),cT=uT.mul(.7),ca1=GT.caus(cq,cT);
+ const cq=pf.div(.028),cT=uT.mul(.7),ca1=GT.caus(cq,cT);
  const caR=LT?ca1:ca1.mul(.6).add(GT.caus(cq.mul(1.37).add(.41),cT.mul(.83).add(5)).mul(.45)),caB=LT?caR:caR.mul(.85).add(GT.caus(cq.add(.012),cT).mul(.15));   // un poco de arcoíris en los bordes
  col=col.add(vec3(caR.mul(.5),caR.mul(.68),caB.mul(.56)).mul(zc).mul(.8));
  col=col.add(vec3(0,.018,.016).mul(smoothstep(.6,.95,Ox)).mul(uN.oneMinus()));
+ col=col.add(vec3(.001,.022,.026).mul(smoothstep(.45,1,Ox)).mul(mo).mul(smoothstep(.004,.03,fw).oneMinus()).mul(uN.oneMinus()));   // aguaviva: la luz atraviesa las crestas
  // espuma de orilla (franjas que van y vienen) y borreguillos mar adentro
  const fb=sin(cs.mul(34).sub(uT.mul(1.6)).add(GT.vn(p.mul(4)).mul(4)));
  const tx=smoothstep(.15,.6,GT.vn(p.mul(20).add(vec2(uT.mul(.35),uT.mul(-.2)))).mul(.6).add(GT.vn(p.mul(52).sub(uT.mul(.3))).mul(.4)).add(.1));
- const foam=smoothstep(.86,.975,cs).add(smoothstep(.74,.94,cs).mul(smoothstep(.65,.97,fb)).mul(.7)).mul(tx).mul(aw);
- const whc=smoothstep(.9,.99,Ox).mul(smoothstep(.72,.9,GT.vn(p.mul(1.3).add(vec2(uT.mul(.1),uT.mul(.04)))))).mul(smoothstep(.5,.8,GT.vn(p.mul(7).add(uT.mul(.2))))).mul(calma.oneMinus()).mul(prof).mul(.45);
+ const enc0=clamp(smoothstep(.30,.85,avR(p.mul(23).add(vec2(uT.mul(.05),uT.mul(-.03))))).add(smoothstep(.35,.9,avR(p.mul(67).sub(uT.mul(.06)))).mul(.7)),0,1),enc=mix(enc0,float(.40),smoothstep(.004,.02,fw)).toVar();   // aguaviva: encaje de espuma
+ const frente=max(smoothstep(.02,.13,fo).oneMinus(),smoothstep(.93,1,fo)),cola=smoothstep(.10,.95,fo);
+ const foam=eo.mul(frente.mul(tx.mul(.75).add(.45)).add(cola.mul(cola).mul(enc).mul(.75))).add(smoothstep(.945,.985,cs).mul(aw).mul(tx.mul(.25).add(enc.mul(.75))));
+ const whc=smoothstep(.9,.99,Ox).mul(smoothstep(.72,.9,GT.vn(p.mul(1.3).add(vec2(uT.mul(.1),uT.mul(.04)))))).mul(smoothstep(.5,.8,GT.vn(p.mul(7).add(uT.mul(.2))))).mul(calma.mul(.6).oneMinus()).mul(prof).mul(enc.mul(.9).add(.35)).mul(mo.mul(.65).add(.35));
  col=mix(col,vec3(.03,.27,.24),max(sFace,0).mul(.75).mul(uN.mul(.7).oneMinus()));col=col.mul(min(sFace,0).mul(.9).add(1));
  const aS=clamp(aS0.mul(tx.mul(.8).add(.45)),0,1);col=mix(col,vec3(.88,.91,.93),aS.mul(uN.mul(.6).oneMinus()));
  const aF=clamp(foam.add(whc.mul(tx)),0,1);col=mix(col,vec3(.78,.82,.84),aF.mul(uN.mul(.6).oneMinus()));const aFS=max(aF,aS);
@@ -6121,7 +6137,7 @@ function gpuAgua(glob,surfM){GT.ini();const{vec2,vec3,float,normalize,max,min,mi
  const uRfOn=GT.U(URF.uRfOn),uRfM=GT.U(URF.uRfM),rcp=uRfM.mul(TSL.vec4(positionWorld,1)),ru0=rcp.xy.div(rcp.w).add(N.xz.mul(.06)),ru=clamp(vec2(ru0.x,ru0.y.oneMinus()),.001,.999),   // TSL: las texturas de render tienen el origen arriba (WebGPU), hay que darle la vuelta a la v
  rc=texture(ARF.rt.texture,ru);
  const rfl=select(uRfOn.greaterThan(.5),mix(sky,rc.rgb.mul(.92),clamp(rc.a,0,1)),sky);
- const F=min(pow(nv.oneMinus(),5).mul(.98).add(.02).mul(1.2).add(.07).add(calma.mul(.06)),mix(.58,.74,uRfOn)).mul(aFS.oneMinus());
+ const sg=mix(float(.050),float(.170),mo).mul(calma.mul(.4).add(.75)),F=min(pow(nv.oneMinus(),exp(sg.mul(-2.69)).mul(5)).mul(.98).div(pow(sg,1.5).mul(22.7).add(1)).add(.02),.80).mul(aFS.oneMinus());   // aguaviva: Fresnel según lo picada que está la mar: abierta, honda y azul; al abrigo, espejo
  const Ls=normalize(uSun),sd=max(dot(Rf,Ls),0),up=smoothstep(-.02,.12,Ls.y).mul(uN.oneMinus());
  const sc=mix(vec3(1,.5,.25),vec3(1,.95,.86),smoothstep(.05,.4,Ls.y));
  const glint=sc.mul(pow(sd,700).mul(10).add(pow(sd,60).mul(.35))).mul(up).mul(aFS.oneMinus());
@@ -6828,6 +6844,8 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
  '  float ph=dot(d,p)*k-w*t+float(i)*1.7+wp*(1.2+float(i)*.35);A*=.55+.9*vn(p*(.6+float(i)*.4)+float(i)*3.1);float e=exp(sin(ph)-1.);r.x+=A*e;r.yz+=A*e*cos(ph)*k*d;sa+=A;\n'+
  '  ang+=2.39996;L*=.66;}\n'+
  ' r.x=sa>0.?r.x/sa:0.;return r;}\n'+
+ 'float avR(vec2 p){float n=vn(p+1.3*vn(p*.7+4.));n=1.-abs(2.*n-1.);return n*n*n;}\n'+
+ 'float avC(vec2 u,float t){vec2 p=mod(u*6.2832,6.2832)-250.,i=p;float c=1.;for(int n=0;n<3;n++){float k=t*(1.-3.5/float(n+1));i=p+vec2(cos(k-i.x)+sin(k+i.y),sin(k-i.y)+cos(k+i.x));c+=1./length(vec2(p.x/(sin(i.x+k)/.005),p.y/(cos(i.y+k)/.005)));}c=1.17-pow(c/3.,1.4);return clamp(pow(abs(c),8.),0.,2.5);}\n'+
  'float costa(){vec2 uv=(vWp.xz-uCoR.xy)/uCoR.zw;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return 0.;return texture2D(uCos,uv).r;}\nfloat ancho(){vec2 uv=(vWp.xz-uCoR.xy)/uCoR.zw;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return 1.;return texture2D(uCos,uv).g;}\n'+
  sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   vec2 p=vWp.xz;float cs=costa();float aw=ancho()*(1.-smoothstep(.985,.999,cs));   // agua que el mapa da por tierra (charcas): sin espuma
@@ -6840,6 +6858,19 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
   #ifndef AGUA_LITE
   {float rz=mix(.25,1.,calma)*smoothstep(1.5,5.,.045/fw);if(rz>.001){vec2 q=p*45.+vec2(uT*.9,-uT*.6);float e=.35,n0=vn(q),nx=vn(q+vec2(e,0.)),nz=vn(q+vec2(0.,e));gr+=vec2(nx-n0,nz-n0)/e*45.*.0016*rz;}}
   #endif
+  // aguaviva: mo = mar abierto (hondo), 0 = junto a la costa
+  float dA=.48;{vec2 uA=(p-uCoR.xy)/uCoR.zw;if(uA.x>0.&&uA.y>0.&&uA.x<1.&&uA.y<1.){float rA=texture2D(uPf,uA).r;dA=rA*rA*.5;}}
+  float mo=smoothstep(.06,.30,dA)*aw;gr*=mix(.75,1.45,mo);
+  #ifndef AGUA_LITE
+  {float r1=smoothstep(1.2,3.5,.06/fw),r2=smoothstep(1.2,3.5,.009/fw);mat2 M1=mat2(.8,.6,-.6,.8),M2=mat2(.28,.96,-.96,.28);float e=.3;   // rizo del viento de 6 m y de 1 m
+   if(r1>.001){vec2 q=M1*p*17.+uT*vec2(.55,-.32);float n0=vn(q);gr+=(vec2(vn(q+vec2(e,0.)),vn(q+vec2(0.,e)))-n0)*M1/e*mix(.030,.125,mo)*mix(.45,1.,calma)*r1;}
+   if(r2>.001){vec2 q=M2*p*112.+uT*vec2(-1.3,.9);float n0=vn(q);gr+=(vec2(vn(q+vec2(e,0.)),vn(q+vec2(0.,e)))-n0)*M2/e*mix(.035,.085,mo)*mix(.45,1.,calma)*r2;}}
+  #endif
+  // orilla: olitas que entran hacia la arena, una detrás de otra, cada una con su frente
+  float cS=surfCos(p);vec2 dc=vec2(surfCos(p+vec2(.06,0.)),surfCos(p+vec2(0.,.06)))-cS;{float ld=length(dc);dc=ld>1e-4?dc/ld:vec2(0.);}
+  float qo=cS/.07-uT/6.5+1.5*vn(p*1.1)+.45*vn(p*4.3+7.),fo=fract(qo);
+  float eo=smoothstep(.80,.93,cS)*(1.-smoothstep(.985,1.,cs))*aw*(1.-min(surfMask(p),1.))*(.40+.60*h21(vec2(floor(qo),3.)));
+  gr+=dc*eo*(.13*fo*fo*fo-.34*(1.-smoothstep(0.,.12,fo)));
   aN=normalize(vec3(-gr.x,1.,-gr.y));
   float prof=1.-smoothstep(.12,.8,cs);                                             // 1 = ría honda, 0 = orilla
   vec3 deep=vec3(.008,.042,.072),mid=vec3(.012,.080,.100),shal=vec3(.030,.200,.195),arena=vec3(.13,.36,.29);
@@ -6852,23 +6883,30 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
    prof=smoothstep(.04,.3,dP);
    float vA=abs(normalize(cameraPosition-vWp).y),ct=sqrt(max(1.-(1.-vA*vA)/1.77,.01));               // rayo refractado
    vec3 Tp=exp(-vec3(.40,.10,.095)*dP*100.*(1.+1./max(ct,.3))*uPfK);                                // transmisión ida y vuelta
-   vec3 fondo=mix(vec3(.38,.34,.25),vec3(.14,.14,.10),tP.g)*(.85+.3*vn(p*9.));                       // arena o roca del fondo
-   vec3 cinf=mix(mid,deep,smoothstep(.05,.22,dP)*(.7+.3*big));                                          // color del agua honda
+   vec3 vF=normalize(vWp-cameraPosition);vec2 pf=p+vF.xz/max(ct,.4)*.75*min(dP,.12)+gr*min(dP,.06)*.9;     // aguaviva: el fondo se ve refractado y tiembla con las olas
+   float rza=sin(dot(pf,vec2(.83,.55))*420.+5.*vn(pf*22.))*(1.-smoothstep(.0012,.004,fw));                       // rizos de la arena
+   vec3 fondo=mix(vec3(.47,.41,.29)*(1.+.10*rza),vec3(.13,.14,.09),clamp(tP.g+.55*smoothstep(.62,.80,vn(pf*3.1+9.)),0.,1.))*(.80+.25*vn(pf*9.)+.15*vn(pf*60.));   // arena, algas o roca del fondo
+   {float zc=smoothstep(.72,.86,cs)*(1.-smoothstep(.97,.995,cs))*aw*(1.-smoothstep(.0013,.0045,fw))*smoothstep(.02,.35,normalize(uSun).y)*(1.-uN);
+    if(zc>.002)fondo+=vec3(.42,.46,.36)*avC(pf/.03,uT*.7)*zc*.8;}
+   vec3 cinf=mix(mid,mix(deep,vec3(.0035,.030,.074),mo),smoothstep(.05,.22,dP)*(.7+.3*big));                                          // color del agua honda
    col=mix(cinf,fondo,Tp);}
   col=mix(col,vec3(.04,.10,.09),(1.-aw)*.6);                                      // dársenas y charcas: agua más turbia
   col+=vec3(.0,.018,.016)*smoothstep(.6,.95,O.x)*(1.-uN);
+  col+=vec3(.001,.022,.026)*smoothstep(.45,1.,O.x)*mo*(1.-smoothstep(.004,.03,fw))*(1.-uN);   // aguaviva: la luz atraviesa las crestas
   col=mix(col,vec3(.03,.27,.24),max(sFace,0.)*.75*(1.-uN*.7));col*=1.+min(sFace,0.)*.9;   // la luz atraviesa la cara de la ola; valles más oscuros                            // la luz atraviesa las crestas (verde)
   float fb=sin(cs*34.0-uT*1.6+vn(p*4.0)*4.0);
   float tx=smoothstep(.15,.6,vn(p*20.+uT*vec2(.35,-.2))*.6+vn(p*52.-uT*.3)*.4+.1);
-  float foam=(smoothstep(.86,.975,cs)+smoothstep(.74,.94,cs)*smoothstep(.65,.97,fb)*.7)*tx*aw;
-  float whc=smoothstep(.9,.99,O.x)*smoothstep(.72,.9,vn(p*1.3+uT*vec2(.1,.04)))*smoothstep(.5,.8,vn(p*7.+uT*.2))*(1.-calma)*prof*.45;   // borreguillos mar adentro
+  float en1=avR(p*23.+uT*vec2(.05,-.03)),en2=avR(p*67.-uT*.06),enc=clamp(smoothstep(.30,.85,en1)+.7*smoothstep(.35,.9,en2),0.,1.);enc=mix(.40,enc,(1.-smoothstep(.004,.02,fw)));   // aguaviva: encaje de espuma
+  float frente=max(1.-smoothstep(.02,.13,fo),smoothstep(.93,1.,fo)),cola=smoothstep(.10,.95,fo);
+  float foam=eo*(frente*(.45+.75*tx)+cola*cola*enc*.75)+smoothstep(.945,.985,cs)*aw*(.25*tx+.75*enc);
+  float whc=smoothstep(.9,.99,O.x)*smoothstep(.72,.9,vn(p*1.3+uT*vec2(.1,.04)))*smoothstep(.5,.8,vn(p*7.+uT*.2))*(1.-.6*calma)*prof*(.35+.9*enc)*mix(.35,1.,mo);   // borreguillos mar adentro
   aF=clamp(foam+whc*tx,0.,1.);aS=clamp(aS*(.45+.8*tx),0.,1.);col=mix(col,vec3(.88,.91,.93),aS*(1.0-uN*.6));
   col=mix(col,vec3(.78,.82,.84),aF*(1.0-uN*.6));
   diffuseColor.rgb=col;`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   normal=normalize((viewMatrix*vec4(normalize(mix(aN,vec3(0.,1.,0.),aF*.8)),0.)).xyz);`).replace('#include <opaque_fragment>',`{vec3 N=normalize(mix(aN,vec3(0.,1.,0.),aF));vec3 V=normalize(cameraPosition-vWp);float nv=max(dot(N,V),0.);
    vec3 Rf=reflect(-V,N);Rf.y=abs(Rf.y);
    vec3 sky=mix(uHor,uZen,.35+.65*smoothstep(.0,.5,Rf.y))*.82;
-   float F=min((.02+.98*pow(1.-nv,5.))*1.2+.07+.06*calma,mix(.58,.74,uRfOn))*(1.-max(aF,aS));                    // reflejo del cielo (Fresnel)
+   float sg=mix(.050,.170,mo)*mix(.75,1.15,calma),F=min(.02+.98*pow(1.-nv,5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5)),.80)*(1.-max(aF,aS));   // aguaviva: Fresnel según lo picada que está la mar: abierta, honda y azul; al abrigo, espejo
    vec3 rfl=sky;if(uRfOn>.5){vec2 ru=clamp(vRfUv.xy/vRfUv.w+N.xz*.06,.001,.999);vec4 rc=texture2D(uRf,ru);rfl=mix(sky,rc.rgb*.92,clamp(rc.a,0.,1.));}   // edit_aguapro.py: reflejo de verdad
    outgoingLight=mix(outgoingLight,rfl,F);
    vec3 Ls=normalize(uSun);float sd=max(dot(Rf,Ls),0.);float up=smoothstep(-.02,.12,Ls.y)*(1.-uN);
@@ -7838,7 +7876,7 @@ function samCrea(){const G=new THREE.Group();G.name='samil';const t=(x,y)=>cell(
  // complejo de piscinas detrás del paseo (zona central de la playa)
  {const i0=Math.round(n*.38),[xc,y0,xe]=C[i0],X=xe+.13,Y=y0;const z=gy(X+.2,Y);SAM.pisc=[X,Y];
   add(cub(.46,.012,.3),BLA,X+.23,z+.003,Y);
-  const pis=(px,py,w,l)=>{add(cub(w+.012,.008,l+.012),PIE,px,z+.012,py);const m=new THREE.Mesh(new THREE.BoxGeometry(w,.002,l),AGUA);m.position.set(px,z+.0165,py);G.add(m)};
+  const pis=(px,py,w,l)=>{add(cub(w+.012,.008,l+.012),PIE,px,z+.012,py);const m=new THREE.Mesh(new THREE.BoxGeometry(w,.002,l),AGUA);m.position.set(px,z+.0165,py);aguaPisc(m);G.add(m)};
   pis(X+.12,Y-.07,.16,.09);pis(X+.32,Y-.06,.14,.1);pis(X+.2,Y+.08,.24,.08);
   // tobogán y caseta
   add(cub(.05,.03,.04),BLA,X+.41,z+.024,Y+.1);add(cub(.052,.004,.042),AZU,X+.41,z+.04,Y+.1);
@@ -8939,7 +8977,7 @@ function calCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='calzoa';
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();add(g,CES,0,0,0)}
   // piscina en forma de cruz escalonada (extremo oeste del conjunto)
   {const u=COMP[0]+.12,v=.47,[x,z]=W(u,v),y=gy(x,z);const P1=[[0,0,.09,.035],[.03,.025,.04,.035],[-.035,-.02,.04,.03]];
-   for(const[du,dv,a,b]of P1){const[px,pz]=W(u+du,v+dv);add(cub(a+.012,.009,b+.012),BLA,px,y+.0045,pz,ANG);const m=new THREE.Mesh(new THREE.BoxGeometry(a,.002,b),PIS);m.position.set(px,y+.0095,pz);m.rotation.y=ANG;G.add(m)}}
+   for(const[du,dv,a,b]of P1){const[px,pz]=W(u+du,v+dv);add(cub(a+.012,.009,b+.012),BLA,px,y+.0045,pz,ANG);const m=new THREE.Mesh(new THREE.BoxGeometry(a,.002,b),PIS);m.position.set(px,y+.0095,pz);m.rotation.y=ANG;aguaPisc(m,{libre:1});G.add(m)}}
   // muro blanco hacia la arena con contrafuertes en cuña
   {const pts=[];for(let u=COMP[0]-.02;u<=COMP[1]-.3;u+=.05)pts.push(W(u,.41));muro(pts,.018,.008,BLA,BLA2,-.002);
    for(let u=COMP[0];u<=COMP[1]-.32;u+=.09){const[x,z]=W(u,.395),y=gy(x,z);const g=new THREE.BoxGeometry(.012,.016,.018);const p=g.attributes.position;for(let k=0;k<p.count;k++)if(p.getY(k)>0&&p.getZ(k)<0)p.setZ(k,p.getZ(k)*.1);g.computeVertexNormals();add(g,BLA2,x,y+.008,z,ANG)}}
@@ -11000,7 +11038,7 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
    for(let i=0;i<=nb;i++){const f=i/nb,px=x0+dx*f,pz=z0+dz*f;if(i%9===0){caja(.008,.018,.008,GRA,px,y-.006,pz,an,true);pon(new THREE.SphereGeometry(.0042,10,8),GRA,px,y+.016,pz)}else pon(new THREE.CylinderGeometry(.0016,.0022,.011,6),GRAV,px,y-.004+.0055,pz)}
    caja(l,.003,.007,GRA,(x0+x1)/2,y+.008,(z0+z1)/2,an);caja(l,.003,.007,GRA,(x0+x1)/2,y-.006,(z0+z1)/2,an)}
   if(PR.piscina){const[x,z,y,a,l,w]=PR.piscina;caja(l+.02,.004,w+.02,M(0xe9e5dc,{roughness:.8}),x,y-.002,z,a,true);
-   const ag=new THREE.MeshStandardMaterial({color:0x3fb7d6,roughness:.15,metalness:.1,emissive:0x0e4f63,emissiveIntensity:.35});caja(l,.0006,w,ag,x,y+.0018,z,a);
+   const ag=new THREE.MeshStandardMaterial({color:0x3fb7d6,roughness:.15,metalness:.1,emissive:0x0e4f63,emissiveIntensity:.35});{const pg=new THREE.PlaneGeometry(l,w);pg.rotateX(-Math.PI/2);const pm=new THREE.Mesh(pg,ag);pm.position.set(x,y+.0026,z);pm.rotation.y=-a;pm.name='agua_parador';aguaPisc(pm);G.add(pm)}
    const ca=Math.cos(a),sa=Math.sin(a);for(let i=0;i<6;i++){const v=-l/2+l*(i+.5)/6,px=x+(w/2+.016)*-sa+v*ca,pz=z+(w/2+.016)*ca+v*sa;caja(.012,.003,.006,BLA,px,y+.002,pz,a)}}
   if(PR.tenis){const[x,z,y,a,l,w]=PR.tenis;const cv=document.createElement('canvas');cv.width=256;cv.height=128;const g=cv.getContext('2d');g.fillStyle='#3c7d4f';g.fillRect(0,0,256,128);g.fillStyle='#b5573b';g.fillRect(24,16,208,96);
     g.strokeStyle='#ffffff';g.lineWidth=2;g.strokeRect(36,26,184,76);g.strokeRect(36,36,184,56);g.beginPath();g.moveTo(128,26);g.lineTo(128,102);g.moveTo(82,64);g.lineTo(174,64);g.moveTo(82,36);g.lineTo(82,92);g.moveTo(174,36);g.lineTo(174,92);g.stroke();
@@ -11647,7 +11685,7 @@ function sabCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
   // borde (albardilla) blanco alrededor del agua
   caja(x1-x0+.004,.0015,.003,BLA,(x0+x1)/2,yt,z0);caja(x1-x0+.004,.0015,.003,BLA,(x0+x1)/2,yt,z1);caja(.003,.0015,z1-z0,BLA,x0,yt,(z0+z1)/2);caja(.003,.0015,z1-z0,BLA,x1,yt,(z0+z1)/2);
   zocalo(x1,z0,x0,z1,yt-.03,yt,GRE);   // vaso (recorrido al revés: mira hacia dentro)
-  const g=new THREE.PlaneGeometry(x1-x0,z1-z0);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,yt-.004,(z0+z1)/2);const m=new THREE.Mesh(g,AGUA);m.name='agua_'+nombre;m.receiveShadow=true;G.add(m);
+  const g=new THREE.PlaneGeometry(x1-x0,z1-z0);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,yt-.004,(z0+z1)/2);const m=new THREE.Mesh(g,AGUA);m.name='agua_'+nombre;m.receiveShadow=true;aguaPisc(m);G.add(m);
   return yt};
  if(CL.piscina){const r=CL.piscina,yt=piscina(r,.024,'piscina_sabaris');const[x0,z0,x1,z1]=r;
   // corcheras y escalerilla
@@ -15446,7 +15484,7 @@ function rdCrea(root){const t0=performance.now(),LT=!!window.LITE,D=RDD,G=new TH
    const plano=mat===HOR||mat===JUN||mat===TIE||mat===HIE||mat===TAP||mat===AGUA||mat===BAL;mm.castShadow=!LT&&!plano;mm.receiveShadow=true;G.add(mm);if(solido)try{colaBVH(mm)}catch(e){}
    if(mat===LUZ)mm.onBeforeRender=()=>{const nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0;LUZ.emissiveIntensity=.05+nf*2.4};
    // de noche la piscina se ilumina por dentro
-   if(mat===AGUA)mm.onBeforeRender=()=>{const nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0;AGUA.emissiveIntensity=.12+nf*1.1}}};
+   if(mat===AGUA)mm.onBeforeRender=()=>{const nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0;AGUA.emissiveIntensity=.12+nf*1.1};if(mat===AGUA)aguaPisc(mm)}};
  junta(PARTS,false);junta(SOLID,true);
  // el detalle cuelga de la zona: se va con ella cuando se descarga
  root.add(G);RD.G=G;RD.ms=Math.round(performance.now()-t0);RD.hecha=1;
@@ -19293,6 +19331,101 @@ function mrrCrea(root,MD){const LT=!!window.LITE,t0=performance.now(),G=new THRE
    for(let i=0;i<B.length;i++)im.setMatrixAt(i,Z);G.add(im);MRR.golpes=S.length}}
  root.add(G);MRR.G=G;MRR.esc=esc;setTimeout(MRR.repasa,4000);MRR.ms=Math.round(performance.now()-t0)}
 // ---------- fin de monterrealroca.js
+// ---------- agua viva: mar abierto, orilla y piscina (aguaviva.js)
+// Tres aguas distintas. El mar abierto y la orilla van dentro del propio sombreado del mar (edit_aguaviva.py lo cambia en
+// aguaSamil y en gpuAgua); aquí está el agua de las piscinas: aguaPisc(malla,{libre:1}).
+// Piscina: el rayo de la vista se refracta en la superficie y llega al fondo o a las paredes de verdad (se ve el vaso, con
+// su gresite, la cenefa en la línea de flotación y las calles pintadas si es larga), el agua se come el rojo según los metros
+// que recorre, las cáusticas bailan en el fondo, la superficie solo tiene rizos pequeños y refleja el cielo, y de noche se
+// enciende por dentro. El vaso de cada piscina se mide en la propia malla (rectángulo o redonda).
+// ?aguaviva=0 o window.__AGV_OFF=true antes de cargar: el agua de piscina de antes.
+window.__AGV=window.__AGV||{off:!!window.__AGV_OFF||/[?&]aguaviva=0/.test(location.search),n:0,mat:null};
+// mide cada piscina de la malla: centro, medio largo, medio ancho, giro y si es redonda; lo guarda por vértice (en el mundo)
+function aguaPiscMide(me,libre){me.updateMatrix();const g=me.geometry.index?me.geometry.toNonIndexed():me.geometry.clone(),P=g.attributes.position,n=P.count,v=new THREE.Vector3(),X=[],Z=[],id=new Int32Array(n),pa=[],mapa=new Map();
+ const raiz=i=>{while(pa[i]!==i)i=pa[i]=pa[pa[i]];return i};
+ for(let i=0;i<n;i++){v.fromBufferAttribute(P,i).applyMatrix4(me.matrix);X.push(v.x);Z.push(v.z);const k=Math.round(v.x*5e4)+'_'+Math.round(v.z*5e4);if(!mapa.has(k)){mapa.set(k,pa.length);pa.push(pa.length)}id[i]=mapa.get(k)}
+ for(let i=0;i<n;i+=3){const a=raiz(id[i]);pa[raiz(id[i+1])]=a;pa[raiz(id[i+2])]=raiz(a)}
+ const G=new Map();for(let i=0;i<n;i++){const r=raiz(id[i]);if(!G.has(r))G.set(r,[]);G.get(r).push(i)}
+ const A=new Float32Array(n*4),B=new Float32Array(n*4);
+ for(const L of G.values()){let best=null;const pru=c=>{const co=Math.cos(c),si=Math.sin(c);let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const i of L){const u=X[i]*co+Z[i]*si,w=-X[i]*si+Z[i]*co;a0=Math.min(a0,u);a1=Math.max(a1,u);b0=Math.min(b0,w);b1=Math.max(b1,w)}
+   const ar=(a1-a0)*(b1-b0);if(!best||ar<best.ar*.9995)best={ar,co,si,a0,a1,b0,b1}};
+  pru(0);for(let q=0;q<L.length;q+=3)for(let e=0;e<3;e++){const i=L[q+e],j=L[q+(e+1)%3],dx=X[j]-X[i],dz=Z[j]-Z[i];if(dx*dx+dz*dz>1e-9)pru(Math.atan2(dz,dx))}
+  let{co,si,a0,a1,b0,b1,ar}=best;let S=0;for(let q=0;q<L.length;q+=3){const[i,j,k]=[L[q],L[q+1],L[q+2]];S+=Math.max(0,((Z[j]-Z[i])*(X[k]-X[i])-(X[j]-X[i])*(Z[k]-Z[i]))/2)}
+  let hu=(a1-a0)/2,hv=(b1-b0)/2;const cu=(a0+a1)/2,cv=(b0+b1)/2;const cx=cu*co-cv*si,cz=cu*si+cv*co;if(hv>hu){[hu,hv]=[hv,hu];[co,si]=[-si,co]}
+  const red=ar>0&&S/ar<.86;for(const i of L){A.set([cx,cz,hu,hv],i*4);B.set([co,si,libre?2:red?1:0,hu*2/.0139],i*4)}}
+ g.setAttribute('aPr',new THREE.BufferAttribute(A,4));g.setAttribute('aPg',new THREE.BufferAttribute(B,4));return g}
+function aguaPisc(me,o={}){const AV=window.__AGV;if(AV.off||!me||me.userData.avi)return me;
+ try{const g=aguaPiscMide(me,!!o.libre),m=AV.mat||(AV.mat=(typeof TSL!=='undefined'&&typeof GT!=='undefined')?aguaPiscTSL():aguaPiscGLSL());
+  me.geometry=g;me.material=m;me.userData.avi=1;me.userData.noLote=1;me.castShadow=false;me.receiveShadow=true;AV.n++}catch(e){AV.err=String(e);console.warn('aguaviva',e)}
+ return me}
+// ---- motor clásico (GLSL)
+function aguaPiscGLSL(){const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});m.name='agua_piscina';m.userData.noMate=true;
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uT:UW.uT,uN:UW.uN,uSun:SKYU.uSun,uZen:SKYU.uZen,uHor:SKYU.uHor});
+  sh.vertexShader='attribute vec4 aPr,aPg;varying vec4 vPr,vPg;varying vec3 vWp;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.0)).xyz;vPr=aPr;vPg=aPg;');
+  sh.fragmentShader=`uniform float uT,uN;uniform vec3 uSun,uZen,uHor;varying vec4 vPr,vPg;varying vec3 vWp;vec3 pN;float pLz;
+float pH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float pV(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(pH(i),pH(i+vec2(1,0)),f.x),mix(pH(i+vec2(0,1)),pH(i+vec2(1,1)),f.x),f.y);}
+float pC(vec2 u,float t){vec2 p=mod(u*6.2832,6.2832)-250.,i=p;float c=1.;for(int n=0;n<4;n++){float k=t*(1.-3.5/float(n+1));i=p+vec2(cos(k-i.x)+sin(k+i.y),sin(k-i.y)+cos(k+i.x));c+=1./length(vec2(p.x/(sin(i.x+k)/.005),p.y/(cos(i.y+k)/.005)));}
+ c=1.17-pow(c/4.,1.4);return clamp(pow(abs(c),8.),0.,2.5);}
+`+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  vec2 pm=(vWp.xz-vPr.xy)/.0139;pm=vec2(dot(pm,vPg.xy),dot(pm,vec2(-vPg.y,vPg.x)));                       // metros en los ejes de la piscina
+  vec2 hm=vPr.zw/.0139;float fm=max(length(fwidth(pm)),1e-4);
+  vec2 gp=vec2(0.);{float kk=(1.-smoothstep(.12,.9,fm));for(int i=0;i<3;i++){float a=float(i)*2.1+.4,f=1.1+float(i)*1.5;vec2 d=vec2(cos(a),sin(a));vec2 q=pm*f+d*uT*(.55+.25*float(i));float e=.25,n0=pV(q);
+    gp+=vec2(pV(q+vec2(e,0.))-n0,pV(q+vec2(0.,e))-n0)/e*(.075-.015*float(i))*kk;}}                             // rizos pequeños, sin oleaje
+  pN=normalize(vec3(-(gp.x*vPg.x-gp.y*vPg.y),1.,-(gp.x*vPg.y+gp.y*vPg.x)));
+  vec3 V0=normalize(vWp-cameraPosition),rr=refract(V0,pN,.75);vec3 rd=vec3(dot(rr.xz,vPg.xy),min(rr.y,-.2),dot(rr.xz,vec2(-vPg.y,vPg.x)));
+  float hondo=clamp(vPg.w*.12,.7,1.9);hondo*=1.+.22*clamp(pm.x/max(hm.x,.1),-1.,1.);                       // más honda hacia un extremo
+  float tf=hondo/-rd.y,tw=1e4;
+  if(vPg.z<.5){vec2 s=max(hm-pm*sign(rd.xz),0.)/max(abs(rd.xz),1e-4);tw=min(s.x,s.y);}
+  else if(vPg.z<1.5){vec2 a=pm/hm,b=rd.xz/hm;float A=max(dot(b,b),1e-5),B=dot(a,b),C=min(dot(a,a)-1.,0.);tw=(-B+sqrt(max(B*B-A*C,0.)))/A;}
+  float pared=step(tw,tf),tt=min(tf,tw);vec3 q3=vec3(pm.x,0.,pm.y)+rd*tt;float prf=-q3.y;
+  vec2 g2=pared>.5?vec2(abs(q3.x)>hm.x-.02?q3.z:q3.x,q3.y):q3.xz;
+  vec2 tl=g2/.15,ft=abs(fract(tl)-.5);float junta=smoothstep(.43,.48,max(ft.x,ft.y))*(1.-smoothstep(.02,.09,fm));
+  vec3 vaso=mix(vec3(.34,.62,.72),vec3(.44,.72,.80),pH(floor(tl))*(1.-smoothstep(.03,.12,fm))+.5*(1.-(1.-smoothstep(.03,.12,fm))));vaso=mix(vaso,vec3(.62,.78,.80),junta*.55);
+  vaso=mix(vaso,vec3(.05,.20,.42),pared*(1.-smoothstep(.28,.34,prf)));                                            // cenefa azul en la línea de flotación
+  if(vPg.w>18.&&pared<.5&&vPg.z<.5){float an=hm.y*2./max(floor(hm.y*2./2.5),1.),l=abs(fract((q3.z+hm.y)/an)-.5)*an;vaso=mix(vaso,vec3(.04,.12,.28),(1.-smoothstep(.12,.12+fm*2.,l))*step(abs(q3.x),hm.x-2.));}   // calles pintadas
+  float sol=smoothstep(.02,.35,normalize(uSun).y)*(1.-uN);
+  float ca=(pC(q3.xz*.55,uT*.75)*.6+pC(q3.xz*.75+.41,uT*.6+5.)*.45)*(1.-smoothstep(.08,.45,fm));
+  vaso*=.80+sol*ca*.75*mix(1.,.45,pared);vaso*=mix(1.,.80,pared);
+  vec3 Tp=exp(-vec3(.42,.060,.022)*(tt+prf*.8));                                                             // el agua se come el rojo
+  vec3 cp=mix(vec3(.006,.17,.30),vaso,Tp)*mix(vec3(1.),vec3(.72,.98,1.04),.6);
+  diffuseColor.rgb=cp;pLz=uN*(.55+.45*exp(-prf*.4));`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  normal=normalize((viewMatrix*vec4(normalize(mix(pN,vec3(0.,1.,0.),.6)),0.)).xyz);`).replace('#include <opaque_fragment>',`{vec3 V=normalize(cameraPosition-vWp);float nv=max(dot(pN,V),0.),F=.02+.98*pow(1.-nv,5.);F=min(F,.8);
+   vec3 Rf=reflect(-V,pN);Rf.y=abs(Rf.y);vec3 sky=mix(uHor,uZen,.35+.65*smoothstep(.0,.5,Rf.y))*.82;
+   outgoingLight+=diffuseColor.rgb*vec3(.45,.95,1.1)*pLz;                                                   // de noche, focos bajo el agua
+   outgoingLight=mix(outgoingLight,sky,F);vec3 Ls=normalize(uSun);float sd=max(dot(Rf,Ls),0.);
+   outgoingLight+=mix(vec3(1.,.5,.25),vec3(1.,.95,.86),smoothstep(.05,.4,Ls.y))*(pow(sd,900.)*9.+pow(sd,90.)*.18)*smoothstep(-.02,.12,Ls.y)*(1.-uN);}
+  #include <opaque_fragment>`)};
+ m.customProgramCacheKey=()=>'aguapiscina';return m}
+// ---- motor nuevo (TSL): el mismo dibujo
+function aguaPiscTSL(){GT.ini();const{vec2,vec3,float,normalize,max,min,mix,pow,dot,smoothstep,step,sqrt,exp,abs,clamp,select,length,fwidth,fract,floor,sign,reflect,refract,attribute,varying,positionWorld,cameraPosition,transformNormalToView}=TSL;
+ const uT=GT.U(UW.uT),uN=GT.U(UW.uN),uSun=GT.U(SKYU.uSun),uZen=GT.U(SKYU.uZen),uHor=GT.U(SKYU.uHor),A=varying(attribute('aPr','vec4')),B=varying(attribute('aPg','vec4'));
+ const ej=B.xy,ek=vec2(B.y.negate(),B.x),w0=positionWorld.xz.sub(A.xy).div(.0139),pm=vec2(dot(w0,ej),dot(w0,ek)).toVar(),hm=A.zw.div(.0139),fm=max(length(fwidth(pm)),1e-4).toVar();
+ const kk=smoothstep(.12,.9,fm).oneMinus();let gp=vec2(0,0);for(let i=0;i<3;i++){const a=i*2.1+.4,q=pm.mul(1.1+i*1.5).add(vec2(Math.cos(a),Math.sin(a)).mul(uT).mul(.55+.25*i)).toVar(),e=.25,n0=GT.vn(q).toVar();
+  gp=gp.add(vec2(GT.vn(q.add(vec2(e,0))).sub(n0),GT.vn(q.add(vec2(0,e))).sub(n0)).div(e).mul(.075-.015*i).mul(kk))}
+ gp=gp.toVar();const gw=ej.mul(gp.x).add(ek.mul(gp.y)),N=normalize(vec3(gw.x.negate(),1,gw.y.negate())).toVar(),V=normalize(cameraPosition.sub(positionWorld)).toVar();
+ const rr=refract(V.negate(),N,float(.75)).toVar(),rd=vec3(dot(rr.xz,ej),min(rr.y,-.2),dot(rr.xz,ek)).toVar();
+ const hondo=clamp(B.w.mul(.12),.7,1.9).mul(clamp(pm.x.div(max(hm.x,.1)),-1,1).mul(.22).add(1)),tf=hondo.div(rd.y.negate()).toVar();
+ const s=max(hm.sub(pm.mul(sign(rd.xz))),0).div(max(abs(rd.xz),1e-4)),tRec=min(s.x,s.y),a_=pm.div(hm),b_=rd.xz.div(hm),qa=max(dot(b_,b_),1e-5),qb=dot(a_,b_),qc=min(dot(a_,a_).sub(1),0),tRed=qb.negate().add(sqrt(max(qb.mul(qb).sub(qa.mul(qc)),0))).div(qa);
+ const tw=select(B.z.lessThan(.5),tRec,select(B.z.lessThan(1.5),tRed,float(1e4))).toVar(),esP=tw.lessThanEqual(tf),pared=select(esP,float(1),float(0)).toVar(),tt=min(tf,tw).toVar();
+ const q3=vec3(pm.x,0,pm.y).add(rd.mul(tt)).toVar(),prf=q3.y.negate().toVar();
+ const g2=select(esP,vec2(select(abs(q3.x).greaterThan(hm.x.sub(.02)),q3.z,q3.x),q3.y),q3.xz),tl=g2.div(.15).toVar(),ft=abs(fract(tl).sub(.5));
+ const junta=smoothstep(.43,.48,max(ft.x,ft.y)).mul(smoothstep(.02,.09,fm).oneMinus()),cer=smoothstep(.03,.12,fm).oneMinus();
+ let vaso=mix(vec3(.34,.62,.72),vec3(.44,.72,.80),GT.h21(floor(tl)).mul(cer).add(cer.oneMinus().mul(.5)));vaso=mix(vaso,vec3(.62,.78,.80),junta.mul(.55));
+ vaso=mix(vaso,vec3(.05,.20,.42),pared.mul(smoothstep(.28,.34,prf).oneMinus()));                              // cenefa azul en la línea de flotación
+ const an=hm.y.mul(2).div(max(floor(hm.y.mul(2).div(2.5)),1)),l=abs(fract(q3.z.add(hm.y).div(an)).sub(.5)).mul(an);
+ vaso=mix(vaso,vec3(.04,.12,.28),smoothstep(float(.12),fm.mul(2).add(.12),l).oneMinus().mul(step(abs(q3.x),hm.x.sub(2))).mul(step(18,B.w)).mul(pared.oneMinus()).mul(step(B.z,.5)));   // calles pintadas
+ const sol=smoothstep(.02,.35,normalize(uSun).y).mul(uN.oneMinus()).mul(GT.U(SKYU.uCov).mul(.85).oneMinus());
+ const ca=GT.caus(q3.xz.mul(.55),uT.mul(.75)).mul(.6).add(GT.caus(q3.xz.mul(.75).add(.41),uT.mul(.6).add(5)).mul(.45)).mul(smoothstep(.08,.45,fm).oneMinus());
+ vaso=vaso.mul(sol.mul(ca).mul(.75).mul(mix(float(1),float(.45),pared)).add(.80)).mul(mix(float(1),float(.80),pared));
+ const Tp=exp(vec3(.42,.060,.022).mul(tt.add(prf.mul(.8))).negate()),cp=mix(vec3(.006,.17,.30),vaso,Tp).mul(mix(vec3(1,1,1),vec3(.72,.98,1.04),.6)).toVar();
+ const F=min(pow(max(dot(N,V),0).oneMinus(),5).mul(.98).add(.02),.8),R0=reflect(V.negate(),N),Rf=vec3(R0.x,abs(R0.y),R0.z);
+ const sky=mix(uHor,uZen,smoothstep(0,.5,Rf.y).mul(.65).add(.35)).mul(.82),Ls=normalize(uSun),sd=max(dot(Rf,Ls),0);
+ const glint=mix(vec3(1,.5,.25),vec3(1,.95,.86),smoothstep(.05,.4,Ls.y)).mul(pow(sd,900).mul(9).add(pow(sd,90).mul(.18))).mul(smoothstep(-.02,.12,Ls.y)).mul(uN.oneMinus());
+ const m=new THREE.MeshStandardNodeMaterial({roughness:.5,metalness:0});m.name='agua_piscina';m.userData.noMate=true;m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-1;
+ m.colorNode=cp.mul(F.oneMinus());m.normalNode=transformNormalToView(normalize(mix(N,vec3(0,1,0),.6)));
+ m.emissiveNode=sky.mul(F).add(glint).add(cp.mul(vec3(.45,.95,1.1)).mul(uN.mul(exp(prf.mul(-.4)).mul(.45).add(.55))));return m}
+// ---------- fin de aguaviva.js
 function subePaso(){const tA=performance.now(),bud=driving&&!window.LITE?5:12;while(SUBE.cola.length&&performance.now()-tA<bud)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,30)}
 function subeUno(){
  // primero el edificio más cercano a donde estás
