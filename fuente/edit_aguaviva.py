@@ -91,6 +91,7 @@ P=[
  ('baiona2.js',"caja(l,.0006,w,ag,x,y+.0018,z,a);","{const pg=new THREE.PlaneGeometry(l,w);pg.rotateX(-Math.PI/2);const pm=new THREE.Mesh(pg,ag);pm.position.set(x,y+.0026,z);pm.rotation.y=-a;pm.name='agua_parador';aguaPisc(pm);G.add(pm)}"),
  ('chalet.js',"o.renderOrder=2;o.userData.cha=1;Q.add(o);C.agua=o}","o.renderOrder=2;o.userData.cha=1;aguaSup(o,CHA.m);Q.add(o);C.agua=o}"),   # la del chalet: vaso de verdad, solo se cambia la superficie
 ]
+HECHO='aguaviva: mo = mar abierto'   # ya está (y puede que edit_mar3d.py haya cambiado algo encima): no se vuelve a tocar
 def cambia(s,L,q):
  for a,b in L:
   if b in s:continue
@@ -101,7 +102,7 @@ def lee(f):return open(f,encoding='utf-8').read()
 def guarda(f,s,o):
  if s!=o:open(f,'w',encoding='utf-8').write(s)
 
-f=os.path.join(AQUI,'gpu_tsl.js');o=lee(f);guarda(f,cambia(o,T,'gpu_tsl.js'),o)
+f=os.path.join(AQUI,'gpu_tsl.js');o=lee(f);guarda(f,o if HECHO in o else cambia(o,T,'gpu_tsl.js'),o)
 for mod,a,b in P:
  if mod:f=os.path.join(AQUI,mod);o=lee(f);guarda(f,cambia(o,[(a,b)],mod),o)
 for f in PAGS:
@@ -115,8 +116,9 @@ for f in PAGS:
   k=s.find('function subePaso(){')
   if k<0:raise SystemExit(q+': no encuentro function subePaso(){')
   s=s[:k]+MOD+s[k:]
- s=cambia(s,G,q+' GLSL')
- if 'function gpuAgua(' in s:s=cambia(s,T,q+' TSL')
+ if HECHO not in s:
+  s=cambia(s,G,q+' GLSL')
+  if 'function gpuAgua(' in s:s=cambia(s,T,q+' TSL')
  np=0
  for mod,a,b in P:
   if b in s:np+=1
