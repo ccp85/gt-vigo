@@ -190,7 +190,7 @@ function calCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='calzoa';
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();add(g,CES,0,0,0)}
   // piscina en forma de cruz escalonada (extremo oeste del conjunto)
   {const u=COMP[0]+.12,v=.47,[x,z]=W(u,v),y=gy(x,z);const P1=[[0,0,.09,.035],[.03,.025,.04,.035],[-.035,-.02,.04,.03]];
-   for(const[du,dv,a,b]of P1){const[px,pz]=W(u+du,v+dv);add(cub(a+.012,.009,b+.012),BLA,px,y+.0045,pz,ANG);const m=new THREE.Mesh(new THREE.BoxGeometry(a,.002,b),PIS);m.position.set(px,y+.0095,pz);m.rotation.y=ANG;G.add(m)}}
+   for(const[du,dv,a,b]of P1){const[px,pz]=W(u+du,v+dv);add(cub(a+.012,.009,b+.012),BLA,px,y+.0045,pz,ANG);const m=new THREE.Mesh(new THREE.BoxGeometry(a,.002,b),PIS);m.position.set(px,y+.0095,pz);m.rotation.y=ANG;aguaPisc(m,{libre:1});G.add(m)}}
   // muro blanco hacia la arena con contrafuertes en cuña
   {const pts=[];for(let u=COMP[0]-.02;u<=COMP[1]-.3;u+=.05)pts.push(W(u,.41));muro(pts,.018,.008,BLA,BLA2,-.002);
    for(let u=COMP[0];u<=COMP[1]-.32;u+=.09){const[x,z]=W(u,.395),y=gy(x,z);const g=new THREE.BoxGeometry(.012,.016,.018);const p=g.attributes.position;for(let k=0;k<p.count;k++)if(p.getY(k)>0&&p.getZ(k)<0)p.setZ(k,p.getZ(k)*.1);g.computeVertexNormals();add(g,BLA2,x,y+.008,z,ANG)}}
