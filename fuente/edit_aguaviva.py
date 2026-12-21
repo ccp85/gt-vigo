@@ -1,7 +1,7 @@
 # Agua viva: que se note qué es mar abierto, qué es orilla y qué es piscina (las siete páginas; va al final de todo).
 # - Mete fuente/aguaviva.js (agua de las piscinas) antes de function subePaso(){ (si ya está, reemplaza el bloque).
 # - Mar abierto y orilla: cambia el sombreado del mar en GLSL (aguaSamil) y en TSL (gpuAgua, también en fuente/gpu_tsl.js).
-# - Conecta las piscinas de Samil, A Calzoa, Rúa do Redondo, Sabarís y el Parador de Baiona (en las páginas y en sus módulos).
+# - Conecta las piscinas de Samil, A Calzoa, Rúa do Redondo, Sabarís, el Parador de Baiona y el chalet de O Castro (en las páginas y en sus módulos).
 # Repetible: el sombreado del mar va entre marcas y cada cambio se salta si ya está.
 import sys,os
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI)
@@ -89,6 +89,7 @@ P=[
  ('sabaris.js',"m.name='agua_'+nombre;m.receiveShadow=true;G.add(m);","m.name='agua_'+nombre;m.receiveShadow=true;aguaPisc(m);G.add(m);"),
  ('redondo.js',"AGUA.emissiveIntensity=.12+nf*1.1}}};","AGUA.emissiveIntensity=.12+nf*1.1};if(mat===AGUA)aguaPisc(mm)}};"),
  ('baiona2.js',"caja(l,.0006,w,ag,x,y+.0018,z,a);","{const pg=new THREE.PlaneGeometry(l,w);pg.rotateX(-Math.PI/2);const pm=new THREE.Mesh(pg,ag);pm.position.set(x,y+.0026,z);pm.rotation.y=-a;pm.name='agua_parador';aguaPisc(pm);G.add(pm)}"),
+ ('chalet.js',"o.renderOrder=2;o.userData.cha=1;Q.add(o);C.agua=o}","o.renderOrder=2;o.userData.cha=1;aguaSup(o,CHA.m);Q.add(o);C.agua=o}"),   # la del chalet: vaso de verdad, solo se cambia la superficie
 ]
 def cambia(s,L,q):
  for a,b in L:

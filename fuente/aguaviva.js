@@ -92,4 +92,38 @@ function aguaPiscTSL(){GT.ini();const{vec2,vec3,float,normalize,max,min,mix,pow,
  const m=new THREE.MeshStandardNodeMaterial({roughness:.5,metalness:0});m.name='agua_piscina';m.userData.noMate=true;m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-1;
  m.colorNode=cp.mul(F.oneMinus());m.normalNode=transformNormalToView(normalize(mix(N,vec3(0,1,0),.6)));
  m.emissiveNode=sky.mul(F).add(glint).add(cp.mul(vec3(.45,.95,1.1)).mul(uN.mul(exp(prf.mul(-.4)).mul(.45).add(.55))));return m}
+// ---- piscina con vaso y nadador de verdad (la del chalet): solo la superficie, transparente, con rizos, cáusticas y reflejo
+// e = lo que mide un metro en el mundo
+function aguaSup(me,e){const AV=window.__AGV;if(AV.off||!me||me.userData.avi)return me;
+ try{me.material=(typeof TSL!=='undefined'&&typeof GT!=='undefined')?aguaSupTSL(e):aguaSupGLSL(e);me.userData.avi=1;me.userData.noLote=1;me.castShadow=false;AV.n++}catch(err){AV.err=String(err);console.warn('aguaviva',err)}
+ return me}
+function aguaSupGLSL(e){const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0,transparent:true,depthWrite:false});m.name='agua_superficie';m.userData.noMate=true;
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uT:UW.uT,uN:UW.uN,uSun:SKYU.uSun,uZen:SKYU.uZen,uHor:SKYU.uHor,uE:{value:e}});
+  sh.vertexShader='varying vec3 vWp;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.0)).xyz;');
+  sh.fragmentShader=`uniform float uT,uN,uE;uniform vec3 uSun,uZen,uHor;varying vec3 vWp;vec3 pN;
+float pH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float pV(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(pH(i),pH(i+vec2(1,0)),f.x),mix(pH(i+vec2(0,1)),pH(i+vec2(1,1)),f.x),f.y);}
+float pC(vec2 u,float t){vec2 p=mod(u*6.2832,6.2832)-250.,i=p;float c=1.;for(int n=0;n<4;n++){float k=t*(1.-3.5/float(n+1));i=p+vec2(cos(k-i.x)+sin(k+i.y),sin(k-i.y)+cos(k+i.x));c+=1./length(vec2(p.x/(sin(i.x+k)/.005),p.y/(cos(i.y+k)/.005)));}
+ c=1.17-pow(c/4.,1.4);return clamp(pow(abs(c),8.),0.,2.5);}
+`+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  vec2 pm=vWp.xz/uE;float fm=max(length(fwidth(pm)),1e-4);vec2 gp=vec2(0.);{float kk=1.-smoothstep(.12,.9,fm);for(int i=0;i<3;i++){float a=float(i)*2.1+.4,f=1.1+float(i)*1.5;vec2 q=pm*f+vec2(cos(a),sin(a))*uT*(.55+.25*float(i));float n0=pV(q);gp+=vec2(pV(q+vec2(.25,0.))-n0,pV(q+vec2(0.,.25))-n0)*4.*(.075-.015*float(i))*kk;}}
+  pN=normalize(vec3(-gp.x,1.,-gp.y));vec3 V0=normalize(vWp-cameraPosition);vec2 q3=pm+V0.xz*.9+gp*.8;
+  float sol=smoothstep(.02,.35,normalize(uSun).y)*(1.-uN),ca=(pC(q3*.55,uT*.75)*.6+pC(q3*.75+.41,uT*.6+5.)*.45)*(1.-smoothstep(.08,.45,fm))*sol;
+  diffuseColor=vec4(mix(vec3(.03,.34,.46),vec3(.75,.95,.95),clamp(ca*.6,0.,1.)),clamp(.30+.25*(1.-abs(V0.y))+ca*.22,0.,.85));`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  normal=normalize((viewMatrix*vec4(normalize(mix(pN,vec3(0.,1.,0.),.6)),0.)).xyz);`).replace('#include <opaque_fragment>',`{vec3 V=normalize(cameraPosition-vWp);float F=min(.02+.98*pow(1.-max(dot(pN,V),0.),5.),.8);vec3 Rf=reflect(-V,pN);Rf.y=abs(Rf.y);
+   vec3 sky=mix(uHor,uZen,.35+.65*smoothstep(.0,.5,Rf.y))*.82,Ls=normalize(uSun);float sd=max(dot(Rf,Ls),0.),al=diffuseColor.a,g=(pow(sd,900.)*9.+pow(sd,90.)*.18)*smoothstep(-.02,.12,Ls.y)*(1.-uN);
+   outgoingLight+=vec3(.01,.16,.22)*uN;diffuseColor.a=clamp(al+(1.-al)*F+g,0.,1.);outgoingLight=mix(outgoingLight,sky,F/max(diffuseColor.a,.05))+mix(vec3(1.,.5,.25),vec3(1.,.95,.86),smoothstep(.05,.4,Ls.y))*g;}
+  #include <opaque_fragment>`)};
+ m.customProgramCacheKey=()=>'aguasuperficie';return m}
+function aguaSupTSL(e){GT.ini();const{vec2,vec3,float,normalize,max,min,mix,pow,dot,smoothstep,abs,clamp,length,fwidth,reflect,positionWorld,cameraPosition,transformNormalToView}=TSL;
+ const uT=GT.U(UW.uT),uN=GT.U(UW.uN),uSun=GT.U(SKYU.uSun),uZen=GT.U(SKYU.uZen),uHor=GT.U(SKYU.uHor),pm=positionWorld.xz.div(e).toVar(),fm=max(length(fwidth(pm)),1e-4).toVar(),kk=smoothstep(.12,.9,fm).oneMinus();
+ let gp=vec2(0,0);for(let i=0;i<3;i++){const a=i*2.1+.4,q=pm.mul(1.1+i*1.5).add(vec2(Math.cos(a),Math.sin(a)).mul(uT).mul(.55+.25*i)).toVar(),n0=GT.vn(q).toVar();gp=gp.add(vec2(GT.vn(q.add(vec2(.25,0))).sub(n0),GT.vn(q.add(vec2(0,.25))).sub(n0)).mul(4*(.075-.015*i)).mul(kk))}
+ gp=gp.toVar();const N=normalize(vec3(gp.x.negate(),1,gp.y.negate())).toVar(),V=normalize(cameraPosition.sub(positionWorld)).toVar(),q3=pm.sub(V.xz.mul(.9)).add(gp.mul(.8)).toVar();
+ const Ls=normalize(uSun),sol=smoothstep(.02,.35,Ls.y).mul(uN.oneMinus()),ca=GT.caus(q3.mul(.55),uT.mul(.75)).mul(.6).add(GT.caus(q3.mul(.75).add(.41),uT.mul(.6).add(5)).mul(.45)).mul(smoothstep(.08,.45,fm).oneMinus()).mul(sol).toVar();
+ const al=clamp(abs(V.y).oneMinus().mul(.25).add(.30).add(ca.mul(.22)),0,.85),F=min(pow(max(dot(N,V),0).oneMinus(),5).mul(.98).add(.02),.8),R0=reflect(V.negate(),N),Rf=vec3(R0.x,abs(R0.y),R0.z);
+ const sky=mix(uHor,uZen,smoothstep(0,.5,Rf.y).mul(.65).add(.35)).mul(.82),sd=max(dot(Rf,Ls),0),g=pow(sd,900).mul(9).add(pow(sd,90).mul(.18)).mul(smoothstep(-.02,.12,Ls.y)).mul(uN.oneMinus());
+ const at=clamp(al.add(al.oneMinus().mul(F)).add(g),0,1).toVar(),k=F.div(max(at,.05));
+ const m=new THREE.MeshStandardNodeMaterial({roughness:.5,metalness:0});m.name='agua_superficie';m.userData.noMate=true;m.transparent=true;m.depthWrite=false;
+ m.colorNode=mix(vec3(.03,.34,.46),vec3(.75,.95,.95),clamp(ca.mul(.6),0,1)).mul(k.oneMinus());m.opacityNode=at;m.normalNode=transformNormalToView(normalize(mix(N,vec3(0,1,0),.6)));
+ m.emissiveNode=sky.mul(k).add(vec3(.01,.16,.22).mul(uN)).add(mix(vec3(1,.5,.25),vec3(1,.95,.86),smoothstep(.05,.4,Ls.y)).mul(g));return m}
 // ---------- fin de aguaviva.js
