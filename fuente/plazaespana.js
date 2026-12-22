@@ -61,11 +61,11 @@ const PES_GAS=[[93.262,30.508],[93.304,30.552],[92.97,31.19],[93.03,31.243],[92.
  PES_SUR=[[93.62,30.909],[93.737,30.909],[93.906,31.4],[93.8,31.44],[93.586,31.5],[93.377,31.507]];
 const pesArco=(a0,a1,r,n)=>{const P=[];for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;P.push([PES.C[0]+Math.cos(a)*r,PES.C[1]+Math.sin(a)*r])}return P};
 function pesChk(){if(window.__PES_OFF)return;const ahora=performance.now();if(ahora-PES.t<900)return;PES.t=ahora;if(typeof MAPA==='undefined'||!MAPA)return;
- if(PES.hecha===1){pesDisco();return}if(PES.hecha)return;
+ if(PES.hecha){pesDisco();return}
  for(const p of[[93.72,30.45],[93.32,29.85],[92.85,31.05],[94.6,30.2],[94.3,29.6],[93.7,31.2],[93.62,29.4]])if(sueloRap(p[0],p[1])==null)return;
  let n=0;for(const o of GROUND)if(/^(calzada|verde|aceras)/.test(o.name)&&o.parent&&o.parent.name==='centro')n++;if(n<3)return;
  pesDisco();PES.hecha=-1;setTimeout(()=>{try{pesIsleta()}catch(e){PES.errI=String(e)}try{pesCrea();PES.hecha=1}catch(e){console.warn('plazaespana',e);PES.err=String(e)+' '+String(e.stack).slice(0,500)}},900)}
-setInterval(()=>{try{pesChk()}catch(e){}},2000);
+setInterval(()=>{try{pesChk()}catch(e){}},1000);
 // el disco claro (y las rayas en relieve) que tapaban el asfalto de la rotonda: triángulos a ras de suelo de piezas_N y de sus lotes
 function pesDisco(){const[cx,cz]=PES.C;scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.pesD||!/^(piezas_\d+|lote|faldon)$/.test(o.name)||o.userData.pes||o.userData.pze)return;const g=o.geometry,p=g.attributes.position,I=g.index;if(!p)return;const ix=j=>I?I.getX(j):j,N=I?I.count:p.count;o.userData.pesD=1;
   if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(b.max.x<cx-1.3||b.min.x>cx+.7||b.max.z<cz-.7||b.min.z>cz+1.3)return;const V=new THREE.Vector3(),ys=sueloRap(cx,cz+.3);if(ys==null){o.userData.pesD=0;return}const fal=o.name==='faldon';let ch=0;
