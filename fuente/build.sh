@@ -129,3 +129,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y después de edit_arbolreal.py, en las siete páginas: python3 fuente/edit_arbolbarrios.py (palmeras y árboles de cada barrio; se puede repetir)
 # y al final de todo, en index y gpu: python3 fuente/edit_imagenfinal.py (TAA, nubes con volumen y color menos saturado; lee imagenfinal.js; se puede repetir; ?taa=0, ?nubes=0 y ?color=antes comparan)
 # y después de edit_cochesmejor.py y edit_arbolreal.py, en las siete páginas: python3 fuente/edit_aparcados.py (coches aparcados de Samil; lee aparcados.js)
+# y al final de todo, en index y gpu, después de edit_realistapbr.py: python3 fuente/edit_suelos.py (calzada, peatonales, aceras y bordillos realistas; lee suelos.js; se puede repetir; ?suelos=0 compara)
+
+# y al final de todo, en las siete páginas, después de edit_buceocalma.py: python3 fuente/edit_fondoreal.py (fondo del mar realista; lee fondoreal.js; texturas con herramientas/fondoreal_hornear.py; se puede repetir; ?fondoreal=0 compara)
+# y al final de todo, en las siete páginas: python3 fuente/edit_edificios.py (cristales con interiores falsos, portales, escaparates, balcones, rótulos y cables en toda la ciudad; lee edificios_base.js y edificios.js; se puede repetir; ?edif=0 compara)

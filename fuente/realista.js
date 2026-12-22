@@ -40,11 +40,11 @@ function rlFachada(m,uvF,uLuz){const gal=/galeria/.test(m.name||''),gra=/granito
  RL.sombraDirecta(m,som);
  const cel=vec3(floor(u.mul(2)),floor(pl),0).add(floor(W.mul(3)).mul(vec3(1.7,0,2.3))),V=normalize(cameraPosition.sub(W)),fr=pow(clamp(dot(V,M.N),0,1).oneMinus(),4).mul(.5).add(.04);
  const cielo=mix(GT.U(SKYU.uHor),GT.U(SKYU.uZen),.35).mul(GT.U(SKYU.uNight).mul(.75).oneMinus());
- m.emissiveNode=GT.ventanaCol(cel).mul(GT.ventanaOn(cel)).mul(gla).mul(uLuz).mul(tc.mul(1.6).add(.22)).mul(.62).add(cielo.mul(fr).mul(gla).mul(.6));m.customProgramCacheKey=()=>'rl_'+K;m.needsUpdate=true;return true}   // clave propia: si no, el motor reutiliza el programa de otra fachada
+ m.emissiveNode=GT.ventanaCol(cel).mul(GT.ventanaOn(cel)).mul(gla).mul(uLuz).mul(tc.mul(1.6).add(.22)).mul(.62).add(cielo.mul(fr).mul(gla).mul(.6));if(EDF.on){const c=vec2(u.mul(gal?1:2),pl),Mk=EDF.nFino(EDF.nMarco(u,pl)),C=vec3(floor(c),floor(W.x.mul(3)));EDF.capaRl(m,gla.mul(TSL.step(1,pl)),{M:Mk,c2:fract(c).add(Mk.dv.mul(vec2(gal?1:2,1)).mul(.003)),dv:Mk.dv.mul(vec2(gal?1:2,1)),C,Rw:TSL.vec4(gal?.04:.2,0,gal?.96:.8,1),tie:pl.lessThan(-1),lam:GT.ventanaCol(C).mul(GT.ventanaOn(C)).mul(uLuz)})}m.customProgramCacheKey=()=>'rl_'+K;m.needsUpdate=true;return true}   // clave propia: si no, el motor reutiliza el programa de otra fachada
 // color propio de cada material (los programas se comparten entre fachadas)
 RL.color=()=>TSL.uniform(new THREE.Color(1,1,1)).onObjectUpdate(({material:o},n)=>{if(o&&o.color)n.value.copy(o.color)});
 // viviendas y bloques: atlas horneado de 4 huecos x 2 filas; pared con foto de revoco o de sillería (fcol.a>2,5)
-function rlVivienda(m,k,{u,pl,fcol,bay,fl,sd,var_,fila,cu,at,dx,dy,uLuz}){
+function rlVivienda(m,k,{u,pl,fcol,bay,fl,sd,var_,fila,cu,at,dx,dy,uLuz,edf}){
  const{vec2,vec3,float,mix,smoothstep,select,texture,positionWorld:W,Fn,If,Loop,dot,max,clamp,length,fwidth,normalize,transformNormalToView,cameraPosition,pow,luminance}=TSL,vn=GT.vn;
  const N_='viv'+k+'_',tc0=texture(RL.tex(N_+'c'),at).grad(dx,dy).rgb,tn=texture(RL.tex(N_+'n'),at).grad(dx,dy),tm=texture(RL.tex(N_+'m'),at).grad(dx,dy),M=RL.marco(u,pl);
  // rótulos y toldos de los bajos: tres familias de color
@@ -64,7 +64,7 @@ function rlVivienda(m,k,{u,pl,fcol,bay,fl,sd,var_,fila,cu,at,dx,dy,uLuz}){
     const h=texture(RL.tex(N_+'n'),org.add(clamp(c2,.004,.996)).div(vec2(4,2))).level(0).b.mul(.9);oc.assign(max(oc,smoothstep(.015,.05,h.sub(h0.add(s))).mul(den)))});r.assign(oc.mul(.92).oneMinus())});return r})();
  RL.sombraDirecta(m,som);
  const cel=vec3(bay,fl,0).add(sd),V=normalize(cameraPosition.sub(W)),fr=pow(clamp(dot(V,M.N),0,1).oneMinus(),4).mul(.5).add(.04),cielo=mix(GT.U(SKYU.uHor),GT.U(SKYU.uZen),.35).mul(GT.U(SKYU.uNight).mul(.75).oneMinus());
- m.emissiveNode=GT.ventanaCol(cel).mul(GT.ventanaOn(cel)).mul(gla).mul(uLuz).mul(tc.mul(1.6).add(.22)).mul(.62).add(cielo.mul(fr).mul(gla).mul(.6));m.customProgramCacheKey=()=>'rl_fr'+k;m.needsUpdate=true}
+ m.emissiveNode=GT.ventanaCol(cel).mul(GT.ventanaOn(cel)).mul(gla).mul(uLuz).mul(tc.mul(1.6).add(.22)).mul(.62).add(cielo.mul(fr).mul(gla).mul(.6));if(edf)EDF.capaRl(m,gla,edf);m.customProgramCacheKey=()=>'rl_fr'+k;m.needsUpdate=true}
 // naves y demás fachadas sencillas: revoco encima de su textura
 function rlRev(m,uvF){const{vec2,positionWorld:W}=TSL,f=RL.foto('revoco',vec2(uvF.x.mul(3.6/2.5),W.y.div(RL.MV*2.5)),.5);GT.cadena(m,b=>b.mul(f.c).mul(.85));const pk=m.customProgramCacheKey;m.customProgramCacheKey=()=>pk.call(m)+'|rl'}
 // tejas de foto a favor de la pendiente (a) y a lo ancho (bb); azoteas de hormigón
@@ -72,16 +72,16 @@ function rlTeja(c,roj,a,bb){const{vec2,vec3,mix,luminance,positionWorld:W}=TSL,t
  return mix(mix(vec3(g),c,.7).mul(mix(vec3(1),h.c,.45)).mul(.74),mix(c,vec3(.36,.17,.10).mul(g.mul(2.2).add(.45)),.65).mul(mix(vec3(luminance(t.c)),t.c,.5)).mul(.85),roj)}
 // suelos con baldosa en el centro y hormigón fuera (patios y solares), aceras y césped
 RL.centro=()=>{const{positionWorld:W,smoothstep}=TSL,x=W.x,z=W.z;return smoothstep(83.6,84,x).mul(smoothstep(103,102.6,x)).mul(smoothstep(13,13.4,z)).mul(smoothstep(24.6,24.2,z))};
-function rlMo(m,k){const n=m.name||'';if(k===.4){const f=RL.centro(),a=rlSuelo(m,'losa',3,f.mul(.9),TSL.mix(.72,.55,f)),b=rlSuelo(m,'hormigon',3,f.oneMinus().mul(.8),1);m.userData.gpuRough=TSL.mix(b,a,f)}
- else if(k===.8)m.userData.gpuRough=rlSuelo(m,'losa',2.6,.85,.62);else return;const pk=m.customProgramCacheKey;m.customProgramCacheKey=()=>pk.call(m)+'|rl'+k}
+function rlMo(m,k){const n=m.name||'';if(k===.4){const f=RL.centro(),a=SL.on?slLosas(m,true,f):rlSuelo(m,'losa',3,f.mul(.9),TSL.mix(.72,.55,f)),b=rlSuelo(m,'hormigon',3,f.oneMinus().mul(.8),1);m.userData.gpuRough=TSL.mix(b,a,f)}
+ else if(k===.8)m.userData.gpuRough=SL.on?slLosas(m,false):rlSuelo(m,'losa',2.6,.85,.62);else return;const pk=m.customProgramCacheKey;m.customProgramCacheKey=()=>pk.call(m)+'|rl'+k}
 function rlCesped(m){rlSuelo(m,'hierba',2.4,.75,.92);const pk=m.customProgramCacheKey;m.customProgramCacheKey=()=>pk.call(m)+'|rl'}
 // suelos: la foto se pega en planta (coordenadas del mundo)
-function rlSuelo(m,foto,met,k=1,niv=1){if(!RL.on)return;const{vec3,normalize,transformNormalToView,positionWorld:W,cross,dFdx,dFdy,select,mix,float,smoothstep,length,fwidth}=TSL,f=RL.foto(foto,W.xz.div(RL.MH*met),.55),vn=GT.vn;
+function rlSuelo(m,foto,met,k=1,niv=1){if(!RL.on)return;if(SL.on&&foto==='asfalto')return slAsfalto(m);const{vec3,normalize,transformNormalToView,positionWorld:W,cross,dFdx,dFdy,select,mix,float,smoothstep,length,fwidth}=TSL,f=RL.foto(foto,W.xz.div(RL.MH*met),.55),vn=GT.vn;
  const man=vn(W.xz.mul(9)).mul(.6).add(vn(W.xz.mul(31)).mul(.4)),e=man.sub(.5).mul(.5).add(1);
  GT.cadena(m,b=>b.mul(mix(vec3(1),f.c,k)).mul(e).mul(niv));
  if(!m.normalNode){const N0=normalize(cross(dFdx(W),dFdy(W))),N=select(N0.y.lessThan(0),N0.negate(),N0);m.normalNode=transformNormalToView(normalize(N.add(vec3(f.n.x,0,f.n.y.negate()).mul(TSL.float(k).mul(.9)))))}
  return f.r.mul(.4).add(.5).sub(man.mul(.12))}
-function rlLosas(){GT.ini();const m=new THREE.MeshStandardMaterial({color:0xb9b5ac,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});m.roughnessNode=rlSuelo(m,'losa',3.4,1,.6);return m}
+function rlLosas(){GT.ini();const m=new THREE.MeshStandardMaterial({color:0xb9b5ac,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});m.roughnessNode=SL.on?slLosas(m,true):rlSuelo(m,'losa',3.4,1,.6);return m}
 // luz de día: sol más fuerte y casi blanco, menos relleno y con el rebote cálido del suelo; la foto de 6 caras pone el resto
 function rlLuz(el,day,dusk){if(!RL.on)return;const w=THREE.MathUtils.smoothstep(el,-.05,.2);sun.color.lerp(_c2.set(0xfff1df),.75*THREE.MathUtils.smoothstep(el,.12,.5));sun.intensity*=1+.5*w;
  hemi.groundColor.lerp(_c2.set(0x8d8372),.8*day);hemi.color.lerp(_c2.set(0xc9d6ea),.5*day);hemi.intensity*=(1-.18*day)*(.95+.05*day);scene.environmentIntensity=.75+.25*day}
