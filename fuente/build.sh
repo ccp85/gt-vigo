@@ -86,6 +86,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y justo después de edit_camelias.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_sansebastian.py (Casa do Concello, Praza do Rei y Castelo de San Sebastián: lee sansebastian.js)
 # y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_clubnautico.py (Real Club Náutico: sede, piscina y explanada de As Avenidas; lee clubnautico.js; se puede repetir; ?clubnautico=0 lo quita)
 # y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_xustiza.py (Cidade da Xustiza, antiguo Xeral: lee xustiza.js; se puede repetir; ?xustiza=0 lo quita)
+# y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_balaidos.py (Estadio de Balaídos: lee balaidos.js; se puede repetir; ?balaidos=0 lo quita)
 # y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_panificadora.py (A Panificadora: silos, molienda, edificio principal en ruina y Falperra; lee panificadora.js; se puede repetir; ?panificadora=0 lo quita)
 # y después de edit_panificadora.py, en las siete páginas: python3 fuente/edit_concatedral.py (Concatedral de Santa María; lee concatedral.js; se puede repetir; ?concatedral=0 la quita)
 # y después de edit_concatedral.py, en las siete páginas: python3 fuente/edit_cascopaso.py (Casco Vello paseable: rejilla fina de choques; lee cascopaso.js; se puede repetir; ?cascopaso=0 lo quita)
