@@ -161,7 +161,7 @@ function cbiCrea(D){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Grou
  // ---------------- coches aparcados
  {const CO=[0xf2f2ef,0x2b2f36,0x9aa2ab,0xb52d2a,0x2e5da3,0xd8d4c8,0x5b6570,0x1f3a34,0xc9ccd0,0x6d2f36];let n=0;for(const[x,z,a,c]of D.coches){if(cell(x,z).t===2||cell(x,z).t===3)continue;if(typeof apcPon==='function'&&apcPon(x,gy(x,z)+.0015,z,a,CO[c]))n++}CBI.coches=n}
  // ---------------- Igrexa de San Martiño: nave de hormigón con cubierta a un agua, fachada salmón con vidriera y campanario de celosía
- try{const P=[[62.66,46.77],[62.72,47.13],[63.19,47.05],[63.15,46.67]],ya=P.map(p=>gy(...p)),g0=Math.min(...ya)-.01,g1=Math.max(...ya);quita(engorda(P,.02));
+ try{const P=[[62.66,46.77],[62.72,47.13],[63.19,47.05],[63.15,46.67]],ya=P.map(p=>gy(...p)),g0=Math.min(...ya)-.01,g1=Math.max(...ya);quita(engorda(P,.02));quita([[63.12,46.72],[63.29,46.72],[63.29,47.06],[63.12,47.06]]);
   const tm=(x,z)=>{const a=P[0],b=P[1],d=[b[0]-a[0],b[1]-a[1]];return Math.max(0,Math.min(1.05,((x-a[0])*d[0]+(z-a[1])*d[1])/(d[0]*d[0]+d[1]*d[1])))},cota=(x,z)=>g1+.15+.13*tm(x,z);
   const tC=lienzo(256,128,(x,W,H)=>{x.fillStyle='#cfcabd';x.fillRect(0,0,W,H);for(let i=0;i<900;i++){x.fillStyle=`rgba(80,75,60,${rn()*.12})`;x.fillRect(rn()*W,rn()*H,3,1+rn()*14)}x.fillStyle='#b9b4a6';x.fillRect(0,54,W,18);x.fillStyle='#ddd8cb';x.fillRect(0,0,9,H);for(const y of[18,84]){x.fillStyle='#6d6a5c';x.fillRect(104,y,44,30);x.fillStyle='#c9c2a8';for(let i=0;i<4;i++)for(let j=0;j<3;j++){x.beginPath();x.arc(110+i*11,y+5+j*10,3.6,0,7);x.fill()}}});
   const MC=M(0xffffff,Object.assign({map:tC},DS)),SAL=M(0xe0a678,DS),GRI=M(0x9a978f,DS),HI=M(0x4c4f4a,{metalness:.4,roughness:.5}),VID=M(0x3a4d5c,Object.assign({roughness:.2,metalness:.3},DS));
