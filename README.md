@@ -221,3 +221,13 @@ Los barcos viejos de la maqueta (unos 670 prismas triangulares en los muelles, l
 
 `fuente/realista.js` + `fuente/edit_realistapbr.py` (repetible, solo `index.html`): fachadas de granito y galería con relieve, sombra propia y balcones de forja; losas, revoco, sillería y asfalto con foto; sol neutro y gradación de cámara. Se nota en todas las fachadas de granito y galería, no solo en la Porta do Sol. **Apagado por defecto: se activa con `?realista=1`.**
 Las imágenes de `realista/` salen de `fuente/herramientas/realista_hornear.py`; las fotos de partida son de Poly Haven (CC0): large_grey_tiles, sandstone_blocks_08, painted_plaster_wall y asphalt_04.
+
+## Personas reales y protagonista hombre o mujer (`pjreal.js`, `pjmenu.html`, `edit_pjreal.py`)
+
+- Modelos de **Microsoft Rocketbox** (licencia MIT, `gente/LICENCIA.txt`) en la carpeta `gente/`: `.bin` (geometría, uv, pesos) + `.webp` (textura; `_n` = normales). Cada modelo se carga cuando hace falta (~4 MB en total).
+- Se horneó su postura para que coincida con las articulaciones de `mkPersonaR`: la malla usa los grupos `userData.piernas/brazos/tronco/cabeza` como huesos, así que todo lo que ya movía al muñeco sigue igual. Mientras cargan (o si fallan) se ve el muñeco de `persona_real.js`.
+- `mkPersona()` = protagonista (`hero_h` / `hero_m`); `mkPersona('neo')` = protagonista con neopreno (surf y moto de agua; `userData.pjTinte(1,color)` lo tiñe); `mkPersona('bas')` = jugador de basket (1 camiseta, 2 pantalón); `mkPersona(pjAzar())` = alguien de la calle.
+- El sexo se elige en la pantalla de inicio (o con la tecla P) y se guarda en `localStorage` `gtvigo_pj` (`h` | `m`); `GTV_ponPJ('m')` lo cambia en marcha.
+- Gente de la calle, terrazas, paseos y playa: los 26 más cercanos a la cámara (`PJ.MAX`, `PJ.R`) con modelo real; los demás, las instancias de siempre con los colores de su modelo. Bañistas de toalla: postura horneada con instancias. En el móvil solo cambia el protagonista.
+- Papá Noel y los Reyes siguen con `mkPersonaR` (disfraces).
+- `edit_pjreal.py` es re-ejecutable y va al final de todo (si se vuelve a pasar `edit_realista.py`, hay que quitar antes el bloque de `pjreal.js`). `?pj=0` lo desactiva. Para añadir modelos: `fuente/herramientas/gente/` (`baja.sh`, `lista.json`, `exporta.mjs`, `empaca.py`).

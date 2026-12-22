@@ -1,0 +1,22 @@
+<script id="pjMenu">
+// ===== Pantalla de inicio: elegir protagonista (pjmenu.html, edit_pjreal.py). Guarda 'h' o 'm' en localStorage 'gtvigo_pj' y avisa al juego (GTV_ponPJ) =====
+(function(){const SZ=document.getElementById('selz');if(!SZ||!SZ.classList.contains('v2')||window.SOLO_CARRERA)return;const F=SZ.querySelector('.iFoot');if(!F)return;
+let s='h';try{s=localStorage.getItem('gtvigo_pj')==='m'?'m':'h'}catch(e){}
+const css=document.createElement('style');css.textContent=`
+#selz.v2 #iPj{position:absolute;left:clamp(12px,3vw,48px);bottom:clamp(10px,2vh,20px);display:flex;gap:10px;align-items:flex-end;z-index:7}
+#selz.v2 #iPj button{position:relative;width:clamp(84px,8vw,118px);height:clamp(104px,10vw,146px);padding:0;border:1px solid rgba(255,255,255,.16);border-radius:8px;overflow:hidden;cursor:pointer;color:#fff;background:linear-gradient(170deg,rgba(var(--accRGB),.12),rgba(8,9,26,.92) 70%);opacity:.72;transition:opacity .2s,transform .2s,border-color .2s,box-shadow .2s}
+#selz.v2 #iPj button img{position:absolute;left:50%;bottom:0;height:98%;transform:translateX(-50%);filter:saturate(.6) brightness(.8);transition:filter .2s;pointer-events:none}
+#selz.v2 #iPj button span{position:absolute;left:0;right:0;bottom:0;padding:16px 4px 6px;background:linear-gradient(transparent,rgba(6,7,20,.92));font:700 11px var(--body);letter-spacing:.16em;text-transform:uppercase;text-align:center}
+#selz.v2 #iPj button:hover{opacity:1}
+#selz.v2 #iPj button.on{opacity:1;border-color:var(--acc);box-shadow:0 0 22px rgba(var(--accRGB),.55);transform:translateY(-3px);background:linear-gradient(170deg,rgba(var(--accRGB),.55),rgba(8,9,26,.9) 85%)}
+#selz.v2 #iPj button.on img{filter:none}
+#selz.v2 #iPj button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (max-width:900px),(orientation:portrait){#selz.v2 #iPj{position:static;order:-1}#selz.v2 #iPj button{width:74px;height:72px}}
+@media (max-height:560px){#selz.v2 #iPj button{width:64px;height:66px}}`;document.head.appendChild(css);
+const d=document.createElement('div');d.id='iPj';d.setAttribute('role','radiogroup');d.setAttribute('aria-label','Elige protagonista');
+d.innerHTML=[['h','Hombre'],['m','Mujer']].map(([k,n])=>`<button type="button" role="radio" data-pj="${k}"><img src="gente/cara_${k}.webp" alt=""><span>${n}</span></button>`).join('');F.appendChild(d);
+const B=[...d.children];function pon(k,av){s=k;B.forEach(b=>{const on=b.dataset.pj===k;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});if(!av)return;if(window.GTV_ponPJ)window.GTV_ponPJ(k);else try{localStorage.setItem('gtvigo_pj',k)}catch(e){}}
+B.forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();pon(b.dataset.pj,true)}));pon(s,false);
+addEventListener('keydown',e=>{if(e.repeat||(e.key!=='p'&&e.key!=='P')||SZ.hidden||!SZ.getClientRects().length||!document.getElementById('iMapa').hidden)return;pon(s==='h'?'m':'h',true);e.preventDefault();e.stopImmediatePropagation()},true);
+const h=SZ.querySelector('.iHint');if(h)h.textContent+=' · P hombre o mujer'})();
+</script>
