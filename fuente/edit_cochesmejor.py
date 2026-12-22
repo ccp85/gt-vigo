@@ -28,6 +28,16 @@ def ganchos(s,f):
        ("r.g.rotation.y=r.a;r.g.visible=lejos<9;","r.g.rotation.y=r.a;r.g.visible=lejos<9;if(r.g.visible)cm3Rival(r,dt,frameN+ri); ")]
     # el Tesla va dentro de una caja: sin silueta naranja, que asomaba por debajo del suelo en las cuestas
     H+=[("m.name!=='haz'&&m.geometry.type!=='CylinderGeometry'){const c=new THREE.Mesh(m.geometry,ghost)","m.name!=='haz'&&m.name!=='teslaCaja'&&m.geometry.type!=='CylinderGeometry'){const c=new THREE.Mesh(m.geometry,ghost)")]
+    # autobuses con ruedas, carrozas con las ruedas sueltas, Cinquecento con las ruedas fuera de la malla y Tesla con el mismo muelle
+    H+=[("g.add(manchaSombra(.06,.22))}else{","g.add(manchaSombra(.06,.22));try{cm3Bus(g)}catch(e){console.warn('cm3Bus',e)}}else{"),
+        ("const B=new Map(),put=(geo,m)=>{if(!B.has(m))","let ZR=null;const B=new Map(),put=(geo,m)=>{if(ZR){ZR.push([geo,m]);return geo}if(!B.has(m))"),
+        ("const rueda=(x,z,r,a,LL,RAD,nr=0,cubo=ORO)=>{const s=Math.sign(z);","const rueda=(x,z,r,a,LL,RAD,nr=0,cubo=ORO)=>{const s=Math.sign(z);ZR=[];"),
+        ("cil(r*.24,r*.24,a+.0018,cubo,x,r,z,PI/2,0,0,10)};","cil(r*.24,r*.24,a+.0018,cubo,x,r,z,PI/2,0,0,10);const L_=ZR;ZR=null;cm3RuedaZ(g,L_,x,r,z)};"),
+        ("aro(.0062,.0007,AZ,x,.0102,s*.0283,0,0,0,2*PI,18)}","{ZR=[];aro(.0062,.0007,AZ,x,.0102,s*.0283,0,0,0,2*PI,18);const L_=ZR;ZR=null;cm3RuedaZ(g,L_,x,.0102,s*.0245)}}"),
+        ("R.cuerpo.rotation.set(R.pitch,0,R.roll);","{const yo=e.isPlayerInside&&window.__YOSUSP&&window.__YOSUSP.s;if(yo&&yo.tesla)R.cuerpo.rotation.set(-yo.p,0,yo.r);else R.cuerpo.rotation.set(R.pitch,0,R.roll)}")]
+    if "mod.name='modelo'" in s:H+=[
+        ("const mod=new THREE.Mesh(src.geometry,m);","const R5=cm3Suelta500(src.geometry,m),mod=new THREE.Mesh(R5.cuerpo,m);"),
+        ("CAR0.add(mod);","CAR0.add(mod,...R5.ruedas);")]
     if 'const plano=(g,f,dy,sombra,haz)=>' in s:H+=[
        ("const plano=(g,f,dy,sombra,haz)=>{g.updateMatrixWorld(true);","const plano=(g,f,dy,sombra,haz)=>{g.updateMatrixWorld(true);const RU=(g.userData.amg?Object.values(g.userData.amg.userData.ruedas).map(w=>w.spinPivot):g.userData.wheels||[]).filter(w=>w&&w.isObject3D),deR=o=>{for(;o;o=o.parent){const i=RU.indexOf(o);if(i>=0)return i}return -1};"),
        ("if(!L.has(o.material))L.set(o.material,{gs:[],n:o.name});const e=L.get(o.material);","const ir=haz?deR(o):-1,kr=ir<0?o.material:o.material.uuid+ir;if(!L.has(kr))L.set(kr,{gs:[],n:o.name,mat:o.material,ir});const e=L.get(kr);"),
