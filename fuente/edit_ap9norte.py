@@ -234,6 +234,7 @@ quad('mate',H2,P(a,w2,za,0.0165),P(b,w2,zb,0.0165),P(b,-w2,zb,0.0165),P(a,-w2,za
   const PAL=[0xc8202a,0xf3f3f1,0x2a3d5c,0x9aa1a8,0x1d1d1d,0x3f6fb5,0xd9c23c,0x6e2b2b,0xbfc5cc,0x2f5a3a];
   let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
   for(let k=0;k<14;k++){if(rn()<.38)continue;const u=-.02+k*.034+.017,cl=col(PAL[Math.floor(rn()*PAL.length)]),b=C3(u,.137,.0085),c_=C3(u,.14,.0175);
+   {const q_=C3(u,.137,.001);if(apcPon(q_[0],q_[1],q_[2],RY-Math.PI/2+(k%3?0:Math.PI),new THREE.Color(cl[0],cl[1],cl[2]).getHex(),.52))continue}
    box('mate',cl,.025,.0105,.052,b[0],b[1],b[2],RY);box('mate',cl,.022,.009,.028,c_[0],c_[1],c_[2],RY);const g=C3(u,.14,.0175);box('mate',col(0x23303d),.0225,.006,.0285,g[0],g[1]+.0005,g[2],RY);
    for(const du of[-.012,.012])for(const dv of[-.016,.016]){const w=C3(u+du,.137+dv,.004);box('mate',col(0x151515),.004,.008,.009,w[0],w[1],w[2],RY)}}
   for(const[v,cl]of[[.155,0xf3f3f1],[.235,0xd8dde2]]){const cab=C3(-.375,v,.023);box('mate',col(v<.2?0x1f6fb2:0xc8202a),.034,.04,.032,cab[0],cab[1],cab[2],RY);const tr=C3(-.46,v,.026);box('mate',col(cl),.14,.044,.034,tr[0],tr[1],tr[2],RY);
