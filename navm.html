@@ -21769,7 +21769,7 @@ addEventListener('keydown',e=>{if(driving&&e.code==='KeyH'&&!e.repeat)pitar()});
 {const bp=document.getElementById('bPita');if(bp)bp.addEventListener('pointerdown',e=>{e.preventDefault();pitar()})}
 // choques con el tráfico (coche y moto): empujas al otro, frenas, y el conductor protesta
 function choqueTrafico(){const ca0=Math.cos(P.a),sa0=-Math.sin(P.a);let vx=ca0*P.v,vy=sa0*P.v;
- for(const c of TRAF){if(c.inact||!c.g.visible||c.pasa>0)continue;const ca=c.g.rotation.y,hx=Math.cos(ca),hy=-Math.sin(ca),hl=c.bus?.07:c.tipo==='moto'?.014:.03;
+ for(const c of TRAF){if(c.inact||!c.g.visible||c.pasa>0)continue;const ca=c.g.rotation.y,hx=Math.cos(ca),hy=-Math.sin(ca),hl=c.bus?.078:c.tipo==='moto'?.014:.03;
   const rx=P.x-c.x,ry=P.y-c.y;if(Math.abs(rx)>.2||Math.abs(ry)>.2)continue;const t=Math.max(-hl,Math.min(hl,rx*hx+ry*hy)),qx=rx-hx*t,qy=ry-hy*t,d=Math.hypot(qx,qy),lim=(c.tipo==='moto'?.014:c.bus?.03:.022)+.024;
   if(d>=lim||d<1e-6)continue;const nx=qx/d,ny=qy/d;P.x+=nx*(lim-d);P.y+=ny*(lim-d);
   const tv=c.ko>0?0:(c.vv||0),tvx=hx*tv,tvy=hy*tv,vn=(vx-tvx)*nx+(vy-tvy)*ny;if(vn>=0)continue;const imp=-vn,m=c.bus?.25:c.tipo==='moto'?1.4:.8;
@@ -21809,7 +21809,138 @@ function burbujasTick(){const now=performance.now();let rc=null;for(const b of B
 const F={x:0,y:0,a:0,vida:false,R:5,Rp:4.2};window.F=F;
 function foco(){if(driving){F.x=P.x;F.y=P.y;F.a=P.a;F.vida=true;F.R=5;F.Rp=4.2;return}
  F.x=ctl.target.x;F.y=ctl.target.z;const o=cam.position.clone().sub(ctl.target);F.a=Math.atan2(o.z,-o.x);F.vida=!primera&&cam.zoom>=7&&!!RUTAS;F.R=Math.min(6.5,(cam.top-cam.bottom)/cam.zoom*.8);F.Rp=Math.min(3.6,F.R)}
-PRIMERA.then(()=>fetch(ZONA+'_trafico.json')).then(r=>r.json()).then(j=>{RUTAS=j.map(r=>{const p=r.p;let L=0;const acc=[0];for(let i=1;i<p.length;i++){L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);acc.push(L)}return{...r,acc,L}}).filter(r=>r.L>.04);
+// ---------- Vitrasa de verdad (vitrasa.js) ----------
+// Autobuses urbanos de Vigo: carrocería nueva (verde lima con la franja blanca en diagonal, o la verde y amarilla), cristal oscuro
+// corrido, puertas a la derecha, techo blanco con el aire acondicionado y letrero luminoso con la línea y el destino.
+// Solo circulan por los recorridos reales de sus líneas (vitrasa.json: vitrasa.es + OpenStreetMap, © colaboradores, ODbL),
+// dentro de la ciudad: de Canido a Chapela. Nada de Cangas, Moaña, Nigrán, Baiona ni Rande.
+// ?vitrasa=0 o window.__VT_OFF=true lo quitan; estado en window.__VT
+const VT={on:!window.__VT_OFF&&!/[?&]vitrasa=0/.test(location.search),L:null,n:0,cerca:[],wt:[],tot:0,geo:null,mats:[],tex:new Map(),k:0};window.__VT=VT;
+if(VT.on)fetch('vitrasa.json').then(r=>r.json()).then(j=>{VT.J=j}).catch(e=>console.warn('vitrasa',e));
+function vtLista(){if(VT.L)return true;if(!VT.J||!RUTAS||!VT.n)return false;
+ if(VT.J.n!==VT.n){if(!VT.mal){VT.mal=1;console.warn('vitrasa.json no corresponde a la red de tráfico: repetir vitrasa_hornear.py')}return false}
+ const m=new Map();VT.J.lineas.forEach((l,k)=>{for(const i of l.r){if(!m.has(i))m.set(i,[]);m.get(i).push(k)}});
+ for(const r of RUTAS)if(r._i!=null&&m.has(r._i))r.vt=m.get(r._i);VT.L=VT.J.lineas;vtCerca();return true}
+function vtCerca(){VT.cerca=[];VT.wt=[];VT.tot=0;if(!VT.L)return;for(const r of CERCA)if(r.vt&&!r.dead&&!r.ring&&r.L>.35){VT.cerca.push(r);VT.tot+=Math.min(r.L,3)*(r.c==='m'?.4:1);VT.wt.push(VT.tot)}}
+const vtDentro=(x,y)=>y>-29.6&&y<100&&x<175&&!(x<30&&y>94);
+function vtLinea(c,k){if(c.vl===k&&c.vd!=null)return;c.vl=k;c.vd=null;vtDestino(c)}
+function vtDestino(c){const l=VT.L[c.vl];if(!l)return;let d=0;if(l.e&&l.e[0]&&l.e[1]){const a=c.g.rotation.y,fx=c._fx??Math.cos(a),fy=c._fy??-Math.sin(a);
+  const h=e=>{const x=e[0]-c.x,y=e[1]-c.y,n=Math.hypot(x,y)||1;return(x*fx+y*fy)/n},q=h(l.e[1])-h(l.e[0]);d=c.vd==null?(q>0?1:0):Math.abs(q)>.7?(q>0?1:0):c.vd}
+ if(d===c.vd&&c._vk===c.vl)return;c.vd=d;c._vk=c.vl;const u=c.g.userData.vt;if(!u)return;
+ u.f.map=vtLetrero(l.n,l.n==='C1'?'CIRCULAR':l.d[d],l.n==='C1'?'CENTRO':l.d[1-d]);u.t.map=vtLetrero(l.n)}
+// coloca el bus en un tramo de alguna línea cerca del jugador; si por aquí no pasa ninguna (Cangas, Baiona...), no lo coloca
+function vtRecoloca(c,dmin,dmax){if(!VT.cerca.length)return false;
+ for(let k=0;k<16;k++){const t=Math.random()*VT.tot;let i=0;while(i<VT.wt.length-1&&VT.wt[i]<t)i++;const r=VT.cerca[i],s=Math.random()*r.L,[x,y,a]=posRuta(r,s),d=Math.hypot(x-F.x,y-F.y);
+  if(d<dmin||d>dmax||TRAF.some(q=>q!==c&&!q.inact&&Math.abs(q.x-x)<(q.bus?2:1)&&Math.abs(q.y-y)<(q.bus?2:1)))continue;
+  if(driving&&d>.01&&((x-F.x)*Math.cos(F.a)-(y-F.y)*Math.sin(F.a))/d>.35&&k<9)continue;
+  c.r=r;c.s=s;c.dir=r.u||(Math.random()<.5?1:-1);c.x=x;c.y=y;c._sig=null;c.ultPar=null;c.vl=null;
+  const g=a+(c.dir<0?Math.PI:0);c._fx=Math.cos(g);c._fy=-Math.sin(g);c._ang=null;vtLinea(c,azar(r.vt));return true}
+ return false}
+// antes de mover cada bus: true = no está en la calle (sin línea por aquí o sin datos todavía)
+function vtFuera(c,dt){if(!VT.on)return false;
+ if(!c.vOK||!vtLista()){c._vte=(c._vte||0)-dt;if(c._vte<=0&&vtLista()){c._vte=.5;if(vtRecoloca(c,driving?3:0,F.R)){c.vOK=1;c.z=null;c.parT=0;c.vv=0;trafReset(c);c.inact=false;return false}}
+  c.inact=true;c.g.visible=false;c.x=c.y=1e5;return true}
+ c._vtt=(c._vtt||0)-dt;if(c._vtt<=0){c._vtt=1.5;vtDestino(c)}
+ // en la parada se arrima un poco a la acera
+ const libre=!(c.esq>0)&&!(c.adel>0)&&!(c.cede>0);if(c.parT>0&&libre){c.latT=.012;c._vtp=1}else if(c._vtp){c._vtp=0;if(libre)c.latT=0}
+ return false}
+// cruces: sigue por su línea; si se corta, cambia a otra que pase por ahí; si no hay, calle principal dentro de la ciudad
+function vtCon(c,L){if(!c.bus||!VT.on||!VT.L)return L;const A=L.filter(([r,e])=>r!==c.r&&!(r.u&&(e===0?1:-1)!==r.u));
+ let B=A.filter(([r])=>r.vt&&r.vt.includes(c.vl));if(B.length)return B;
+ B=A.filter(([r])=>r.vt);if(B.length){const v=azar(B)[0].vt;vtLinea(c,azar(v));const D=B.filter(([r])=>r.vt.includes(c.vl));return D}
+ return A.filter(([r])=>r.c!=='m'&&!r.dead&&r.p.every(p=>vtDentro(p[0],p[1])))}
+// letrero luminoso (una textura por línea y destino, compartida)
+function vtLetrero(n,a,b){const k=n+'|'+(a||'');let t=VT.tex.get(k);if(t)return t;const W=a?512:128,H=a?112:64,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#07090a';x.fillRect(0,0,W,H);x.textBaseline='middle';x.fillStyle='#fff3c4';
+ if(a){x.font='bold 92px Arial,sans-serif';x.textAlign='left';x.fillText(n,14,H/2+4,150);const w=Math.min(150,x.measureText(n).width)+34;
+  x.font='bold 54px Arial,sans-serif';x.fillText(a,w,36,W-w-10);x.font='bold 34px Arial,sans-serif';x.fillStyle='#e6d79c';x.fillText(b,w,86,W-w-10)}
+ else{x.font='bold 52px Arial,sans-serif';x.textAlign='center';x.fillText(n,W/2,H/2+3,W-12)}
+ x.fillStyle='rgba(0,0,0,.28)';for(let i=0;i<W;i+=4)x.fillRect(i,0,1,H);for(let i=0;i<H;i+=4)x.fillRect(0,i,W,1);
+ t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;VT.tex.set(k,t);return t}
+// lámina de la carrocería: 1024x1024 con los dos costados, frente, trasera y colores lisos; más brillo nocturno y rugosidad
+function vtMat(tipo){if(VT.mats[tipo])return VT.mats[tipo];const S=1024,mk=()=>{const c=document.createElement('canvas');c.width=c.height=S;return[c,c.getContext('2d')]};
+ const[c,x]=mk(),[ce,e]=mk(),[cr,r]=mk(),VER=tipo?'#1f9a3c':'#7cc21e',FR=tipo?'#f3e21a':'#f4f5f0',CR='#11161a';
+ e.fillStyle='#000';e.fillRect(0,0,S,S);r.fillStyle='rgb(0,96,0)';r.fillRect(0,0,S,S);
+ let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
+ const glass=(X,Y,W,H,luz=1)=>{x.fillStyle=CR;x.fillRect(X,Y,W,H);const g=x.createLinearGradient(0,Y,0,Y+H);g.addColorStop(0,'rgba(150,180,195,.30)');g.addColorStop(.5,'rgba(90,110,120,.10)');g.addColorStop(1,'rgba(20,25,28,.0)');x.fillStyle=g;x.fillRect(X,Y,W,H);
+  r.fillStyle='rgb(0,22,0)';r.fillRect(X,Y,W,H);if(luz){const q=e.createLinearGradient(0,Y,0,Y+H);q.addColorStop(0,'#fff0c8');q.addColorStop(.25,'#b39a68');q.addColorStop(1,'#4a4030');e.fillStyle=q;e.fillRect(X+2,Y+3,W-4,H-6)}};
+ const gente=(X,Y,H)=>{for(const[z,col]of[[x,'rgba(60,70,74,.9)'],[e,'#1a1610']]){z.fillStyle=col;z.beginPath();z.arc(X,Y+H*.52,11,0,7);z.fill();z.fillRect(X-16,Y+H*.62,32,H*.38)}};
+ // costado: u=0 delante, u=1 detrás; Y arriba. puerta=true en el lado de la acera
+ const lado=(Y,puerta)=>{const H=320,yv=Y+34,hv=150;x.fillStyle=VER;x.fillRect(0,Y,S,H);x.fillStyle=tipo?'#f6f6f0':VER;x.fillRect(0,Y,S,16);
+  x.save();x.beginPath();x.rect(0,Y,S,H);x.clip();   // franja en diagonal
+  x.fillStyle=FR;for(const[a,w]of tipo?[[250,150],[640,190]]:[[700,96]]){x.beginPath();x.moveTo(a,Y+H);x.lineTo(a+w,Y+H);x.lineTo(a+w+75,Y+150);x.lineTo(a+75,Y+150);x.fill()}
+  x.restore();
+  x.fillStyle='#2b2f31';x.fillRect(0,Y+H-26,S,26);
+  x.fillStyle='#0b0e10';x.fillRect(0,Y+16,S,hv+34);r.fillStyle='rgb(0,40,0)';r.fillRect(0,Y+16,S,hv+34);
+  const V=puerta?[[112,150],[268,150],[424,56],[606,150],[762,130]]:[[8,92],[112,150],[268,150],[424,150],[580,150],[736,156]];
+  for(const[a,w]of V)glass(a,yv,w,hv);
+  for(const[a,w]of V)for(let k=a+26;k<a+w-20;k+=44)if(rn()<.5)gente(k,yv,hv);
+  x.fillStyle='#1b1f21';for(let k=0;k<8;k++)x.fillRect(910,Y+48+k*17,92,9);   // rejilla del motor
+  if(puerta)for(const[a,w]of[[14,92],[486,112]]){x.fillStyle='#0a0c0d';x.fillRect(a,Y+22,w,H-50);for(const h of[0,1]){glass(a+5+h*(w/2-1),Y+32,w/2-9,H-76)}
+    x.fillStyle='#d9c22a';x.fillRect(a+w/2-7,Y+120,3,90);x.fillRect(a+w/2+5,Y+120,3,90)}
+  // pasos de rueda
+  for(const a of[205,800]){x.fillStyle='#0c0d0e';x.beginPath();x.arc(a,Y+H-22,64,0,7);x.fill()}
+  // en el lado de la acera la lámina va de atrás a delante: el texto se dibuja en espejo para que se lea bien
+  const tx=(t,X_,Y_,w)=>{x.save();x.translate(X_,Y_);if(puerta)x.scale(-1,1);x.fillText(t,0,0,w);x.restore()};
+  x.fillStyle='#f4f5f0';x.textBaseline='middle';x.font='bold 24px Arial,sans-serif';x.textAlign='center';tx(puerta?'BUS DE PLATAFORMA BAIXA':'TRANSPORTE URBANO DE VIGO',puerta?330:420,Y+26,330);
+  x.fillStyle='#e23327';x.font='italic bold 38px Arial,sans-serif';tx('vitrasa',puerta?350:480,Y+232);
+  x.fillStyle='rgba(0,0,0,.18)';for(const a of[300,690,880])x.fillRect(a,Y+206,2,86);
+  const g=x.createLinearGradient(0,Y+200,0,Y+H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(40,32,20,.35)');x.fillStyle=g;x.fillRect(0,Y+200,S,H-200)};
+ lado(0,true);lado(320,false);
+ // frente (0..400) y trasera (410..810), en 640..1000
+ {const Y=640,H=360;x.fillStyle=VER;x.fillRect(0,Y,400,H);if(tipo){x.fillStyle=FR;x.fillRect(0,Y+262,400,70)}x.fillStyle='#0b0e10';x.fillRect(0,Y,400,238);glass(18,Y+76,364,140,1);e.fillStyle='rgba(0,0,0,.6)';e.fillRect(18,Y+76,364,140);
+  gente(292,Y+70,150);x.strokeStyle='#050607';x.lineWidth=5;x.beginPath();x.moveTo(200,Y+216);x.lineTo(70,Y+204);x.moveTo(330,Y+216);x.lineTo(210,Y+202);x.stroke();
+  if(!tipo){x.fillStyle=FR;x.beginPath();x.moveTo(0,Y+246);x.lineTo(118,Y+262);x.lineTo(168,Y+334);x.lineTo(60,Y+334);x.lineTo(0,Y+300);x.fill();x.fillStyle='#e8641c';x.beginPath();x.moveTo(6,Y+246);x.lineTo(96,Y+256);x.lineTo(96,Y+264);x.lineTo(6,Y+256);x.moveTo(394,Y+246);x.lineTo(304,Y+256);x.lineTo(304,Y+264);x.lineTo(394,Y+256);x.fill()}
+  x.fillStyle='#24282a';x.fillRect(0,Y+334,400,26);x.fillStyle='#fff';x.font='bold 26px Arial,sans-serif';x.textAlign='center';x.fillText(tipo?'6214':'6549',200,Y+228);
+  x.fillStyle='#e23327';x.font='italic bold 32px Arial,sans-serif';x.fillText('vitrasa',236,Y+282);x.fillStyle='#f2f2ee';x.fillRect(165,Y+312,80,18);x.fillStyle='#222';x.font='bold 15px Arial,sans-serif';x.fillText(tipo?'6748 JKH':'7810 GST',205,Y+322);
+  const X=410;x.fillStyle=VER;x.fillRect(X,Y,400,H);x.fillStyle=FR;x.beginPath();x.moveTo(X,Y+H);x.lineTo(X+130,Y+H);x.lineTo(X+230,Y+150);x.lineTo(X+100,Y+150);x.fill();x.fillStyle='#0b0e10';x.fillRect(X,Y,400,150);glass(X+40,Y+58,320,84,1);
+  x.fillStyle='#1b1f21';for(let k=0;k<6;k++)x.fillRect(X+110,Y+232+k*15,180,8);x.fillStyle='#24282a';x.fillRect(X,Y+334,400,26);x.fillStyle='#e23327';x.font='italic bold 36px Arial,sans-serif';x.fillText('vitrasa',X+270,Y+186)}
+ // colores lisos (24 px): blanco techo, gris, goma, llanta, verde, negro
+ ['#eef0ec','#c9cdcb','#131416','#8b9093',VER,'#0b0e10'].forEach((k,i)=>{x.fillStyle=k;x.fillRect(820+i*32,650,32,32)});r.fillStyle='rgb(0,220,0)';r.fillRect(884,650,32,32);
+ const T=(q,srgb)=>{const t=new THREE.CanvasTexture(q);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+ const m=new THREE.MeshStandardMaterial({map:T(c,1),roughnessMap:T(cr),roughness:1,metalness:0,envMapIntensity:1.1,emissive:new THREE.Color(.34,.31,.25),emissiveMap:T(ce,1),emissiveIntensity:.15});
+ m.userData.faro='p';FAROMATS.add(m);if(typeof REFLEJAN!=='undefined')REFLEJAN.add(m);return VT.mats[tipo]=m}
+function vtGeo(){if(VT.geo)return VT.geo;const p=[],u=[],U=(a,b)=>[a/1024,1-b/1024];
+ // cuadro con 4 esquinas en sentido antihorario visto desde fuera
+ const q=(A,B,C,D,ua,ub,uc,ud)=>{p.push(...A,...B,...C,...A,...C,...D);u.push(...ua,...ub,...uc,...ua,...uc,...ud)};
+ const li=k=>{const w=U(836+k*32,666);return[w,w,w,w]};
+ const X0=-.11,X1=.11,xe=.103,Z=.028,z1=.021,Y0=.0065,Y1=.071,Y2=.077,in1=.004;   // in1: el frente se inclina hacia atrás
+ for(const s of[1,-1]){const v0=s>0?0:320,a=[xe,Y0,s*Z],b=[X0+.005,Y0,s*Z],c=[X0+.005,Y1,s*Z],d=[xe-in1,Y1,s*Z],ua=U(0,v0+320),ub=U(1024,v0+320),uc=U(1024,v0),ud=U(0,v0);
+  if(s>0)q(b,a,d,c,ub,ua,ud,uc);else q(a,b,c,d,ua,ub,uc,ud);
+  // chaflán del techo
+  const e=[X0+.008,Y2,s*z1],f=[xe-in1-.004,Y2,s*z1];if(s>0)q(c,d,f,e,...li(0));else q(d,c,e,f,...li(0));
+  // esquinas del frente y de atrás
+  const g=[X1,Y0,s*z1],h=[X1-in1-.001,Y1,s*z1],k0=s>0?0:400,k1=s>0?44:356;
+  if(s>0)q(a,g,h,d,U(k0,1000),U(k1,1000),U(k1,640),U(k0,640));else q(g,a,d,h,U(k1,1000),U(k0,1000),U(k0,640),U(k1,640));
+  const i=[X0,Y0,s*z1],j=[X0,Y1,s*z1],m0=s>0?810:410,m1=s>0?770:450;
+  if(s>0)q(i,b,c,j,U(m1,1000),U(m0,1000),U(m0,640),U(m1,640));else q(b,i,j,c,U(m0,1000),U(m1,1000),U(m1,640),U(m0,640));
+  // remates del techo en las esquinas
+  if(s>0){q(d,h,f,f,...li(5));q(j,c,e,e,...li(0))}else{q(h,d,f,f,...li(5));q(c,j,e,e,...li(0))}}
+ q([X1,Y0,z1],[X1,Y0,-z1],[X1-in1-.001,Y1,-z1],[X1-in1-.001,Y1,z1],U(44,1000),U(356,1000),U(356,640),U(44,640));
+ q([X0,Y0,-z1],[X0,Y0,z1],[X0,Y1,z1],[X0,Y1,-z1],U(450,1000),U(770,1000),U(770,640),U(450,640));
+ q([X1-in1-.001,Y1,z1],[X1-in1-.001,Y1,-z1],[xe-in1-.004,Y2,-z1],[xe-in1-.004,Y2,z1],...li(5));
+ q([X0,Y1,-z1],[X0,Y1,z1],[X0+.008,Y2,z1],[X0+.008,Y2,-z1],...li(0));
+ q([X0+.008,Y2,z1],[xe-in1-.004,Y2,z1],[xe-in1-.004,Y2,-z1],[X0+.008,Y2,-z1],...li(0));
+ q([X0,Y0,-Z+.004],[X1-.004,Y0,-Z+.004],[X1-.004,Y0,Z-.004],[X0,Y0,Z-.004],...li(2));
+ const L=[];{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.computeVertexNormals();L.push(g)}
+ const add=(g,k)=>{g=g.index?g.toNonIndexed():g;const w=U(836+k*32,666),a=g.attributes.uv;for(let i=0;i<a.count;i++)a.setXY(i,w[0],w[1]);L.push(g)};
+ const bx=(l,h,w,x,y,z,k)=>{const g=new THREE.BoxGeometry(l,h,w);g.translate(x,y,z);add(g,k)};
+ bx(.05,.006,.034,-.03,.0795,0,0);bx(.034,.0045,.03,.045,.0788,0,1);bx(.01,.002,.012,.082,.078,0,1);bx(.012,.002,.012,.002,.078,0,1);   // aire acondicionado y trampillas
+ for(const s of[1,-1]){bx(.002,.011,.0055,.111,.055,s*.0325,5);bx(.008,.0016,.0016,.107,.0615,s*.0305,5)}   // retrovisores
+ for(const x of[.0605,-.067])for(const s of[1,-1]){const c=(r,w,z,k,n)=>{const g=new THREE.CylinderGeometry(r,r,w,n);g.rotateX(Math.PI/2);g.translate(x,.0115,s*z);add(g,k)};c(.0115,.008,.0246,2,18);c(.0066,.0084,.0247,3,12);c(.0026,.009,.0248,1,8)}
+ VT.geo=mergeGeometries(L,false);
+ const luz=(l)=>mergeGeometries(l.map(([w,h,x,y,z])=>{const g=new THREE.BoxGeometry(.0016,h,w);g.translate(x,y,z);return g}),false);
+ VT.gF=luz([[.0085,.005,.1098,.0195,.0165],[.0085,.005,.1098,.0195,-.0165]]);VT.gP=luz([[.0045,.013,-.1102,.028,.0185],[.0045,.013,-.1102,.028,-.0185],[.004,.003,-.1085,.068,.017],[.004,.003,-.1085,.068,-.017]]);
+ {const g=new THREE.PlaneGeometry(.0365,.0092);g.rotateY(Math.PI/2);g.rotateZ(.07);g.translate(.1068,.0645,0);VT.gL=g}
+ {const a=new THREE.PlaneGeometry(.016,.0078);a.rotateY(-Math.PI/2);a.translate(-.1106,.0655,0);const b=new THREE.PlaneGeometry(.013,.0062);b.translate(.074,.0665,.0284);VT.gT=mergeGeometries([a,b],false)}
+ return VT.geo}
+function vtBus(){const g=new THREE.Group(),G=vtGeo(),M=(geo,m,n)=>{const o=new THREE.Mesh(geo,m);if(n)o.name=n;g.add(o);return o};M(G,vtMat(VT.k++%3===2?1:0));
+ const FA=MV(0xfff6dc,.2),PI=MV(0xc83a2a,.3);if(!FA.userData.faro){FA.userData.faro='f';FA.emissive=new THREE.Color(0xfff2c0);PI.userData.faro='p';PI.emissive=new THREE.Color(0xff2a1a);FAROMATS.add(FA);FAROMATS.add(PI)}
+ M(VT.gF,FA).userData.sinSombra=1;M(VT.gP,PI).userData.sinSombra=1;
+ const f=new THREE.MeshBasicMaterial({map:vtLetrero('C1','CIRCULAR','CENTRO'),toneMapped:false}),t=new THREE.MeshBasicMaterial({map:vtLetrero('C1'),toneMapped:false});M(VT.gL,f).userData.sinSombra=1;M(VT.gT,t).userData.sinSombra=1;
+ g.add(manchaSombra(.064,.24));g.add(hazFaros(.112,1.15));g.userData.vt={f,t};g.userData.tipo='bus';return g}
+// ---------- fin de vitrasa.js
+PRIMERA.then(()=>fetch(ZONA+'_trafico.json')).then(r=>r.json()).then(j=>{VT.n=j.length;RUTAS=j.map((r,vti)=>{const p=r.p;let L=0;const acc=[0];for(let i=1;i<p.length;i++){L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);acc.push(L)}return{...r,_i:vti,acc,L}}).filter(r=>r.L>.04);
  const W=r=>WRUTA(r)/Math.min(r.L,3);const tot=RUTAS.reduce((a,r)=>a+W(r)*r.L,0);
  const COL=[0xf4f4f2,0x2b2f3a,0x3a4a6a,0x9aa3b0,0xb8423a,0x5d7fb0,0xe8c547];
  RUTAS.forEach(r=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of r.p){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}r.bb=[a,b,c,d]});
@@ -21817,7 +21948,7 @@ PRIMERA.then(()=>fetch(ZONA+'_trafico.json')).then(r=>r.json()).then(j=>{RUTAS=j
  construirGrafo();
  const NT=matchMedia('(pointer:coarse)').matches?(window.LITE?7:34):(window.LITE?8:48);for(let k=0;k<NT;k++){const bus=k%7===3;let r=RUTAS[0];for(let it=0;it<30;it++){let t=Math.random()*tot;for(const q of RUTAS){t-=W(q)*q.L;if(t<=0){r=q;break}}if(!bus||'PSE'.includes(r.c))break}
   const tipo=bus?'bus':tipoAzar();let g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0x2fa84f,roughness:.6});
-  if(bus){const b=new THREE.Mesh(new THREE.BoxGeometry(.2,.05,.05),m);b.position.y=.035;g.add(b);
+  if(bus&&VT.on)g=vtBus();else if(bus){const b=new THREE.Mesh(new THREE.BoxGeometry(.2,.05,.05),m);b.position.y=.035;g.add(b);
    const w=new THREE.Mesh(new THREE.BoxGeometry(.19,.019,.052),new THREE.MeshStandardMaterial({color:0x15171c,roughness:.25}));w.position.y=.047;g.add(w);
    const fr=new THREE.Mesh(new THREE.BoxGeometry(.004,.032,.046),new THREE.MeshStandardMaterial({color:0x15171c,roughness:.25}));fr.position.set(.1,.043,0);g.add(fr);
    const ru=new THREE.Mesh(new THREE.BoxGeometry(.12,.008,.034),new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:.6}));ru.position.set(-.01,.07,0);g.add(ru);
@@ -21834,7 +21965,7 @@ function construirGrafo(){for(const r of RUTAS){{const b=r.bb;r.ring=(Math.hypot
 function conexiones(x,y){const i=Math.round(x/.05),j=Math.round(y/.05),out=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=NODOS.get((i+a)+','+(j+b));if(L)for(const [r,e] of L)if(Math.hypot(r.ends[e][0]-x,r.ends[e][1]-y)<.03)out.push([r,e])}return out}
 // al llegar al final de su tramo, sigue por otro tramo conectado (prefiere el más recto); si no hay, da la vuelta
 function siguiente(o,soloPeaton){const fin=o.dir>0?o.r.ends[1]:o.r.ends[0];const[,,a0]=posRuta(o.r,o.dir>0?o.r.L-.01:.01);const ain=a0+(o.dir<0?Math.PI:0);
- let best=null,bs=-9;for(const [r,e] of conexiones(fin[0],fin[1])){if(r===o.r)continue;if(soloPeaton&&(r.c==='T'||r.b||r.ring))continue;if(!soloPeaton&&r.c!==o.r.c&&(r.c==='m')!==(o.r.c==='m')&&Math.random()<.5)continue;
+ let best=null,bs=-9;for(const [r,e] of vtCon(o,conexiones(fin[0],fin[1]))){if(r===o.r)continue;if(soloPeaton&&(r.c==='T'||r.b||r.ring))continue;if(!soloPeaton&&r.c!==o.r.c&&(r.c==='m')!==(o.r.c==='m')&&Math.random()<.5)continue;
   const s0=e===0?.01:r.L-.01,d=e===0?1:-1;if(!soloPeaton&&r.u&&d!==r.u)continue;const[,,a1]=posRuta(r,s0);const aout=a1+(d<0?Math.PI:0);let ocup=0;if(!soloPeaton){const ex=r.ends[e];for(const q of TRAF){if(q!==o&&!q.inact&&Math.abs(q.x-ex[0])<.32&&Math.abs(q.y-ex[1])<.32)ocup++}}const rect=Math.cos(aout-ain)+Math.random()*.9-(r.dead?2.5:0)-ocup*2.6+(!soloPeaton&&o.r.ring&&!r.ring?1.2:0);if(rect>bs){bs=rect;best=[r,e]}}
  if(best&&bs>-2.4){const[r,e]=best;o.r=r;o.dir=e===0?1:-1;o.s=e===0?0:r.L;return}
  if(Math.hypot(o.x-F.x,o.y-F.y)>1.3&&recolocar(o,soloPeaton?CERCA_P:CERCA,driving?2.2:0,driving?4.2:F.R)){o.z=null;return}
@@ -21850,7 +21981,7 @@ setInterval(()=>{const el=document.getElementById('contra');if(!el)return;let ma
 const WRUTA=r=>(r.c==='P'?6:r.c==='S'?4.5:r.c==='T'?3:r.c==='E'?3:.5)*Math.min(r.L,3)*(r.dead?.15:1);let CERCA_W=[],CERCA_WT=0;
 function rutaPeso(){const t=Math.random()*CERCA_WT;let lo=0,hi=CERCA_W.length-1;while(lo<hi){const m=(lo+hi)>>1;if(CERCA_W[m]<t)lo=m+1;else hi=m}return CERCA[lo]}
 function rutasCerca(){const R2=F.R+.5;CERCA=[];CERCA_P=[];CERCA_W=[];CERCA_WT=0;if(!RUTAS)return;for(const r of RUTAS){const b=r.bb;if(F.x<b[0]-R2||F.x>b[2]+R2||F.y<b[1]-R2||F.y>b[3]+R2)continue;CERCA.push(r);CERCA_WT+=r.ring?0:WRUTA(r);CERCA_W.push(CERCA_WT);if((r.c==='m'||r.c==='E'||r.c==='S'||r.c==='P')&&!r.b&&!r.ring)CERCA_P.push(r)}}
-function recolocar(o,lista,dmin,dmax){const grupo=o.g?TRAF:PEA,sep=o.g?1:(pdOn()?.3:.18);for(let k=0;k<16;k++){const r=(o.g&&lista===CERCA&&CERCA_WT>0)?rutaPeso():(!o.g&&pdOn()?pdRuta(lista):lista[Math.floor(Math.random()*lista.length)]);if(!r)return false;if(r.L<(o.g?.6:.25)||r.dead||(o.g&&r.ring))continue;const s=Math.random()*r.L;const[x,y]=posRuta(r,s);const d=Math.hypot(x-F.x,y-F.y);
+function recolocar(o,lista,dmin,dmax){if(o.bus&&o.g&&VT.on)return vtRecoloca(o,dmin,dmax);const grupo=o.g?TRAF:PEA,sep=o.g?1:(pdOn()?.3:.18);for(let k=0;k<16;k++){const r=(o.g&&lista===CERCA&&CERCA_WT>0)?rutaPeso():(!o.g&&pdOn()?pdRuta(lista):lista[Math.floor(Math.random()*lista.length)]);if(!r)return false;if(r.L<(o.g?.6:.25)||r.dead||(o.g&&r.ring))continue;const s=Math.random()*r.L;const[x,y]=posRuta(r,s);const d=Math.hypot(x-F.x,y-F.y);
   if(d<dmin||d>dmax)continue;if((o.g||k<13)&&grupo.some(q=>q!==o&&!q.inact&&Math.abs(q.x-x)<sep&&Math.abs(q.y-y)<sep))continue;if(!o.g&&k<13){const t=cell(x,y).t;if(t===0||t===6)continue}const fx=Math.cos(F.a),fy=-Math.sin(F.a);if(driving&&((x-F.x)*fx+(y-F.y)*fy)/d>.35&&k<9)continue;o.r=r;o.s=s;o.dir=(o.g&&r.u)||(Math.random()<.5?1:-1);return true}return false}
 
 // ---------- semáforos que cambian (verde, ámbar, rojo) y paradas de bus: los coches paran en rojo, los autobuses en sus paradas
@@ -22021,7 +22152,7 @@ function desagrupar(){if(!CERCA.length)return;const dv=driving?1.3:F.R*.85;
 const TV={on:!/[?&]trafvivo=0/.test(location.search)&&!window.__TV_OFF,a:.32,b:.55,s0:.02,dbg:{}};window.__TV=TV;
 const TV_RANGO=c=>c==='T'?4:c==='P'?3:c==='S'?2:c==='E'?1:0;
 let TV_N=0;const tvId=c=>c._id||(c._id=++TV_N);
-function tvLargo(c){return c.bus?.14:c.tipo==='moto'?.025:.045}
+function tvLargo(c){return c.bus?.156:c.tipo==='moto'?.025:.045}
 function tvPers(c){if(!c._p){const agr=Math.random();c._p={agr,pac:2.5+Math.random()*6,T:.13+.14*(1-agr)+Math.random()*.04,vk:.9+.2*agr}}return c._p}
 // velocidad de crucero según la calle y el conductor
 function tvV0(c){const p=tvPers(c),r=c.r.c;return(r==='m'?.24:r==='T'?.62:r==='P'?.48:r==='E'?.4:.45)*c.k*p.vk}
@@ -22048,7 +22179,7 @@ function tvSem(c,fx,fy,v){c._hasSem=false;if(typeof SEMA==='undefined'||!SEMA.gr
    if(gap<best)best=gap}}return best}
 // elige la calle siguiente antes de llegar al final del tramo (para frenar y ceder a tiempo)
 function tvElegir(c){const fin=c.dir>0?c.r.ends[1]:c.r.ends[0];const[,,a0]=posRuta(c.r,c.dir>0?c.r.L-.01:.01);const ain=a0+(c.dir<0?Math.PI:0);
- const cx=conexiones(fin[0],fin[1]).filter(([r])=>r!==c.r);let best=null,bs=-9;
+ const cx=vtCon(c,conexiones(fin[0],fin[1])).filter(([r])=>r!==c.r);let best=null,bs=-9;
  for(const[r,e]of cx){const d=e===0?1:-1;if(r.u&&d!==r.u)continue;const[,,a1]=posRuta(r,e===0?.01:r.L-.01);const aout=a1+(d<0?Math.PI:0),dA=tvWrap(aout-ain);
   let ocup=0;const ex=r.ends[e];for(const q of TRAF){if(q!==c&&!q.inact&&Math.abs(q.x-ex[0])<.25&&Math.abs(q.y-ex[1])<.25)ocup++}
   const sc=Math.cos(dA)+(r.c===c.r.c?.5:0)+TV_RANGO(r.c)*.08+Math.random()*.7-(r.dead?2.5:0)-ocup*1.3+(c.r.ring&&!r.ring?1.2:0)-(Math.abs(dA)>2.6?3:0)-((r.c==='m')!==(c.r.c==='m')?.8:0);
@@ -22103,11 +22234,12 @@ function tvIDM(c,dt,fx,fy,ahead,lat,bloq,pvx,pvy){if(c.ko>0)return 0;const p=tvP
 // rumbo suave: el coche traza las esquinas en vez de girar de golpe en cada quiebro de la calle
 function tvAng(c,ang,dt,x,y){if(c._ang==null||c._lx==null||Math.hypot(x-c._lx,y-c._ly)>.12){c._ang=ang}else{const d=tvWrap(ang-c._ang);c._ang+=d*Math.min(1,dt*(Math.abs(d)>2.5?4:10))}c._lx=x;c._ly=y;return c._ang}
 // ---------- fin de trafvivo.js
-function updateTraffic(dt){frameN++;window.__TT=(window.__TT||0)+dt;cercaT-=dt;if(cercaT<=0){cercaT=1;rutasCerca();densHora();desagrupar()}updatePeatones(dt);
+function updateTraffic(dt){frameN++;window.__TT=(window.__TT||0)+dt;cercaT-=dt;if(cercaT<=0){cercaT=1;rutasCerca();vtCerca();densHora();desagrupar()}updatePeatones(dt);
  const nAct=Math.max(SKC.on&&SKC.fase!=='ir'?0:6,Math.round(TRAF.length*DENS.t)),jug=driving&&MODO!=='heli'&&MODO!=='moto';
  const pvx=Math.cos(P.a)*P.v,pvy=-Math.sin(P.a)*P.v;
  for(let ci=0;ci<TRAF.length;ci++){const c=TRAF[ci];
   if(ci>=nAct){if(c.g.visible)c.g.visible=false;c.inact=true;continue}
+  if(c.bus&&vtFuera(c,dt))continue;
   if(c.inact){c.inact=false;if(CERCA.length&&recolocar(c,CERCA,driving?3:0,F.R))c.z=null;trafReset(c)}
   if(CERCA.length&&Math.hypot(c.x-F.x,c.y-F.y)>F.R*1.04){recolocar(c,CERCA,driving?3:0,F.R);c.z=null;c.vv=c.v;c.parT=0;trafReset(c)}
   const [x0,y0,a0]=posRuta(c.r,c.s);const fx=Math.cos(a0)*c.dir,fy=-Math.sin(a0)*c.dir,ang0=a0+(c.dir<0?Math.PI:0),rvx=Math.sin(ang0),rvy=Math.cos(ang0);
