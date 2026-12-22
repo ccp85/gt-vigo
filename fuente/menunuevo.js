@@ -72,6 +72,10 @@ $('iSnd').onclick=()=>musica(!musOn);musica(musOn);
 // el navegador no deja sonar nada hasta el primer toque o tecla
 const uno=e=>{if(visible()&&!(e.target&&e.target.closest&&e.target.closest('#iSnd'))&&(!au||au.paused))suena()};addEventListener('pointerdown',uno,true);addEventListener('keydown',uno,true);
 document.addEventListener('visibilitychange',suena);if($('selCar'))new MutationObserver(suena).observe($('selCar'),{attributes:true,attributeFilter:['hidden']});
+// ---- pantalla completa: el mismo botón entra y sale (usa el ⛶ del juego, que recuerda lo elegido); no sale donde el navegador no deja
+{const b=$('iFull'),D=document,on=()=>!!(D.fullscreenElement||D.webkitFullscreenElement);
+ const pinta=()=>{const o=on(),t=o?'Salir de pantalla completa':'Pantalla completa';b.hidden=!o&&!(D.fullscreenEnabled||D.webkitFullscreenEnabled);b.querySelector('i').textContent=o?'🗗':'⛶';b.querySelector('span').textContent=t;b.title=t;b.setAttribute('aria-label',t)};
+ b.onclick=()=>$('bFull').click();D.addEventListener('fullscreenchange',pinta);D.addEventListener('webkitfullscreenchange',pinta);pinta()}
 // ---- fondo: Vigo de verdad (fotos sacadas del propio juego), una detrás de otra
 const F=[...SZ.querySelectorAll('.iBg i')];let f=0;
 const foto=i=>{const e=F[i%F.length];if(!e.style.backgroundImage)e.style.backgroundImage='url('+e.dataset.f+')'};
