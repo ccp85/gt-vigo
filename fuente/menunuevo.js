@@ -39,6 +39,7 @@ const listo=()=>{const d=$('selzJugar').disabled;['iCont','iMinB','iNadB','iCarB
 new MutationObserver(listo).observe($('selzJugar'),{attributes:true,attributeFilter:['disabled']});listo();continuar();
 // ---- mapa con nombres
 const PINES=[['Cangas',18.56,-9],['Moaña',74.4,-28.6],['Rande',145.7,-37.5,1],['Teis',130,-12],['Centro',90.9,17],['O Castro',86,28.5,1],['Bouzas',47.8,40,1],['Samil',28.5,63.3,1],['Balaídos',69.12,58.45],['Toralla',-2,77.5,1],['Illas Cíes',-76.94,40.92],['Praia de Patos',-25,128,1],['Baiona',-43.95,175.05],['Vincios',111.15,99.56],['Tui',104.68,186.17,1],['Aeropuerto y golf',176,-2.3,1]];
+window.GTV_PINES=PINES;
 function pines(){const c=$('selzMap'),t=c._t;if(!t||mapa.hidden){if(!mapa.hidden)setTimeout(pines,300);return}
  const o=window.GTV_JUEGO&&window.GTV_JUEGO.mapa();if(!o)return;let m=c.parentElement;
  if(!m.classList.contains('m')){m=document.createElement('div');m.className='m';c.before(m);m.appendChild(c);
