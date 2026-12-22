@@ -48,7 +48,7 @@ function apCrea(){const LT=!!window.LITE;
       // talud de césped hasta 0.18 fuera de la barrera, solo sobre terreno libre
       const W=.18,q1=[pa[0]+A.nx*sd*.006,pa[1]+A.ny*sd*.006],q2=[pb[0]+B.nx*sd*.006,pb[1]+B.ny*sd*.006],q3=[pb[0]+B.nx*sd*W,pb[1]+B.ny*sd*W],q4=[pa[0]+A.nx*sd*W,pa[1]+A.ny*sd*W];
       if(t(...q3)===1&&t(...q4)===1&&t((q3[0]+q4[0])/2,(q3[1]+q4[1])/2)===1){const z3=gy(...q3),z4=gy(...q4);if(z3!=null&&z4!=null){quad(MT.CES,[q1[0],ga+.002,q1[1]],[q2[0],gb+.002,q2[1]],[q3[0],z3+.002,q3[1]],[q4[0],z4+.002,q4[1]]);
-        if(A.i%3===0){const u=.05+((A.i*37)%11)/11*.11,ax=pa[0]+A.nx*sd*u,ay=pa[1]+A.ny*sd*u,az=gy(ax,ay);if(az!=null&&t(ax,ay)===1){if(A.i%9===0){add(new THREE.CylinderGeometry(.002,.003,.03,5),MT.TRO,ax,az+.015,ay);add(new THREE.IcosahedronGeometry(.019,0),(A.i%2)?MT.ARB:MT.ARB2,ax,az+.04,ay)}else add(new THREE.IcosahedronGeometry(.009,0),(A.i%2)?MT.ARB:MT.ARB2,ax,az+.006,ay)}}}}
+        if(A.i%3===0){const u=.05+((A.i*37)%11)/11*.11,ax=pa[0]+A.nx*sd*u,ay=pa[1]+A.ny*sd*u,az=gy(ax,ay);if(az!=null&&t(ax,ay)===1){if(A.i%9===0){add(new THREE.CylinderGeometry(.002,.003,.03,5),MT.TRO,ax,az+.015,ay);if(!arbPon(ax,az,ay,.021,.062,'fr'))add(new THREE.IcosahedronGeometry(.019,0),(A.i%2)?MT.ARB:MT.ARB2,ax,az+.04,ay)}else add(new THREE.IcosahedronGeometry(.009,0),(A.i%2)?MT.ARB:MT.ARB2,ax,az+.006,ay)}}}}
      }}
     // pórticos con carteles
     if(A.i>0&&A.i%70===35){const wl=A.wl+.01,wr=A.wr+.01,p1=[A.x+A.nx*wl,A.y+A.ny*wl],p2=[A.x-A.nx*wr,A.y-A.ny*wr],g1=gy(...p1),g2=gy(...p2);if(g1!=null&&g2!=null){const H=.09,top=Math.max(g1,g2)+H,ang=Math.atan2(A.ny,A.nx);

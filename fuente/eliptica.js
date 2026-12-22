@@ -258,7 +258,7 @@ function eliCrea(){const[cx,cz]=ELI.C,A=ELI.A,B=ELI.B,m=1/64,G=new THREE.Group()
     {const n=6,Ai=[],Ao=[],Bi=[],Bo=[];for(let i=0;i<=n;i++){const t=a.t+.006+(b.t-a.t-.012)*i/n,[x1,z1]=P(.795,t),[x2,z2]=P(.925,t);Ai.push([x1,Y(x1,z1)+.0026,z1]);Ao.push([x2,Y(x2,z2)+.0026,z2]);Bi.push([x1,Y(x1,z1)-.001,z1]);Bo.push([x2,Y(x2,z2)-.001,z2])}
      tira('cesped',Ai,Ao,14,2);tira('bordillo',Ai,Bi,1,1);tira('bordillo',Bo,Ao,1,1)}
     {const rn=eliRnd(91+q*17+(t0>4?300:0)),nA=window.LITE?2:4;for(let k=0;k<nA;k++){const t=a.t+(b.t-a.t)*(.15+.7*rn()),[x,z]=P(.83+rn()*.07,t),g=new THREE.IcosahedronGeometry(.0042+rn()*.0022,1);g.scale(1,.7,1);g.translate(x,Y(x,z)+.0045,z);pon(rn()<.5?'verde':'verde2',g)}
-     if(q%3===1){const[x,z]=P(.86,tm),y=Y(x,z);cil('tronco',x,y,z,.0016,.001,.024,6);for(let k=0;k<5;k++){const g=new THREE.IcosahedronGeometry(.0075+rn()*.003,1);g.scale(1,.75,1);g.translate(x+(rn()-.5)*.012,y+.027+rn()*.008,z+(rn()-.5)*.012);pon('olivo',g)}}}
+     if(q%3===1){const[x,z]=P(.86,tm),y=Y(x,z);cil('tronco',x,y,z,.0016,.001,.024,6);if(!arbPon(x,y,z,.014,.043,'fr',0x7b8a63))for(let k=0;k<5;k++){const g=new THREE.IcosahedronGeometry(.0075+rn()*.003,1);g.scale(1,.75,1);g.translate(x+(rn()-.5)*.012,y+.027+rn()*.008,z+(rn()-.5)*.012);pon('olivo',g)}}}
     // banco blanco de hormigón, de formas redondeadas, en el borde del parterre
     if(q%2===0){const[x,z]=P(.772,tm),y=Y(x,z),g=new THREE.CapsuleGeometry(.0034,.02,4,10);g.rotateZ(Math.PI/2);g.scale(1,.95,1.25);g.rotateY(ang(tx,tz));g.translate(x,y+.0034,z);pon('hormigon',g)}}}
   ELI.paneles=nPan}
@@ -299,7 +299,7 @@ function eliCrea(){const[cx,cz]=ELI.C,A=ELI.A,B=ELI.B,m=1/64,G=new THREE.Group()
   // cuatro árboles en alcorque entre las gradas y las pérgolas
   for(const t of[.62,-.62,Math.PI-.62,Math.PI+.62]){const[x,z]=P(.84,t),y=Y(x,z),rn=eliRnd(Math.round(t*1000)+5000);
    const al=new THREE.RingGeometry(.006,.0085,12);al.rotateX(-Math.PI/2);al.translate(x,y+.0036,z);pon('oscuro',al);
-   cil('madera',x,y,z,.0016,.0011,.045,7);for(let k=0;k<5;k++){const g=new THREE.IcosahedronGeometry(.011+rn()*.005,1);g.translate(x+(rn()-.5)*.014,y+.05+rn()*.016,z+(rn()-.5)*.014);pon(k%2?'verde':'verde2',g)}}}
+   cil('madera',x,y,z,.0016,.0011,.045,7);if(!arbPon(x,y,z,.019,.074,'fr'))for(let k=0;k<5;k++){const g=new THREE.IcosahedronGeometry(.011+rn()*.005,1);g.translate(x+(rn()-.5)*.014,y+.05+rn()*.016,z+(rn()-.5)*.014);pon(k%2?'verde':'verde2',g)}}}
  // ---- 7) entrada de abajo al centro comercial por Simón Bolívar, escalinata y mirador
  //  El final de la calle baja por unas escaleras anchas a una placita hundida. Al fondo, la fachada del centro comercial
  //  en dos alturas: abajo tiendas con escaparates bajo una marquesina oscura de chapa; arriba una galería con barandilla de

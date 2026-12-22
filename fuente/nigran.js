@@ -260,7 +260,7 @@ function nigCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
   // ---------- paseo de Playa América: muro, farolas, palmeras, pasarelas y socorristas ----------
   muroDe(AM.muro,'muro_paseo_america');farolasDe(AM.farolas);pasarelasDe(AM.pasarelas);socorristasDe(AM.socorristas);
   {const TRO=M(0x7a6650,{roughness:1}),TRO2=M(0x5f4f3e,{roughness:1}),HOJ=M(0x3f6b2f,{roughness:.8,side:THREE.DoubleSide}),HOJ2=M(0x55803a,{roughness:.8,side:THREE.DoubleSide});
-   for(const[x,z,y,s]of(LT?AM.palmeras.filter((p,i)=>i%2===0):AM.palmeras)){const h=.085+s*.035,lx=Math.cos(s*9)*.006,lz=Math.sin(s*9)*.006;
+   for(const[x,z,y,s]of(LT?AM.palmeras.filter((p,i)=>i%2===0):AM.palmeras)){const h=.085+s*.035,lx=Math.cos(s*9)*.006,lz=Math.sin(s*9)*.006;if(arbPon(x,y,z,.045,h*1.2,'pa'))continue;
     for(let k=0;k<4;k++){const f=k/4,f2=(k+1)/4;pon(new THREE.CylinderGeometry(.0026-f2*.0008,.0034-f*.0008,h/4,7),k%2?TRO:TRO2,x+lx*(f+f2)/2*((f+f2)/2),y+h*(f+f2)/2,z+lz*(f+f2)/2*((f+f2)/2))}
     const tx=x+lx,tz=z+lz,ty=y+h;pon(new THREE.SphereGeometry(.004,7,5),TRO2,tx,ty,tz);
     for(let k=0;k<9;k++){const b=k/9*6.283+s*3,g=new THREE.ConeGeometry(.005,.045,4);g.scale(1,1,.25);g.rotateZ(-Math.PI/2);g.translate(.022,0,0);g.rotateZ(-.35-(k%3)*.12);pon(g,k%2?HOJ:HOJ2,tx,ty,tz,b)}}}

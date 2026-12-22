@@ -558,7 +558,7 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
     pon(g,mats[i%mats.length],x,y+h-.009,z,.6+((i*.37)%1)*.5)})}
   // árboles podados en bola en jardineras de granito, del lado de la calle
   {const HB=M(0x5f8f3a,{roughness:.95}),TRB=M(0x6c5a48,{roughness:1});for(const[x,z,y]of PB.bolas){caja(.024,.008,.024,GRA,x,y,z,0,true);caja(.02,.0016,.02,M(0x4c3b2c),x,y+.008,z,0);
-   pon(new THREE.CylinderGeometry(.0014,.0018,.035,6),TRB,x,y+.008+.0175,z);const c=new THREE.IcosahedronGeometry(.016,1);c.scale(1,.85,1);pon(c,HB,x,y+.052,z)}}
+   if(arbPon(x,y+.008,z,.017,.058,'fr'))continue;pon(new THREE.CylinderGeometry(.0014,.0018,.035,6),TRB,x,y+.008+.0175,z);const c=new THREE.IcosahedronGeometry(.016,1);c.scale(1,.85,1);pon(c,HB,x,y+.052,z)}}
   // bancos largos de madera sobre patas de hierro, mirando al mar
   for(const[x,z,y,a]of PB.bancos){const ca=Math.cos(a),sa=Math.sin(a);for(const t of[-1,0,1])caja(.006,.006,.002,HIERRO,x-sa*t*.016,y+.0005,z+ca*t*.016,a);
    caja(.007,.0015,.04,MAD,x,y+.0065,z,a);caja(.0015,.006,.04,MAD,x-ca*.0035,y+.009,z-sa*.0035,a)}
@@ -621,7 +621,7 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
     for(const e of[-1,1])caja(.004,.0055,.004,SIL,px+c*.008-s2*e*.007,y,pz+s2*.008+c*e*.007,a_)}}}
   // árboles redondos en alcorque en la acera de la Avenida de Brasil
   {const HB=M(0x4f7d34,{roughness:.95}),TRB=M(0x6c5a48,{roughness:1});for(const[x,z,y]of(window.__BNU_ON?[]:FR.arboles)){caja(.012,.001,.012,GRAO,x,y,z);
-   pon(new THREE.CylinderGeometry(.0012,.0016,.03,6),TRB,x,y+.015,z);const c=new THREE.IcosahedronGeometry(.013,1);c.scale(1,.9,1);pon(c,HB,x,y+.04,z)}}
+   if(arbPon(x,y,z,.014,.053,'fr'))continue;pon(new THREE.CylinderGeometry(.0012,.0016,.03,6),TRB,x,y+.015,z);const c=new THREE.IcosahedronGeometry(.013,1);c.scale(1,.9,1);pon(c,HB,x,y+.04,z)}}
   // pasarela del paseo al puerto deportivo: tablero de madera estrecho sobre pilotes, barandilla blanca con cable y faroles
   // bajos; se quita el pantalán ancho que el juego tenía en su sitio
   if(FR.pasarela){const{a:A_,b:B_,medio}=FR.pasarela,dx=B_[0]-A_[0],dz=B_[1]-A_[1],L_=Math.hypot(dx,dz),ux=dx/L_,uz=dz/L_,nx=-uz,nz=ux,ang=Math.atan2(uz,ux);
@@ -704,7 +704,7 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
    // toldo de rayas en algunas
    if(Math.abs(x*53)%1<.4){const[px,pz]=L(0,.032);caja(l*.7,.002,.03,FR[1],px,y+.044,pz,a);for(const su of[-1,1]){const[qx,qz]=L(su*l*.33,.046);pon(new THREE.CylinderGeometry(.0006,.0006,.044,4),NEG,qx,y+.022,qz)}}}
   // pinos: tronco alto y copa en parasol
-  for(const[x,z,y,k]of K.pinos){pon(new THREE.CylinderGeometry(.0018*k,.003*k,.11*k,6),M(0x6b5240,{roughness:1}),x,y+.055*k,z);
+  for(const[x,z,y,k]of K.pinos){if(arbPon(x,y,z,.032*k,.14*k,'pi'))continue;pon(new THREE.CylinderGeometry(.0018*k,.003*k,.11*k,6),M(0x6b5240,{roughness:1}),x,y+.055*k,z);
    const c=new THREE.SphereGeometry(.03*k,8,5);c.scale(1,.42,1);pon(c,M(0x2f5a2e,{roughness:1}),x,y+.115*k,z);const c2=new THREE.SphereGeometry(.022*k,7,4);c2.scale(1,.5,1);pon(c2,M(0x38663a,{roughness:1}),x+.012*k,y+.128*k,z-.006*k)}
   // recepción junto a la entrada, con su letrero, y la barrera roja y blanca
   {const ca=Math.cos(ea),sa=Math.sin(ea),Lr=(u,v)=>[ex+u*ca-v*sa,ez+u*sa+v*ca],[rx,rz]=Lr(-.045,.05);caja(.04,.05,.06,BLA,rx,ey,rz,ea,true);pon(tejado(.046,.066,.016),TEJ,rx,ey+.05,rz,ea+Math.PI/2,true);

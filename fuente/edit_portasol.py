@@ -44,7 +44,7 @@ function psolCrea(){const P=PSOL,G=new THREE.Group();G.name='portaDoSol';
    add(cub(.0055,.009,.0055),FAR,x+dx,z+.077,y+dy);add(new THREE.ConeGeometry(.0048,.0045,4),HIE,x+dx,z+.0838,y+dy,Math.PI/4);add(cil(.0016,.0016,.0018),HIE,x+dx,z+.0714,y+dy)}
   add(new THREE.SphereGeometry(.0022,8,6),HIE,x,z+.0835,y)};
  const banco=(x,y,a)=>{const z=gy(x,y);add(cub(.03,.0055,.009),GRA,x,z+.0028,y,a);add(cub(.03,.0012,.0016),MAD,x-Math.sin(a)*0,z+.0062,y,a)};
- const arbol=(x,y)=>{const z=gy(x,y);add(cub(.026,.007,.026),GRA,x,z+.0035,y);add(cil(.0016,.0022,.024),MAD,x,z+.019,y);add(new THREE.IcosahedronGeometry(.016,1),HOJ,x,z+.04,y);add(new THREE.IcosahedronGeometry(.011,1),HOJ,x+.006,z+.05,y-.004)};
+ const arbol=(x,y)=>{const z=gy(x,y);add(cub(.026,.007,.026),GRA,x,z+.0035,y);add(cil(.0016,.0022,.024),MAD,x,z+.019,y);if(arbPon(x,z+.007,y,.019,.054,'fr'))return;add(new THREE.IcosahedronGeometry(.016,1),HOJ,x,z+.04,y);add(new THREE.IcosahedronGeometry(.011,1),HOJ,x+.006,z+.05,y-.004)};
  const caseta=(x,y,a)=>{const z=gy(x,y),c=Math.cos(a),s=Math.sin(a),L=(lx,lz)=>[x+lx*c+lz*s,y-lx*s+lz*c];const W=.042,H=.026;
   for(const[lx,lz]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const p=L(lx*W/2,lz*W/2);add(cil(.0009,.0009,H),LONA,p[0],z+H/2,p[1])}
   for(const lz of[-1,1]){const p=L(0,lz*W/2);add(cub(W,.008,.0012),LONA,p[0],z+H-.004,p[1],a)}{const p=L(0,W/2);add(cub(W,.0012,.001),LONA,p[0],z+H-.004,p[1],a)}

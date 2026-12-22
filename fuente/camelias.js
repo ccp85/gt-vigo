@@ -56,9 +56,9 @@ async function cmlTramo(T){const K=CML_K,LT=!!window.LITE;let lista=T.horno;
   for(const s of[1,-1]){const g=cil(.04,.025,.55,5);g.rotateZ(s*.5);g.translate(0,ht-.05,0);pone(PART.tronco,g,x,y,z,h3*6,0x6b5a4a)}
   // copa ovalada: masa principal y lóbulos (hoja perenne brillante)
   const cv=VERDES[(h2*4)|0],cy=ht+.8*e,rx=.7*e,ry=.78*e;// copa de ~1,0 a ~2,5 m
-  const c0=new THREE.IcosahedronGeometry(1,1);c0.scale(rx,ry,rx);c0.translate(0,cy,0);pone(PART.copa,c0,x,y,z,h1*6,cv,(h1-.5)*.15);
+  const real_=arbPon(x,y+(cy-ry*1.02)*K,z,rx*1.12*K,ry*2.08*K,'ma',cv);if(!real_){const c0=new THREE.IcosahedronGeometry(1,1);c0.scale(rx,ry,rx);c0.translate(0,cy,0);pone(PART.copa,c0,x,y,z,h1*6,cv,(h1-.5)*.15);
   for(let k=0;k<4;k++){const a=k*Math.PI/2+h3*3,l=new THREE.IcosahedronGeometry(.4*e*(.85+.3*cmlHash(x,z,10+k)),0);l.translate(Math.cos(a)*.48*e,cy+(cmlHash(x,z,20+k)-.45)*.7*e,Math.sin(a)*.48*e);pone(PART.copa,l,x,y,z,0,cv,(cmlHash(x,z,30+k)-.5)*.2)}
-  const tp=new THREE.IcosahedronGeometry(.36*e,0);tp.translate(.05,cy+ry*.72,-.04);pone(PART.copa,tp,x,y,z,h1*5,cv,.08);
+  const tp=new THREE.IcosahedronGeometry(.36*e,0);tp.translate(.05,cy+ry*.72,-.04);pone(PART.copa,tp,x,y,z,h1*5,cv,.08);}
   // flores sobre la superficie de la copa
   const fc=FLORES[(h3*FLORES.length)|0],nf=LT?14:34;
   for(let k=0;k<nf;k++){const u=cmlHash(x,z,100+k)*2-1,ph=cmlHash(x,z,200+k)*Math.PI*2,sq=Math.sqrt(1-u*u),dx=sq*Math.cos(ph),dy=u*.85,dz=sq*Math.sin(ph);
