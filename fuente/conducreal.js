@@ -45,7 +45,7 @@ function crlGoma(moto){const s=CRL.sk;if(s<.16||UMO.uWet.value>.55){CRL.r=null;i
   if(!o||o.length!==pun.length)CRL.r=pun.map(p=>[p[0],p[1],sueloVeh(p[0],p[1],y)??y,0]);
   else if(Math.hypot(pun[0][0]-o[0][0],pun[0][1]-o[0][1])>.006){const A=CRL.m.geometry.attributes,Q=A.position.array,C=A.color.array,al=Math.min(.62,s*.75);
    CRL.r=pun.map((p,k)=>{const q=o[k],dx=p[0]-q[0],dz=p[1]-q[1],l=Math.hypot(dx,dz);let yy=sueloVeh(p[0],p[1],y)??y;if(Math.abs(yy-y)>.02)yy=y;
-    if(l<.12){const nx=-dz/l*w,nz=dx/l*w,i=CRL.i++%CRL.N,j=i*12,c=i*16,e=.0011;Q.set([q[0]+nx,q[2]+e,q[1]+nz,q[0]-nx,q[2]+e,q[1]-nz,p[0]+nx,yy+e,p[1]+nz,p[0]-nx,yy+e,p[1]-nz],j);
+    if(l<.12){const nx=-dz/l*w,nz=dx/l*w,i=CRL.i++%CRL.N,j=i*12,c=i*16,e=.0011+(RACE.on?.0095:0);Q.set([q[0]+nx,q[2]+e,q[1]+nz,q[0]-nx,q[2]+e,q[1]-nz,p[0]+nx,yy+e,p[1]+nz,p[0]-nx,yy+e,p[1]-nz],j);
      for(let v=0;v<4;v++)C.set([.018,.017,.018,v<2?q[3]:al],c+v*4)}return[p[0],p[1],yy,al]});A.position.needsUpdate=true;A.color.needsUpdate=true}}
  if(HU.pts&&s>.35&&Math.random()<(window.LITE?.25:.7)*s)for(const p of pun)huEmite(0,p[0]+rnd(-.003,.003),y+.003,p[1]+rnd(-.003,.003),fx*P.v*.1+rnd(-.01,.01),rnd(.008,.022),fz*P.v*.1+rnd(-.01,.01),rnd(.7,1.5),.007,rnd(.03,.05),.1+.16*s,y)}
 // golpe: fuerza (0 a 1) y dirección hacia lo que has tocado
