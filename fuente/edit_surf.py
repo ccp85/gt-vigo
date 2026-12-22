@@ -8,6 +8,8 @@ import sys,os
 D=os.path.dirname(os.path.abspath(__file__))
 FILES=sys.argv[1:] or [f for f in ['index.html','indexm.html','webgl.html','gpu.html'] if os.path.exists(f)]
 JS=open(os.path.join(D,'surf.js'),encoding='utf8').read().strip('\n')
+# el cuerpo del surfista y la surfera (surfistas.js) va dentro del mismo bloque, justo detrás de la primera línea
+_a,_b=JS.split('\n',1);JS=_a+'\n'+open(os.path.join(D,'surfistas.js'),encoding='utf8').read().strip('\n')+'\n'+_b
 INI='// ================= Minijuego: Surf en la playa de Patos'
 FIN='// ---------- fin de surf.js\n'
 for f in FILES:
