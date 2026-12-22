@@ -40,7 +40,7 @@ html body #selz.v2 .op button.on{background:#fff;color:#0b1018;border-color:#fff
 html body #selz.v2 .op button:hover:not(.on){background:rgba(255,255,255,.18)}
 #selz.v2 button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 /* paneles: minijuegos y ajustes */
-#selz.v2.pan .iHead,#selz.v2.pan #iNav,#selz.v2.pan #iSel,#selz.v2.pan #iSnd{visibility:hidden}
+#selz.v2.pan .iHead,#selz.v2.pan #iNav,#selz.v2.pan #iSel,#selz.v2.pan #iSnd,#selz.v2.pan #iFull{visibility:hidden}
 #selz.v2 .iPan{position:absolute;inset:0;z-index:12;overflow:auto;background:rgba(8,11,18,.82);display:flex;padding:clamp(14px,3.6vh,44px) clamp(14px,4.4vw,76px)}
 #selz.v2 .iPan[hidden]{display:none}
 #selz.v2 .iPan .c{margin:auto;width:100%;max-width:1240px}
@@ -73,6 +73,12 @@ html body #selz.v2 #iMapa .pin{position:absolute;width:0;height:0;padding:0;bord
 #selz.v2 #iMapa .pin:hover span,#selz.v2 #iMapa .pin:focus-visible span{background:#ff5a36;color:#160a06}
 #selz.v2 #iMapa .pin:hover,#selz.v2 #iMapa .pin:focus-visible{z-index:3;outline:none}
 #selz.v2 #iSnd{background:rgba(8,11,18,.5)}
+/* pantalla completa: a la izquierda del botón de la música */
+html body #selz.v2 #iFull{position:absolute;z-index:8;top:calc(10px + env(safe-area-inset-top,0px));right:calc(62px + env(safe-area-inset-right,0px));height:40px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:20px;border:1px solid rgba(255,255,255,.2);background:rgba(8,11,18,.5);color:#fff;font:600 14px/1 var(--body);cursor:pointer;box-shadow:none}
+html body #selz.v2 #iFull[hidden]{display:none}#selz.v2 #iFull i{font-style:normal;font-size:17px}
+html body #selz.v2 #iFull:hover{background:rgba(255,255,255,.18)}
+@media (max-width:900px){html body #selz.v2 #iFull{width:40px;padding:0;justify-content:center}#selz.v2 #iFull span{display:none}}
+@media (max-width:900px),(max-height:520px){html body #selz.v2 #iFull{height:34px;right:calc(54px + env(safe-area-inset-right,0px))}}
 @media (max-height:640px) and (min-width:901px){#selz.v2 #iNav small{display:none}#selz.v2 #iNav .pri small{display:block}}
 @media (orientation:portrait) and (max-width:900px){
  html body #selz.v2{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(150px,1fr) auto;grid-template-areas:"cab" "veh" "nav"}

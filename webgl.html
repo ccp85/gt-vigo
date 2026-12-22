@@ -4942,6 +4942,7 @@ window.GTV_OF_INFO={
   </button>
  </div>
 <!-- menunuevo -->
+ <button id="iFull" hidden><i aria-hidden="true">⛶</i><span>Pantalla completa</span></button>
  <nav id="iNav" aria-label="Menú principal">
   <button id="iCont" class="pri" hidden><b>Continuar</b><small id="iContT"></small></button>
   <button id="selzJugar"><b>Jugar</b><small id="iSub">Empezar en casa · O Castro</small></button>
@@ -5286,7 +5287,7 @@ html body #selz.v2 .op button.on{background:#fff;color:#0b1018;border-color:#fff
 html body #selz.v2 .op button:hover:not(.on){background:rgba(255,255,255,.18)}
 #selz.v2 button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 /* paneles: minijuegos y ajustes */
-#selz.v2.pan .iHead,#selz.v2.pan #iNav,#selz.v2.pan #iSel,#selz.v2.pan #iSnd{visibility:hidden}
+#selz.v2.pan .iHead,#selz.v2.pan #iNav,#selz.v2.pan #iSel,#selz.v2.pan #iSnd,#selz.v2.pan #iFull{visibility:hidden}
 #selz.v2 .iPan{position:absolute;inset:0;z-index:12;overflow:auto;background:rgba(8,11,18,.82);display:flex;padding:clamp(14px,3.6vh,44px) clamp(14px,4.4vw,76px)}
 #selz.v2 .iPan[hidden]{display:none}
 #selz.v2 .iPan .c{margin:auto;width:100%;max-width:1240px}
@@ -5319,6 +5320,12 @@ html body #selz.v2 #iMapa .pin{position:absolute;width:0;height:0;padding:0;bord
 #selz.v2 #iMapa .pin:hover span,#selz.v2 #iMapa .pin:focus-visible span{background:#ff5a36;color:#160a06}
 #selz.v2 #iMapa .pin:hover,#selz.v2 #iMapa .pin:focus-visible{z-index:3;outline:none}
 #selz.v2 #iSnd{background:rgba(8,11,18,.5)}
+/* pantalla completa: a la izquierda del botón de la música */
+html body #selz.v2 #iFull{position:absolute;z-index:8;top:calc(10px + env(safe-area-inset-top,0px));right:calc(62px + env(safe-area-inset-right,0px));height:40px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:20px;border:1px solid rgba(255,255,255,.2);background:rgba(8,11,18,.5);color:#fff;font:600 14px/1 var(--body);cursor:pointer;box-shadow:none}
+html body #selz.v2 #iFull[hidden]{display:none}#selz.v2 #iFull i{font-style:normal;font-size:17px}
+html body #selz.v2 #iFull:hover{background:rgba(255,255,255,.18)}
+@media (max-width:900px){html body #selz.v2 #iFull{width:40px;padding:0;justify-content:center}#selz.v2 #iFull span{display:none}}
+@media (max-width:900px),(max-height:520px){html body #selz.v2 #iFull{height:34px;right:calc(54px + env(safe-area-inset-right,0px))}}
 @media (max-height:640px) and (min-width:901px){#selz.v2 #iNav small{display:none}#selz.v2 #iNav .pri small{display:block}}
 @media (orientation:portrait) and (max-width:900px){
  html body #selz.v2{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(150px,1fr) auto;grid-template-areas:"cab" "veh" "nav"}
@@ -5413,6 +5420,10 @@ $('iSnd').onclick=()=>musica(!musOn);musica(musOn);
 // el navegador no deja sonar nada hasta el primer toque o tecla
 const uno=e=>{if(visible()&&!(e.target&&e.target.closest&&e.target.closest('#iSnd'))&&(!au||au.paused))suena()};addEventListener('pointerdown',uno,true);addEventListener('keydown',uno,true);
 document.addEventListener('visibilitychange',suena);if($('selCar'))new MutationObserver(suena).observe($('selCar'),{attributes:true,attributeFilter:['hidden']});
+// ---- pantalla completa: el mismo botón entra y sale (usa el ⛶ del juego, que recuerda lo elegido); no sale donde el navegador no deja
+{const b=$('iFull'),D=document,on=()=>!!(D.fullscreenElement||D.webkitFullscreenElement);
+ const pinta=()=>{const o=on(),t=o?'Salir de pantalla completa':'Pantalla completa';b.hidden=!o&&!(D.fullscreenEnabled||D.webkitFullscreenEnabled);b.querySelector('i').textContent=o?'🗗':'⛶';b.querySelector('span').textContent=t;b.title=t;b.setAttribute('aria-label',t)};
+ b.onclick=()=>$('bFull').click();D.addEventListener('fullscreenchange',pinta);D.addEventListener('webkitfullscreenchange',pinta);pinta()}
 // ---- fondo: Vigo de verdad (fotos sacadas del propio juego), una detrás de otra
 const F=[...SZ.querySelectorAll('.iBg i')];let f=0;
 const foto=i=>{const e=F[i%F.length];if(!e.style.backgroundImage)e.style.backgroundImage='url('+e.dataset.f+')'};
@@ -27319,7 +27330,7 @@ document.getElementById('bCam').onclick=camCambia;addEventListener('keydown',e=>
  addEventListener('keydown',e=>{if(driving&&e.code==='KeyO'&&!e.repeat&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))cambia()});
  window.__CHOQUES={cambia}})();
 // ---------- fin de choques.js
-document.getElementById('bCoche').onclick=()=>{if(REP.on){if(REP.ent>0&&!REP.fin)repFin();else salirReparto(true);return}if(RACE.on){escCarrera();return}setDrive(!driving)};
+document.getElementById('bCoche').onclick=()=>{if(REP.on){if(REP.ent>0&&!REP.fin)repFin();else salirReparto(true);return}if(RACE.on){escCarrera();return}const iba=driving;setDrive(!driving);if(iba&&!driving&&!window.SOLO_CARRERA){todoMapa=false;document.getElementById('selz').hidden=false;dibujarSelector(null)}};
 document.getElementById('bMoto').onclick=()=>setDrive(true,'moto');
 document.getElementById('bHeli').onclick=()=>setDrive(true,'heli');
 document.getElementById('bMotoC').onclick=()=>{if(!AC)setSnd(true);setDrive(true,'motoc')};
@@ -27384,7 +27395,7 @@ function fsPon(on,avisa){const el=document.documentElement;try{
  const upd=()=>{const on=fsOn();bF.setAttribute('aria-pressed',on);bF.title=on?'Salir de pantalla completa':'Pantalla completa';bF.textContent=on?'🗗':'⛶';setTimeout(()=>dispatchEvent(new Event('resize')),60)};
  document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);
  const auto=()=>{if(FS.pref)fsPon(true,false)};
- for(const q of ['#selzJugar','#selzCarrera','#selzNavidad','#selCar .go','#bCoche','#bMotoC','#bMoto','#bHeli','#rFin .otra','#nFin .otra']){const e=document.querySelector(q);e&&e.addEventListener('click',auto)}}
+ for(const q of ['#selzJugar','#selzCarrera','#selzNavidad','#selCar .go','#bCoche','#bMotoC','#bMoto','#bHeli','#rFin .otra','#nFin .otra']){const e=document.querySelector(q);e&&e.addEventListener('click',()=>{if(q!=='#bCoche'||driving)auto()})}}
 const camOff=new THREE.Vector3();
 // ---------- joystick en pantalla: horizontal = volante (proporcional), arriba = acelerar, abajo = frenar
 const JOY={on:false,act:false,x:0,y:0,k:1};
@@ -35736,7 +35747,7 @@ const PASOS=[
  {sel:['#bCal'],t:'🎨 Calidad gráfica',x:'Elige cómo se ven los gráficos: <b>Auto</b> (el juego decide según tu aparato), <b>Baja</b> para móviles antiguos, <b>Media</b>, <b>Alta</b> o <b>Máxima</b> (hierba, árboles con viento y reflejos; necesita un equipo potente). Al cambiarla, el juego se recarga.'},
  {sel:['#bClima'],t:'⛅ Tiempo y clima',x:'<b>Variable</b>: la hora pasa y el tiempo cambia solo. <b>Fijo</b>: eliges la hora (amanecer, mediodía, noche…) y el clima (sol, nubes, lluvia, niebla…) y se queda siempre así, aunque recargues.'},
 {sel:['#bFull'],t:'⛶ Pantalla completa',x:'Juega a pantalla completa, sin las barras del navegador.'},
- {sel:['#bCoche'],t:'✕ Salir',x:'Sales a la maqueta de Vigo. Desde allí, con <b>🗺️ Mapa</b>, eliges otro sitio de la ría o cambias de vehículo.'},
+ {sel:['#bCoche'],t:'✕ Salir',x:'Vuelves al menú principal. Con <b>Continuar</b> sigues donde lo dejaste.'},
  {sel:['#bTut'],t:'❓ Tutorial',x:'Si quieres repasarlo, aquí lo tienes siempre.'},
  {t:'🚗 ¡A jugar!',x:'Ya lo tienes todo. Recorre Vigo, las playas y la ría, y busca misiones en el GPS. ¡Buen viaje!',fin:true},
 ].filter(Boolean);
