@@ -229,7 +229,7 @@ Los barcos viejos de la maqueta (unos 670 prismas triangulares en los muelles, l
 
 `fuente/sonidoreal.js`, `fuente/conducreal.js` + `fuente/edit_sonidoconduc.py` (repetible; `index`, `webgl`, `gpu` e `indexm`; va al final de todo).
 **Sonido**: grabaciones de `sonidos/` (créditos en `sonidos/CREDITOS.md`; se preparan con `fuente/herramientas/sonido_hornear.py`) en lugar de los tonos sintéticos: motor con marchas, ruedas según el suelo, chirrido, tráfico en 3D con Doppler, ambiente según el sitio, la hora y el tiempo, eco en el túnel, pasos, golpes, claxon, arranque y puerta. Se cargan al encender el sonido (2,6 MB). `?sonidoreal=0` lo quita; estado en `__SR`.
-**Conducción** (coche y moto de calle en el mundo abierto; no en carreras, reparto ni autoescuela): más inercia, deslizamiento en curva, menos agarre en mojado, freno de mano (Espacio), marcas de goma, humo, cabeceo y balanceo, abolladuras y sacudida de cámara. Los choques con el tráfico vienen encendidos (💥 o tecla O). `?conducreal=0` lo quita; estado en `__CRL`.
+**Conducción** (coche y moto de calle en el mundo abierto; no en carreras, reparto ni autoescuela): más inercia, deslizamiento en curva, menos agarre en mojado, freno de mano (Espacio), marcas de goma, humo, abolladuras y sacudida de cámara. Los choques con el tráfico vienen encendidos (💥 o tecla O). `?conducreal=0` lo quita; estado en `__CRL`.
 
 ## Modo realista
 

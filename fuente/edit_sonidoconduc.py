@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sonido real (sonidoreal.js) y conducción con peso (conducreal.js), y choques con el tráfico encendidos de fábrica (choques.js).
-Páginas del mundo abierto: index, webgl, gpu, indexm. Va al final de todo. Repetible: si ya está, solo cambia los bloques.
+Páginas del mundo abierto: index, webgl, gpu, indexm. Va al final de todo (después de edit_cochesmejor.py). Repetible: si ya está, solo cambia los bloques.
 uso: python3 fuente/edit_sonidoconduc.py [paginas]"""
 import os,sys
 D=os.path.dirname(os.path.abspath(__file__));lee=lambda n:open(D+'/'+n,encoding='utf8').read()
@@ -19,7 +19,7 @@ for f in sys.argv[1:] or ['index.html','webgl.html','gpu.html','indexm.html']:
     # conducción
     r(" else{if(keys.up)P.v+=(P.v<.5?1.1:.55)*(MOTO?"," else if(crlOn())crlPedal(dt,vmax);\n else{if(keys.up)P.v+=(P.v<.5?1.1:.55)*(MOTO?")
     r(" let dx_=Math.cos(P.a)*P.v*dt,dy_=-Math.sin(P.a)*P.v*dt;"," let dx_=Math.cos(P.a)*P.v*dt,dy_=-Math.sin(P.a)*P.v*dt;if(!PIE&&!MOTO&&crlOn())[dx_,dy_]=crlDeriva(dt,dx_,dy_,a0);")
-    r("*Math.min(1,dt*6);car.rotation.x=car.userData.lean}\n if(MOTO)","*Math.min(1,dt*6);car.rotation.x=car.userData.lean}\n crlCuerpo(dt);\n if(MOTO)")
+    r("*Math.min(1,dt*6);car.rotation.x=car.userData.lean;cmYoTick(dt)}\n if(MOTO)","*Math.min(1,dt*6);car.rotation.x=car.userData.lean;cmYoTick(dt)}\n crlCuerpo(dt);\n if(MOTO)")
     r("if(Math.abs(P.v)>.35&&MODO!=='pie')golpe();","if(MODO!=='pie'){const fz_=-vn/Math.max(dt,1e-3);if(crlOn()?fz_>.1:Math.abs(P.v)>.35){crlGolpe(fz_*1.1,-n[0],-n[1]);golpe()}}")
     r("P.x+=dx2/d2*(lim-d2);P.y+=dy2/d2*(lim-d2);P.v*=.9}}","P.x+=dx2/d2*(lim-d2);P.y+=dy2/d2*(lim-d2);if(!PIE&&crlOn()&&Math.abs(P.v)>.12){crlGolpe(Math.abs(P.v)*.8,-dx2/d2,-dy2/d2);golpe();P.v*=.6}P.v*=.9}}")
     r("if(imp>.06){golpe();","if(imp>.06){crlGolpe(imp,-nx,-ny);golpe();")

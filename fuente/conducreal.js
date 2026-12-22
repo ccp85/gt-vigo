@@ -1,11 +1,11 @@
 // ---------- Conducción con peso (conducreal.js)
 // Solo en el mundo abierto y con coche o moto de calle (las carreras, el reparto y la autoescuela siguen como estaban):
-//  - acelera y frena con más inercia y la carrocería cabecea y se inclina; a mucha velocidad el coche se va de lado en las curvas
+//  - acelera y frena con más inercia; a mucha velocidad el coche se va de lado en las curvas
 //  - freno de mano con la barra espaciadora: la trasera desliza; en mojado agarra menos
 //  - marcas de goma en el suelo y humo de las ruedas al derrapar o frenar fuerte
 //  - los golpes abollan la chapa por donde has dado, y la cámara se sacude según la fuerza
 // ?conducreal=0 o window.__CRL_OFF=true vuelve a lo de antes. Estado en __CRL.
-const CRL={on:!/[?&]conducreal=0/.test(location.search),lat:0,sk:0,fza:.4,mano:false,shk:0,ax:0,cab:0,lad:0,va:0,ab:0,N:window.LITE?300:1100,i:0,r:null};window.__CRL=CRL;
+const CRL={on:!/[?&]conducreal=0/.test(location.search),lat:0,sk:0,fza:.4,mano:false,shk:0,ab:0,N:window.LITE?300:1100,i:0,r:null};window.__CRL=CRL;
 function crlOn(){return CRL.on&&!window.__CRL_OFF&&driving&&(MODO==='coche'||MODO==='motoc')&&!RACE.on&&!REP.on&&!AE.on&&!P.tun&&!P.ferry}
 const crlMoto=()=>MODO==='motoc'||car.userData.tipo==='moto';
 {const esc=e=>/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'');
@@ -27,11 +27,9 @@ function crlDeriva(dt,dx,dy,a0){if(P.turn){CRL.lat=0;CRL.sk=0;return[dx,dy]}
  let s=Math.max(0,(al-.07)/.2);if(mano)s=Math.max(s,Math.min(1,av*1.6));if(keys.down&&v>.3)s=Math.max(s,Math.min(.75,(v-.22)*1.3));if(keys.up&&v>.02&&v<.13)s=Math.max(s,.3);
  s=Math.min(1,s);CRL.sk+=(s-CRL.sk)*Math.min(1,dt*14);
  return[dx-Math.sin(P.a)*l*dt,dy-Math.cos(P.a)*l*dt]}
-// balanceo de la carrocería, humo y goma, y sacudida de la cámara
-function crlCuerpo(dt){if(!crlOn()){if(CRL.act){CRL.act=false;car.rotation.z=0;CRL.lat=CRL.sk=0;CRL.r=null}return}
- CRL.act=true;const g=1-Math.exp(-dt*7),a=(P.v-CRL.va)/Math.max(dt,.001);CRL.va=P.v;CRL.ax+=(Math.max(-1.6,Math.min(1.6,a))-CRL.ax)*g;
- const moto=crlMoto(),tes=!!(SR.elec),giro=((keys.left?1:0)-(keys.right?1:0))*Math.min(1,Math.abs(P.v)*1.4);CRL.lad+=(giro-CRL.lad)*g;
- if(!moto&&!tes){car.rotation.z=CRL.ax*.017;car.rotation.x=CRL.lad*.026+CRL.lat*.05}else if(moto)car.rotation.z=CRL.ax*.02;
+// (el cabeceo y el balanceo los pone cmYoTick de cochesmejor.js) humo y goma, y sacudida de la cámara
+function crlCuerpo(dt){if(!crlOn()){if(CRL.act){CRL.act=false;CRL.lat=CRL.sk=0;CRL.r=null}return}
+ CRL.act=true;const moto=crlMoto();
  if(CRL.shk>.01){const k=CRL.shk*.02;pcam.position.x+=(Math.random()-.5)*k;pcam.position.y+=(Math.random()-.5)*k;pcam.position.z+=(Math.random()-.5)*k;CRL.shk*=Math.exp(-dt*7)}
  crlGoma(moto)}
 // marcas: tiras pegadas al suelo que dejan las ruedas de atrás; se reciclan las más viejas
