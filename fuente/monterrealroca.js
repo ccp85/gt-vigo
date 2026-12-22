@@ -76,7 +76,7 @@ function mrrCrea(root,MD){const LT=!!window.LITE,t0=performance.now(),G=new THRE
   if(nm==='roca')esconde(o,(x,z)=>dentroZona(x,z)||x<-45);
   else if(/^(muro_costa|faldon|sillar_peiraos_baiona)$/.test(nm))esconde(o,costaMuro)});MRR.esc=esc};
  // los bloques cúbicos de escollera genérica (puerto_extras) que caían en la costa de Monterreal
- const bloques=()=>{const m=new THREE.Matrix4(),p=new THREE.Vector3(),Z=new THREE.Matrix4().makeScale(0,0,0);scene.traverse(o=>{if(!o.isInstancedMesh||o.name!=='puerto'||!o.parent||o.parent.name!=='puerto_extras'||o.userData.mrrN===o.count)return;
+ const bloques=()=>{const m=new THREE.Matrix4(),p=new THREE.Vector3(),Z=new THREE.Matrix4().makeScale(0,0,0);scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.name!=='puerto'||!o.parent||o.parent.name!=='puerto_extras'||o.userData.mrrN===o.count)return;
   o.updateMatrixWorld(true);let k=0;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);p.setFromMatrixPosition(m).applyMatrix4(o.matrixWorld);if(p.x>X0&&p.x<X1&&p.z>Z0&&p.z<Z1&&dentroZona(p.x,p.z)){o.setMatrixAt(i,Z);k++}}
   if(k){o.instanceMatrix.needsUpdate=true;MRR.bloques=(MRR.bloques||0)+k}o.userData.mrrN=o.count})};
  const repasa0=repasa;const repasa2=()=>{repasa0();bloques()};repasa2();MRR.repasa=repasa2;

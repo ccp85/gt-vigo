@@ -98,6 +98,21 @@ def euca(sem):   # eucalipto: hojas en hoz, largas y colgantes
             c.move_to(0,0);c.curve_to(L*.3,k,L*.7,k,L,0);c.set_line_width(2.4);c.set_source_rgba(.72,.74,.5,.7);c.stroke();c.restore()
         K.mete(s,.45,12)
     return K
+def palma(w=1024,h=128):   # hoja de palmera entera, tumbada: raquis y foliolos (nace a la izquierda)
+    k=4;W,H=w*k,h*k;R=random.Random(77);ac=np.zeros((H,W,3),np.float32);aa=np.zeros((H,W),np.float32)
+    for q in range(4):
+        s=C.ImageSurface(C.FORMAT_ARGB32,W,H);c=C.Context(s);c.set_line_cap(C.LINE_CAP_ROUND)
+        for i in range(q,132,4):
+            t=i/132;x=W*(.05+.93*t)
+            for sd in(1,-1):
+                L=H*.47*min(1,(.25+t*3.2))*(1-.55*max(0,t-.72)/.28);an=1.12-.62*t+R.uniform(-.1,.1);dx=math.cos(an)*L*1.0/math.sin(an)*.9;dy=sd*L;x1=min(W-6,x+dx)
+                v=.26+.17*q/3+R.uniform(-.04,.07);hh=R.uniform(74,96) if R.random()<.93 else 48
+                c.move_to(x,H/2);b=H*.016;c.curve_to(x+dx*.3-b*2,H/2+dy*.5,x+dx*.6-b,H/2+dy*.8,x1,H/2+dy*.99);c.curve_to(x+dx*.6+b*2.2,H/2+dy*.7,x+dx*.3+b*2.6,H/2+dy*.35,x+b*2.4,H/2);c.close_path();c.set_source_rgb(*hsv(hh,R.uniform(.42,.6),v));c.fill()
+        if q==3:
+            c.set_source_rgb(.5,.5,.27);c.set_line_width(H*.04);c.move_to(0,H/2);c.line_to(W*.5,H/2);c.stroke();c.set_line_width(H*.022);c.move_to(W*.5,H/2);c.line_to(W*.97,H/2);c.stroke()
+        a=np.frombuffer(bytes(s.get_data()),np.uint8).reshape(H,W,4).astype(np.float32)/255;al=a[...,3];sh=cv2.GaussianBlur(np.roll(al,6,1),(0,0),7)*.4
+        ac=ac*(1-sh*(1-al))[...,None]*(1-al[...,None])+a[...,:3];aa=aa+al-aa*al
+    c=sangra(cv2.resize(ac,(w,h),interpolation=cv2.INTER_AREA)/np.maximum(cv2.resize(aa,(w,h),interpolation=cv2.INTER_AREA),1e-3)[...,None],cv2.resize(aa,(w,h),interpolation=cv2.INTER_AREA));return c,cv2.resize(aa,(w,h),interpolation=cv2.INTER_AREA)
 def ruido(h,w,fx,fy,sem):   # ruido suave que casa a los lados (en x)
     r=np.random.default_rng(sem).random((fy+3,fx)).astype(np.float32);r=np.concatenate([r,r[:,:3]],1)
     X,Y=np.meshgrid(np.arange(w)/w*fx,np.arange(h)/h*fy);xi=X.astype(int);yi=Y.astype(int);u=X-xi;v=Y-yi;u=u*u*(3-2*u);v=v*v*(3-2*v)
@@ -137,4 +152,5 @@ if __name__=='__main__':
         c=sangra(K.c/np.maximum(K.a,1e-3)[...,None],al);x=(i%4)*512;y=(i//4)*512
         A[y:y+512,x:x+512]=cv2.resize(c,(512,512),interpolation=cv2.INTER_AREA);M[y:y+512,x:x+512]=cv2.resize(al,(512,512),interpolation=cv2.INTER_AREA)
     for i,z in enumerate(cortezas()): A[1024:,i*256:i*256+256]=z;M[1024:,i*256:i*256+256]=1
+    c,a=palma();A[1920:,768:1792]=c;M[1920:,768:1792]=a
     cv2.imwrite(os.path.join(OUT,'arbol_color.jpg'),np.clip(A*255,0,255).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,90]);cv2.imwrite(os.path.join(OUT,'arbol_alfa.png'),np.clip(M*255,0,255).astype(np.uint8))

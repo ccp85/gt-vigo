@@ -121,7 +121,7 @@ function aeZona(){aeZonaQuitar();aeCampa(true);const O=AE.objs,gy0=groundY((AEZ.
  const hl=new THREE.Mesh(new THREE.PlaneGeometry(1,1),Wm(0xffc21a,.35));hl.rotation.x=-Math.PI/2;hl.visible=false;add(hl);AE.hl=hl}
 // los coches nuevos de la campa del puerto dejan libre la zona de prácticas mientras dura la clase
 function aeCampa(quitar){const m4=new THREE.Matrix4(),p=new THREE.Vector3(),cero=new THREE.Matrix4().makeScale(0,0,0);
- scene.traverse(o=>{if(!o.isInstancedMesh||o.name!=='campa_coches')return;if(quitar){if(o.userData.aeGuard)return;const G=[];
+ scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.name!=='campa_coches')return;if(quitar){if(o.userData.aeGuard)return;const G=[];
    for(let k=0;k<o.count;k++){o.getMatrixAt(k,m4);p.setFromMatrixPosition(m4);if(p.x>AEZ.x0-.06&&p.x<AEZ.x1+.06&&p.z>AEZ.y0-.06&&p.z<AEZ.y1+.06){G.push([k,m4.clone()]);o.setMatrixAt(k,cero)}}
    o.userData.aeGuard=G;o.instanceMatrix.needsUpdate=true}
   else if(o.userData.aeGuard){for(const[k,m]of o.userData.aeGuard)o.setMatrixAt(k,m);o.userData.aeGuard=null;o.instanceMatrix.needsUpdate=true}})}
