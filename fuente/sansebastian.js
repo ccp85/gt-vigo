@@ -94,7 +94,7 @@ function ssCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Gr
     const mx=(a.x+b.x+c.x)/3,mz=(a.z+b.z+c.z)/3;if(dentroP(Q,mx,mz)&&Math.max(a.y,b.y,c.y)>gy(mx,mz)+.004){if(ix){const i0=ix.getX(i);ix.setX(i+1,i0);ix.setX(i+2,i0)}else for(const j of[i+1,i+2])pos.setXYZ(j,pos.getX(i),pos.getY(i),pos.getZ(i));ch++}}
    if(ch){if(ix)ix.needsUpdate=true;else pos.needsUpdate=true;k+=ch;if(g.boundsTree)try{g.computeBoundsTree()}catch(e){}}});return k};
  // ---- piezas sueltas
- const arbol=(x,z,s=1,y=null)=>{const yy=y==null?gy(x,z):y;add(cil(m(.14)*s,m(.2)*s,m(3)*s,6),TRO,x,yy+m(1.5)*s,z);const h=new THREE.IcosahedronGeometry(m(2.1)*s,1);h.scale(1,1.15,1);add(h,r2()<.5?HOJ:HOJ2,x,yy+m(4.4)*s,z);
+ const arbol=(x,z,s=1,y=null)=>{const yy=y==null?gy(x,z):y;add(cil(m(.14)*s,m(.2)*s,m(3)*s,6),TRO,x,yy+m(1.5)*s,z);if(arbPon(x,yy,z,m(2.5)*s,m(6.9)*s,'fr'))return;const h=new THREE.IcosahedronGeometry(m(2.1)*s,1);h.scale(1,1.15,1);add(h,r2()<.5?HOJ:HOJ2,x,yy+m(4.4)*s,z);
   const h2=new THREE.IcosahedronGeometry(m(1.3)*s,0);add(h2,HOJ2,x+m(.9)*s,yy+m(5.4)*s,z-m(.5)*s)};
  const banco=(x,z,ry,y=null)=>{const yy=y==null?gy(x,z):y;add(cub(m(1.9),m(.42),m(.55)),GRA,x,yy+m(.21),z,ry,true);add(cub(m(1.8),m(.06),m(.5)),MAD,x,yy+m(.45),z,ry)};
  const farola=(x,z,H=m(7),y=null)=>{const yy=y==null?gy(x,z):y;add(cil(m(.09),m(.13),H,8),NEG,x,yy+H/2,z,0,true);add(cub(m(.9),m(.08),m(.3)),NEG,x,yy+H,z);add(cub(m(.6),m(.05),m(.22)),LUZ,x,yy+H-m(.06),z)};
@@ -204,7 +204,7 @@ function ssCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Gr
  // ===================== quitar los árboles sueltos que caían encima =====================
  {const mm=new THREE.Matrix4(),pp=new THREE.Vector3(),qq=new THREE.Quaternion(),sc=new THREE.Vector3();let n=0;let bx0=9e9,bx1=-9e9,bz0=9e9,bz1=-9e9;for(const P of zonas)for(const q of P){bx0=Math.min(bx0,q[0]);bx1=Math.max(bx1,q[0]);bz0=Math.min(bz0,q[1]);bz1=Math.max(bz1,q[1])}
   const enZ=(x,z)=>{for(const P of zonas)if(dentroP(P,x,z))return true;return false};
-  scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.ss||o.count>20000)return;let ch=false;for(let k=0;k<o.count;k++){o.getMatrixAt(k,mm);mm.decompose(pp,qq,sc);if(sc.x<=0)continue;const w=pp.clone().applyMatrix4(o.matrixWorld);if(w.x<bx0||w.x>bx1||w.z<bz0||w.z>bz1)continue;if(enZ(w.x,w.z)){sc.setScalar(0);mm.compose(pp,qq,sc);o.setMatrixAt(k,mm);ch=true;n++}}if(ch)o.instanceMatrix.needsUpdate=true});SS.arboles=n}
+  scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.userData.ss||o.count>20000)return;let ch=false;for(let k=0;k<o.count;k++){o.getMatrixAt(k,mm);mm.decompose(pp,qq,sc);if(sc.x<=0)continue;const w=pp.clone().applyMatrix4(o.matrixWorld);if(w.x<bx0||w.x>bx1||w.z<bz0||w.z>bz1)continue;if(enZ(w.x,w.z)){sc.setScalar(0);mm.compose(pp,qq,sc);o.setMatrixAt(k,mm);ch=true;n++}}if(ch)o.instanceMatrix.needsUpdate=true});SS.arboles=n}
  // ===================== juntar por material =====================
  const mkRaw=(MP,solido)=>{for(const[mat,R]of MP){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(R.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(R.u,2));g.computeVertexNormals();
   const mm=new THREE.Mesh(g,mat);mm.name=solido?'piezas_concello_solidas':'piezas_concello_suelo';mm.castShadow=!LT&&solido;mm.receiveShadow=true;G.add(mm);if(solido)SS.pendBVH.push(mm)}};SS.pendBVH=[];

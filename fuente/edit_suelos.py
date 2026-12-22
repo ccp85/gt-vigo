@@ -4,7 +4,7 @@ uso (desde la raíz): python3 fuente/edit_suelos.py [index.html gpu.html]"""
 import os,sys
 D=os.path.dirname(os.path.abspath(__file__));JS=open(D+'/suelos.js',encoding='utf8').read()
 INI,FIN='// ---------- Suelos realistas (suelos.js)','// ---------- fin de suelos.js\n'
-P=[(" if(tipo==='asf'){const tn="," if(SL.on&&tipo==='mv')slMarca(m);\n if(tipo==='asf'){const tn="),
+P=[(" if(RL.on&&tipo==='mo')rlMo(m,k);"," if(SL.on&&tipo==='mv')slMarca(m);\n if(RL.on&&tipo==='mo')rlMo(m,k);"),
  # el grano de antes en la calzada (manchas de 17 y 48 cm) sobra con la piedra de verdad
  ("  if(k>.95){const man=vn(q.mul(7))","  if(k>.95&&!(SL.on&&m.name==='calzada')){const man=vn(q.mul(7))"),
  # tapa del bordillo: 16 cm de granito por dentro del borde de la acera

@@ -80,9 +80,9 @@ function rdCrea(root){const t0=performance.now(),LT=!!window.LITE,D=RDD,G=new TH
  // ===================== 6) cipreses (hilera de las primeras casas) y árboles de OSM junto a la avenida =====================
  {const g0=new THREE.IcosahedronGeometry(1,1);{const p=g0.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+.12*Math.sin(x*9.1+y*7.3+z*5.7);p.setXYZ(i,x*n*.32,(y+1)*.5,z*n*.32)}}
   const cop=new THREE.IcosahedronGeometry(1,1);{const p=cop.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+.18*Math.sin(x*6.1+y*4.3+z*5.7);p.setXYZ(i,x*n,y*n*.8,z*n)}}
-  for(const[x,z,s]of D.cipreses){const h=m(10)*s,y=gy(x,z)-m(.2);const g=g0.clone();g.scale(h*.55,h,h*.55);add(g,CIP,x,y+m(.5),z);add(new THREE.CylinderGeometry(m(.1),m(.14),m(1),5),TRO,x,y+m(.5),z)}
+  for(const[x,z,s]of D.cipreses){const h=m(10)*s,y=gy(x,z)-m(.2);if(!arbPon(x,y,z,h*.17,h+m(.5),'ab')){const g=g0.clone();g.scale(h*.55,h,h*.55);add(g,CIP,x,y+m(.5),z)}add(new THREE.CylinderGeometry(m(.1),m(.14),m(1),5),TRO,x,y+m(.5),z)}
   for(const[x,z,s]of D.arboles){const h=m(11)*s,y=gy(x,z)-m(.2);add(new THREE.CylinderGeometry(m(.18),m(.28),h*.6,6),TRO,x,y+h*.3,z,0,true);
-   for(let k=0;k<3;k++){const g=cop.clone(),r=m(2.6)*s*(.8+rn()*.35);g.scale(r,r,r);add(g,HOJ,x+(rn()-.5)*m(1.6),y+h*.62+k*m(.9),z+(rn()-.5)*m(1.6),rn()*6)}}}
+   if(!arbPon(x,y,z,m(3.2)*s,h*.62+m(3.9),'fr'))for(let k=0;k<3;k++){const g=cop.clone(),r=m(2.6)*s*(.8+rn()*.35);g.scale(r,r,r);add(g,HOJ,x+(rn()-.5)*m(1.6),y+h*.62+k*m(.9),z+(rn()-.5)*m(1.6),rn()*6)}}}
  // ===================== 7) espejos convexos en las curvas =====================
  for(const[x,z,a]of D.espejos){const y=gy(x,z);add(new THREE.CylinderGeometry(m(.05),m(.05),m(2.6),6),HIER,x,y+m(1.3),z);
   const e=new THREE.CircleGeometry(m(.4),16);e.rotateY(Math.PI/2);add(e,ESPM,x+Math.cos(a)*m(.06),y+m(2.6),z+Math.sin(a)*m(.06),-a);

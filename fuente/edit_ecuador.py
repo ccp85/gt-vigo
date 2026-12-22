@@ -21,7 +21,7 @@ function ecuCrea(){const G=new THREE.Group();G.name='ruaEcuador';const SOMB=!win
   PIS=M(0x7f9187,{roughness:.95}),LIN=M(0xf4f4ef,{roughness:.7}),VALLA=M(0x8a949b,{roughness:.5,metalness:.4});
  const cil=(r1,r2,h,s=8)=>new THREE.CylinderGeometry(r1,r2,h,s),cub=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
  const arbol=(x,y,k=1)=>{const z=gy(x,y);add(cub(.014,.002,.014),HIE,x,z+.001,y);add(cil(.0018*k,.0026*k,.05*k,6),TRON,x,z+.025*k,y);
-  add(new THREE.IcosahedronGeometry(.021*k,1),HOJ,x,z+.062*k,y);add(new THREE.IcosahedronGeometry(.015*k,1),HOJ2,x+.009*k,z+.075*k,y-.005*k);add(new THREE.IcosahedronGeometry(.013*k,1),HOJ,x-.008*k,z+.072*k,y+.006*k)};
+  if(arbPon(x,z,y,.025*k,.092*k,'fr'))return;add(new THREE.IcosahedronGeometry(.021*k,1),HOJ,x,z+.062*k,y);add(new THREE.IcosahedronGeometry(.015*k,1),HOJ2,x+.009*k,z+.075*k,y-.005*k);add(new THREE.IcosahedronGeometry(.013*k,1),HOJ,x-.008*k,z+.072*k,y+.006*k)};
  const farola=(x,y,a)=>{const z=gy(x,y);add(cil(.0011,.0016,.075),HIE,x,z+.0375,y);const dx=Math.cos(a)*.012,dy=-Math.sin(a)*.012;
   add(cub(.024,.0012,.0012),HIE,x+dx/2,z+.074,y+dy/2,a);add(cub(.007,.0035,.005),HIE,x+dx,z+.0725,y+dy,a);add(cub(.006,.0012,.004),FAR,x+dx,z+.0705,y+dy,a)};
  const banco=(x,y,a)=>{const z=gy(x,y);add(cub(.03,.0012,.009),MAD,x,z+.0055,y,a);add(cub(.03,.007,.0012),MAD,x-Math.sin(a)*.0045,z+.009,y-Math.cos(a)*.0045,a);

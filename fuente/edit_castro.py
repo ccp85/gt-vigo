@@ -45,7 +45,7 @@ function cstCrea(){const G=new THREE.Group();G.name='monteCastro';const t=(x,y)=
  let RU=[];try{const R=skcRuta();if(R)RU=R.filter(p=>p[0]>84.4&&p[0]<88&&p[1]>25.4&&p[1]<30)}catch(e){}
  CST.ru=RU.length;const dRu=(x,y)=>{let d=9;for(let i=0;i<RU.length-1;i++)d=Math.min(d,dSeg(x,y,RU[i],RU[i+1]));if(RU.length===1)d=Math.hypot(RU[0][0]-x,RU[0][1]-y);return d};
  const ocultar=dentro=>{const mm=new THREE.Matrix4(),pp=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();let n=0;
-  scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.cst||o.userData.cas||o.count>5000)return;let ch=false;for(let k=0;k<o.count;k++){o.getMatrixAt(k,mm);mm.decompose(pp,q,sc);if(sc.x<=0)continue;const w=pp.clone().applyMatrix4(o.matrixWorld);if(dentro(w.x,w.z)){sc.setScalar(0);mm.compose(pp,q,sc);o.setMatrixAt(k,mm);ch=true;n++}}if(ch)o.instanceMatrix.needsUpdate=true});return n};
+  scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.userData.cst||o.userData.cas||o.count>5000)return;let ch=false;for(let k=0;k<o.count;k++){o.getMatrixAt(k,mm);mm.decompose(pp,q,sc);if(sc.x<=0)continue;const w=pp.clone().applyMatrix4(o.matrixWorld);if(dentro(w.x,w.z)){sc.setScalar(0);mm.compose(pp,q,sc);o.setMatrixAt(k,mm);ch=true;n++}}if(ch)o.instanceMatrix.needsUpdate=true});return n};
  // 1) murallas de granito con talud, adarve y pretil; puertas donde cruza la bajada
  let LAC=0;const muro=(P,cerrado,skip)=>{const n=P.length;let cx=0,cy=0;for(const p of P){cx+=p[0];cy+=p[1]}cx/=n;cy/=n;
   for(let i=0;i<(cerrado?n:n-1);i++){if(skip&&skip(i))continue;const a=P[i],b=P[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ns=Math.max(2,Math.ceil(L/.025));let tx=(b[0]-a[0])/L,ty=(b[1]-a[1])/L;let nx=ty,ny=-tx;
