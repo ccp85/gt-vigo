@@ -115,7 +115,7 @@ function ptoCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='puerto_bar
   for(const[X0,X1,Y0,Y1]of[[95.5,111,4,13.5],[103,120,-9,5],[56,75,12,27]]){for(let bx=X0;bx<X1&&CAR.length<max;bx+=.5)for(let by=Y0;by<Y1&&CAR.length<max;by+=.32){
     if(!lib(bx+.25,by+.16)||!lib(bx,by)||!lib(bx+.5,by+.32)||!lib(bx+.5,by)||!lib(bx,by+.32))continue;
     for(let i=0;i<7;i++)for(let j=0;j<7;j++){const x=bx+.03+i*.068,y=by+.025+j*.04;if(rn()<.08)continue;CAR.push([x,y,gy(x,y)])}}}
-  if(!CAR.length)return;const body=new THREE.BoxGeometry(.06,.013,.026).translate(0,.0085,0),cab=new THREE.BoxGeometry(.032,.011,.0235).translate(-.004,.019,0);
+  PTO.coches=CAR.length;if(CAR.length&&apcCampa(CAR))return;if(!CAR.length)return;const body=new THREE.BoxGeometry(.06,.013,.026).translate(0,.0085,0),cab=new THREE.BoxGeometry(.032,.011,.0235).translate(-.004,.019,0);
   const bm=new THREE.InstancedMesh(body,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.35,metalness:.5}),CAR.length),cm=new THREE.InstancedMesh(cab,new THREE.MeshStandardMaterial({color:0x2a3038,roughness:.2,metalness:.6}),CAR.length);
   const CC=[0xf4f4f2,0xf4f4f2,0xc9ccd0,0x2a2c30,0x8c939c,0xb8322c,0x2f5fa8,0xd9d6cf];q.identity();
   CAR.forEach(([x,y,z],i)=>{mm.compose(V.set(x,z,y),q,S1);bm.setMatrixAt(i,mm);cm.setMatrixAt(i,mm);bm.setColorAt(i,C.setHex(CC[(rn()*CC.length)|0]))});
