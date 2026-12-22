@@ -41,6 +41,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # lo viejo de dentro del recuadro se esconde. Datos: herramientas/baiona_nucleo_hornear.py (al final de la cadena de Baiona)
 # y, para Sabarís y Puente Romano, herramientas/sabaris_nucleo_hornear.py (después; también mueve el club de sabaris_detalle.json).
 # python3 /home/claude/work/carrera/nav/edit_baionanucleo.py
+# (la avenida del paseo, la PO-552: python3 herramientas/baiona_avenida_hornear.py RAIZ, lo último de los datos de Baiona, sobre baiona_nucleo.json, baiona2_detalle.json y baiona_detalle.json recién horneados)
 # Baiona, barcos (baionabarcos.js + baiona_barcos.json), justo después de edit_baiona2.py: veleros y yates amarrados en los pantalanes
 # y barcas de pescadores, planeadoras, yates y veleros fondeados frente al paseo (datos con herramientas/baiona_barcos_hornear.py):
 # python3 /home/claude/work/carrera/nav/edit_baionabarcos.py
