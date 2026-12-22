@@ -19775,6 +19775,159 @@ function panCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new THREE.G
 // en el GPS, en «📍 Direcciones frecuentes»
 setTimeout(()=>{try{if(typeof DESTINOS!=='undefined'&&!DESTINOS.some(d=>/Panificadora/.test(d[0])))DESTINOS.push(["🥖 A Panificadora",83.41,22.35])}catch(e){}},0);
 // ---------- fin de panificadora.js
+// ---------- Sonido real (sonidoreal.js)
+// Grabaciones de verdad (sonidos/, con sus créditos) en lugar de los tonos sintéticos, repartidas por el mundo:
+//  - tu motor: dos grabaciones que se cruzan según las vueltas, con marchas, ralentí, carga al acelerar y tapado desde la cabina;
+//    el Tesla no lleva motor, solo su zumbido eléctrico; ruedas sobre asfalto, losa o agua, viento y chirrido al derrapar
+//  - los coches del tráfico más cercanos suenan donde están (3D), con su velocidad y su efecto Doppler
+//  - ambiente según el sitio: tráfico lejano y ciudad, murmullo donde hay gente, olas, gaviotas, pájaros, viento, lluvia y grillos
+//  - eco en el túnel y un poco entre edificios; pasos según el suelo; golpes, claxon, arranque y puerta grabados
+// Se carga al encender el sonido; hasta entonces, o si falla, suena lo de antes. ?sonidoreal=0 lo quita. Estado en __SR.
+const SR={on:!/[?&]sonidoreal=0/.test(location.search),ok:false,ini:false,B:{},L:{},V:[],rpm:900,g:0,cT:0,cg:1,urb:0,ver:0,gen:0,tA:0,tV:0,tG:4,mPrev:'',nave:false,elec:false,err:0,
+ dur:{motor_bajo:3.57889,motor_alto:.47086,ruedas_chirrian:2.6,ciudad:22,trafico:52,olas:40,pajaros:40,viento:12.5,lluvia:18,grillos:20,murmullo:14},
+ unos:['choque_flojo','choque_medio','choque_fuerte','claxon','arranque','puerta','paso_piedra','paso_grava','paso_hojas','gaviota1','gaviota2','gaviota3','gaviota4','gaviota5','gaviota6','gaviota7']};window.__SR=SR;
+SR.carga=n=>fetch('sonidos/'+n+'.mp3').then(r=>{if(!r.ok)throw new Error(n+' '+r.status);return r.arrayBuffer()}).then(b=>new Promise((si,no)=>AC.decodeAudioData(b,si,no))).then(b=>{SR.B[n]=b}).catch(e=>{SR.err++;console.warn('sonido',e)});
+SR.gan=(v,d)=>{const g=AC.createGain();g.gain.value=v;g.connect(d);return g};
+SR.fil=(t,f,q,d)=>{const x=AC.createBiquadFilter();x.type=t;x.frequency.value=f;x.Q.value=q;x.connect(d);return x};
+SR.a=(p,v,k=.08)=>p.setTargetAtTime(v,AC.currentTime,k);
+// bucle grabado: los archivos traen el final fundido con el principio; se repite de 0,1 a 0,1+duración
+SR.bucle=(n,d)=>{const s=AC.createBufferSource();s.buffer=SR.B[n];s.loop=true;s.loopStart=.1;s.loopEnd=.1+SR.dur[n];s.connect(d);s.start(0,.1+Math.random()*SR.dur[n]);return s};
+SR.ruido=d=>{const s=AC.createBufferSource();s.buffer=NB;s.loop=true;s.connect(d);s.start(0,Math.random());return s};
+SR.panea=(d,ref=.16)=>{const p=AC.createPanner();p.panningModel='equalpower';p.distanceModel='inverse';p.refDistance=ref;p.rolloffFactor=1.5;p.maxDistance=20;p.connect(d);return p};
+SR.sitio=(p,x,y,z)=>{if(p.positionX){SR.a(p.positionX,x,.03);SR.a(p.positionY,y,.03);SR.a(p.positionZ,z,.03)}else p.setPosition(x,y,z)};
+// un golpe de sonido suelto; con sitio [x,y,z] suena desde allí
+SR.uno=(n,vol=1,tono=1,sitio=null,eco=0)=>{const b=SR.B[n];if(!SR.ok||!b||!soundOn)return false;const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=tono;let d=master;
+ if(sitio){d=SR.panea(master);if(d.positionX){d.positionX.value=sitio[0];d.positionY.value=sitio[1];d.positionZ.value=sitio[2]}else d.setPosition(...sitio)}
+ const g=SR.gan(vol,d);if(eco)g.connect(SR.eco);s.connect(g);s.start();s.onended=()=>{g.disconnect();if(d!==master)d.disconnect()};return true};
+function srMonta(){
+ // eco: respuesta de un túnel hecha con ruido que se apaga (1,9 s, más grave cada vez)
+ const n=Math.floor(AC.sampleRate*1.9),ir=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const t=i/n,k=.55-.47*t;lp+=((Math.random()*2-1)-lp)*k;d[i]=lp*Math.pow(1-t,3.2)*(i<400?i/400:1)}}
+ const cv=AC.createConvolver();cv.buffer=ir;cv.connect(master);SR.eco=SR.gan(0,cv);
+ // motor propio
+ const M=SR.M={};M.sal=SR.gan(0,master);M.sal.connect(SR.eco);M.tapa=SR.fil('lowpass',9000,.5,M.sal);M.f=SR.fil('lowpass',1500,.6,M.tapa);
+ M.gB=SR.gan(1,M.f);M.gA=SR.gan(0,M.f);M.b=SR.bucle('motor_bajo',M.gB);M.a=SR.bucle('motor_alto',M.gA);
+ M.gE=SR.gan(0,M.tapa);M.e=[1,2.02,5.1].map((k,i)=>{const o=AC.createOscillator();o.type='sine';o.connect(SR.gan([1,.45,.16][i],M.gE));o.start();return[o,k]});
+ // ruedas, agua y chirrido
+ M.gR=SR.gan(0,M.tapa);M.fR=SR.fil('bandpass',500,.5,M.gR);SR.ruido(M.fR);M.gL=SR.gan(0,M.tapa);M.fL=SR.fil('lowpass',150,.7,M.gL);SR.ruido(M.fL);
+ M.gH=SR.gan(0,M.tapa);SR.ruido(SR.fil('highpass',2600,.4,M.gH));M.gS=SR.gan(0,M.tapa);M.s=SR.bucle('ruedas_chirrian',M.gS);
+ // voces del tráfico
+ for(let i=0;i<(window.LITE?2:6);i++){const v={c:null,p:SR.panea(master)};v.g=SR.gan(0,v.p);v.f=SR.fil('lowpass',900,.5,v.g);v.m=SR.gan(.8,v.f);v.r=SR.gan(0,v.g);v.b=SR.bucle('motor_bajo',v.m);SR.ruido(SR.fil('bandpass',750,.45,v.r));SR.V.push(v)}
+ SR.ok=true}
+// ambiente: cada bucle entra cuando su archivo llega
+const srAmb=(n,vol,k=.8)=>{if(!SR.B[n])return;let q=SR.L[n];if(!q){if(vol<.003)return;q=SR.L[n]={g:SR.gan(0,master)};q.s=SR.bucle(n,q.g)}SR.a(q.g.gain,vol,k)};
+// marchas: el motor sube de vueltas, cambia (con su corte) y reduce al frenar
+const SR_TOP=[26,46,70,98,150];
+function srMotor(dt,sp,gas,moto){const kmh=sp*125,top=SR_TOP.map(x=>moto?x*1.05:x),mx=moto?9200:6300;SR.cT-=dt;let r=kmh/top[SR.g]*mx;
+ if(SR.cT<=0){if(r>mx*(gas?.88:.52)&&SR.g<4){SR.g++;SR.cT=.32;SR.cg=.25}else if(SR.g>0&&r<mx*(gas?.4:.27)){SR.g--;SR.cT=.3}}
+ r=kmh/top[SR.g]*mx;const ral=moto?1250:850;r=Math.max(ral,r,gas&&kmh<14?ral*2.4:0)+Math.sin(performance.now()*.011)*12;SR.rpm+=(r-SR.rpm)*Math.min(1,dt*(SR.cg<.9?14:9));SR.cg+=(1-SR.cg)*Math.min(1,dt*9);return SR.rpm}
+function srOido(){const l=AC.listener,c=pcam,e=c.matrixWorld.elements,p=[e[12],e[13],e[14]],f=[-e[8],-e[9],-e[10]];if(!isFinite(p[0]+f[0]))return;
+ if(l.positionX){SR.a(l.positionX,p[0],.03);SR.a(l.positionY,p[1],.03);SR.a(l.positionZ,p[2],.03);SR.a(l.forwardX,f[0],.03);SR.a(l.forwardY,f[1],.03);SR.a(l.forwardZ,f[2],.03);l.upX.value=0;l.upY.value=1;l.upZ.value=0}else{l.setPosition(...p);l.setOrientation(...f,0,1,0)}SR.o=p}
+function srTrafico(){const mx=1.5,T=[];const vis=driving&&!RACE.on&&!P.tun&&typeof TRAF!=='undefined';
+ if(vis)for(const c of TRAF){if(c.inact||!c.g.visible)continue;const d=Math.hypot(c.x-P.x,c.y-P.y);if(d<mx)T.push([d,c])}T.sort((a,b)=>a[0]-b[0]);const cerca=new Set(T.slice(0,SR.V.length).map(q=>q[1]));
+ for(const v of SR.V)if(v.c&&!cerca.has(v.c)){v.c=null;SR.a(v.g.gain,0,.12);v.t=AC.currentTime+.3}else if(v.c)cerca.delete(v.c);
+ for(const v of SR.V){if(!v.c&&cerca.size&&!(v.t>AC.currentTime)){v.c=[...cerca][0];cerca.delete(v.c);v.d0=null;const pp=v.p;if(pp.positionX){pp.positionX.cancelScheduledValues(0);pp.positionX.value=v.c.x;pp.positionZ.value=v.c.y}}
+  const c=v.c;if(!c)continue;const y=c.g.position.y,vv=Math.abs(c.vv||0),moto=c.tipo==='moto',kmh=vv*125,o=SR.o||[P.x,0,P.y],d=Math.hypot(c.x-o[0],c.y-o[2]);
+  const vr=v.d0==null?0:(v.d0-d)/Math.max(.02,AC.currentTime-v.td);v.d0=d;v.td=AC.currentTime;v.dop=(v.dop||0)+(Math.max(-1.2,Math.min(1.2,vr))-(v.dop||0))*.4;
+  const pit=(moto?1.35:c.bus||c.tipo==='furgoneta'?.72:.95)*(.42+(kmh%34)/34*.5+kmh*.005)*(1+v.dop*.11);
+  SR.sitio(v.p,c.x,y,c.y);SR.a(v.b.playbackRate,Math.max(.3,pit),.1);SR.a(v.f.frequency,500+kmh*16+(c.bus?0:250),.1);SR.a(v.m.gain,(c.bus?1.25:moto?1.1:.75)*(.45+Math.min(.6,kmh/90)),.1);SR.a(v.r.gain,Math.min(.75,kmh*kmh/5200),.1);SR.a(v.g.gain,.55,.12)}}
+function srLugar(){let e=0,c=0,n=0;for(let k=0;k<16;k++){const a=k/16*6.283;for(const r of[.45,1.1]){const t=cell(P.x+Math.cos(a)*r,P.y+Math.sin(a)*r).t;n++;if(t===3)e++;if(t===2)c++}}
+ SR.urb=Math.min(1,e/n*2.1+c/n*.5);SR.ver=Math.max(0,1-SR.urb*1.7-mar*.8);let g=0;for(const q of PEA)if(q.x<1e4&&Math.abs(q.x-P.x)<.45&&Math.abs(q.y-P.y)<.45)g++;SR.gen=Math.min(1,g/16)}
+function srElectrico(){let e=false;for(const o of car.children)if(o.name==='teslaCaja'){e=true;break}return e}
+function srTick(t,dt){if(!SR.on)return;
+ if(!SR.ini){SR.ini=true;Promise.all(['motor_bajo','motor_alto','ruedas_chirrian'].map(SR.carga)).then(()=>{if(SR.B.motor_bajo&&SR.B.motor_alto&&SR.B.ruedas_chirrian)try{srMonta()}catch(e){SR.ok=false;console.warn('sonido real',e)}
+   return Promise.all(SR.unos.map(SR.carga))}).then(async()=>{for(const n of['ciudad','trafico','olas','murmullo','viento','pajaros','lluvia','grillos'])await SR.carga(n)});return}
+ if(!SR.ok)return;
+ const M=SR.M,enC=(MODO==='coche'||MODO==='motoc')&&!window.MR_ON,agua=MODO==='moto'&&!window.MR_ON,moto=agua||MODO==='motoc'||car.userData.tipo==='moto',sp=Math.min(1.7,Math.abs(P.v)),gas=!!keys.up,cab=enC&&CAMC===3?1:0,W=TIEMPO.W,llu=W.rain||0,moj=UMO.uWet.value;
+ if(MODO!==SR.mPrev){if(enC){SR.elec=!moto&&srElectrico();SR.rpm=900;SR.g=0;if(SR.mPrev&&!moto)SR.uno('puerta',.5);if(SR.mPrev&&!SR.elec)SR.uno('arranque',.42)}else if(SR.mPrev==='coche'&&MODO==='pie')SR.uno('puerta',.55);SR.mPrev=MODO}
+ const con=enC||agua,q=.05;
+ if(con){const r=srMotor(dt,sp,gas,moto),x=Math.max(0,Math.min(1,(r-2100)/(moto?3800:2900))),k=x*x*(3-2*x),el=SR.elec&&!moto;
+  SR.a(M.b.playbackRate,Math.min(3.2,r/2616),q);SR.a(M.a.playbackRate,Math.min(2.4,r/6120*(moto?1.15:1)),q);SR.a(M.gA.gain,Math.sin(k*1.5708)*.62*(el?0:1),q);
+  SR.a(M.f.frequency,(480+r*.42)*(gas?1.55:.72),.09);SR.a(M.gE.gain,el?.018+.05*sp*(gas?1.3:.8):0,.1);for(const[o,m]of M.e)SR.a(o.frequency,(150+sp*760)*m,.08);
+  SR.a(M.sal.gain,el?1:(.62+(gas?.55:.12)*SR.cg+.25*sp)*(REP.on?.45:1),.07);SR.a(M.gB.gain,Math.cos(k*1.5708)*(el?0:.62),q);
+  const c=cell(P.x,P.y).t,losa=c===1||c===5,s=typeof CRL!=='undefined'&&enC?CRL.sk:0;
+  SR.a(M.fR.frequency,losa?330+sp*500:620+sp*900,.1);SR.a(M.gR.gain,agua?0:sp*sp*.34*(moto?.6:1),.1);SR.a(M.gL.gain,agua?0:Math.min(1,sp*2)*(losa?.42:.17),.1);SR.a(M.gH.gain,agua?sp*.1:sp*sp*(.035+.22*moj),.12);
+  SR.a(M.gS.gain,s>.12?Math.min(1,s)*.62*(1-.7*moj):0,.05);SR.a(M.s.playbackRate,.82+sp*.28+(1-Math.min(1,s))*.08,.08);SR.a(M.tapa.frequency,cab?1150:12000,.15)}
+ else SR.a(M.sal.gain,0,.12);
+ SR.tV-=dt;if(SR.tV<=0){SR.tV=.05;srOido();srTrafico()}
+ SR.tA-=dt;if(SR.tA<=0){SR.tA=.35;srLugar();const tun=!!P.tun,f=tun?.12:cab?.45:1,noc=night?1:0,heli=MODO==='heli'?1:0,alt=heli?Math.max(0,Math.min(1,(HELI.alt||pcam.position.y)/3)):0,cl=RACE.on||RACE.nav?.4:1;
+  SR.a(SR.eco.gain,tun?.6:.05*SR.urb,.3);
+  srAmb('ciudad',SR.urb*(1-.45*noc)*.8*f*cl*(1-alt*.6));srAmb('trafico',(SR.urb*.5+.12*(1-mar))*(1-.6*noc)*.7*f*cl*(1-alt*.5));
+  srAmb('olas',Math.min(1,mar*1.5)*1.15*f*(1-alt*.7));srAmb('pajaros',SR.ver*(1-noc)*(1-llu)*.95*f*(1-alt));srAmb('grillos',(SR.ver*.8+.1)*noc*(1-llu)*.6*f*(1-alt));
+  srAmb('murmullo',SR.gen*(MODO==='pie'?.75:.3)*(1-.4*noc)*f*cl);srAmb('lluvia',llu*(cab?.55:1.05)*(tun?0:1),1.2);
+  srAmb('viento',(tun?0:Math.min(1,.05+.12*SR.ver+.16*mar+.35*alt+(enC&&!cab?(moto?.75:.32):.1)*sp*sp+llu*.12))*.95,.5)}
+ if(MODO==='pie'||enC){SR.tG-=dt;if(SR.tG<=0){const cg=GAV.cerca??1e9;SR.tG=cg<2.5?1.5+Math.random()*4:6+Math.random()*12;if((mar>.12||cg<3)&&!night&&llu<.6&&!P.tun){const a=Math.random()*6.283,d=.25+Math.random()*.7;SR.uno('gaviota'+(1+Math.floor(Math.random()*7)),.75,.92+Math.random()*.16,[P.x+Math.cos(a)*d,.5+Math.random()*.4,P.y+Math.sin(a)*d])}}}}
+// pasos: piedra en acera y calzada, grava en la arena, hojas fuera de la ciudad
+SR.paso=()=>{const t=cell(P.x,P.y).t,ar=typeof HU!=='undefined'&&ORI.Z.length&&ORI.h(P.x,P.y)!==null,n=ar?'paso_grava':SR.ver>.6&&t!==2?'paso_hojas':'paso_piedra';return SR.uno(n,(n==='paso_piedra'?.3:.4)*(.8+Math.random()*.4),.9+Math.random()*.2,null,P.tun?1:0)};
+SR.golpe=()=>{const k=typeof CRL!=='undefined'?CRL.fza:.5;return SR.uno(k>.6?'choque_fuerte':k>.25?'choque_medio':'choque_flojo',Math.min(1,.45+k*.7),.92+Math.random()*.16,null,1)};
+// ---------- fin de sonidoreal.js
+// ---------- Conducción con peso (conducreal.js)
+// Solo en el mundo abierto y con coche o moto de calle (las carreras, el reparto y la autoescuela siguen como estaban):
+//  - acelera y frena con más inercia; a mucha velocidad el coche se va de lado en las curvas
+//  - freno de mano con la barra espaciadora: la trasera desliza; en mojado agarra menos
+//  - marcas de goma en el suelo y humo de las ruedas al derrapar o frenar fuerte
+//  - los golpes abollan la chapa por donde has dado, y la cámara se sacude según la fuerza
+// ?conducreal=0 o window.__CRL_OFF=true vuelve a lo de antes. Estado en __CRL.
+const CRL={on:!/[?&]conducreal=0/.test(location.search),lat:0,sk:0,fza:.4,mano:false,shk:0,ab:0,N:window.LITE?300:1100,i:0,r:null};window.__CRL=CRL;
+function crlOn(){return CRL.on&&!window.__CRL_OFF&&driving&&(MODO==='coche'||MODO==='motoc')&&!RACE.on&&!REP.on&&!AE.on&&!P.tun&&!P.ferry}
+const crlMoto=()=>MODO==='motoc'||car.userData.tipo==='moto';
+{const esc=e=>/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'');
+ addEventListener('keydown',e=>{if(e.code==='Space'&&crlOn()&&!esc(e)){e.preventDefault();CRL.mano=true}});
+ addEventListener('keyup',e=>{if(e.code==='Space'){if(CRL.mano)e.preventDefault();CRL.mano=false}});addEventListener('blur',()=>{CRL.mano=false})}
+// pedales
+function crlPedal(dt,vmax){const m=crlMoto()?1.25:1,v=P.v,moj=UMO.uWet.value;
+ if(keys.up&&v>=-.01)P.v+=(.62-.43*Math.min(1,Math.max(0,v)/1.05))*m*dt;else if(keys.up)P.v+=1.7*dt;
+ else if(keys.down)P.v-=(v>.01?1.55-.35*moj:.42)*dt;else P.v-=Math.sign(v)*Math.min(Math.abs(v),(.09+.16*Math.abs(v))*dt);
+ if(CRL.mano)P.v-=Math.sign(P.v)*Math.min(Math.abs(P.v),.36*dt);
+ P.v=Math.max(-.2,P.v);if(P.v>vmax)P.v=Math.max(vmax,P.v-1.2*dt)}
+// agarre: el morro gira ya, pero el coche sigue un momento hacia donde iba; lo que las ruedas no aguantan, desliza
+function crlDeriva(dt,dx,dy,a0){if(P.turn){CRL.lat=0;CRL.sk=0;return[dx,dy]}
+ const v=P.v,av=Math.abs(v),moj=UMO.uWet.value,mano=CRL.mano&&av>.12,st=((keys.left?1:0)-(keys.right?1:0))*(JOY.act?JOY.k:1);
+ if(mano)P.a+=st*.8*dt*Math.sign(v)*Math.min(1,av*3);
+ const d=P.a-a0;let l=CRL.lat*Math.cos(d)-v*Math.sin(d);const mu=(crlMoto()?1.9:1.28)*(1-.3*moj)*(mano?.24:1);
+ l-=Math.sign(l)*Math.min(Math.abs(l),Math.min(Math.abs(l)*22,mu)*dt);const mx=av*(mano?.75:.42);l=Math.max(-mx,Math.min(mx,l));CRL.lat=l;
+ const al=Math.abs(l);P.v-=Math.sign(v)*Math.min(av,al*(mano?.25:.7)*dt);
+ let s=Math.max(0,(al-.07)/.2);if(mano)s=Math.max(s,Math.min(1,av*1.6));if(keys.down&&v>.3)s=Math.max(s,Math.min(.75,(v-.22)*1.3));if(keys.up&&v>.02&&v<.13)s=Math.max(s,.3);
+ s=Math.min(1,s);CRL.sk+=(s-CRL.sk)*Math.min(1,dt*14);
+ return[dx-Math.sin(P.a)*l*dt,dy-Math.cos(P.a)*l*dt]}
+// (el cabeceo y el balanceo los pone cmYoTick de cochesmejor.js) humo y goma, y sacudida de la cámara
+function crlCuerpo(dt){if(!crlOn()){if(CRL.act){CRL.act=false;CRL.lat=CRL.sk=0;CRL.r=null}return}
+ CRL.act=true;const moto=crlMoto();
+ if(CRL.shk>.01){const k=CRL.shk*.02;pcam.position.x+=(Math.random()-.5)*k;pcam.position.y+=(Math.random()-.5)*k;pcam.position.z+=(Math.random()-.5)*k;CRL.shk*=Math.exp(-dt*7)}
+ crlGoma(moto)}
+// marcas: tiras pegadas al suelo que dejan las ruedas de atrás; se reciclan las más viejas
+function crlIni(){const n=CRL.N,g=new THREE.BufferGeometry(),ix=new Uint32Array(n*6);for(let i=0;i<n;i++)ix.set([i*4,i*4+2,i*4+1,i*4+1,i*4+2,i*4+3],i*6);
+ g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*12),3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*16),4).setUsage(THREE.DynamicDrawUsage));g.setIndex(new THREE.BufferAttribute(ix,1));
+ const m=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+ CRL.m=new THREE.Mesh(g,m);CRL.m.name='marcas_goma';CRL.m.frustumCulled=false;CRL.m.renderOrder=2;scene.add(CRL.m)}
+function crlGoma(moto){const s=CRL.sk;if(s<.16||UMO.uWet.value>.55){CRL.r=null;if(s<.16)return}
+ const fx=Math.cos(P.a),fz=-Math.sin(P.a),sx=-fz,sz=fx,L=moto?[0]:[.0125,-.0125],y=car.position.y,w=moto?.0014:.0021;
+ if(HU.ruedas&&HU.ruedas.some(r=>r)){CRL.r=null;return}   // en la arena ya hay surcos
+ const pun=L.map(k=>[P.x-fx*.021+sx*k,P.y-fz*.021+sz*k]);
+ if(UMO.uWet.value<=.55){if(!CRL.m)crlIni();const o=CRL.r;
+  if(!o||o.length!==pun.length)CRL.r=pun.map(p=>[p[0],p[1],sueloVeh(p[0],p[1],y)??y,0]);
+  else if(Math.hypot(pun[0][0]-o[0][0],pun[0][1]-o[0][1])>.006){const A=CRL.m.geometry.attributes,Q=A.position.array,C=A.color.array,al=Math.min(.62,s*.75);
+   CRL.r=pun.map((p,k)=>{const q=o[k],dx=p[0]-q[0],dz=p[1]-q[1],l=Math.hypot(dx,dz);let yy=sueloVeh(p[0],p[1],y)??y;if(Math.abs(yy-y)>.02)yy=y;
+    if(l<.12){const nx=-dz/l*w,nz=dx/l*w,i=CRL.i++%CRL.N,j=i*12,c=i*16,e=.0011;Q.set([q[0]+nx,q[2]+e,q[1]+nz,q[0]-nx,q[2]+e,q[1]-nz,p[0]+nx,yy+e,p[1]+nz,p[0]-nx,yy+e,p[1]-nz],j);
+     for(let v=0;v<4;v++)C.set([.018,.017,.018,v<2?q[3]:al],c+v*4)}return[p[0],p[1],yy,al]});A.position.needsUpdate=true;A.color.needsUpdate=true}}
+ if(HU.pts&&s>.35&&Math.random()<(window.LITE?.25:.7)*s)for(const p of pun)huEmite(0,p[0]+rnd(-.003,.003),y+.003,p[1]+rnd(-.003,.003),fx*P.v*.1+rnd(-.01,.01),rnd(.008,.022),fz*P.v*.1+rnd(-.01,.01),rnd(.7,1.5),.007,rnd(.03,.05),.1+.16*s,y)}
+// golpe: fuerza (0 a 1) y dirección hacia lo que has tocado
+function crlGolpe(f,nx,ny){CRL.fza=Math.max(0,Math.min(1,f));if(!crlOn())return;CRL.lat*=.4;const t=performance.now();if(f>.14&&t-CRL.ab>260){CRL.ab=t;CRL.shk=Math.min(1,.25+f);if(!crlMoto())try{crlAbolla(CRL.fza,nx,ny)}catch(e){console.warn('abolladura',e)}}}
+const CRL_NO=/rueda|neum|llanta|disco|pinza|volante|brazo|mano|conduc|piloto|persona|cabeza|sombra|haz|teslaCaja/i;
+function crlPiezas(){const L=[];const va=o=>{if(o.name&&CRL_NO.test(o.name)&&o.name!=='teslaCaja')return;if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.name!=='teslaCaja'&&o.geometry&&o.geometry.attributes.position)L.push(o);for(const c of o.children)va(c)};for(const c of car.children)va(c);return L}
+function crlAbolla(f,nx,ny){car.updateMatrixWorld(true);const inv=car.matrixWorld.clone().invert(),L=crlPiezas(),bb=new THREE.Box3(),b1=new THREE.Box3(),M=new THREE.Matrix4();if(!L.length)return;
+ for(const m of L){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();bb.union(b1.copy(m.geometry.boundingBox).applyMatrix4(M.multiplyMatrices(inv,m.matrixWorld)))}
+ const S=bb.getSize(new THREE.Vector3()),C=bb.getCenter(new THREE.Vector3()),D=new THREE.Vector3(nx,0,ny).transformDirection(inv);D.y=0;D.normalize();
+ const k=1/Math.max(Math.abs(D.x)/(S.x/2),Math.abs(D.z)/(S.z/2),1e-6),P0=new THREE.Vector3(C.x+D.x*k,bb.min.y+S.y*(.42+Math.random()*.14),C.z+D.z*k),LL=Math.max(S.x,S.z),Rr=LL*(.13+.13*f),pro=LL*(.03+.07*f),tope=LL*.1,hechas=new Map();
+ const v=new THREE.Vector3(),n=new THREE.Vector3(),q=new THREE.Vector3(),ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};let tot=0;
+ for(const m of L){M.multiplyMatrices(inv,m.matrixWorld);const Mi=M.clone().invert();b1.copy(m.geometry.boundingBox).applyMatrix4(M);if(b1.distanceToPoint(P0)>Rr)continue;
+  let g=hechas.get(m.geometry);if(g){m.geometry=g;continue}const g0=m.geometry;g=g0.userData.crl?g0:g0.clone();if(!g0.userData.crl)g.userData={...g0.userData,crl:new Float32Array(g0.attributes.position.count)};hechas.set(g0,g);
+  const A=g.attributes.position,N=g.attributes.normal,H=g.userData.crl;let any=false;
+  for(let i=0;i<A.count;i++){v.fromBufferAttribute(A,i).applyMatrix4(M);const r=v.distanceTo(P0)/Rr;if(r>=1)continue;const w=(1-r*r)*(1-r*r)*ss(bb.min.y+S.y*.14,bb.min.y+S.y*.36,v.y),a1=(v.x*41+v.y*67)/LL,a2=(v.z*47-v.y*38)/LL,ar=.62+.38*Math.sin(a1)*Math.sin(a2),h=Math.min(pro*w*ar,tope-H[i]);if(h<=1e-7)continue;H[i]+=h;any=true;tot++;
+   if(N){n.fromBufferAttribute(N,i).transformDirection(M);q.copy(v).sub(P0).multiplyScalar(1/Rr);const gr=-4*(1-r*r)*pro/Rr*n.dot(D);n.addScaledVector(q,gr);n.x+=Math.cos(a1)*Math.sin(a2)*.6*w;n.y+=Math.sin(a1*1.3+a2)*.45*w;n.z+=Math.sin(a1)*Math.cos(a2)*.6*w;n.normalize().transformDirection(Mi);N.setXYZ(i,n.x,n.y,n.z)}
+   v.addScaledVector(D,-h).applyMatrix4(Mi);A.setXYZ(i,v.x,v.y,v.z)}
+  if(any){A.needsUpdate=true;if(N)N.needsUpdate=true}if(g!==g0){m.geometry=g}}
+ CRL.nAb=(CRL.nAb||0)+1;CRL.nV=tot}
+// ---------- fin de conducreal.js
 function subePaso(){const tA=performance.now(),bud=driving&&!window.LITE?5:12;while(SUBE.cola.length&&performance.now()-tA<bud)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,30)}
 function subeUno(){
  // primero el edificio más cercano a donde estás
@@ -22327,7 +22480,7 @@ function carrilLibre(c,x0,y0,fx,fy,rvx,rvy,l){const off=(c.r.c==='m'?.02:.04)+l;
 // claxon sintetizado (dos tonos), con volumen según la distancia
 let _clxT=0;
 function claxon(x,y,tipo,n=1){if(!AC||!soundOn||tipo!=='jug')return;   // los coches del tráfico ya no pitan (solo el jugador)
- const d=Math.hypot(x-P.x,y-P.y),vol=(tipo==='jug'?.13:.11)*Math.max(0,1-d/1.8);if(vol<.008)return;
+ const d=Math.hypot(x-P.x,y-P.y),vol=(tipo==='jug'?.13:.11)*Math.max(0,1-d/1.8);if(vol<.008)return;if(tipo==='jug'&&SR.uno('claxon',.7,1,null,1))return;
  const t0=AC.currentTime,fr=tipo==='bus'?[196,247]:tipo==='moto'?[587,698]:tipo==='jug'?[349,440]:tipo==='furgoneta'?[294,370]:[392,494],f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=2200;f.connect(master);
  let t=t0;for(let k=0;k<n;k++){const dur=(n>1?.16:.32)+Math.random()*.08,g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.setValueAtTime(vol,t+dur-.03);g.gain.linearRampToValueAtTime(0,t+dur);g.connect(f);
   for(const fq of fr){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=fq*(.98+Math.random()*.04);o.connect(g);o.start(t);o.stop(t+dur+.02)}t+=dur+.09}}
@@ -22347,7 +22500,7 @@ function choqueTrafico(){const ca0=Math.cos(P.a),sa0=-Math.sin(P.a);let vx=ca0*P
   if(d>=lim||d<1e-6)continue;const nx=qx/d,ny=qy/d;P.x+=nx*(lim-d);P.y+=ny*(lim-d);
   const tv=c.ko>0?0:(c.vv||0),tvx=hx*tv,tvy=hy*tv,vn=(vx-tvx)*nx+(vy-tvy)*ny;if(vn>=0)continue;const imp=-vn,m=c.bus?.25:c.tipo==='moto'?1.4:.8;
   vx-=nx*vn*(1.25+(c.bus?.3:0));vy-=ny*vn*(1.25+(c.bus?.3:0));P.v=vx*ca0+vy*sa0;
-  if(imp>.06){golpe();padVibra(Math.min(1,.3+imp),Math.min(1,imp*1.5),200);c.ko=Math.max(c.ko||0,.9+imp*2.4);c.kvx=(c.kvx||0)-nx*imp*.45*m;c.kvy=(c.kvy||0)-ny*imp*.45*m;c.kw=(Math.random()<.5?-1:1)*imp*7*m;c.esq=0;c.adel=0;c.latT=c.lat||0;REP.on||(window.CHOQUES=(window.CHOQUES||0)+1)}
+  if(imp>.06){crlGolpe(imp,-nx,-ny);golpe();padVibra(Math.min(1,.3+imp),Math.min(1,imp*1.5),200);c.ko=Math.max(c.ko||0,.9+imp*2.4);c.kvx=(c.kvx||0)-nx*imp*.45*m;c.kvy=(c.kvy||0)-ny*imp*.45*m;c.kw=(Math.random()<.5?-1:1)*imp*7*m;c.esq=0;c.adel=0;c.latT=c.lat||0;REP.on||(window.CHOQUES=(window.CHOQUES||0)+1)}
   else if(!c.pitado){c.pitado=true;c.tb2=2;claxon(c.x,c.y,c.tipo,1)}}}
 // peatones: esquivan si vas hacia ellos, se caen si los rozas, y luego protestan
 // dónde puede pisar un peatón: acera, zona peatonal o paso de cebra (edit_peatones)
@@ -23205,13 +23358,13 @@ function cabeAplica(k){const p=cabePiezas(),e=CAB_EST[k]||{},B=p.base;
 function camCambia(){if(MODO==='nado'){nviCambia();return}CAMC=CAMC===0?1:CAMC===1&&cabOK()?3:0;try{localStorage.setItem('gtvigo_cam',CAMC)}catch(e){}if(CAMC!==3)cabOff();camInit=false;window.CD=undefined;const t_=CAMC===3?'🎥 Vista interior':CAMC?'🎥 Cámara pegada al coche':'🎥 Cámara de persecución';if(RACE.on)aviso(t_,1.1,'peq');else mostrar(t_)}
 document.getElementById('bCam').onclick=camCambia;addEventListener('keydown',e=>{if(driving&&e.code==='KeyC'&&!e.repeat)camCambia()});
 // ---------- Choques con otros coches: sí / no (choques.js)
-// Botón en la barra de conducción (y tecla O). Por defecto "no" (como hasta ahora: atraviesas el tráfico);
+// Botón en la barra de conducción (y tecla O). Por defecto "sí" (dic 2026; antes atravesabas el tráfico);
 // con "sí", tu coche o moto choca con los coches del tráfico (choqueTrafico de edit_vida: empujas, frenas y protestan).
-// Se guarda en localStorage (gtvigo_choques = '1' / '0'). Interruptor: window.__CHOQUE_ON.
-(function(){let on=false;try{on=localStorage.getItem('gtvigo_choques')==='1'}catch(e){}window.__CHOQUE_ON=on;
+// Se guarda en localStorage (gtvigo_choques2 = '1' / '0'). Interruptor: window.__CHOQUE_ON.
+(function(){let on=true;try{on=localStorage.getItem('gtvigo_choques2')!=='0'}catch(e){}window.__CHOQUE_ON=on;
  const b=document.getElementById('bChoque');
  const pinta=()=>{if(!b)return;b.textContent=window.__CHOQUE_ON?'💥 Choques: sí':'👻 Choques: no';b.setAttribute('aria-pressed',String(!!window.__CHOQUE_ON))};
- const cambia=()=>{window.__CHOQUE_ON=!window.__CHOQUE_ON;try{localStorage.setItem('gtvigo_choques',window.__CHOQUE_ON?'1':'0')}catch(e){}pinta()};
+ const cambia=()=>{window.__CHOQUE_ON=!window.__CHOQUE_ON;try{localStorage.setItem('gtvigo_choques2',window.__CHOQUE_ON?'1':'0')}catch(e){}pinta()};
  pinta();if(b)b.addEventListener('click',e=>{e.preventDefault();cambia();b.blur()});
  addEventListener('keydown',e=>{if(driving&&e.code==='KeyO'&&!e.repeat&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))cambia()});
  window.__CHOQUES={cambia}})();
@@ -23392,6 +23545,7 @@ function updateCar(dt){if(MR.on){mrUpdate(dt);return}if(GJ.on){gjUpdate(dt);retu
  const c=cell(P.x,P.y),road=c.t===2||c.t===4;const PIE=MODO==='pie',MOTO=MODO==='moto';
  const vmax=PIE?.24:MOTO?(window.__BCJ?__BCJ.vmax:.95):Math.min(road?1.05:.6,LIM?LIM/125:9)*(REP.on&&REP.boost>0?1.5:1);
  if(PIE){const tgt=keys.up?.24:keys.down?-.17:0;P.v+=(tgt-P.v)*Math.min(1,dt*8)}
+ else if(crlOn())crlPedal(dt,vmax);
  else{if(keys.up)P.v+=(P.v<.5?1.1:.55)*(MOTO?(window.__BCJ?__BCJ.acc:1.1):1)*dt;else if(keys.down)P.v-=(P.v>0?2.2:.5)*dt;else P.v-=Math.sign(P.v)*Math.min(Math.abs(P.v),(MOTO?.25:.35)*dt);
   P.v=Math.max(-.2,P.v);if(P.v>vmax)P.v=Math.max(vmax,P.v-1.5*dt)}
  // cambio de sentido automático al llegar al borde de la maqueta
@@ -23415,7 +23569,7 @@ function updateCar(dt){if(MR.on){mrUpdate(dt);return}if(GJ.on){gjUpdate(dt);retu
   for(const w of[.03,.045]){if(blocked(P.x+fx*la+lx*w,P.y+fy*la+ly*w))bl++;if(blocked(P.x+fx*la-lx*w,P.y+fy*la-ly*w))br++}
   if(bl!==br)P.a+=(br>bl?1:-1)*1.3*dt*Math.min(1,P.v*2)}
  if(PIE&&P.v>.05&&!BUC.on&&!REP.on&&!P.tun&&!P.ferry){const ax=P.x+Math.cos(P.a)*.022,ay=P.y-Math.sin(P.a)*.022;if(cell(ax,ay).t===0&&cell(ax+Math.cos(P.a)*.04,ay-Math.sin(P.a)*.04).t===0){nadoEntra(ax,ay);return}}
- let dx_=Math.cos(P.a)*P.v*dt,dy_=-Math.sin(P.a)*P.v*dt;
+ let dx_=Math.cos(P.a)*P.v*dt,dy_=-Math.sin(P.a)*P.v*dt;if(!PIE&&!MOTO&&crlOn())[dx_,dy_]=crlDeriva(dt,dx_,dy_,a0);
  // colisión con dos círculos (morro y cola): se desliza a lo largo de las paredes
  const R=PIE?.012:MOTO?(window.__BCJ?__BCJ.r:.026):.022,OFF=PIE?0:MOTO?.018:.02,N=MOTO&&window.__BCJ&&__BCJ.r>.05?20:12;
  const normalAt=(x,y,an)=>{let nx=0,ny=0,hit=0;const fx=Math.cos(an),fy=-Math.sin(an);
@@ -23425,9 +23579,9 @@ function updateCar(dt){if(MR.on){mrUpdate(dt);return}if(GJ.on){gjUpdate(dt);retu
  const n=normalAt(P.x+dx_,P.y+dy_,P.a);
  if(!n){P.x+=dx_;P.y+=dy_}
  else{const vn=dx_*n[0]+dy_*n[1];if(vn<0&&false){const tx=-n[1],ty=n[0],sg=(Math.cos(P.a)*tx-Math.sin(P.a)*ty)>=0?1:-1,ta=Math.atan2(-ty*sg,tx*sg);P.a+=Math.atan2(Math.sin(ta-P.a),Math.cos(ta-P.a))*Math.min(1,dt*(keys.left||keys.right?0:12));dx_-=n[0]*vn;dy_-=n[1]*vn;P.v=Math.max(P.v,.25)}
-  else if(vn<0){if(Math.abs(P.v)>.35&&MODO!=='pie')golpe();dx_-=n[0]*vn;dy_-=n[1]*vn;const imp=-vn/(Math.hypot(Math.cos(P.a),Math.sin(P.a))*Math.abs(P.v*dt)||1);P.v*=1-.6*Math.min(1,imp)*dt*30}
+  else if(vn<0){if(MODO!=='pie'){const fz_=-vn/Math.max(dt,1e-3);if(crlOn()?fz_>.1:Math.abs(P.v)>.35){crlGolpe(fz_*1.1,-n[0],-n[1]);golpe()}}dx_-=n[0]*vn;dy_-=n[1]*vn;const imp=-vn/(Math.hypot(Math.cos(P.a),Math.sin(P.a))*Math.abs(P.v*dt)||1);P.v*=1-.6*Math.min(1,imp)*dt*30}
   P.x+=dx_+n[0]*.003;P.y+=dy_+n[1]*.003}
- for(const c of (PIE?[...TRAF,...APARC]:APARC)){const lim=PIE?.045:.058;const dx2=P.x-c.x,dy2=P.y-c.y,d2=Math.hypot(dx2,dy2);if(d2<lim&&d2>1e-4){P.x+=dx2/d2*(lim-d2);P.y+=dy2/d2*(lim-d2);P.v*=.9}}
+ for(const c of (PIE?[...TRAF,...APARC]:APARC)){const lim=PIE?.045:.058;const dx2=P.x-c.x,dy2=P.y-c.y,d2=Math.hypot(dx2,dy2);if(d2<lim&&d2>1e-4){P.x+=dx2/d2*(lim-d2);P.y+=dy2/d2*(lim-d2);if(!PIE&&crlOn()&&Math.abs(P.v)>.12){crlGolpe(Math.abs(P.v)*.8,-dx2/d2,-dy2/d2);golpe();P.v*=.6}P.v*=.9}}
  if(window.__CHOQUE_ON&&!PIE&&!MOTO&&!RACE.on&&(MODO==='coche'||MODO==='motoc'))try{choqueTrafico()}catch(e){}/*edit_choques*/
  // anti-atasco: si aceleras y no avanzas en 1 s, el coche salta a la calle libre más cercana
  const moved=Math.hypot(P.x-px0,P.y-py0);if(wantD>1e-5&&moved<wantD*.3&&!P.turn)P.v*=.9;
@@ -23439,6 +23593,7 @@ function updateCar(dt){if(MR.on){mrUpdate(dt);return}if(GJ.on){gjUpdate(dt);retu
  if((P._sx!==undefined&&Math.hypot(P.x-P._sx,P.y-P._sy)>.4)||P._ng!==GROUND.length)P.gy=null;P._sx=P.x;P._sy=P.y;P._ng=GROUND.length;
  const gy=MOTO?-.03+Math.sin(tnow*3)*.003:sueloVeh(P.x,P.y,P.gy);P.gy=MOTO?null:gy;
  const veh=MOTO?moto:PIE?persona:car;veh.position.set(P.x,gy,P.y);veh.rotation.y=P.a;if(PIE){const atras=!keys.up&&(keys.down||P.v<-.03)?1:0;P.vuelta=(P.vuelta||0)+(atras-(P.vuelta||0))*Math.min(1,dt*9);veh.rotation.y=P.a+P.vuelta*Math.PI}else P.vuelta=0;if(veh===car){car.rotation.order='YXZ';const lean=car.userData.tipo==='moto'?-(keys.left?1:keys.right?-1:0)*.5*Math.min(1,Math.abs(P.v)*1.5):0;car.userData.lean=(car.userData.lean||0)+(lean-(car.userData.lean||0))*Math.min(1,dt*6);car.rotation.x=car.userData.lean;cmYoTick(dt)}
+ crlCuerpo(dt);
  if(MOTO){const bal_=window.__BCJ?__BCJ.bal:1;veh.rotation.z=(Math.min(.12,P.v*.1)+Math.sin(tnow*5)*.01*Math.min(1,P.v*2))*bal_;veh.rotation.x=-(keys.left?1:keys.right?-1:0)*.15*Math.min(1,P.v*2)*bal_}
  sombraPie.visible=PIE;if(PIE){const amp=Math.min(1,Math.abs(P.v)*6);veh.position.y+=.0015+Math.abs(Math.sin(tnow*14))*.003*amp;animPersona(veh,tnow,amp);sombraPie.position.set(P.x,gy+.002,P.y)}
  estela.visible=false;espuma(dt,MOTO&&P.v>.08,P.x-Math.cos(P.a)*(MOTO&&window.__BCJ?__BCJ.L*.48:.06),P.y+Math.sin(P.a)*(MOTO&&window.__BCJ?__BCJ.L*.48:.06),P.a,P.v);if(estela.visible){estela.position.set(P.x-Math.cos(P.a)*.11,-.028,P.y+Math.sin(P.a)*.11);estela.rotation.z=P.a;estela.material.opacity=Math.min(.6,P.v*.7)}
@@ -26583,21 +26738,21 @@ function horn(){const t0=AC.currentTime,f=AC.createBiquadFilter(),g=AC.createGai
 function paso(){const t0=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type='bandpass';f.frequency.value=900+Math.random()*300;f.Q.value=1.5;env(g,t0,.005,.07,.07);s.connect(f);f.connect(g);g.connect(master);s.start(t0,Math.random());s.stop(t0+.12)}
 let _movVibT=0;   // el móvil vibra al chocar (edit_vibramovil.py)
 function movilVibra(ms){try{if(PAD.i!=null||!navigator.vibrate||!matchMedia('(pointer:coarse)').matches)return;const t=performance.now();if(t-_movVibT<350)return;_movVibT=t;navigator.vibrate(ms)}catch(_){}}
-function golpe(){if(window.aeGolpe)window.aeGolpe();padVibra(.7,.35,160);movilVibra(70);if(!AC||!soundOn)return;const t0=AC.currentTime;if(t0-lastThud<.35)return;lastThud=t0;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type='lowpass';f.frequency.value=260;env(g,t0,.005,.35,.25);s.connect(f);f.connect(g);g.connect(master);s.start(t0,Math.random());s.stop(t0+.35);
+function golpe(){if(window.aeGolpe)window.aeGolpe();padVibra(.7,.35,160);movilVibra(70);if(!AC||!soundOn)return;const t0=AC.currentTime;if(t0-lastThud<.35)return;lastThud=t0;if(SR.golpe())return;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type='lowpass';f.frequency.value=260;env(g,t0,.005,.35,.25);s.connect(f);f.connect(g);g.connect(master);s.start(t0,Math.random());s.stop(t0+.35);
  const o=AC.createOscillator(),g2=AC.createGain();o.frequency.setValueAtTime(120,t0);o.frequency.exponentialRampToValueAtTime(45,t0+.2);env(g2,t0,.005,.25,.2);o.connect(g2);g2.connect(master);o.start(t0);o.stop(t0+.3)}
 window.golpe=golpe;
-function audioTick(t,dt){if(!AC)return;const ct=AC.currentTime;master.gain.setTargetAtTime(soundOn&&driving?.8*(window.SOLO_NAVIDAD?NAV_SFX:1):0,ct,.15);if(!soundOn||!driving)return;
+function audioTick(t,dt){if(!AC)return;const ct=AC.currentTime;master.gain.setTargetAtTime(soundOn&&driving?.8*(window.SOLO_NAVIDAD?NAV_SFX:1):0,ct,.15);if(!soundOn||!driving)return;try{srTick(t,dt)}catch(e){if(!SR.err++)console.warn('sonido real',e)}
  marT-=dt;if(marT<=0){marT=.4;let w=0;for(let k=0;k<12;k++){const a=k/12*6.283;if(cell(P.x+Math.cos(a)*1.2,P.y+Math.sin(a)*1.2).t===0)w++;if(cell(P.x+Math.cos(a)*.5,P.y+Math.sin(a)*.5).t===0)w++}mar=w/24}
- if(t-lastA>.1){lastA=t;waveG.gain.setTargetAtTime((.05+.25*mar)*(.6+.4*Math.pow(.5+.5*Math.sin(t*.5),3)),ct,.15);cityG.gain.setTargetAtTime(.05*(1-mar)*(1-(night?.5:0)),ct,.5)}
+ if(t-lastA>.1){lastA=t;waveG.gain.setTargetAtTime((SR.L.olas?0:1)*(.05+.25*mar)*(.6+.4*Math.pow(.5+.5*Math.sin(t*.5),3)),ct,.15);cityG.gain.setTargetAtTime((SR.L.ciudad||SR.L.trafico?0:1)*.05*(1-mar)*(1-(night?.5:0)),ct,.5)}
  const sp=Math.min(1.6,Math.abs(P.v)),veh=MODO==='coche'||MODO==='moto';
- engG.gain.setTargetAtTime(veh&&!window.MR_ON?(MODO==='moto'?.07:.06)+.05*sp:0,ct,.08);
+ engG.gain.setTargetAtTime(!SR.ok&&veh&&!window.MR_ON?(MODO==='moto'?.07:.06)+.05*sp:0,ct,.08);
  const f0=MODO==='moto'?85+sp*230:42+sp*120;engO.frequency.setTargetAtTime(f0,ct,.06);engO2.frequency.setTargetAtTime(f0*.5,ct,.06);engF.frequency.setTargetAtTime(MODO==='moto'?900+sp*900:350+sp*500,ct,.1);
  const hel=MODO==='heli';rotG.gain.setTargetAtTime(hel?(HELI.posado&&!keys.alt_up?.06:.22):0,ct,.2);rotLFO.frequency.setTargetAtTime(HELI.posado&&!keys.alt_up?5:12+sp*2,ct,.3);
- if(MODO==='pie'&&Math.abs(P.v)>.05){stepT-=dt;if(stepT<=0){stepT=.36;paso()}}
- if(t>nextGull){const cg=GAV.cerca??1e9;nextGull=t+(cg<2.5?1.5+Math.random()*3:5+Math.random()*9);if((mar>.15||cg<3)&&!night)gull(cg<2.5?1.6:1)}
+ if(MODO==='pie'&&Math.abs(P.v)>.05){stepT-=dt;if(stepT<=0){stepT=.36;if(!SR.paso())paso()}}
+ if(t>nextGull){const cg=GAV.cerca??1e9;nextGull=t+(cg<2.5?1.5+Math.random()*3:5+Math.random()*9);if((mar>.15||cg<3)&&!night&&!SR.B.gaviota1)gull(cg<2.5?1.6:1)}
  if(t>(window._nextBarco||40)){window._nextBarco=t+45+Math.random()*50;if(mar>.25&&P.x>40&&P.y<45)bocinaBarco()}
  if(RACE.on&&RACE.pub&&t>(window._nextPub||0)){let cerca=0;for(let k=0;k<RACE.pub.P.length;k+=3){const p=RACE.pub.P[k];if(Math.abs(p.x-P.x)<.5&&Math.abs(p.y-P.y)<.5)cerca++}if(cerca>2){window._nextPub=t+2.2;vitoreo(Math.min(1,cerca/12))}}
- if(t>nextCar){nextCar=t+3+Math.random()*4;if(mar<.6)carPass()}
+ if(t>nextCar){nextCar=t+3+Math.random()*4;if(mar<.6&&!SR.ok)carPass()}
  if(t>nextHorn){nextHorn=t+30+Math.random()*30}}
 const bSnd=document.getElementById('bSnd');
 // los navegadores (sobre todo en móvil) solo dejan sonar el audio si se arranca dentro de un toque o tecla
@@ -31280,7 +31435,7 @@ const PASOS=[
  {sel:['#lim'],t:'🚸 Límite de velocidad',x:'El límite de la calle. '+(TACTIL?'Tócalo':'Haz clic o pulsa <b>L</b>')+' para cambiarlo.'},
  {sel:['#bGPS'],t:'🧭 GPS',x:'Elige a dónde ir y una línea azul te guía hasta allí. Arriba del todo están las <b>🎯 Misiones</b>: taxi, autoescuela, surf en Patos, basket en Samil…'},
  {sel:['#bRadio'],t:'📻 Radio',x:'La radio del coche: elige emisora y canción.'+(TACTIL?'':' Teclado: <b>M</b> siguiente canción, <b>N</b> lista de emisoras.')+' Suena cuando vas en un vehículo.'},
- {sel:['#bChoque'],t:'💥 Choques',x:'Activa o desactiva los choques con los otros coches: con <b>👻 no</b> los atraviesas; con <b>💥 sí</b> chocas con ellos.'+(TACTIL?'':' Teclado: <b>O</b>.')},
+ {sel:['#bChoque'],t:'💥 Choques',x:'Activa o desactiva los choques con los otros coches: con <b>👻 no</b> los atraviesas; con <b>💥 sí</b> chocas con ellos y se abolla la chapa.'+(TACTIL?'':' Teclado: <b>O</b>. Freno de mano: <b>Espacio</b>.')},
  {sel:['#bCam'],t:'🎥 Cámara',x:'Cambia la vista: detrás del coche, más lejos, desde dentro…'+(TACTIL?'':' Teclado: <b>C</b>.')},
  {sel:['#bSnd'],t:'🔊 Sonido',x:'Enciende o apaga el sonido del juego.'},
  {sel:['#bFps'],t:'⏱ 30 / 60 fps',x:'Imágenes por segundo. Si el juego va a tirones, prueba con 30.'+(TACTIL?'':' Teclado: <b>P</b>.')},
