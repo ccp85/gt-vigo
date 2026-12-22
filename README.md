@@ -213,6 +213,9 @@ Los `.html` se generan a partir de una base y una cadena de scripts de edición:
 
 Las rutas de `build.sh` son las de la máquina donde se desarrolló; para usarlo en otra hay que ajustarlas.
 
+### Praza de España (`fuente/espana.js` y `fuente/plazaespana.js`)
+Con Street View (julio y agosto de 2026), la ortofoto del IGN y OpenStreetMap de referencia; las siete páginas; repetible: `edit_espana.py` y después `edit_plazaespana.py`, al final de la cadena. **Os Cabalos** rehecho: cinta de roca calada que da casi una vuelta con los cinco caballos subiendo (modelados con tubos suaves, `pzeTubo` y `pzeCaballo`), agua, macizos de arbustos y flor roja y señales de rotonda; los adornos de Navidad de la isleta van más pequeños para no taparlo. **Plaza**: se quita el disco claro que tapaba el asfalto (`pesDisco`) y la isleta horneada (`pesIsleta`), carriles pintados, aceras de granito, muro con balaustrada, pérgola y buganvillas del chalé de la torre, gasolinera de marquesina triangular (sin marca), solar de Pizarro con tapia de grafitis, casas de Gran Vía, farolas azules curvas, plátanos, palmeras, bancos, vallas y paneles de dirección, y color real de 35 edificios (`PES_COL`). `?plazaespana=0` o `window.__PES_OFF=true` quitan la plaza; estado en `window.__PES`.
+
 ## Créditos y notas
 
 - Mapa: © colaboradores de OpenStreetMap. Edificios: Dirección General del Catastro.
