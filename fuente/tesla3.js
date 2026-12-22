@@ -341,7 +341,7 @@ function actualizar(raiz,dt,e={}){const R=rig(raiz);if(!R.cuerpo)return;dt=clamp
  R.giro=(R.giro+v/M3.R*dt)%(2*PI);for(const s of R.spin)if(s)s.rotation.z=R.giro;
  // cabeceo (frena: morro abajo; acelera: arriba) y balanceo con la aceleración lateral
  const lat=v*v*Math.tan(d)/M3.WB,tp=clamp(br*.03-ac*.02,-.03,.035),tr=clamp(-lat*.004,-.045,.045),k=Math.min(1,dt*5);
- R.pitch+=(tp-R.pitch)*k;R.roll+=(tr-R.roll)*k;R.cuerpo.rotation.set(R.pitch,0,R.roll);
+ R.pitch+=(tp-R.pitch)*k;R.roll+=(tr-R.roll)*k;{const yo=e.isPlayerInside&&window.__YOSUSP&&window.__YOSUSP.s;if(yo&&yo.tesla)R.cuerpo.rotation.set(-yo.p,0,yo.r);else R.cuerpo.rotation.set(R.pitch,0,R.roll)}
  if(R.vol)R.vol.rotation.z=-st*1.6;
  // luces (emisivas): freno, intermitentes (1,5 Hz), marcha atrás y faros si no los lleva el juego
  const M=R.M,on=!!e.lightsOn,parp=(R.t*1.5)%1<.5;
