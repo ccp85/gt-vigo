@@ -15,6 +15,19 @@ for f in FILES:
     # con la pantalla puesta nadie ve los parones: las colas de preparación trabajan más por paso
     for a,b in [('bud=driving&&!window.LITE?5:12;','bud=window.__PCA?.on?40:driving&&!window.LITE?5:12;'),
                 ('bud=driving&&!window.LITE?6:Math.min(80,','bud=window.__PCA?.on?40:driving&&!window.LITE?6:Math.min(80,'),
-                ('if(performance.now()-t0>8)break}\n setTimeout(pasoBVH,16)','if(performance.now()-t0>(window.__PCA?.on?40:8))break}\n setTimeout(pasoBVH,16)')]:
-        print(f,s.count(a),end=' ');s=s.replace(a,b)
+                ('if(performance.now()-t0>8)break}\n setTimeout(pasoBVH,16)','if(performance.now()-t0>(window.__PCA?.on?40:8))break}\n setTimeout(pasoBVH,16)'),
+                ('window.__PCA?.on?40:','window.__PCA?.on?110:'),
+                ('setTimeout(pasoBVH,16)}','setTimeout(pasoBVH,window.__PCA?.on?0:16)}'),
+                ('setTimeout(subePaso,30)}\n','setTimeout(subePaso,window.__PCA?.on?0:30)}\n'),
+                # materiales de cada zona, preparados antes de enseñarla también si ya se está dentro pero tapado
+                ('if(R.compileAsync&&!driving)await','if(R.compileAsync&&(!driving||window.__PCA?.on))await'),
+                # tapado casi no se dibuja: el tiempo es para cargar
+                ('R.setAnimationLoop(()=>{if(FPSLIM.on)','R.setAnimationLoop(()=>{if(PCA.on){if(PCA.mudo){const n_=performance.now();if(n_-(PCA.td||0)<450)return;PCA.td=n_}PCA.f++}if(FPSLIM.on)'),
+                ('if(n_-(PCA.td||0)<450)return;PCA.td=n_}PCA.f++}','if(n_-(PCA.td||0)<450)return;PCA.td=n_;setTimeout(()=>{PCA.td=performance.now()},0)}PCA.f++}'),
+                # y la imagen no se pinta: solo se ponen al día las posiciones
+                ("if(!driving){URF.uRfOn.value=0;ctl.update();","if(PCA.on&&PCA.mudo){scene.updateMatrixWorld();return}if(!driving){URF.uRfOn.value=0;ctl.update();"),
+                # las zonas de alrededor del chalet se van bajando mientras se está en el menú (solo la descarga)
+                ("precargar('centro').catch(()=>{});","precargar('centro').catch(()=>{});if(!window.LITE&&!window.SOLO_CARRERA)(async()=>{while(!ZMETA)await new Promise(r=>setTimeout(r,200));for(const z of ZMETA.zonas.map(z=>[z.id,zonaDist(z,86,33)]).filter(q=>q[1]<9).sort((a,b)=>a[1]-b[1]))if(!ZEST[z[0]])try{await precargar(z[0])}catch(e){delete PRE[z[0]]}})();")]:
+        if b in s and (a not in s or a in b):print('=',end=' ');continue
+        print(s.count(a),end=' ');s=s.replace(a,b)
     open(f,'w',encoding='utf8',newline='').write(s);print('ok pantallacarga')
