@@ -33,6 +33,7 @@ for f in FILES:
     for a,b,modo in PAR:
         hecho=(a+b if modo=='after' else b+a if modo=='before' else b)
         if hecho in s:continue
+        if a.startswith('lim=v.tipo') and "lim=v.tipo==='avion'" in s:continue   # ya puesto (y retocado después por edit_motosria u otros)
         assert s.count(a)==1,(f,s.count(a),a[:90])
         s=s.replace(a,a+b if modo=='after' else b+a if modo=='before' else b)
     open(f,'w',encoding='utf8').write(s)
