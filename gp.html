@@ -22204,7 +22204,7 @@ function cabeAplica(k){const p=cabePiezas(),e=CAB_EST[k]||{},B=p.base;
 {const c0=cabColor;cabColor=function(){c0();const k=cabeModelo()||'';if(k!==CABE.k||!CABE.ex)cabeAplica(k);
  const e=CAB_EST[k];if(e){if(e.cuero!=null)CAB.mCuero.color.setHex(e.cuero);if(e.pesp!=null)CAB.mPesp.color.setHex(e.pesp)}}}
 // ---------- fin de cabestilo.js
-function camCambia(){CAMC=CAMC===0?1:CAMC===1&&cabOK()?3:0;try{localStorage.setItem('gtvigo_cam',CAMC)}catch(e){}if(CAMC!==3)cabOff();camInit=false;window.CD=undefined;const t_=CAMC===3?'🎥 Vista interior':CAMC?'🎥 Cámara pegada al coche':'🎥 Cámara de persecución';if(RACE.on)aviso(t_,1.1,'peq');else mostrar(t_)}
+function camCambia(){if(MODO==='nado'){nviCambia();return}CAMC=CAMC===0?1:CAMC===1&&cabOK()?3:0;try{localStorage.setItem('gtvigo_cam',CAMC)}catch(e){}if(CAMC!==3)cabOff();camInit=false;window.CD=undefined;const t_=CAMC===3?'🎥 Vista interior':CAMC?'🎥 Cámara pegada al coche':'🎥 Cámara de persecución';if(RACE.on)aviso(t_,1.1,'peq');else mostrar(t_)}
 document.getElementById('bCam').onclick=camCambia;addEventListener('keydown',e=>{if(driving&&e.code==='KeyC'&&!e.repeat)camCambia()});
 document.getElementById('bCoche').onclick=()=>{if(REP.on){if(REP.ent>0&&!REP.fin)repFin();else salirReparto(true);return}if(RACE.on){salirCarrera(true);return}setDrive(!driving)};
 document.getElementById('bMoto').onclick=()=>setDrive(true,'moto');
@@ -25741,7 +25741,8 @@ function frFlora(B,K,X){const{g,ROC,r,sitio,prof,roc,WY,inst,du,x0,y0,TS}=X,cc=n
  {const im=inst(K.frEsp,K.mVida,7);for(let k=0;k<7;k++){const o=GR[Math.floor(r()*GR.length)],u=r();pl(im,o,.007+r()*.010,1,c=>u<.55?c.setRGB(.50,.16,.03):u<.92?c.setRGB(.50,.34,.07):c.setRGB(.24,.12,.22),true)}mete(im)}}
 FR.eje=new THREE.Vector3();FR.ejeY=new THREE.Vector3(0,1,0);
 // ---- pecio: lo que queda de un galeón (cuadernas, quilla, tablas, palo caído, cañones y ancla)
-function frPecio(B,x,y,ry){const K=B.K,g=new THREE.Group(),L=[],H=[];let s=Math.round(x*97+ry*31)+5;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<6;i++)r();
+function frPecio(B,x,y,ry){const K=B.K,g=new THREE.Group(),L=[],H=[];let s=Math.abs(Math.round(x*97+ry*31))+5;   // siempre positivo: con x negativa el azar salía negativo y el pecio no se montaba
+ const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<6;i++)r();
  const LA=.56,MG=.085,AL=.105,sec=u=>{const e=Math.pow(Math.max(0,1-Math.pow(Math.abs(u),2.6)),.7);return MG*(.12+.88*e)},qui=u=>.022*Math.pow(Math.abs(u),3),pt=(u,t,l)=>new THREE.Vector3(u*LA/2,qui(u)+AL*(1+.35*u*u)*Math.pow(t,1.5),l*sec(u)*Math.pow(Math.sin(Math.min(1,t*1.12)*1.57),.62));
  const viga=(P,w,h)=>{const c=new THREE.CatmullRomCurve3(P),q=new THREE.TubeGeometry(c,Math.max(3,P.length*2),w,5,false);L.push(q)};
  const caja=(a,b,c,p,ro)=>{const q=new THREE.BoxGeometry(a,b,c,Math.max(1,Math.round(a/.03)),1,1);if(ro)q.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...ro)));q.translate(...p);return q};
@@ -26228,6 +26229,20 @@ function nadoAnim(dt,B,N_,bajo,tnow,sup){dt=Math.min(dt,.05);naPool();NA.M.visib
   for(let k=0;k<(lt?3:6);k++)naSpawn(2,NA_V.x+naR(.002),NA_V.y-k*.0015,NA_V.z+naR(.002),0,.02+Math.random()*.02,0,.0008+Math.random()*.0012,6,.55)}}
  naTick(dt,SY)}
 // ---------- fin de nadoanim.js
+// ---------- vistas al nadar y bucear (buceovistas.js)
+// Como en el coche: el botón 🎥 Cámara, la tecla C o la X del mando cambian entre la de siempre (por defecto), de cerca y primera persona.
+// Se recuerda aparte de la del coche (localStorage gtvigo_camnado). En primera persona se ven los brazos y la cámara mira hacia
+// donde bajas o subes.
+const NVI={k:0,p:0,o:null,v:new THREE.Vector3()};window.__NVI=NVI;try{const k=+localStorage.getItem('gtvigo_camnado');NVI.k=k===1||k===2?k:0}catch(e){}
+function nviCambia(){NVI.k=(NVI.k+1)%3;NVI.o=null;try{localStorage.setItem('gtvigo_camnado',NVI.k)}catch(e){}camInit=false;mostrar(['🎥 Vista normal','🎥 Vista de cerca','🎥 Primera persona'][NVI.k])}
+function nviDat(bajo){return NVI.k===1?{d:bajo?.105:.16,h:bajo?.022:.055,k:6}:{d:bajo?.24:.32,h:bajo?.05:.12,k:4}}
+// primera persona: la cámara va en los ojos (sin cabeza ni tronco, que taparían) y el plano cercano se acerca para que se vean las manos
+function nviOjos(dt,bajo,N_,t){const on=NVI.k===2,cab=N_.userData.na&&N_.userData.na.cab;if(cab)cab.visible=!on;const tr=N_.userData.na&&N_.userData.na.tr;if(tr)tr.visible=!on;if(on&&N_.userData.luz)N_.userData.luz.intensity*=.22;pcam.near=on?(bajo?.0022:.006):.01;if(!on)return false;
+ const v=NVI.v;if(cab){cab.getWorldPosition(v);v.x-=P.x;v.y-=P.z;v.z-=P.y}else v.set(Math.cos(P.a)*.02,.003,-Math.sin(P.a)*.02);
+ if(!NVI.o||!camInit)NVI.o=v.clone();else NVI.o.lerp(v,Math.min(1,dt*10));NVI.p+=(Math.max(-.8,Math.min(.8,(P.vz||0)*3.2))-NVI.p)*Math.min(1,dt*3);
+ const c=Math.cos(P.a),s=-Math.sin(P.a);const ad=bajo?-.0015:.004;pcam.position.set(P.x+NVI.o.x+c*ad,P.z+NVI.o.y+(bajo?.0028:.016)+Math.sin(t*1.3)*.0004,P.y+NVI.o.z+s*ad);return true}
+function nviMira(t){const a=P.a+Math.sin(t*.6)*.012,p=NVI.p-.05,q=Math.cos(p);look.set(pcam.position.x+Math.cos(a)*q,pcam.position.y+Math.sin(p),pcam.position.z-Math.sin(a)*q);pcam.lookAt(look)}
+// ---------- fin de buceovistas.js
 // ---------- nado libre: meterse al mar desde cualquier orilla, nadar y bucear (edit_nadolibre.py)
 function nadoEntra(x,y){const B=BUC;if(FR.on)for(const n of FR.TX)FR.tex(n);Object.assign(B,{on:true,libre:true,fase:'libre',t:0,tiene:true,aire:1,W:null,D:[x,y],moto:null,reg:null,boya:null,WY:-.03});
  const nad=new THREE.Group(),piv=new THREE.Group(),f=mkPersona();f.scale.setScalar(.8*window.ESC_PJ);f.position.y=-.026;piv.add(f);piv.rotation.z=-1.2;nad.add(piv);
@@ -26258,16 +26273,16 @@ function updateNado(dt){const B=BUC;if(!B.on||(!B.libre&&!REP.on)){const lb=B.li
  N_.position.set(P.x,P.z+(bajo?0:Math.sin(tnow*3)*.003),P.y);N_.rotation.set(0,P.a,0)}N_.userData.luz.intensity=bajo?1.3:0;
  if(B.moto){B.moto.position.y=B.WY+Math.sin(tnow*2)*.003;B.moto.rotation.z=Math.sin(tnow*1.6)*.04}
  // cámara: detrás del nadador
- const dx=Math.cos(P.a),dz=-Math.sin(P.a),dist=bajo?.24:.32,hg=bajo?.05:.12;const want=new THREE.Vector3(P.x-dx*dist,Math.max(P.z+hg,B.W?B.hB(P.x-dx*dist,P.y-dz*dist)+.04:-9),P.y-dz*dist);
- if(!camInit){pcam.position.copy(want);camInit=true}else pcam.position.lerp(want,Math.min(1,dt*4));{const wy=B.WY;if(B.cs===undefined)B.cs=P.z<sup-.015;if(B.cs&&P.z>sup-.006)B.cs=false;else if(!B.cs&&P.z<sup-.022)B.cs=true;const yc=pcam.position.y;if(B.cs&&yc>wy-.018)pcam.position.y=wy-.018;else if(!B.cs&&yc<wy+.014)pcam.position.y=wy+.014}   // edit_buceocalma.py
- look.set(P.x+dx*.12,P.z-(bajo?.01:.03),P.y+dz*.12);pcam.lookAt(look);pcam.fov=62;pcam.updateProjectionMatrix();
+ const dx=Math.cos(P.a),dz=-Math.sin(P.a),NC=nviDat(bajo),dist=NC.d,hg=NC.h;const want=new THREE.Vector3(P.x-dx*dist,Math.max(P.z+hg,B.W?B.hB(P.x-dx*dist,P.y-dz*dist)+.04:-9),P.y-dz*dist);
+ if(!camInit){pcam.position.copy(want);camInit=true}else pcam.position.lerp(want,Math.min(1,dt*NC.k));const ojos=nviOjos(dt,bajo,N_,tnow);{const wy=B.WY;if(B.cs===undefined)B.cs=P.z<sup-.015;if(B.cs&&P.z>sup-.006)B.cs=false;else if(!B.cs&&P.z<sup-.022)B.cs=true;const yc=pcam.position.y;if(B.cs&&yc>wy-.018)pcam.position.y=wy-.018;else if(!B.cs&&yc<wy+.014)pcam.position.y=wy+.014}   // edit_buceocalma.py
+ if(ojos)nviMira(tnow);else{look.set(P.x+dx*.12,P.z-(bajo?.01:.03),P.y+dz*.12);pcam.lookAt(look)}pcam.fov=ojos?74:62;pcam.updateProjectionMatrix();
  // efecto océano: niebla azul, velo, esfera que tapa el cielo
  const camBajo=!!B.W&&pcam.position.y<B.WY-.003;window.__BAJO=camBajo;document.getElementById('bajoAgua').hidden=!camBajo;for(const w of WATERS)w.visible=!camBajo;if(camBajo){B.oculta=B.oculta||[];for(const o of scene.children)if(o.visible&&!o.isLight&&!o.isCamera&&o!==B.W&&o!==B.nad&&!o.userData.submarino&&!(B.reg&&o===B.reg.g)){o.visible=false;if(!B.oculta.includes(o))B.oculta.push(o)}}else if(B.oculta){for(const o of B.oculta)o.visible=true;B.oculta=null}if(B.W){B.esf.visible=camBajo;B.esf.position.copy(pcam.position);B.part.visible=camBajo;for(const m of B.rayos)m.visible=camBajo;B.sup.visible=camBajo}
  if(camBajo){const pr=Math.min(1,(B.WY-pcam.position.y)/.3),nk=1-.85*SKYU.uNight.value;FOG.color.setRGB((.028-.02*pr)*nk,(.2-.12*pr)*nk,(.21-.115*pr)*nk);B.esf.material.color.copy(FOG.color);FOG.near=.03;FOG.far=1.15-.4*pr;if(FR.on){FR.agua(FOG.color,.02,B.WY-pcam.position.y);FOG.near=.05;FOG.far=1.3}}else{FOG.near=5;FOG.far=20}
- const v=document.getElementById('vel');v.firstChild.nodeValue=Math.max(0,Math.round((sup-P.z)*70));v.querySelector('small').textContent='m de profundidad · Z bucea · Q sube';hudAccion(dt)}
+ const v=document.getElementById('vel');v.firstChild.nodeValue=Math.max(0,Math.round((sup-P.z)*70));v.querySelector('small').textContent='m de profundidad · Z bucea · Q sube · C vista';hudAccion(dt)}
 function buceoSube(){const B=BUC,mc=B.moto;P.x=mc.position.x;P.y=mc.position.z;P.v=0;scene.remove(mc);B.moto=null;scene.remove(B.nad);B.nad=null;buceoLimpia(true);cambiarModo('moto');motoNavPon(true);camInit=false;
  B.on=false;REP.fase='entregar';campDestino(['🎁 Puerto de Vigo',REP.puerto[1],REP.puerto[2]]);aviso('🎁 ¡Rescatado! Llévalo al Puerto de Vigo',2.4,'cuenta')}
-function buceoLimpia(sube){const B=BUC;try{if(typeof nadoAnimFin==='function')nadoAnimFin()}catch(e){}B.cs=undefined;if(B.oculta){for(const o of B.oculta)o.visible=true;B.oculta=null}window.__BAJO=false;for(const w of WATERS)w.visible=true;FOG.near=5;FOG.far=20;document.getElementById('bajoAgua').hidden=true;document.getElementById('aire').hidden=true;document.body.classList.remove('heli');
+function buceoLimpia(sube){const B=BUC;pcam.near=.01;NVI.o=null;try{if(typeof nadoAnimFin==='function')nadoAnimFin()}catch(e){}B.cs=undefined;if(B.oculta){for(const o of B.oculta)o.visible=true;B.oculta=null}window.__BAJO=false;for(const w of WATERS)w.visible=true;FOG.near=5;FOG.far=20;document.getElementById('bajoAgua').hidden=true;document.getElementById('aire').hidden=true;document.body.classList.remove('heli');
  if(B.W){scene.remove(B.W);B.W.traverse(o=>{if(o.geometry)o.geometry.dispose()});B.W=null}if(B.boya){scene.remove(B.boya);B.boya=null}if(B.reg){scene.remove(B.reg.g);B.reg=null}if(!sube){if(B.moto){scene.remove(B.moto);B.moto=null}if(B.nad){scene.remove(B.nad);B.nad=null}B.on=false}}
 // avenidas por etapas: el centro, luego las avenidas de alrededor y al final todas las grandes vías de Vigo
 const AV_CEN=/Príncipe|García Barbón|Policarpo Sanz|Urz[aá]iz|Estación de Vigo|Colón|Porta do Sol|Rosalía de Castro|Gran Vía|Lepanto|Vía Norte/i,
