@@ -122,8 +122,11 @@ at=lambda A,x,z,d:A[int((z-Z0)*RR),int((x-X0)*RR)] if X0<x<X1-.01 and Z0<z<Z1-.0
 EST={'V':[(.19,.23,.30,2)],'G':[(.86,.80,.62,2)],'B':[(.80,.73,.65,2),(.78,.70,.60,2)],
  'O':[(.72,.45,.37,2),(.86,.67,.38,2),(.75,.50,.40,2)],'S':[(.66,.69,.55,2),(.90,.90,.87,2),(.66,.69,.55,2),(.87,.80,.66,2)],
  'T':[(.77,.71,.66,3),(.79,.75,.69,3)],'N':[(.73,.73,.70,2)],'K':[(.45,.46,.48,2)],'W':[(.92,.92,.90,2)],
- 'C':[(.89,.83,.69,2),(.90,.86,.76,2)],'R':[(.66,.37,.28,3)],'M':[(.55,.50,.46,2)],'P':[(.80,.66,.56,2)],'L':[(.76,.77,.77,3),(.80,.79,.76,3)]}
+ 'C':[(.89,.83,.69,2),(.90,.86,.76,2)],'R':[(.66,.37,.28,3)],'M':[(.55,.50,.46,2)],'P':[(.80,.66,.56,2)],'L':[(.76,.77,.77,3),(.80,.79,.76,3)],
+ 'F':[(.30,.33,.36,2)],'Q':[(.46,.38,.31,3)]}
 ZE=[ # x0,z0,x1,z1,estilo(s),plantas mínimas
+ (62.5,47.9,64.25,50.1,'P',5),(62.5,47.9,64.25,50.1,'Q',1),(62.45,52.45,63.5,53.4,'F',1),(68.5,54.0,69.1,54.62,'T',8), # Alcampo, centro de saúde, Hesperia
+ (67.45,55.9,68.2,56.7,'C',4),(66.9,56.0,67.45,57.0,'L',4),(68.7,55.0,69.45,55.8,'B',4),(68.3,52.4,70.1,53.95,'L',5),(68.3,54.62,70.2,56.6,'KCW',4),
  (58.7,51.8,62.6,53.0,'V',8),(52.8,50.2,55.0,52.7,'G',6),(55.0,50.0,58.6,51.45,'WKB',5),(56.95,51.1,57.6,52.0,'W',7),(57.6,51.2,58.4,52.0,'K',6),
  (56.7,54.7,57.4,56.0,'B',4),(58.8,53.0,59.7,53.75,'N',6),(59.0,53.5,60.7,55.1,'O',3),(59.6,55.2,60.9,56.5,'W',7),
  (56.2,56.8,57.4,57.9,'CO',3),(57.4,56.7,58.6,57.9,'OV',3),(58.4,57.4,59.4,58.4,'N',6),(59.0,56.9,60.6,58.2,'K',5),
@@ -131,7 +134,7 @@ ZE=[ # x0,z0,x1,z1,estilo(s),plantas mínimas
  (62.3,51.2,64.1,52.6,'KNC',6),(65.0,51.0,67.2,55.9,'T',5),(64.4,52.6,66.6,56.3,'CL',5),(65.4,50.3,68.0,51.4,'L',5),(67.7,49.2,70.0,50.9,'LB',5),
  (66.0,50.8,69.9,54.0,'TWCM',5),(69.6,49.0,71.6,52.0,'RTC',5),(66.9,54.5,68.8,56.6,'KT',5),(70.0,52.4,71.0,54.0,'P',4),(68.3,53.0,70.8,55.4,'CPT',5),
  (64.0,46.4,67.8,49.6,'WLB',5),(67.8,46.6,71.8,49.0,'BCLN',5)]
-NOM='VGBOSTNKWCRMPL';COL=[];MUR=[];TEJ=[];rng=np.random.default_rng(36209)
+NOM='VGBOSTNKWCRMPLFQ';COL=[];MUR=[];TEJ=[];rng=np.random.default_rng(36209)
 OJ=cv2.imread('oj.png');nest=collections.Counter()
 # grupos de piezas de un mismo edificio (footprints pegados) para que compartan color
 bl=[(q['id'],Polygon(pol(q)).buffer(0)) for q in way.values() if 'building' in q.get('tags',{}) and len(pol(q))>3]
@@ -157,7 +160,7 @@ for i,c in enumerate(Co):
     if n>6.4: es={'O':'B','S':'C'}.get(es,es)
     v=(sem*104729>>5)%len(EST[es]);nest[es]+=1
     COL.append([round(x,3),round(z,3),NOM.index(es)*8+v])
-    if n<2.4 or FO[i] is None: continue
+    if n<(1.05 if es=='F' else 2.4) or FO[i] is None: continue
     # paredes a la vista
     for w in ws:
         ax,az,bx,bz,nx,nz,wy0,wy1,u0,u1,p0,p1=w;L=np.hypot(bx-ax,bz-az)
@@ -231,8 +234,52 @@ from PIL import Image
 im=Image.fromarray(C,'P');im.putpalette(pal.ravel().tolist()+[0]*(768-48));im.save(RAIZ+'coiabarrio_suelo.png',bits=4)
 im.convert('RGB').save('suelo_v.png')
 def cen(i): return pol(way[i])
+# ---------------------------------------------------------------- mobiliario
+SEN=[];BAN=[];CONT=[];RUI=lambda x,z:at((M>0)&(CZ==0)&(ALT<-5),x,z,False)
+for q in E:
+    t=q.get('tags',{})
+    if q['type']!='node': continue
+    x,z=PT[q['id']]
+    if not(X0+.1<x<X1-.1 and Z0+.1<z<Z1-.1): continue
+    if t.get('amenity')=='bench': BAN.append([round(x,3),round(z,3),None])
+    if t.get('amenity')=='recycling' and (x<67.7 or z<57.9): CONT.append([round(x,3),round(z,3)])
+def tang(x,z):
+    b=(9,0)
+    for q in way.values():
+        if 'highway' not in q.get('tags',{}): continue
+        P=pol(q)
+        if len(P)<2 or abs(P[:,0]-x).min()>1.2 or abs(P[:,1]-z).min()>1.2: continue
+        for a,c in zip(P,P[1:]):
+            d=c-a;l2=d@d
+            if l2<1e-9: continue
+            u=np.clip(((x-a[0])*d[0]+(z-a[1])*d[1])/l2,0,1);e=np.hypot(*(a+d*u-[x,z]))
+            if e<b[0]: b=(e,float(np.arctan2(d[1],d[0])))
+    return round(b[1],2)
+for b in BAN: b[2]=tang(b[0],b[1])
+CONT=[c+[tang(*c)] for c in CONT]
+nd_=0
+for q in way.values():
+    t=q.get('tags',{})
+    if t.get('highway') not in('footway','path','pedestrian') or t.get('footway') in('crossing','sidewalk') or t.get('area')=='yes': continue
+    P=pol(q)
+    if len(P)<2: continue
+    m=P.mean(0)
+    if not(53.3<m[0]<70.2 and 48.4<m[1]<59.9): continue
+    acc=.18
+    for a,c in zip(P,P[1:]):
+        d=c-a;l=np.hypot(*d)
+        if l<1e-6: continue
+        d=d/l
+        while acc<l:
+            nd_+=1;sd=1 if nd_%2 else -1;p=a+d*acc+np.array([-d[1],d[0]])*sd*.030
+            if RUI(*p) and RUI(p[0]+d[0]*.03,p[1]+d[1]*.03) and not any(np.hypot(o[0]-p[0],o[1]-p[1])<.17 for o in SEN+BAN[-60:]):
+                if nd_%3==0: BAN.append([round(float(p[0]),3),round(float(p[1]),3),round(float(np.arctan2(d[1],d[0])),2)])
+                else: SEN.append([round(float(p[0]),3),round(float(p[1]),3)])
+            acc+=.24
+        acc-=l
+print('farolas',len(SEN),'bancos',len(BAN),'contenedores',len(CONT))
 emb={'col':COL,'arb':ARB};
-D={'rect':[X0,Z0,X1,Z1],'nom':NOM,'mur':MUR,'tej':TEJ,'coches':CO,'pistas':[[p[0]]+[round(v,4) for v in p[1:]] for p in PISTAS],
+D={'rect':[X0,Z0,X1,Z1],'nom':NOM,'mur':MUR,'tej':TEJ,'coches':CO,'far':SEN,'ban':BAN,'cont':CONT,'martino':np.round(cen(321379763),4).tolist(),'saude':[62.6,52.5],'colex':[np.round(cen(i),4).tolist() for i in(185803398,185803395)],'pistas':[[p[0]]+[round(v,4) for v in p[1:]] for p in PISTAS],
  'cristo':np.round(cen(185803401),4).tolist(),'rocio':np.round(cen(185813468),4).tolist(),'pavillon':np.round(cen(548687145),4).tolist(),
  'minoca':[np.round(cen(i),4).tolist() for i in(309799510,309799511,309799509)],'estanque':np.round(cen(1472322190),4).tolist(),'alcampo':np.round(cen(31549463),4).tolist()}
 emb['est']={NOM.index(k)*8+j:list(v) for k,L in EST.items() for j,v in enumerate(L)}
