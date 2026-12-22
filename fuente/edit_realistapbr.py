@@ -27,11 +27,12 @@ P=[("if(tipo==='fv'){const sm=","if(tipo==='fv'){if(rlFachada(m,uvF,uLuz))return
  ("+'<i>Al cambiarla se recarga el juego</i>';","+(window.__RL&&!window.LITE?'<button data-r=\"1\"'+(__RL.on?' class=\"on\" aria-pressed=\"true\"':' aria-pressed=\"false\"')+'><span>Realista: '+(__RL.on?'sí':'no')+'</span><small>Texturas de foto y luz natural. Pulsa para '+(__RL.on?'quitarlo':'ponerlo')+'</small></button>':'')+'<i>Al cambiarla se recarga el juego</i>';"),
  ("ev.stopPropagation();const c=ev.target.closest('[data-c]');","ev.stopPropagation();if(ev.target.closest('[data-r]')){try{localStorage.setItem('gtvigo_realista',__RL.on?'0':'1');const g=window.__estadoJuego&&window.__estadoJuego();if(g&&g.driving&&isFinite(g.x)&&isFinite(g.y))sessionStorage.setItem('gtvigo_volver',JSON.stringify({x:g.x,y:g.y,a:g.a,t:Date.now()}))}catch(e){}location.replace(location.pathname+location.search.replace(/([?&])realista=[01](?=&|$)/g,'$1').replace(/[?&]{2,}/g,'&').replace(/[?&]+$/,'').replace(/^&/,'?')+location.hash);return}const c=ev.target.closest('[data-c]');")]
 for f in sys.argv[1:] or ['index.html','gpu.html']:
-    s=open(f,encoding='utf8').read();n=0
+    s=open(f,encoding='utf8').read();n=0;ya=INI in s
     if INI in s:i=s.index(INI);j=s.index(FIN,i)+len(FIN);s=s[:i]+s[j:]
     for v,o in VIEJOS:s=s.replace(v,o)
     for a,b in P:
         if b in s:continue
+        if ya and s.count(a)!=1:print('  enganche cambiado por otro script, se deja:',a[:60]);continue
         assert s.count(a)==1,(f,s.count(a),a[:100]);s=s.replace(a,b);n+=1
     a="function gpuFx(tipo,m,k){try{";assert s.count(a)==1;s=s.replace(a,JS+a)
     open(f,'w',encoding='utf8').write(s);print('realista',f,'enganches nuevos:',n)
