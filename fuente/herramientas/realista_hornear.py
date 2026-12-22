@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Hornea las texturas del modo realista (realista/*.webp).
-Fotos de partida: Poly Haven (CC0): large_grey_tiles, sandstone_blocks_08, painted_plaster_wall, asphalt_04 (1k, jpg).
+Fotos de partida: Poly Haven (CC0): large_grey_tiles, sandstone_blocks_08, painted_plaster_wall, asphalt_04, clay_roof_tiles_02, concrete_floor_02, leafy_grass (1k, jpg).
 Fachadas: se dibujan como campo de alturas en metros y de ahí salen normales, oclusión y relieve para la sombra del sol.
 uso: realista_hornear.py CARPETA_CON_LOS_JPG   (escribe en ./realista)"""
 import sys,cv2,numpy as np
@@ -16,6 +16,7 @@ def par(n,nombre,gris=0,q=86):
     N=lee(n+'_nor_gl');r=lee(n+'_rough')[:,:,:1];ao=lee(n+'_ao')[:,:,:1]
     webp(nombre+'_n',np.dstack([ao*.35+r*.65 if 0 else r,N[:,:,1],N[:,:,2]]),92)   # B=rugosidad G=ny R=nx
 par('large_grey_tiles','losa',.45);par('sandstone_blocks_08','sillar',.8);par('painted_plaster_wall','revoco',.9);par('asphalt_04','asfalto',.5)
+par('clay_roof_tiles_02','teja',.25);par('concrete_floor_02','hormigon',.6);par('leafy_grass','hierba',.55)
 # ---- fachadas
 MW,MH=3.6,3.4        # metros de un módulo (dos huecos) y de una planta
 H0,HR=-.40,.90       # altura mínima y recorrido, en metros
@@ -120,7 +121,7 @@ def galeria():
         L.pon(L.masc(a-.022,.24,a+.022,3.1),.035,BLA,.45)
     L.pon(L.masc(MW-.022,.24,MW,3.1),.035,BLA,.45);L.pon(L.masc(0,3.1,MW,3.22),.06,BLA*.97,.5);L.pon(L.masc(0,3.22,MW,MH),.10,PIE,.8);return L
 piedra=cv2.resize(lee('painted_plaster_wall_diff').mean(2),(2048,2048));piedra/=piedra.mean()
-def saca(L,n,envy=True):
+def saca(L,n=None):
     k=L.kx;h=cv2.GaussianBlur(L.h,(0,0),.006*k)                       # aristas algo gastadas
     P=lambda im,s:cv2.GaussianBlur(cv2.copyMakeBorder(im,256,256,256,256,cv2.BORDER_WRAP),(0,0),s)[256:-256,256:-256]
     gx=(np.roll(h,-1,1)-np.roll(h,1,1))*.5*L.kx;gy=(np.roll(h,-1,0)-np.roll(h,1,0))*.5*L.ky    # pendiente real
@@ -133,5 +134,76 @@ def saca(L,n,envy=True):
     f=L.fino[:,:,None];c=c*(1-f)+HIE*f;r=L.r*(1-L.fino)+.45*L.fino;m=np.where(L.fino>.35,.5,L.m)
     # la sombra de los barrotes sobre el muro va en la oclusión
     if hasattr(L,'somb'):ao=ao*(1-L.somb*.8);ao=ao*(1-L.fino)+L.fino
-    webp(n+'_c',c,90);webp(n+'_n',np.dstack([np.clip((L.h-H0)/HR,0,1),ny*.5+.5,nx*.5+.5]),94);webp(n+'_m',np.dstack([m,r,ao]),92)
+    R=dict(c=c,n=np.dstack([np.clip((L.h-H0)/HR,0,1),ny*.5+.5,nx*.5+.5]),m=np.dstack([m,r,ao]))
+    if n:webp(n+'_c',R['c'],90);webp(n+'_n',R['n'],94);webp(n+'_m',R['m'],92)
+    return R
 saca(planta(),'planta');saca(bajo(),'bajo');saca(galeria(),'galeria')
+# ---- viviendas y bloques: atlas de 4 huecos por 2 filas (arriba plantas, abajo bajos), en el mismo orden que FT de index.html
+CW,CH=3.6,3.0;C=CW/2;GRI,ALU,OSC=bgr('8d8c88'),bgr('d5d6d4'),bgr('3a3d40')
+def celda():return Lienzo(CW,CH,1024,1024)
+def persiana(L,x0,x1,y1,h):
+    if h<=0:return
+    M=L.masc(x0,y1-h,x1,y1);L.pon(M,-.13,bgr('bdb8ab'),.55);k=round(h/.05)
+    for i in range(k+1):L.pon(L.masc(x0,y1-h+i*.05,x1,y1-h+i*.05+.009),-.145,bgr('7f7a6e'),.7)
+    L.pon(L.masc(x0,y1-h-.02,x1,y1-h+.015),-.115,bgr('9a9588'),.5)
+def hueco(L,x0,y0,x1,y1,col,tipo,per,hojas=2,trav=(),alf=1,marco=0):
+    if marco:recercado(L,x0,y0,x1,y1,.13,.03)
+    else:L.pon(L.masc(x0,y0,x1,y1),-.24,PIE*.75,.85)
+    carpinteria(L,x0,y0,x1,y1,col,tipo,hojas,trav);persiana(L,x0,x1,y1,per*(y1-y0))
+    if alf:L.pon(L.masc(x0-.09,y0-.07,x1+.09,y0),.09,PIE,.75)
+def losa(L,x0,x1,h=.46):L.pon(L.masc(x0,.06,x1,.20),h,PIE*.95,.85)
+def toldo(L,x0,x1,y0,y1,a,b):
+    n=round((x1-x0)/.22)
+    for i in range(n):L.pon(L.masc(x0+(x1-x0)*i/n,y0,x0+(x1-x0)*(i+1)/n,y1),.45,a if i%2 else b,.85)
+    L.pon(L.masc(x0,y0,x1,y0+.03),.45,a*.7,.85)
+def plantas(t):
+    R=[]
+    for v in range(4):
+        L=celda();b=t=='b'
+        if b:L.pon(L.masc(0,0,CW,.05),.012,PIE*.8,.85,.5)
+        if v==1:
+            w=.8 if b else .55;hueco(L,C-w,.22,C+w,2.45,ALU if b else BLA,1,.2,2,() if b else (.25,),0,not b);losa(L,C-(1.5 if b else .95),C+(1.5 if b else .95),.46)
+            if b:
+                L.pon(L.masc(C-1.5,.20,C+1.5,.24),.44,GRI*.8,.8);n=26
+                barandilla(L,C-1.46,C+1.46,.22,.95)
+            else:barandilla(L,C-.91,C+.91,.20,.95)
+        elif v==3 and b:
+            L.pon(L.masc(.15,.30,CW-.15,2.62),.10,ALU,.4);w=(CW-.3)/4
+            for i in range(4):
+                a=.15+i*w;cristal(L,a+.05,1.08,a+w-.05,2.0,.04,[0,1,2,1][i]);cristal(L,a+.05,2.07,a+w-.05,2.56,.04,0);L.pon(L.masc(a+.05,.36,a+w-.05,1.0),.07,ALU*.92,.5)
+            L.pon(L.masc(.1,.2,CW-.1,.30),.16,PIE,.8)
+        else:
+            per=[.28,0,.72,.45][v]
+            if b:hueco(L,C-.85,.95,C+.85,2.35,ALU,[1,0,0,2][v],per)
+            else:hueco(L,C-.55,.88,C+.55,2.42,BLA,[1,0,0,0][v],per,2,(.28,),1,1)
+        R.append(L)
+    return R
+def bajos(t):
+    R=[];b=t=='b'
+    for v in range(4):
+        L=celda();L.pon(L.masc(0,0,CW,.42 if not b else .25),.03,GRI*.8,.8)
+        if b and v in(0,3):
+            c=[bgr('5b1f1c'),0,0,bgr('1f3a4a')][v];L.pon(L.masc(.12,0,CW-.12,2.82),-.12,OSC,.4)
+            L.pon(L.masc(.12,2.32,CW-.12,2.82),.07,c,.5);L.pon(L.masc(.17,2.36,CW-.17,2.78),.055,c*1.15,.45)
+            cristal(L,.20,.40,2.30,2.25,-.16,3);cristal(L,2.42,.10,CW-.2,2.25,-.16,3);L.pon(L.masc(.20,.08,2.30,.36),-.10,GRI*.7,.6)
+            if v==3:toldo(L,.1,CW-.1,1.98,2.36,bgr('2a4a5e'),bgr('cfcabd'))
+        elif b and v==1:
+            L.pon(L.masc(C-1.15,0,C+1.15,2.6),.03,bgr('6d6a66'),.25);L.pon(L.masc(C-.85,0,C+.85,2.4),-.25,OSC,.4)
+            cristal(L,C-.78,.12,C-.05,2.0,-.28,3);cristal(L,C+.05,.12,C+.78,2.0,-.28,3);cristal(L,C-.78,2.07,C+.78,2.34,-.28,0);L.pon(L.masc(C+.09,.9,C+.12,1.5),-.18,ALU,.3)
+        elif (b and v==2) or (not b and v==3):
+            w=1.45 if b else 1.3;col=bgr('8b8d8c') if b else bgr('5e6258');L.pon(L.masc(C-w,0,C+w,2.5),-.16,col,.5)
+            for y in np.arange(0,2.5,.085):L.pon(L.masc(C-w,y,C+w,y+.014),-.18,col*.62,.6)
+            L.pon(L.masc(C-w-.03,2.5,C+w+.03,2.66),.03,GRI,.8)
+        elif v in(0,2):
+            col=[bgr('3d2517'),0,bgr('22352c')][v];recercado(L,C-.55,0,C+.55,2.45,.16,.05);L.pon(L.masc(C-.55,0,C+.55,2.45),-.20,col,.5)
+            for a,c_ in((C-.49,C-.03),(C+.03,C+.49)):
+                for ya,yb in((.12,.75),(.85,1.45),(1.55,1.95)):L.pon(L.masc(a+.06,ya,c_-.06,yb),-.225,col*.7,.55);L.pon(L.masc(a+.10,ya+.05,c_-.10,yb-.05),-.20,col*1.1,.5)
+            cristal(L,C-.49,2.05,C+.49,2.38,-.23,0)
+        else:
+            hueco(L,C-.5,.95,C+.5,2.35,BLA,1,0,2,(.28,),1,1);barandilla(L,C-.52,C+.52,.93,1.42)
+        R.append(L)
+    return R
+for t in 'bv':
+    f=[[saca(L) for L in F] for F in(plantas(t),bajos(t))]
+    for k,q in(('c',90),('n',94),('m',92)):
+        webp('viv'+t+'_'+k,np.vstack([np.hstack([cv2.resize(x[k].astype(np.float32),(512,512),interpolation=cv2.INTER_AREA) for x in F]) for F in f]),q)
