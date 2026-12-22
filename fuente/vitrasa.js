@@ -116,7 +116,7 @@ function vtGeo(){if(VT.geo)return VT.geo;const p=[],u=[],U=(a,b)=>[a/1024,1-b/10
  const bx=(l,h,w,x,y,z,k)=>{const g=new THREE.BoxGeometry(l,h,w);g.translate(x,y,z);add(g,k)};
  bx(.05,.006,.034,-.03,.0795,0,0);bx(.034,.0045,.03,.045,.0788,0,1);bx(.01,.002,.012,.082,.078,0,1);bx(.012,.002,.012,.002,.078,0,1);   // aire acondicionado y trampillas
  for(const s of[1,-1]){bx(.002,.011,.0055,.111,.055,s*.0325,5);bx(.008,.0016,.0016,.107,.0615,s*.0305,5)}   // retrovisores
- for(const x of[.0605,-.067])for(const s of[1,-1]){const c=(r,w,z,k,n)=>{const g=new THREE.CylinderGeometry(r,r,w,n);g.rotateX(Math.PI/2);g.translate(x,.0115,s*z);add(g,k)};c(.0115,.008,.0246,2,18);c(.0066,.0084,.0247,3,12);c(.0026,.009,.0248,1,8)}
+ if(typeof cm3Bus!=='function')for(const x of[.0605,-.067])for(const s of[1,-1]){const c=(r,w,z,k,n)=>{const g=new THREE.CylinderGeometry(r,r,w,n);g.rotateX(Math.PI/2);g.translate(x,.0115,s*z);add(g,k)};c(.0115,.008,.0246,2,18);c(.0066,.0084,.0247,3,12);c(.0026,.009,.0248,1,8)}
  VT.geo=mergeGeometries(L,false);
  const luz=(l)=>mergeGeometries(l.map(([w,h,x,y,z])=>{const g=new THREE.BoxGeometry(.0016,h,w);g.translate(x,y,z);return g}),false);
  VT.gF=luz([[.0085,.005,.1098,.0195,.0165],[.0085,.005,.1098,.0195,-.0165]]);VT.gP=luz([[.0045,.013,-.1102,.028,.0185],[.0045,.013,-.1102,.028,-.0185],[.004,.003,-.1085,.068,.017],[.004,.003,-.1085,.068,-.017]]);
@@ -127,5 +127,5 @@ function vtBus(){const g=new THREE.Group(),G=vtGeo(),M=(geo,m,n)=>{const o=new T
  const FA=MV(0xfff6dc,.2),PI=MV(0xc83a2a,.3);if(!FA.userData.faro){FA.userData.faro='f';FA.emissive=new THREE.Color(0xfff2c0);PI.userData.faro='p';PI.emissive=new THREE.Color(0xff2a1a);FAROMATS.add(FA);FAROMATS.add(PI)}
  M(VT.gF,FA).userData.sinSombra=1;M(VT.gP,PI).userData.sinSombra=1;
  const f=new THREE.MeshBasicMaterial({map:vtLetrero('C1','CIRCULAR','CENTRO'),toneMapped:false}),t=new THREE.MeshBasicMaterial({map:vtLetrero('C1'),toneMapped:false});M(VT.gL,f).userData.sinSombra=1;M(VT.gT,t).userData.sinSombra=1;
- g.add(manchaSombra(.064,.24));g.add(hazFaros(.112,1.15));g.userData.vt={f,t};g.userData.tipo='bus';return g}
+ g.add(manchaSombra(.064,.24));g.add(hazFaros(.112,1.15));g.userData.vt={f,t};g.userData.tipo='bus';if(typeof cm3Bus==='function')cm3Bus(g,[.0605,-.067],.0288,false);return g}
 // ---------- fin de vitrasa.js

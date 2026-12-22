@@ -356,10 +356,10 @@ function cm3Gen(g){const D={B:[],R:[],b:new Map(),r:0,ej:[.034,-.034],L:.068,h:.
  for(const m of g.children){if(m.name==='sombra'||m.name==='haz')continue;D.b.set(m,{p:m.position.clone(),q:m.quaternion.clone(),iz:Math.abs(m.rotation.y)>1.5});
   if(m.name==='rueda'){const q=m.geometry;if(!q.boundingBox)q.computeBoundingBox();D.r=Math.max(D.r,q.boundingBox.max.y*m.scale.y);a=Math.max(a,m.position.x);z=Math.min(z,m.position.x);D.R.push(m)}else D.B.push(m)}
  if(a&&z){D.ej=[a,z];D.L=a-z}D.r=D.r||.011;D.h=/moto/.test(g.userData.tipo||'')?0:D.r*1.1;return g.userData.cm3=D}
-// el autobús no traía ruedas: cuatro, con su paso de rueda negro
-function cm3Bus(g){if(!CM2.vid)mkVehiculo('turismo',0xffffff);const S=CM2S.pickup,W=cm2Partes('pickup').GE.get('W'),k=1.02,r=S.r*k,NEG=MV(0x0b0b0d,.9),ga=new THREE.CircleGeometry(r*1.2,20,-.35,Math.PI+.7);
- for(const x of[.062,-.056])for(const s of[1,-1]){const a=new THREE.Mesh(ga,NEG);a.position.set(x,r,s*.0262);if(s<0)a.rotation.y=Math.PI;a.name='paso';g.add(a);
-  const m=new THREE.Mesh(W,CM2.rued);m.name='rueda';m.scale.setScalar(k);m.position.set(x,r,s*(.0268-S.tw*k*.5));m.rotation.y=s>0?0:Math.PI;m.castShadow=true;g.add(m)}
+// autobuses: cuatro ruedas sueltas. xs ejes, zf cara de fuera, paso: disco negro detrás (el Vitrasa ya lo trae dibujado)
+function cm3Bus(g,xs=[.062,-.056],zf=.0268,paso=true){if(!CM2.vid)mkVehiculo('turismo',0xffffff);const S=CM2S.pickup,W=cm2Partes('pickup').GE.get('W'),k=1.02,r=S.r*k,NEG=MV(0x0b0b0d,.9),ga=new THREE.CircleGeometry(r*1.2,20,-.35,Math.PI+.7);
+ for(const x of xs)for(const s of[1,-1]){if(paso){const a=new THREE.Mesh(ga,NEG);a.position.set(x,r,s*.0262);if(s<0)a.rotation.y=Math.PI;a.name='paso';g.add(a)}
+  const m=new THREE.Mesh(W,CM2.rued);m.name='rueda';m.scale.setScalar(k);m.position.set(x,r,s*(zf-S.tw*k*.5));m.rotation.y=s>0?0:Math.PI;m.castShadow=true;g.add(m)}
  g.userData.tipo='bus';cm3Gen(g);return g}
 // ruedas de las carrozas de Navidad: una malla por material, centrada en su eje
 function cm3RuedaZ(g,L,x,y,z){const G=new Map();for(const[ge,m]of L){if(!G.has(m))G.set(m,[]);const q=ge.index?ge.toNonIndexed():ge;for(const k of Object.keys(q.attributes))if(k!=='position'&&k!=='normal')q.deleteAttribute(k);G.get(m).push(q)}
@@ -378,7 +378,9 @@ function cm3Firme(x,y){const a=Math.sin(x*61+Math.sin(y*37)*2)*Math.sin(y*67+Mat
 const cm3Clp=(v,m)=>v<-m?-m:v>m?m:v;
 // luces de freno: mientras frena o está parado, los pilotos pasan a un material encendido (compartido) y luego vuelven al suyo
 let FRENO_M=null;function frenoMat(){return FRENO_M||(FRENO_M=new THREE.MeshStandardMaterial({color:0xd01208,emissive:0xff0a04,emissiveIntensity:1.7,roughness:.3}))}
-function cm3Freno(g,on){const u=g.userData;if(!!u.fre===on)return;u.fre=on;if(!u.pil){u.pil=[];g.traverse(o=>{if(o.isMesh&&o.material&&o.material.userData&&o.material.userData.faro==='p')u.pil.push([o,o.material])});
+// (la carrocería del Vitrasa también lleva faro 'p' por las ventanillas de noche, pero tiene dibujo: no es un piloto)
+function cm3EsPilo(o){const m=o.isMesh&&o.material;return !!(m&&m.userData&&m.userData.faro==='p'&&!m.map)}
+function cm3Freno(g,on){const u=g.userData;if(!!u.fre===on)return;u.fre=on;if(!u.pil){u.pil=[];g.traverse(o=>{if(cm3EsPilo(o))u.pil.push([o,o.material])});
   // los que no traen pilotos (autobuses): dos luces atrás que solo se ven al frenar
   if(!u.pil.length&&!/moto/.test(u.tipo||''))try{g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),b=new THREE.Box3(),t=new THREE.Box3(),q=new THREE.Matrix4();
    g.traverse(o=>{if(!o.isMesh||o.name==='haz'||o.name==='sombra')return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.union(t.copy(o.geometry.boundingBox).applyMatrix4(q.multiplyMatrices(inv,o.matrixWorld)))});
@@ -437,7 +439,7 @@ function cmYoTick(dt){if(!SUSP.on||car.userData.tipo==='moto'){if(YO.s)cmYoQuiet
   if(Math.abs(A-B)<l*1.1)s.cu1=Math.atan2(A-B,2*l);if(Math.abs(I-J)<t*.6)s.cl1=Math.atan2(I-J,2*t);s.dy1=Math.max(-.001,cm3Clp((A+B)/2-h0,.008));if(!isFinite(s.dy1))s.dy1=0;if(!isFinite(s.cu1))s.cu1=0;if(!isFinite(s.cl1))s.cl1=0;if(!s.q){s.q=1;s.dy=s.dy1;s.cu=s.cu1;s.cl=s.cl1}}
  s.cu+=(s.cu1-s.cu)*Math.min(1,dt*8);s.cl+=(s.cl1-s.cl)*Math.min(1,dt*8);s.dy+=(s.dy1-s.dy)*Math.min(1,dt*8);car.position.y+=s.dy;car.rotation.z=s.cu;car.rotation.x=(car.userData.lean||0)+s.cl;
  // freno
- const fr=!!(keys.down&&v>.02);if(fr!==YO.fre){YO.fre=fr;if(fr){for(const m of car.children)if(m.isMesh&&m.material.userData&&m.material.userData.faro==='p'){YO.m.set(m,m.material);m.material=frenoMat()}}else{for(const[o,m]of YO.m)o.material=m;YO.m.clear()}}
+ const fr=!!(keys.down&&v>.02);if(fr!==YO.fre){YO.fre=fr;if(fr){for(const m of car.children)if(cm3EsPilo(m)){YO.m.set(m,m.material);m.material=frenoMat()}}else{for(const[o,m]of YO.m)o.material=m;YO.m.clear()}}
  let hm=0,hd=0,hl=0;const av=Math.abs(v);for(let i=0;i<4;i++){const ex=(i<2?s.xa:s.xb)*E,ez=(i%2?-1:1)*.013,hh=cm3Firme(P.x+ca*ex-sa*ez,P.y+sa*ex+ca*ez)*Math.min(1,av*5);s.h[i]=hh;hm+=hh/4;hd+=(i<2?.5:-.5)*hh;hl+=(i%2?-.5:.5)*hh}
  const t=car.userData.tipo,bl=(t==='furgoneta'||t==='bus'?1.25:t==='pickup'?1.15:t==='deportivo'?.6:1)*(s.suelto||s.tesla?1:.7)*SUSP.k;
  const tp=(cm3Clp(s.a*.03,.062)+hd/L)*bl,tr=(cm3Clp(v*s.w*.03,.07)-hl/.026)*bl,w=t==='deportivo'?14:11.5,ze=t==='deportivo'?.42:.28;

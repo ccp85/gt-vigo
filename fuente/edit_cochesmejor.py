@@ -35,6 +35,9 @@ def ganchos(s,f):
         ("cil(r*.24,r*.24,a+.0018,cubo,x,r,z,PI/2,0,0,10)};","cil(r*.24,r*.24,a+.0018,cubo,x,r,z,PI/2,0,0,10);const L_=ZR;ZR=null;cm3RuedaZ(g,L_,x,r,z)};"),
         ("aro(.0062,.0007,AZ,x,.0102,s*.0283,0,0,0,2*PI,18)}","{ZR=[];aro(.0062,.0007,AZ,x,.0102,s*.0283,0,0,0,2*PI,18);const L_=ZR;ZR=null;cm3RuedaZ(g,L_,x,.0102,s*.0245)}}"),
         ("R.cuerpo.rotation.set(R.pitch,0,R.roll);","{const yo=e.isPlayerInside&&window.__YOSUSP&&window.__YOSUSP.s;if(yo&&yo.tesla)R.cuerpo.rotation.set(-yo.p,0,yo.r);else R.cuerpo.rotation.set(R.pitch,0,R.roll)}")]
+    # Vitrasa: las ruedas, sueltas (los mismos cambios están en vitrasa.js)
+    if 'function vtBus(' in s:H+=[('for(const x of[.0605,-.067])for(const s of[1,-1]){const c=(r,w,z,k,n)=>', "if(typeof cm3Bus!=='function')for(const x of[.0605,-.067])for(const s of[1,-1]){const c=(r,w,z,k,n)=>"),
+        ("g.userData.vt={f,t};g.userData.tipo='bus';return g}", "g.userData.vt={f,t};g.userData.tipo='bus';if(typeof cm3Bus==='function')cm3Bus(g,[.0605,-.067],.0288,false);return g}")]
     if "mod.name='modelo'" in s:H+=[
         ("const mod=new THREE.Mesh(src.geometry,m);","const R5=cm3Suelta500(src.geometry,m),mod=new THREE.Mesh(R5.cuerpo,m);"),
         ("CAR0.add(mod);","CAR0.add(mod,...R5.ruedas);")]
