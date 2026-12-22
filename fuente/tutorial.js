@@ -72,7 +72,7 @@ const PASOS=[
  {sel:['#bCam'],t:'🎥 Cámara',x:'Cambia la vista: detrás del coche, más lejos, desde dentro…'+(TACTIL?'':' Teclado: <b>C</b>.')},
  {sel:['#bSnd'],t:'🔊 Sonido',x:'Enciende o apaga el sonido del juego.'},
  {sel:['#bFps'],t:'⏱ 30 / 60 fps',x:'Imágenes por segundo. Si el juego va a tirones, prueba con 30.'+(TACTIL?'':' Teclado: <b>P</b>.')},
- {sel:['#bCal'],t:'🎨 Calidad gráfica',x:'Elige cómo se ven los gráficos: <b>Auto</b> (el juego decide según tu aparato), <b>Baja</b> para móviles antiguos, <b>Media</b>, <b>Alta</b> o <b>Máxima</b> (hierba, árboles con viento y reflejos; necesita un equipo potente). Al cambiarla, el juego se recarga.'},
+ {sel:['#bCal'],t:'🎨 Calidad gráfica',x:'Elige cómo se ven los gráficos: <b>Auto</b> (el juego decide según tu aparato), <b>Baja</b> para móviles antiguos, <b>Media</b>, <b>Alta</b> o <b>Máxima</b> (hierba, árboles con viento y reflejos; necesita un equipo potente). Cambia al momento, sin salir de la partida.'},
  {sel:['#bFull'],t:'⛶ Pantalla completa',x:'Juega a pantalla completa, sin las barras del navegador.'},
  {sel:['#bCoche'],t:'✕ Salir',x:'Vuelves al menú principal. Con <b>Continuar</b> sigues donde lo dejaste.'},
  {sel:['#bTut'],t:'❓ Tutorial',x:'Si quieres repasarlo, aquí lo tienes siempre.'},
