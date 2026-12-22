@@ -164,3 +164,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas, después de edit_granviafach.py: python3 fuente/edit_teis2.py (Teis: suelo, colores, fachadas, ermita, iglesia y Punta Lagoa; lee teis.js y bouzas.js; datos con herramientas/teis_hornear.py; se puede repetir; ?teis=0 compara)
 # después de edit_samilnuevo.py, en las siete páginas: python3 fuente/edit_samilavenida.py (edificios de la avenida de Samil y coches de los aparcamientos; se puede repetir; ?samilavenida=0 compara)
 # y al final de todo, en las siete páginas: python3 fuente/edit_coiabarrio.py (barrio de Coia: suelo, fachadas, tejados, árboles y singulares; lee coiabarrio.js y herramientas/coiabarrio_color.json; datos con herramientas/coiabarrio_hornear.py; se puede repetir; ?coiabarrio=0 compara)
+
+# después de edit_samilavenida.py, en las siete páginas: python3 fuente/edit_samildetras.py (casas, cierres y jardines de las calles de detrás de Samil; lee samildetras.js y, en el juego, samil_detras.json; se puede repetir; ?samildetras=0 compara)
