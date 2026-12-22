@@ -145,3 +145,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas, después de edit_lineasrectas.py: python3 fuente/edit_lineasposa.py (marcas viales justo encima del asfalto; lee lineasposa.js; se puede repetir)
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_pantallacarga.py (pantalla de carga con frases; lee pantallacarga.js; fondo img/carga.jpg; se puede repetir; ?pantallacarga=0 la quita)
+# y al final de todo, en las siete páginas: python3 fuente/edit_espana.py y python3 fuente/edit_plazaespana.py (Praza de España: monumento, isleta, plaza y bordes; leen espana.js y plazaespana.js; se pueden repetir)
