@@ -230,3 +230,19 @@ Los barcos viejos de la maqueta (unos 670 prismas triangulares en los muelles, l
 `fuente/realista.js` + `fuente/edit_realistapbr.py` (repetible; `index.html` y `gpu.html`, las páginas WebGPU). **Encendido por defecto en toda la ciudad**: fachadas de granito, galería, vivienda y bloque con relieve, balcones y sombra propia; paredes, losas, aceras, asfalto, tejados, azoteas y césped con foto; sol neutro y gradación de cámara. Se quita en 🎨 Calidad → Realista o con `?realista=0` (se recuerda; `?realista=1` lo vuelve a poner). Las páginas del motor clásico (`webgl`, `indexm`, `gp`, `nav`, `navm`) no lo llevan.
 Las imágenes de `realista/` salen de `fuente/herramientas/realista_hornear.py`; las fotos de partida son de Poly Haven (CC0): large_grey_tiles, sandstone_blocks_08, painted_plaster_wall, asphalt_04, clay_roof_tiles_02, concrete_floor_02 y leafy_grass.
 `fuente/franjasol.js` + `fuente/edit_franjasol.py` (siete páginas): quita la lámina peatonal del Casco Vello que flotaba sobre el suelo.
+
+`fuente/realista.js` + `fuente/edit_realistapbr.py` (repetible, solo `index.html`): fachadas de granito y galería con relieve, sombra propia y balcones de forja; losas, revoco, sillería y asfalto con foto; sol neutro y gradación de cámara. Se nota en todas las fachadas de granito y galería, no solo en la Porta do Sol. **Apagado por defecto: se activa con `?realista=1`.**
+Las imágenes de `realista/` salen de `fuente/herramientas/realista_hornear.py`; las fotos de partida son de Poly Haven (CC0): large_grey_tiles, sandstone_blocks_08, painted_plaster_wall y asphalt_04.
+
+## Edificios a pie de calle: interiores falsos, portales, balcones, bajos y cables
+
+`fuente/edificios_base.js` (sombreado) y `fuente/edificios.js` (piezas), con `fuente/edit_edificios.py` (repetible, las siete páginas, al final de todo). En toda la ciudad, no solo en el centro; las versiones ligeras (`indexm` y `navm`) quedan como estaban. `?edif=0` lo quita para comparar; estado en `window.__EDF`.
+
+- **Cristales con interior**: el cristal va hundido y detrás hay una habitación falsa calculada en el sombreado (fondo, lados, suelo, techo, muebles a media distancia y cortinas), sin geometría de más. Ocho pisos distintos; de noche se enciende la lámpara de cada uno. El cristal refleja el cielo o la casa de enfrente según el ángulo. Con «Realista: sí» la habitación va detrás del cristal de sus fachadas horneadas (`EDF.gpuRl`). Está en GLSL (`webgl`, `gp`, `nav`) y en TSL (`index`, `gpu`).
+- **Bajos**: escaparates con su local detrás (ropa, panadería, farmacia, bar, librería, frutería...), rótulos de oficios sin marcas, toldos, persianas echadas y garajes; un **portal** por fachada (madera, hierro y cristal o aluminio) hundido, con escalón y vestíbulo.
+- **Fachada**: balcones de barrotes o de obra justo delante de su puerta, galerías, alféizares, impostas, cornisas, bajantes, macetas y aire acondicionado.
+- **Cables**: grapados por encima de los bajos, cajas y algunos de lado a lado de la calle.
+- Las paredes salen de las mallas del catastro: cada una se ajusta a un número entero de vanos (ya no hay ventanas cortadas en las esquinas) y asienta su planta baja en su acera (en las cuestas quedaba medio enterrada). Donde otro módulo ya puso su fachada (Venezuela, Berbés, Baiona...) no se añade nada.
+- Se monta por cuadrados de ~180 m a unos 300 m alrededor, por tandas de 4 ms al conducir, y sustituye a los detalles de `centroFachadas` y `vigo_fachadas.json`. En Policarpo Sanz son ~130 dibujos por imagen en total.
+- De paso, en el motor nuevo sin modo realista cada edificio recupera su color (todos salían con el del primero).
+- Pendiente: las piezas sueltas de la maqueta (galerías azules, bandas de escaparates) siguen con su dibujo de antes.
