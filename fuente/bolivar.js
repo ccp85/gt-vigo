@@ -108,7 +108,7 @@ function vblMats(){if(VBL_M)return VBL_M;let s=31;const rn=()=>(s=(s*16807)%2147
  const tCAU=lienzo(512,512,(x,W,H)=>{x.fillStyle='#7f8489';x.fillRect(0,0,W,H);const onda=(y0,a,col,w)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();for(let i=0;i<=W;i+=8){const y=y0+Math.sin(i/W*6.283*2)*a;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke()};
   onda(80,30,'#c4524f',34);onda(190,22,'#d98c9a',20);onda(300,34,'#5f93c2',26);onda(420,26,'#c9a04e',22);for(let i=0;i<4000;i++){x.fillStyle=`rgba(0,0,0,${Math.random()*.08})`;x.fillRect(Math.random()*W,Math.random()*H,2,2)}});
  tCAU.repeat.set(1,1);
- VBL_M={NEG:M(0x1d1f21,{roughness:.5,metalness:.5}),BICI:M(0x4e9e6a,{roughness:.85}),PAB:M(0xffffff,{map:tPAB}),CHA:M(0xffffff,{map:tCHA,roughness:.5,metalness:.4}),CAU:M(0xffffff,{map:tCAU,roughness:.95}),CUE:M(0x9a3d33,{roughness:.7}),MAS:M(0x6b6f73,{roughness:.4,metalness:.6}),
+ VBL_M={NEG:M(0x1d1f21,{roughness:.5,metalness:.5}),BICI:M(0x5a7d66,{roughness:.85}),PAB:M(0xffffff,{map:tPAB}),CHA:M(0xffffff,{map:tCHA,roughness:.5,metalness:.4}),CAU:M(0xffffff,{map:tCAU,roughness:.95}),CUE:M(0x9a3d33,{roughness:.7}),MAS:M(0x6b6f73,{roughness:.4,metalness:.6}),
   MON:M(0xb4463f,{roughness:.9}),MAD:M(0x8a6440,{roughness:.9}),ARE:M(0xd8c393,{roughness:1}),BV:M(0x2f8f4e,{roughness:.6}),BA:M(0x2d6fd1,{roughness:.6}),BR:M(0xd23b31,{roughness:.6}),
   PAT:M(0x2b2b2b,{roughness:.6,metalness:.5}),FLO:M(0xd84a6b,{roughness:.9,flatShading:true}),BOJ:M(0x3f6e35,{roughness:.9,flatShading:true}),AMA:M(0xf0c419,{roughness:.6}),
   MAR:M(0xffffff,{map:tMAR}),MAT:M(0xffffff,{map:tMAT}),SAL:M(0xffffff,{map:tSAL}),TEJ:M(0xb65a3d,{roughness:.8}),AZO:M(0xe6e4dd,{roughness:.9}),BAZ:M(0x244f93,{roughness:.6}),GRAO:M(0xa89a82,{roughness:.9}),TEJO:M(0x8f4430),GRA:M(0xb3ada1),SALP:M(0xcdb991),

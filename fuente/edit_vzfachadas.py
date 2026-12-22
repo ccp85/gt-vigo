@@ -1,4 +1,4 @@
-# Rúa de Venezuela, fachadas una a una, acera norte (vzfachadas.js), en las siete páginas; va después de edit_bolivar.py
+# Rúa de Venezuela, edificio a edificio, las dos aceras (vzfachadas.js), en las siete páginas; va después de edit_bolivar.py
 # (usa su eje VBL_L y vblEn). Repetible: si ya está, solo cambia el bloque de vzfachadas.js.
 import sys, os
 D = os.path.dirname(os.path.abspath(__file__))
