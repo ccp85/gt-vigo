@@ -125,3 +125,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # motos realistas (al final de todo, siete páginas): python3 fuente/edit_motosreal.py
 # y al final de todo, en las siete páginas: python3 fuente/edit_arbolreal.py (árboles realistas: lee arbolreal.js; se puede repetir; ?arboles=0 compara)
 # y al final de todo, en index y gpu: python3 fuente/edit_imagenfinal.py (TAA, nubes con volumen y color menos saturado; lee imagenfinal.js; se puede repetir; ?taa=0, ?nubes=0 y ?color=antes comparan)
+# y al final de todo, en index y gpu, después de edit_realistapbr.py: python3 fuente/edit_suelos.py (calzada, peatonales, aceras y bordillos realistas; lee suelos.js; se puede repetir; ?suelos=0 compara)
