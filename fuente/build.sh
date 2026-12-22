@@ -88,6 +88,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_xustiza.py (Cidade da Xustiza, antiguo Xeral: lee xustiza.js; se puede repetir; ?xustiza=0 lo quita)
 # y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_balaidos.py (Estadio de Balaídos: lee balaidos.js; se puede repetir; ?balaidos=0 lo quita)
 # y después: python3 fuente/edit_toralla.py (Torre de Toralla, visible desde la costa; lee toralla.js; se puede repetir)
+# y después: python3 fuente/edit_islatoralla.py (Isla de Toralla: chalés, centro marino, playa, escollera; lee islatoralla.js; se puede repetir)
 # y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_panificadora.py (A Panificadora: silos, molienda, edificio principal en ruina y Falperra; lee panificadora.js; se puede repetir; ?panificadora=0 lo quita)
 # y después de edit_panificadora.py, en las siete páginas: python3 fuente/edit_concatedral.py (Concatedral de Santa María; lee concatedral.js; se puede repetir; ?concatedral=0 la quita)
 # y después de edit_concatedral.py, en las siete páginas: python3 fuente/edit_cascopaso.py (Casco Vello paseable: rejilla fina de choques; lee cascopaso.js; se puede repetir; ?cascopaso=0 lo quita)
@@ -156,10 +157,14 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en index, webgl, indexm y gpu: python3 fuente/edit_menunuevo.py (menú principal nuevo; lee menunuevo.html, menunuevo.css, menunuevo.js y menujuego.js; fotos en img/menu con herramientas/menu_fotos.py; se puede repetir)
 # y justo después: python3 fuente/edit_gpsmapa.py (GPS con mapa de la ría, sitios y minijuegos; lee gpsmapa.js; usa los nombres de menunuevo.js; se puede repetir)
 # y al final de todo, en las siete páginas, después de edit_plazaespana.py: python3 fuente/edit_granviafach.py (Gran Vía entera: bulevar, fachadas y fuente de Hispanidade; lee granviafach.js; se puede repetir)
+# y después, en las siete páginas: python3 fuente/edit_granviaeste.py (Gran Vía, acera sureste; lee granviaeste.js; se puede repetir)
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_carreraarcade.py (carrera arcade: conducción, rivales, marcador, pausa y final; lee carreraarcade.js; se puede repetir)
+# y después de edit_baionanucleo.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_panxon.py (Panxón y Playa América: lee panxon.js; datos con herramientas/panxon_hornear.py)
 
 # y al final de todo, en las siete páginas, después de edit_granviafach.py: python3 fuente/edit_teis2.py (Teis: suelo, colores, fachadas, ermita, iglesia y Punta Lagoa; lee teis.js y bouzas.js; datos con herramientas/teis_hornear.py; se puede repetir; ?teis=0 compara)
 # después de edit_samilnuevo.py, en las siete páginas: python3 fuente/edit_samilavenida.py (edificios de la avenida de Samil y coches de los aparcamientos; se puede repetir; ?samilavenida=0 compara)
 # y al final de todo, en las siete páginas: python3 fuente/edit_coiabarrio.py (barrio de Coia: suelo, fachadas, tejados, árboles y singulares; lee coiabarrio.js y herramientas/coiabarrio_color.json; datos con herramientas/coiabarrio_hornear.py; se puede repetir; ?coiabarrio=0 compara)
+
+# después de edit_samilavenida.py, en las siete páginas: python3 fuente/edit_samildetras.py (casas, cierres y jardines de las calles de detrás de Samil; lee samildetras.js y, en el juego, samil_detras.json; se puede repetir; ?samildetras=0 compara)
 # Cangas rehecha: python3 fuente/herramientas/cangas_nucleo_hornear.py tris.json . (datos), y después edit_baionanucleo.py y edit_morrazo.py en las siete páginas

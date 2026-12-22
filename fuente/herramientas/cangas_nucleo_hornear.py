@@ -307,7 +307,7 @@ def fuera(x, z, tam=.05):
     if not (X0 < x < X1 and Z0 < z < Z1): return True
     j, i = pix(x, z); return not (REGM[j, i] or DOC[j, i] < tam)
 D1['horreos'] = [h for h in D1['horreos'] if fuera(h[0], h[1])]; D1['cruceiros'] = [h for h in D1['cruceiros'] if fuera(h[0], h[1], .02)]
-OUT = {'caja': [X0, Z0, X1, Z1], 'zona': 'mascara', 'paleta': 'cangas', 'baja': BAJA, 'reg': [R4(v) for q in REG.exterior.coords[:-1] for v in q], 'fh': FH, 'ed': edif, 'ca': [], 'nca': len(calles), 'cap': cap, 'far': far, 'pz': [], 'arb': arb, 'coches': coches, 'ter': ter,
+OUT = {'caja': [X0, Z0, X1, Z1], 'zona': 'mascara', 'paleta': 'cangas', 'bajaV': BAJA, 'reg': [R4(v) for q in REG.exterior.coords[:-1] for v in q], 'fh': FH, 'ed': edif, 'ca': [], 'nca': len(calles), 'cap': cap, 'far': far, 'pz': [], 'arb': arb, 'coches': coches, 'ter': ter,
        'ras': {'res': RES, 'nx': NW, 'nz': NH, 'rle': rle}}
 json.dump(OUT, open(os.path.join(RAIZ, 'cangas_nucleo.json'), 'w'), separators=(',', ':')); json.dump(D1, open(D1p, 'w'), separators=(',', ':'), ensure_ascii=True)
 print('cangas_nucleo.json', os.path.getsize(os.path.join(RAIZ, 'cangas_nucleo.json')) // 1024, 'KB')
