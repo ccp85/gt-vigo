@@ -30,7 +30,7 @@ function cstCrea(){const G=new THREE.Group();G.name='monteCastro';const t=(x,y)=
   for(let j=0;j<8;j++){let i=-r_()*40;while(i<256){const w=34+r_()*30,l=150+r_()*55|0;x.fillStyle=`rgb(${l+8},${l+2},${l-8})`;x.fillRect(i+1.5,j*32+1.5,w-3,29);for(let k=0;k<14;k++){const g=l-20+r_()*40|0;x.fillStyle=`rgba(${g},${g},${g-6},.35)`;x.fillRect(i+2+r_()*(w-6),j*32+2+r_()*26,2+r_()*4,2+r_()*3)}i+=w}}
   const t_=new THREE.CanvasTexture(c);t_.wrapS=t_.wrapT=THREE.RepeatWrapping;t_.colorSpace=THREE.SRGBColorSpace;t_.anisotropy=4;return t_})();
  const GRA=M(0xffffff,{roughness:.95,map:SILL}),GRA2=M(0xd8d2c6,{roughness:1,map:SILL}),GRAC=M(0xbdb5a5,{roughness:.9}),HIE=M(0x2a2d33,{metalness:.55,roughness:.4}),HIEV=M(0x3b3f45,{metalness:.6,roughness:.5}),
-  LUZ=M(0xfff2cc,{emissive:0xffd88a,emissiveIntensity:.9}),MAD=M(0x7a5232),SETO=M(0x2f6b2c,{roughness:1}),FLO=M(0xe2577e),FLO2=M(0xf4c542),PAJA=M(0xb89a5a,{roughness:1,flatShading:true}),
+  LUZ=M(0xfff2cc,{emissive:0xffd88a,emissiveIntensity:.9}),MAD=M(0x7a5232),SETO=arbSeto(M(0x2f6b2c,{roughness:1})),FLO=M(0xe2577e),FLO2=M(0xf4c542),PAJA=M(0xb89a5a,{roughness:1,flatShading:true}),
   PIEC=M(0x9a8f7c,{roughness:1,flatShading:true}),AGUA=new THREE.MeshStandardMaterial({color:0x4fb8c9,roughness:.12,metalness:.1,emissive:0x0a4050,emissiveIntensity:.3}),BLA=M(0xf3f1ea),NAR=M(0xf0a030),
   TIE=new THREE.MeshStandardMaterial({color:0xcdb689,roughness:1,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
  const PARTS=new Map(),add=(geo,mat,x,y,z,ry=0)=>{const g=geo.index?geo.toNonIndexed():geo.clone();if(g.attributes.uv)g.deleteAttribute('uv');g.rotateY(ry);g.translate(x,y,z);if(!PARTS.has(mat))PARTS.set(mat,[]);PARTS.get(mat).push(g)};

@@ -34,7 +34,7 @@ function samTrasPaseo(G,C,n,ocultar,gy,t){const LT=!!window.LITE;let rs=91;const
     let x=x0+.01;let fila=0;while(x+.11<=x1){const zz=gy(x+.055,y)??z0;for(const yy of[y-.02,y+.02]){add(new THREE.BoxGeometry(.11,.001,.002),RAY,x+.055,zz+.0055,yy)}
       // coches aparcados (algunos huecos libres)
       for(const yy of[y-.02+.0,y+.02]){const sp=yy;if(rn()<.72){const c=COL[(rn()*COL.length)|0];const cm=CAR.get(c)||CAR.set(c,M(c,{roughness:.4,metalness:.2})).get(c);const cx=x+.055,ry=fila%2?Math.PI:0;
-        add(new THREE.BoxGeometry(.075,.016,.03),cm,cx,zz+.014,sp-.0,ry);add(new THREE.BoxGeometry(.04,.013,.027),VID,cx-.004,zz+.027,sp,ry);add(new THREE.BoxGeometry(.038,.003,.028),cm,cx-.004,zz+.035,sp,ry)}}
+        if(apcPon(cx,zz+.0045,sp,ry,c))continue;add(new THREE.BoxGeometry(.075,.016,.03),cm,cx,zz+.014,sp-.0,ry);add(new THREE.BoxGeometry(.04,.013,.027),VID,cx-.004,zz+.027,sp,ry);add(new THREE.BoxGeometry(.038,.003,.028),cm,cx-.004,zz+.035,sp,ry)}}
       x+=fila%2?.18:.11;fila++}}
    else{quad(CES,x0,x1,z0,z1);
     // palmeras en hilera y setos bajos

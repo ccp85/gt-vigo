@@ -118,6 +118,7 @@ quad('mate',H2,P(a,w2,za,0.0165),P(b,w2,zb,0.0165),P(b,-w2,zb,0.0165),P(a,-w2,za
  // ---------- árboles: eucalipto, pino del país, xesta/toxo
  function arbol(el){const{x,y,ty,s}=el,zz=z(x,y);if(zz==null)return false;const t=cell(x,y).t;if(t===2||t===0||t===-1)return true;
   try{const ms=repMallas(x,y);if(ms.length){const h=repAltura(x,y,ms);if(h!=null&&h>zz+.02)return true}}catch(e){}
+  if(ty===0?arbPon(x,zz-.002,y,.019*s,.118*s,'eu'):ty===1?arbPon(x,zz-.002,y,.027*s,.092*s,'pi'):arbPon(x,zz-.002,y,.011*s,.017*s,'ma',0x7d8a3a))return true;
   const ry=Math.random()*6.28;
   if(ty===0){geo('mate',GB.cil,col(0xd9d1c1),.0024*s,.08*s,.0024*s,ry,x,zz+.04*s,y);
    geo('mate',GB.ico,col(0x4d7556),.017*s,.026*s,.017*s,ry,x,zz+.07*s,y,.18);geo('mate',GB.ico,col(0x5f8a66),.012*s,.019*s,.012*s,ry+1,x+.006*s,zz+.092*s,y-.004*s,.18)}
@@ -212,7 +213,7 @@ quad('mate',H2,P(a,w2,za,0.0165),P(b,w2,zb,0.0165),P(b,-w2,zb,0.0165),P(a,-w2,za
   // jardín-mirador al borde (sobre la explanada)
   quad('mate',GRS,P3(-.55,.452,.0016),P3(.5,.452,.0016),P3(.5,.5,.0016),P3(-.55,.5,.0016));
   quad('mate',col(0xb8b2a6),P3(-.55,.449,.0022),P3(.5,.449,.0022),P3(.5,.452,.0022),P3(-.55,.452,.0022));
-  for(let u=-.5;u<.48;u+=.09){const q=M(u,.478),h=zr(u)+.0016;if(Math.round(u*100)%2){geo('mate',GB.cil,col(0x7b4b30),.0024,.05,.0024,0,q[0],h+.025,q[1]);geo('mate',GB.ico,col(0x2f5f2c),.019,.01,.019,u*7,q[0],h+.052,q[1],.2)}
+  for(let u=-.5;u<.48;u+=.09){const q=M(u,.478),h=zr(u)+.0016;if(Math.round(u*100)%2?arbPon(q[0],h,q[1],.021,.07,'pi'):arbPon(q[0],h,q[1],.018,.057,'fr'))continue;if(Math.round(u*100)%2){geo('mate',GB.cil,col(0x7b4b30),.0024,.05,.0024,0,q[0],h+.025,q[1]);geo('mate',GB.ico,col(0x2f5f2c),.019,.01,.019,u*7,q[0],h+.052,q[1],.2)}
    else{geo('mate',GB.cil,col(0x6a4d36),.0022,.03,.0022,0,q[0],h+.015,q[1]);geo('mate',GB.ico1,col(0x4c7a3a),.016,.014,.016,u*5,q[0],h+.04,q[1],.2)}
    const b=M(u+.045,.462);box('mate',col(0x8a5a36),.022,.0025,.007,b[0],h+.0055,b[1],RY);box('mate',col(0x6b6f74),.0015,.005,.0015,b[0],h+.0025,b[1])}
   // marquesina con surtidores
