@@ -22318,8 +22318,9 @@ function pcaAbre(){if(PCA.off||PCA.on||RACE.on||REP.on)return;PCA.on=true;const 
  if(!document.getElementById('pcaCss')){const s=document.createElement('style');s.id='pcaCss';s.textContent=`
 #pca{position:fixed;inset:0;z-index:99990;overflow:hidden;background:#0b1020;color:#fff;opacity:1;transition:opacity .9s ease;touch-action:none;user-select:none;cursor:default}
 #pca.fuera{opacity:0;pointer-events:none}
-#pca .f{position:absolute;inset:0;background:url(img/carga.jpg) center/cover no-repeat;animation:pcaZ 60s ease-out both}
-#pca .v{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,26,.3) 0,rgba(8,12,26,.1) 35%,rgba(8,12,26,.88) 100%)}
+#pca .f{position:absolute;inset:0;background:url(img/carga.jpg?2) 62% 50%/cover no-repeat;transform-origin:60% 45%;animation:pcaZ 60s ease-out both}
+#pca .v{position:absolute;inset:0;background:linear-gradient(75deg,rgba(12,8,24,.72) 0,rgba(12,8,24,.25) 38%,transparent 55%),linear-gradient(0deg,rgba(12,8,24,.85) 0,rgba(12,8,24,.35) 22%,transparent 42%)}
+@media (orientation:portrait){#pca .f{background-position:69% 50%}#pca .v{background:linear-gradient(0deg,rgba(12,8,24,.95) 0,rgba(12,8,24,.75) 24%,transparent 48%)}}
 #pca .c{position:absolute;left:0;right:0;bottom:0;padding:0 max(6vw,env(safe-area-inset-right)) max(7vh,env(safe-area-inset-bottom)) max(6vw,env(safe-area-inset-left))}
 #pca .t{font:400 clamp(44px,9vw,120px)/.95 "Russo One","Arial Black",Impact,system-ui,sans-serif;text-shadow:0 4px 30px rgba(0,0,0,.5)}
 #pca .x{min-height:2.7em;margin:clamp(8px,2vh,20px) 0;max-width:34em;font:600 clamp(17px,2.1vw,27px)/1.35 "IBM Plex Sans",system-ui,sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.7);transition:opacity .3s}
@@ -22331,7 +22332,7 @@ function pcaAbre(){if(PCA.off||PCA.on||RACE.on||REP.on)return;PCA.on=true;const 
 body.pca #iGo{z-index:99991!important}
 #pca .c{animation:pcaC .5s 1.35s both}/* cuando se va el «¡ARRANCA!» */
 @keyframes pcaC{from{opacity:0}to{opacity:1}}
-@keyframes pcaZ{from{transform:scale(1)}to{transform:scale(1.1)}}
+@keyframes pcaZ{from{transform:scale(1)}to{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){#pca .f{animation:none}}`;document.head.appendChild(s)}
  const el=document.createElement('div');el.id='pca';el.innerHTML='<div class="f"></div><div class="v"></div><div class="c"><div class="t">GT VIGO</div><div class="x" role="status"></div><div class="b"><div><i></i></div><b>0%</b></div></div>';
  document.body.appendChild(el);document.body.classList.add('pca');
