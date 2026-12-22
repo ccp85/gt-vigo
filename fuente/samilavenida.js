@@ -30,7 +30,7 @@ function savCoches(root){if(!APC.on)return;const CH=new Set([0xe9c645,0x272b37,0
  // fuera las cajas (chapa y habitáculo)
  const caja=[-1e9,-1e9,1e9,1e9],MS=new Set(ms.map(q=>q[0]));savQuita(root,/^piezas_\d+$/,caja,(v,o)=>MS.has(o));
  const ZF=SMN.ZF,playa=(x,z)=>{if(!ZF||z<ZF[0][2]||z>ZF[ZF.length-1][2])return false;const f=ZF[Math.max(0,Math.min(ZF.length-1,Math.round((z-ZF[0][2])/.05)))];return x<f[1]+.035},bk=(x,z)=>SAM.bk&&Math.hypot(x-SAM.bk.cx,z-SAM.bk.cy)<.4&&Math.abs((x-SAM.bk.cx)*SAM.bk.ez[0]+(z-SAM.bk.cy)*SAM.bk.ez[1])<SAM.bk.hw+.03;
- const pu=[],D=[],gs=[],ls=[];for(const[x,y,z,t,h]of L){if(playa(x,z)||bk(x,z)||D.some(q=>Math.abs(q[0]-x)<.04&&Math.abs(q[1]-z)<.04&&Math.hypot(q[0]-x,q[1]-z)<.034))continue;D.push([x,z]);
+ const pu=[],D=[],gs=[],ls=[];for(const[x,y,z,t,h]of L){if(playa(x,z)||bk(x,z)||(x>18.8&&x<19.8&&z>76.3&&z<77.2)||D.some(q=>Math.abs(q[0]-x)<.04&&Math.abs(q[1]-z)<.04&&Math.hypot(q[0]-x,q[1]-z)<.034))continue;D.push([x,z]);
   const g=sueloRap(x,z),y0=g==null?y:g;if(!apcPon(x,y0+.0035,z,-t,h,.6))continue;SAV.coches++;
   const cs=Math.cos(t),sn=Math.sin(t),pad=(w,l,ox,oz,hh,A)=>{const q=[[-l,-w],[l,-w],[l,w],[-l,w]].map(([a,b])=>{a+=ox;b+=oz;const px=x+a*cs-b*sn,pz=z+a*sn+b*cs;return[px,y0+hh,pz]});A.push(...q[0],...q[2],...q[1],...q[0],...q[3],...q[2])};
   pad(.021,.042,0,0,.0028,gs);for(const s of[-1,1])pad(.0008,.036,0,s*.0202,.0034,ls)}
