@@ -16978,9 +16978,11 @@ function peiGolf(c){const{G,P,m,gy,M,add,addM,cil,cub,cajaUV,lienzo,cartel,cuatr
     g.font='bold 34px Arial';g.fillText('PAR '+ho.par+' · '+ho.m+' m',ox+cw/2,oy+200)}else if(i===9){g.font='bold 30px Arial';g.fillText('REAL AERO CLUB',ox+cw/2,oy+70);g.fillText('DE VIGO',ox+cw/2,oy+110);g.font='bold 54px Arial';g.fillText('GOLF',ox+cw/2,oy+180)}}});
  const CART=M(0xffffff,{map:tCART,roughness:.6});CART.map.wrapS=CART.map.wrapT=THREE.ClampToEdgeWrapping;
  const placa=(i,w,h)=>{const g=new THREE.PlaneGeometry(w,h),u=g.attributes.uv,c=i%4,r=Math.floor(i/4);for(let k=0;k<u.count;k++)u.setXY(k,(c+u.getX(k))/4,1-(r+1-u.getY(k))/3);return g};
+ const BAN=new THREE.Group();BAN.name='golf_banderas';G.add(BAN);
  for(const{h,hp,tee,teeR,dir}of HOYO){
   // bandera: palo blanco con la bandera amarilla
-  {const p=sobre(...hp);add(cil(m(.025),m(.025),m(2.3),5),BLA,p[0],p[1]+m(1.15),p[2]);const f=new THREE.PlaneGeometry(m(.55),m(.36));f.translate(m(.275),0,0);add(f,AMA_,p[0],p[1]+m(2.1),p[2],rn()*6.28)}
+  // (sueltas, en BAN: el minijuego de golf las esconde y pone la suya, que ondea)
+  {const p=sobre(...hp),o=new THREE.Mesh(cil(m(.025),m(.025),m(2.3),5),BLA);o.position.set(p[0],p[1]+m(1.15),p[2]);BAN.add(o);const f=new THREE.PlaneGeometry(m(.55),m(.36));f.translate(m(.275),0,0);const q=new THREE.Mesh(f,AMA_);q.position.set(p[0],p[1]+m(2.1),p[2]);q.rotation.y=rn()*6.28;BAN.add(q)}
   // marcas de salida (amarillas y rojas) y cartel con el número, el par y los metros
   const w0=-(D.D[0]*dir[0]+D.E[0]*dir[1]),w1=-(D.D[1]*dir[0]+D.E[1]*dir[1]),ry=Math.atan2(w0,w1);
   for(const[pt,mat]of[[tee,AMAm],[teeR,ROJO]])for(const sd of[-1,1]){const tt=pt[0]-dir[1]*sd*.04,ss=pt[1]+dir[0]*sd*.04,p=sobre(tt,ss);add(new THREE.SphereGeometry(m(.16),8,6),mat,p[0],p[1]+m(.14),p[2])}
@@ -17027,7 +17029,7 @@ function peiGolf(c){const{G,P,m,gy,M,add,addM,cil,cub,cajaUV,lienzo,cartel,cuatr
     const w=cil(m(.22),m(.22),m(.16),8);w.rotateX(Math.PI/2);add(w,GOM,p[0]+o[0],p[1]+m(.22),p[2]+o[1],ry)}};
   for(let k=0;k<(LT?3:5);k++)buggy(ta+.05+k*.05,se+.04,RYE+Math.PI);
   if(!LT)for(const i of[1,4,7]){const h=hoyos[i],a=h.p[0];buggy(a[0]+.12,a[1]-.12,RYE+i)}}
- PEI.golf={ms:Math.round(performance.now()-t0),tex,W,H,alfa,PPU,T1,S0,listo:true};   // alfa, PPU, T1, S0: el minijuego (golfjuego.js) mira ahí qué es campo y qué es fuera de límites
+ PEI.golf={ms:Math.round(performance.now()-t0),banderas:BAN,tex,W,H,alfa,PPU,T1,S0,listo:true};   // alfa, PPU, T1, S0: el minijuego (golfjuego.js) mira ahí qué es campo y qué es fuera de límites
 }
 // ---------- fin de peinador.js
 // ---------- Policarpo Sanz y García Barbón con detalle (policarpo.js)
