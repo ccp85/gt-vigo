@@ -21208,7 +21208,7 @@ function aguaPiscMide(me,libre){me.updateMatrix();const g=me.geometry.index?me.g
  g.setAttribute('aPr',new THREE.BufferAttribute(A,4));g.setAttribute('aPg',new THREE.BufferAttribute(B,4));return g}
 function aguaPisc(me,o={}){const AV=window.__AGV;if(AV.off||!me||me.userData.avi)return me;
  try{const g=aguaPiscMide(me,!!o.libre),m=AV.mat||(AV.mat=(typeof TSL!=='undefined'&&typeof GT!=='undefined')?aguaPiscTSL():aguaPiscGLSL());
-  me.geometry=g;me.material=m;me.userData.avi=1;me.userData.noLote=1;me.castShadow=false;me.receiveShadow=true;AV.n++}catch(e){AV.err=String(e);console.warn('aguaviva',e)}
+  me.geometry=g;me.material=m;me.userData.avi=1;me.userData.noLote=1;me.castShadow=false;me.receiveShadow=true;AV.n++;try{npReg(me)}catch(e){console.warn('nadopro',e)}}catch(e){AV.err=String(e);console.warn('aguaviva',e)}
  return me}
 // ---- motor clásico (GLSL)
 function aguaPiscGLSL(){const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});m.name='agua_piscina';m.userData.noMate=true;
@@ -21384,7 +21384,7 @@ function mvPon(dt){MAR3T.R.length=0;MAR3.cam=null;if(MAR3.off||!driving||!MAPA||
  else if(P.ferry){hj=mvH(P.x,P.y);MAR3T.R.push([persona,persona.position.y,persona.rotation.x,persona.rotation.y,persona.rotation.z]);persona.position.y+=hj}
  if(typeof DEL!=='undefined'&&DEL.G&&DEL.G.visible){MAR3T.R.push([DEL.G,DEL.G.position.y,0,DEL.G.rotation.y,0]);DEL.G.position.y+=.011*MAR3.uA.value*mvK(P.x,P.y)}
  // la cámara acompaña a medias (se nota el sube y baja) y nunca se mete dentro de una ola
- MAR3.yC+=((hj||0)*.55-MAR3.yC)*Math.min(1,dt*3.5);if(!O&&!window.__CAMO&&(hj!=null||MAR3.yC>1e-4)){const y0=pcam.position.y,piso=me.position.y+mvH(pcam.position.x,pcam.position.z)+.03;MAR3.cam=y0;pcam.position.y=Math.max(y0+MAR3.yC,y0>me.position.y?piso:-9);pcam.updateMatrixWorld()}}
+ MAR3.yC+=((hj||0)*(MODO==='nado'?.92:.55)-MAR3.yC)*Math.min(1,dt*(MODO==='nado'?7:3.5));if(!O&&!window.__CAMO&&(hj!=null||MAR3.yC>1e-4)){const y0=pcam.position.y,piso=me.position.y+mvH(pcam.position.x,pcam.position.z)+.03;MAR3.cam=y0;pcam.position.y=Math.max(y0+MAR3.yC,y0>me.position.y?piso:-9);pcam.updateMatrixWorld()}}
 function mvQuita(){const L=MAR3T.R;for(let i=L.length-1;i>=0;i--){const[g,y,a,b,c]=L[i];g.position.y=y;g.rotation.x=a;g.rotation.y=b;g.rotation.z=c}L.length=0;if(MAR3.cam!=null){pcam.position.y=MAR3.cam;MAR3.cam=null}}
 // ---------- fin de mar3d.js
 // ---------- luz rebotada y reflejos de la escena (luzrebote.js) ----------
@@ -32314,8 +32314,8 @@ function buceoInicio(m,pu,k){const mo=(FERRY_DEST['Moaña']||[[0,0],[76.26,-35.5
  b.position.set(D[0]+.12,moto.position.y,D[1]);scene.add(b);REP.objs.push(b);BUC.boya=b;
  campDestino(['🤿 Medio de la Ría',D[0],D[1]]);
  aviso('🌊 Misión '+(k+1)+' · ¡Regalo perdido en el mar!',2.2,'cuenta');setTimeout(()=>{if(REP.on&&!REP.fin)mostrar('Navega hasta la boya en medio de la Ría: allí se cayó un regalo al fondo del mar')},2400);return true}
-function buceoObjetivo(){if(BUC.libre){if(MODO==='nado'&&P.z>BUC.WY-.05&&nadoOrilla()){objetivo={k:'buceo'};return '🚶 Salir del agua'}objetivo=null;return null}if(BUC.fase==='saltar'&&MODO==='moto'){objetivo={k:'buceo'};return '🤿 Tirarse al agua'}if(MODO==='nado'){const d=BUC.moto?Math.hypot(BUC.moto.position.x-P.x,BUC.moto.position.z-P.y):9;if(d<.16&&P.z>BUC.WY-.05){objetivo={k:'buceo'};return 'Subir a la moto'}objetivo=null;return null}}
-function buceoAccion(){if(BUC.libre){if(MODO==='nado'){const o=P.z>BUC.WY-.05?nadoOrilla():null;if(o)nadoSale(o[0],o[1]);else mostrar(P.z>BUC.WY-.05?'Nada hasta la orilla para salir':'Sube a la superficie (Q) para salir del agua')}return true}if(BUC.fase==='saltar'&&MODO==='moto'){buceoSalta();return true}
+function buceoObjetivo(){if(BUC.pisc){if(P.z>BUC.WY-.03){objetivo={k:'buceo'};return '🚶 Salir de la piscina'}objetivo=null;return null}if(BUC.libre){if(MODO==='nado'&&P.z>BUC.WY-.05&&nadoOrilla()){objetivo={k:'buceo'};return '🚶 Salir del agua'}objetivo=null;return null}if(BUC.fase==='saltar'&&MODO==='moto'){objetivo={k:'buceo'};return '🤿 Tirarse al agua'}if(MODO==='nado'){const d=BUC.moto?Math.hypot(BUC.moto.position.x-P.x,BUC.moto.position.z-P.y):9;if(d<.16&&P.z>BUC.WY-.05){objetivo={k:'buceo'};return 'Subir a la moto'}objetivo=null;return null}}
+function buceoAccion(){if(BUC.pisc){if(P.z>BUC.WY-.03){if(!npSale())mostrar('Por aquí no se puede salir')}else mostrar('Sube a la superficie (Q) para salir del agua');return true}if(BUC.libre){if(MODO==='nado'){const o=P.z>BUC.WY-.05?nadoOrilla():null;if(o)nadoSale(o[0],o[1]);else mostrar(P.z>BUC.WY-.05?'Nada hasta la orilla para salir':'Sube a la superficie (Q) para salir del agua')}return true}if(BUC.fase==='saltar'&&MODO==='moto'){buceoSalta();return true}
  if(MODO==='nado'){const d=Math.hypot(BUC.moto.position.x-P.x,BUC.moto.position.z-P.y);if(d<.16&&P.z>BUC.WY-.05){if(BUC.tiene)buceoSube();else mostrar('Primero encuentra el regalo perdido en el fondo');return true}mostrar(P.z>BUC.WY-.05?'⤓ Z / LB para bucear · busca el brillo dorado en el fondo':'Nada hasta la moto para subir');return true}return false}
 function buceoTick(dt){const B=BUC;B.t+=dt;if(MODO==='nado'&&B.tiene&&B.moto&&Math.hypot(B.moto.position.x-P.x,B.moto.position.z-P.y)<.16&&P.z>B.WY-.05){buceoSube();return}if(B.boya){B.boya.position.y=(B.WY||moto.position.y)+Math.sin(B.t*2.2)*.006;B.boya.rotation.z=Math.sin(B.t*1.7)*.12}
  if(B.W)buceoMundoTick(dt);
@@ -32973,14 +32973,14 @@ function naSpawn(k,x,y,z,vx,vy,vz,r,L,b){const d=NA.P[NA.i=(NA.i+1)%NA.N];d.k=k;
 function naSalpica(x,y,z,n,f){for(let k=0;k<n;k++){const a=Math.random()*6.2832,h=(.006+Math.random()*.02)*f;
   naSpawn(1,x+Math.cos(a)*.003,y+.001,z+Math.sin(a)*.003,Math.cos(a)*h,(.03+Math.random()*.05)*f,Math.sin(a)*h,.0011+Math.random()*.0016,3,.8)}
  for(let k=0;k<Math.ceil(n/2);k++){const a=Math.random()*6.2832;naSpawn(0,x+naR(.01),y,z+naR(.01),Math.cos(a)*.012*f,0,Math.sin(a)*.012*f,.004+Math.random()*.005,1+Math.random()*.8,.6)}}
-function naTick(dt,SY){const M=NA.M,q=pcam.quaternion;
+function naTick(dt,SY){const M=NA.M,q=pcam.quaternion,ol=(x,z)=>NA.ola?mvH(x,z):0;
  for(let i=0;i<NA.N;i++){const d=NA.P[i];
   if(d.t>=d.L){if(!d.off){NA_M.makeScale(0,0,0);M.setMatrixAt(i,NA_M);d.off=1}continue}
   d.t+=dt;const k=Math.min(1,d.t/d.L);let c,r;
-  if(d.k===0){d.x+=d.vx*dt;d.z+=d.vz*dt;const fr=Math.exp(-dt*1.6);d.vx*=fr;d.vz*=fr;r=d.r*(1+k*1.6);c=d.b*(1-k)*(1-k);NA_M.compose(NA_V.set(d.x,SY,d.z),NA_QF,NA_S.set(r,r,r))}
+  if(d.k===0){d.x+=d.vx*dt;d.z+=d.vz*dt;const fr=Math.exp(-dt*1.6);d.vx*=fr;d.vz*=fr;r=d.r*(1+k*1.2);c=d.b*(1-k)*(1-k);NA_M.compose(NA_V.set(d.x,SY+ol(d.x,d.z)+.0006,d.z),NA_QF,NA_S.set(r,r,r))}
   else if(d.k===1){d.vy-=.5*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;
    if(d.y<SY&&d.vy<0){d.t=d.L;if(Math.random()<.35)naSpawn(0,d.x,SY,d.z,0,0,0,d.r*1.8,.6,.35);i--;continue}
-   r=d.r;c=d.b*(1-k*.5);NA_M.compose(NA_V.set(d.x,d.y,d.z),q,NA_S.set(r,r,r))}
+   r=d.r;c=d.b*(1-k*.5);NA_M.compose(NA_V.set(d.x,d.y+ol(d.x,d.z),d.z),q,NA_S.set(r,r,r))}
   else{d.vy+=(.06-d.vy)*Math.min(1,dt*2);d.y+=d.vy*dt;d.x+=Math.sin(d.t*11+d.ph)*.006*dt;d.z+=Math.cos(d.t*9+d.ph)*.006*dt;
    if(d.y>SY-.002){d.t=d.L;i--;continue}r=d.r*(1+k*.6);c=d.b*(1-k*.4);NA_M.compose(NA_V.set(d.x,d.y,d.z),q,NA_S.set(r,r,r))}
   M.setMatrixAt(i,NA_M);M.instanceColor.setXYZ(i,c*.93,c*.97,c)}
@@ -32998,32 +32998,33 @@ function nadoAnim(dt,B,N_,bajo,tnow,sup){dt=Math.min(dt,.05);naPool();NA.M.visib
    piv.userData.br=f.userData.br||f.userData.brazos.children;piv.userData.pi=f.userData.pi||f.userData.piernas.children;N_.userData.f=f=piv}
   const p=f.children.find(c=>c.userData&&c.userData.brazos);if(!p)throw new Error('sin figura');
   const br=p.userData.brazos.children,pl=p.userData.piernas.children;
+  p.position.y=-.0325*p.scale.y;   // el eje, en el centro del cuerpo
   A=N_.userData.na={piv:f,p,br,pl,cod:br.map(b=>b.userData.codo),rod:pl.map(l=>l.userData.rod),pie:pl.map(l=>l.userData.rod?l.userData.rod.children.find(c=>c.isGroup):null),
    tr:p.userData.tronco,cab:p.userData.cabeza,y0:f.position.y,uc:0,ut:0,ub:0,wB:bajo?1:0,wS:0,hy:[9,9],cd:[0,0],acc:0,bub:.6,pb:bajo,ini:!!B.libre&&!bajo}}
- const v=Math.abs(P.v),spd=Math.min(1,v/.24),SY=(B.WY!=null?B.WY:-.03)+.003;
- A.wB+=((bajo?1:0)-A.wB)*Math.min(1,dt*4);A.wS+=(Math.min(1,Math.max(0,(v-.012)/.07))-A.wS)*Math.min(1,dt*3);
+ const v=Math.abs(P.v),spd=Math.min(1,v/(B.pisc?.1:.2)),SY=B.sy!=null?B.sy+.0004:(B.WY!=null?B.WY:-.03)+.003,alza=typeof npAltura==='function'?npAltura(B,N_,sup):0,gi=P.giro||0,sp=typeof NP!=='undefined'&&NP.v&&NP.v.spr?1:0;NA.ola=!B.pisc&&B.sy!=null&&!bajo&&typeof mvH==='function';
+ A.wB+=((bajo?1:0)-A.wB)*Math.min(1,dt*4);A.wS+=(Math.min(1,Math.max(0,(v-.01)/(B.pisc?.03:.06)))-A.wS)*Math.min(1,dt*3);
  const wB=A.wB,wS=A.wS,T2=6.2832;
- A.uc=(A.uc+dt*(.42+.5*spd))%1;A.ut=(A.ut+dt*.85)%1;A.ub=(A.ub+dt*(.3+.45*Math.min(1,v/.3)))%1;
+ A.uc=(A.uc+dt*(.4+.3*spd+.45*sp))%1;A.ut=(A.ut+dt*.85)%1;A.ub=(A.ub+dt*(.3+.45*Math.min(1,v/(B.pisc?.1:.2))))%1;
  // ---- crol
  const uc=A.uc,ph=T2*uc*3,ar=[],pi=[];
  for(let i=0;i<2;i++){ar.push(naCrol((uc+i*.5)%1));const o=ph+i*Math.PI;pi.push([.28*Math.sin(o)*(.5+.5*wS),.05,-(.15+.35*(.5+.5*Math.sin(o+1.3))),-1.15])}
  const roll=-.5*Math.cos(T2*(uc-.31))*(.45+.55*spd),bre=uc>.18&&uc<.52?Math.sin(Math.PI*(uc-.18)/.34):0;
- let inc=-1.33,rl=roll*wS,hy=(roll*.4-.75*bre)*wS,hp=0,tw=roll*.3*wS,dy=.002+.0008*Math.sin(T2*uc*2);
+ let inc=-1.45,rl=(roll+gi*.3)*wS,hy=(roll*.4-.75*bre)*wS,hp=0,tw=roll*.3*wS,dy=.002+.0008*Math.sin(T2*uc*2);
  // ---- pedaleo quieto (se mezcla según lo despacio que vayas)
  const k1=1-wS;if(k1>.001){const ut=A.ut;
   for(let i=0;i<2;i++){const o=T2*ut+i*Math.PI,a=[.75+.35*Math.sin(o),1.15,.7+.25*Math.sin(o+1)],l=[.55+.25*Math.sin(o*1.2),.3,-1.25-.35*Math.sin(o*1.2+1.5),-.35];
    ar[i]=[ar[i][0]+naAng(a[0]-ar[i][0])*k1,...ar[i].slice(1).map((x,n)=>x+(a[n+1]-x)*k1)];pi[i]=pi[i].map((x,n)=>x+(l[n]-x)*k1)}
-  inc+=(-.32-inc)*k1;hp+=(.3-hp)*k1;dy+=(-.016+.0015*Math.sin(T2*ut*2)-dy)*k1}
+  inc+=(-.32-inc)*k1;hp+=(.3-hp)*k1;dy+=(-.0172+.0014*Math.sin(T2*ut*2)-dy)*k1}
  // ---- braza bajo el agua
  if(wB>.001){const ub=A.ub,a=naClave(NA_BB,ub),l=naClave(NA_BP,ub);
   for(let i=0;i<2;i++){ar[i]=[ar[i][0]+naAng(a[0]-ar[i][0])*wB,ar[i][1]+(a[1]-ar[i][1])*wB,ar[i][2]+(a[2]-ar[i][2])*wB];pi[i]=pi[i].map((x,n)=>x+(l[n]-x)*wB)}
-  const iu=-Math.PI/2+Math.max(-.6,Math.min(.6,P.vz*2.5));inc+=(iu-inc)*wB;rl*=1-wB;hy*=1-wB;tw*=1-wB;hp+=(.5-hp)*wB;dy*=1-wB}
+  const iu=-Math.PI/2+Math.max(-1.25,Math.min(1.05,Math.atan2(P.vz,Math.max(v,.05))));inc+=(iu-inc)*wB;rl=rl*(1-wB)+gi*.55*wB;hy*=1-wB;tw*=1-wB;hp+=(.5-hp)*wB;dy*=1-wB}
  // ---- aplicar
  A.piv.rotation.z+=(inc-A.piv.rotation.z)*Math.min(1,dt*8);A.p.rotation.y=rl;
  for(let i=0;i<2;i++){const s=i?1:-1,b=A.br[i];b.rotation.z=ar[i][0];b.rotation.x=-s*(.07+ar[i][1]);if(A.cod[i])A.cod[i].rotation.z=ar[i][2];
   const L=A.pl[i];L.rotation.z=pi[i][0];L.rotation.x=-s*pi[i][1];if(A.rod[i])A.rod[i].rotation.z=pi[i][2];if(A.pie[i])A.pie[i].rotation.z=pi[i][3]}
  if(A.tr){A.tr.rotation.set(0,tw,0);A.tr.scale.y=1}if(A.cab){A.cab.rotation.y=hy;A.cab.rotation.z=hp}
- N_.position.set(P.x,P.z+dy,P.y);N_.rotation.set(0,P.a,0);N_.updateMatrixWorld(true);
+ N_.position.set(P.x,P.z+dy+alza,P.y);N_.rotation.set(0,P.a,0);N_.updateMatrixWorld(true);
  // ---- espuma
  const sup_=!bajo&&wB<.5;
  if(A.ini){A.ini=false;naSalpica(P.x,SY,P.y,lt?10:22,1.1)}
@@ -33040,7 +33041,7 @@ function nadoAnim(dt,B,N_,bajo,tnow,sup){dt=Math.min(dt,.05);naPool();NA.M.visib
   if(NA_V.y>SY&&Math.random()<dt*(lt?3:7)*spd)naSpawn(1,NA_V.x,SY+.001,NA_V.z,naR(.015),.02+Math.random()*.03,naR(.015),.001+Math.random()*.0008,2,.7)}
  if(sup_&&spd>.08&&A.cab){A.acc+=dt*(lt?9:20)*spd;A.cab.localToWorld(NA_V.set(0,.06*NA_SP,0));const fx=Math.cos(P.a),fz=-Math.sin(P.a);   // espuma a los lados del cuerpo
   while(A.acc>1){A.acc--;const sd=Math.random()<.5?1:-1,bk=Math.random()*.03;
-   naSpawn(0,NA_V.x-fx*bk-fz*sd*.006,SY,NA_V.z-fz*bk+fx*sd*.006,-fz*sd*.02*spd-fx*.008,0,fx*sd*.02*spd-fz*.008,.004+Math.random()*.004,1+Math.random()*.9,.45)}}
+   naSpawn(0,NA_V.x-fx*bk-fz*sd*.006,SY,NA_V.z-fz*bk+fx*sd*.006,-fz*sd*.02*spd-fx*.008,0,fx*sd*.02*spd-fz*.008,.003+Math.random()*.003,1+Math.random()*.9,.34)}}
  if(bajo&&A.cab){A.bub-=dt;if(A.bub<=0){A.bub=1.1+Math.random()*1.2;A.cab.localToWorld(NA_V.set(.09*NA_SP,.1*NA_SP,0));   // burbujas al soltar el aire
   for(let k=0;k<(lt?3:6);k++)naSpawn(2,NA_V.x+naR(.002),NA_V.y-k*.0015,NA_V.z+naR(.002),0,.02+Math.random()*.02,0,.0008+Math.random()*.0012,6,.55)}}
  naTick(dt,SY)}
@@ -33051,7 +33052,7 @@ function nadoAnim(dt,B,N_,bajo,tnow,sup){dt=Math.min(dt,.05);naPool();NA.M.visib
 // donde bajas o subes.
 const NVI={k:0,p:0,o:null,v:new THREE.Vector3()};window.__NVI=NVI;try{const k=+localStorage.getItem('gtvigo_camnado');NVI.k=k===1||k===2?k:0}catch(e){}
 function nviCambia(){NVI.k=(NVI.k+1)%3;NVI.o=null;try{localStorage.setItem('gtvigo_camnado',NVI.k)}catch(e){}camInit=false;mostrar(['🎥 Vista normal','🎥 Vista de cerca','🎥 Primera persona'][NVI.k])}
-function nviDat(bajo){return NVI.k===1?{d:bajo?.105:.16,h:bajo?.022:.055,k:6}:{d:bajo?.24:.32,h:bajo?.05:.12,k:4}}
+function nviDat(bajo){return NVI.k===1?{d:bajo?.07:.09,h:bajo?.014:.035,k:8}:{d:bajo?.125:.145,h:bajo?.028:.058,k:6}}
 // primera persona: la cámara va en los ojos (sin cabeza ni tronco, que taparían) y el plano cercano se acerca para que se vean las manos
 function nviOjos(dt,bajo,N_,t){const on=NVI.k===2,cab=N_.userData.na&&N_.userData.na.cab;if(cab)cab.visible=!on;const tr=N_.userData.na&&N_.userData.na.tr;if(tr)tr.visible=!on;if(on&&N_.userData.luz)N_.userData.luz.intensity*=.22;pcam.near=on?(bajo?.0022:.006):.01;if(!on)return false;
  const v=NVI.v;if(cab){cab.getWorldPosition(v);v.x-=P.x;v.y-=P.z;v.z-=P.y}else v.set(Math.cos(P.a)*.02,.003,-Math.sin(P.a)*.02);
@@ -33059,13 +33060,138 @@ function nviOjos(dt,bajo,N_,t){const on=NVI.k===2,cab=N_.userData.na&&N_.userDat
  const c=Math.cos(P.a),s=-Math.sin(P.a);const ad=bajo?-.0015:.004;pcam.position.set(P.x+NVI.o.x+c*ad,P.z+NVI.o.y+(bajo?.0028:.016)+Math.sin(t*1.3)*.0004,P.y+NVI.o.z+s*ad);return true}
 function nviMira(t){const a=P.a+Math.sin(t*.6)*.012,p=NVI.p-.05,q=Math.cos(p);look.set(pcam.position.x+Math.cos(a)*q,pcam.position.y+Math.sin(p),pcam.position.z-Math.sin(a)*q);pcam.lookAt(look)}
 // ---------- fin de buceovistas.js
+// ---------- nado con física y piscinas (nadopro.js)
+// Física: cada brazada empuja y el agua frena más cuanto más deprisa vas (se avanza a impulsos y, al soltar, sigues deslizándote);
+// el giro entra y sale con suavidad e inclina el cuerpo, bajo el agua flotas un poco hacia arriba, y al salir a respirar o al tirarte
+// el cuerpo se hunde y rebota. En la superficie, Q / Espacio (⤒) nada más rápido.
+// A la vista: el nadador va a la altura real del agua que se dibuja (antes iba medio metro por debajo y el mar lo tapaba), con la
+// cámara más cerca, y lo que queda bajo la superficie se transparenta teñido del color del agua (npFantasma).
+// Piscinas: toda malla que pasa por aguaPisc (aguaviva.js) se apunta sola en __NP.L; la del chalet, aquí. A pie, al llegar al borde
+// uno se tira; se nada, se bucea (vaso alicatado con desnivel, cáusticas y la superficie vista desde abajo) y se sale por cualquier borde.
+// Medidas de personaje: 1 m = .025. window.__NP_OFF=true quita las piscinas. Lo mete edit_nadopro.py, en las siete páginas.
+const NP=window.__NP=window.__NP||{L:[]};NP.mw=.025;
+// ---- registro: cada piscina es una lista de triángulos vistos desde arriba, con su caja
+function npReg(me){const NP=window.__NP=window.__NP||{L:[]},g=me.geometry,A=g.attributes.aPr;if(!A)return;me.updateMatrix();const p=g.attributes.position,v=new THREE.Vector3(),G=new Map();
+ const w=[0,1,2].map(()=>new THREE.Vector3());
+ for(let i=0;i<p.count;i+=3){for(let j=0;j<3;j++)w[j].fromBufferAttribute(p,i+j).applyMatrix4(me.matrix);if((w[1].z-w[0].z)*(w[2].x-w[0].x)-(w[1].x-w[0].x)*(w[2].z-w[0].z)<1e-9)continue;   // solo las caras de arriba
+  const k=A.getX(i)+'_'+A.getY(i);let q=G.get(k);if(!q)G.set(k,q={me,T:[],y0:0,x0:1e9,x1:-1e9,z0:1e9,z1:-1e9,cx:A.getX(i),cz:A.getY(i),hu:A.getZ(i),hv:A.getW(i),co:g.attributes.aPg.getX(i),si:g.attributes.aPg.getY(i)});
+  const t=[];for(let j=0;j<3;j++){v.fromBufferAttribute(p,i+j).applyMatrix4(me.matrix);t.push(v.x,v.z);q.y0=v.y;q.x0=Math.min(q.x0,v.x);q.x1=Math.max(q.x1,v.x);q.z0=Math.min(q.z0,v.z);q.z1=Math.max(q.z1,v.z)}q.T.push(t)}
+ for(const q of G.values())if(q.hv>.02&&q.hu>.03)NP.L.push(q)}
+function npCha(){if(NP.cha||typeof CHA==='undefined'||CHA.off||!CHA.G)return;const[a,b,c,d]=CHA.PO,x0=chaX(a+1.35),x1=chaX(c),z0=chaZ(b),z1=chaZ(d);
+ NP.cha={cha:1,me:CHA.G,y0:CHA.Y0-.14*CHA.m,T:[[x0,z0,x1,z0,x1,z1],[x0,z0,x1,z1,x0,z1]],x0,x1,z0,z1,cx:(x0+x1)/2,cz:(z0+z1)/2,hu:(x1-x0)/2,hv:(z1-z0)/2,co:1,si:0,h0:.034,h1:.056};NP.L.push(NP.cha)}
+const npViva=q=>{let o=q.me;while(o.parent)o=o.parent;return o===scene};
+function npDentro(q,x,z){if(x<q.x0||x>q.x1||z<q.z0||z>q.z1)return false;for(const[a,b,c,d,e,f]of q.T){const s=(c-a)*(z-b)-(d-b)*(x-a),t=(e-c)*(z-d)-(f-d)*(x-c),u=(a-e)*(z-f)-(b-f)*(x-e);if(s>=0&&t>=0&&u>=0||s<=0&&t<=0&&u<=0)return true}return false}
+function npEn(x,z){for(const q of NP.L)if(x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1&&npDentro(q,x,z)&&npViva(q))return q;return null}
+// la piscina grande de Samil (la del islote) venía pintada en la zona: aquí se le pone agua de verdad, con el hueco del islote, y el suelo del andén
+function npSamil(){const n=performance.now();if(NP.sam&&npViva({me:NP.sam})||n-(NP.tS||0)<1500||Math.hypot(P.x-27.7,P.y-62)>7)return;NP.tS=n;const rc=new THREE.Raycaster(new THREE.Vector3(27.62,.4,61.86),new THREE.Vector3(0,-1,0),0,1),L=[];
+ scene.traverse(o=>{if(o.isMesh&&/^piezas_\d/.test(o.name))L.push(o)});const h=rc.intersectObjects(L,false).find(h=>Math.abs(h.point.y-.128)<.002);if(!h)return;
+ const W=new THREE.Group(),pa=h.object.parent;pa.updateWorldMatrix(true,false);W.matrixAutoUpdate=false;W.matrix.copy(pa.matrixWorld).invert();pa.add(W);W.updateMatrixWorld(true);   // en coordenadas del mundo
+ const V=(x,z)=>new THREE.Vector2(x,-z),sh=new THREE.Shape([V(27.59,62.18),V(27.81,62.16),V(27.79,61.8),V(27.57,61.82)]);sh.holes.push(new THREE.Path([V(27.65,61.94),V(27.72,61.93),V(27.73,62.04),V(27.66,62.05)]));
+ const pon=(g,m,y)=>{g.rotateX(-Math.PI/2);g.translate(0,y,0);const e=new THREE.Mesh(g,m);W.add(e);e.updateMatrixWorld(true);return e};
+ const a=NP.sam=pon(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:0x4eaae1}),.1287);a.name='agua_piscina_samil';if(!window.__AGV.off)aguaPisc(a);
+ const s2=pon(new THREE.ShapeGeometry(new THREE.Shape([V(27.54,62.24),V(27.88,62.22),V(27.84,61.74),V(27.5,61.76)])),new THREE.MeshBasicMaterial({visible:false}),.1242);s2.name='anden_piscina_samil';s2.userData.noLote=1;for(let i=GROUND.length-1;i>=0;i--)if(GROUND[i].name===s2.name)GROUND.splice(i,1);GROUND.push(s2)}
+// ¿hay algo encima del agua en ese punto (losas, plataformas)? Se mira una vez por cada palmo
+function npTapa(q,x,z){const k=Math.round(x*100)+'_'+Math.round(z*100);q.K=q.K||new Map();if(q.K.has(k))return q.K.get(k);
+ if(!q.O){q.O=[];const bq=new THREE.Box3(new THREE.Vector3(q.x0,q.y0+.001,q.z0),new THREE.Vector3(q.x1,q.y0+.02,q.z1)),b=new THREE.Box3();scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o===q.me||!o.visible||!o.geometry||WATERS.includes(o.material)||!/^piezas/.test(o.name))return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();if(b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).intersectsBox(bq))q.O.push(o)});NP.rt=NP.rt||new THREE.Raycaster()}
+ NP.rt.set(new THREE.Vector3(x,q.y0+.02,z),new THREE.Vector3(0,-1,0));NP.rt.far=.0185;const t=NP.rt.intersectObjects(q.O,false).length>0;q.K.set(k,t);return t}
+const npPisa=(x,y)=>{const t=cell(x,y).t,q=CPS.en(x,y);return!(t===0||t===-1||t===6||(q===undefined?t===3&&edifReal(x,y):q))};
+// a pie: al llegar al borde andando, al agua
+function npPie(){if(window.__NP_OFF||MODO!=='pie'||!driving||BUC.on||REP.on||RACE.on||P.tun||P.ferry||P.v<.03)return false;npCha();
+ const x=P.x+Math.cos(P.a)*.012,z=P.y-Math.sin(P.a)*.012,q=npEn(x,z);if(!q||!q.cha&&npTapa(q,x,z))return false;if(!q.cha&&Math.abs(persona.position.y-q.y0)>.05)return false;npEntra(q,x,z);return true}
+{const t0=tunel;tunel=function(dt){try{npSamil();if(npPie())return true}catch(e){if(!NP.err){NP.err=String(e);console.warn('nadopro',e)}}return t0(dt)}}
+function npEntra(q,x,z){nadoEntra(x,z);const B=BUC;B.pisc=q;B.WY=q.y0;B.sy=q.y0;P.z=q.y0-.012;P.v=Math.min(P.v,.1);if(NP.v){NP.v.b=.004;NP.v.bv=-.16}
+ mostrar(document.body.classList.contains('pad')?'🏊 ¡Al agua! · ⤓ bucea · ⤒ nada más rápido · nada hasta el borde para salir':'🏊 ¡Al agua! · Z bucea · Q o Espacio, más rápido · nada hasta el borde para salir')}
+function npSale(){const B=BUC,q=B.pisc;let best=null,bs=1e9;for(let k=0;k<32;k++){const t=k/32*6.2832,c=Math.cos(t),s=Math.sin(t);for(let r=.006;r<.3;r+=.006){const x=P.x+c*r,z=P.y+s*r;if(npDentro(q,x,z))continue;
+   const X=x+c*.012,Z=z+s*.012;if(npEn(X,Z)||!npPisa(X,Z)||(q.cha&&chaChoca(0,chaU(X),chaV(Z),.26)))break;const g=Math.abs(naAng(-t-P.a)),w=r+g*.02;if(w<bs){bs=w;best=[X,Z]}break}}
+ if(!best)return false;nadoSale(best[0],best[1]);P.gy=q.cha?null:q.y0+.004;return true}
+// ---- física, igual en el mar y en la piscina (k = tamaño del sitio: 1 mar, .5 piscina)
+function npFis(dt,B,bajo,sup,k){const S=NP.v||(NP.v={g:0,b:0,bv:0,bj:bajo}),na=B.nad&&B.nad.userData.na,vz0=P.vz||0;
+ const spr=!bajo&&(keys.alt_up||(PAD.ry||0)<-.3),vm=(bajo?.19:spr?.235:.155)*k,K=5/k,K1=.7;
+ // brazada: dos tirones por ciclo a crol; a braza, patada y deslizamiento
+ const f=na?(bajo?Math.max(0,Math.sin((na.ub-.6)*6.2832/.42*.5))*(na.ub>.6?1:0)*1.7+.42:1+.5*Math.sin(na.uc*12.566-1.1)):1;
+ let a=0;if(keys.up)a=(K*vm*vm+K1*vm)*f;else if(keys.down)a=-(K*.0036*k*k+K1*.06*k)*1.4;
+ P.v+=(a-K*P.v*Math.abs(P.v)-K1*P.v)*dt;S.spr=spr&&keys.up?1:0;
+ // giro con inercia: entra despacio y cuesta más a toda velocidad
+ const st=((keys.left?1:0)-(keys.right?1:0))*(JOY.act?JOY.k:1);S.g+=(st-S.g)*Math.min(1,dt*(st?5:3.5));P.a+=S.g*(bajo?1.9:2.3)*(1-.25*Math.min(1,Math.abs(P.v)/.24))*dt;P.giro=S.g;
+ // vertical: aletear hacia abajo o hacia arriba contra el agua, y flotar un poco si no haces nada
+ const kz=Math.sqrt(k),az=PAD.ry?-PAD.ry*.75*kz:keys.alt_dn?-.6*kz:bajo&&keys.alt_up?.62*kz:P.z<sup-.002?(bajo?.05:.16):0;P.vz=vz0+(az-2.7*vz0)*dt;
+ // cabeceo del cuerpo al romper la superficie o al caer al agua
+ if(S.bj&&!bajo)S.bv+=Math.min(.1,Math.abs(vz0)*.6);S.bj=bajo;S.bv+=(-70*S.b-5.5*S.bv)*dt;S.b=Math.max(-.018,Math.min(.007,S.b+S.bv*dt))}
+// ---- altura del agua que se ve de verdad donde está el nadador
+function npAgua(B){if(B.pisc){B.sy=B.pisc.y0;return}const n=performance.now();if(NP.tA&&n-NP.tA<350&&B.sy!=null)return;NP.tA=n;
+ if(!NP.W||n-NP.tW>6000){NP.tW=n;NP.W=[];scene.traverse(o=>{if(o.isMesh&&o.name!=='olas_mar'&&o.name!=='olas_patos'&&WATERS.includes(o.material))NP.W.push(o)});NP.rc=NP.rc||new THREE.Raycaster()}
+ let y=MARG?MARG.position.y:-.036;NP.rc.set(new THREE.Vector3(P.x,.4,P.y),new THREE.Vector3(0,-1,0));NP.rc.far=1;for(const h of NP.rc.intersectObjects(NP.W,false))if(h.point.y<.02){y=Math.max(y,h.point.y);break}
+ if(MAR3.m&&MAR3.m.visible&&mvK(P.x,P.y)>=.012)y=Math.max(y,MAR3.BY);B.sy=B.sy==null?y:B.sy+(y-B.sy)*.6}
+// ---- lo que va bajo el agua se transparenta: copia de cada pieza que solo se pinta donde el agua la tapa y por debajo de la superficie
+const NPU={y:{value:0}};
+function npFanMat(m){const c=m.color.clone().lerp(new THREE.Color(0x2f8f9c),.42),o={color:c,map:m.map||null,transparent:true,depthWrite:false,depthFunc:THREE.GreaterDepth};let r;
+ if(typeof TSL!=='undefined'&&typeof GT!=='undefined'){r=new THREE.MeshBasicNodeMaterial(o);const d=GT.U(NPU.y).sub(TSL.positionWorld.y);r.opacityNode=TSL.exp(d.max(0).mul(-38)).mul(.62).mul(TSL.smoothstep(-.0006,.0004,d))}
+ else{r=new THREE.MeshBasicMaterial(o);r.onBeforeCompile=s=>{s.uniforms.uNp=NPU.y;s.vertexShader='varying float vNp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvNp=(modelMatrix*vec4(position,1.)).y;');
+  s.fragmentShader='uniform float uNp;varying float vNp;\n'+s.fragmentShader.replace('#include <opaque_fragment>','{float d=uNp-vNp;diffuseColor.a*=exp(-max(d,0.)*38.)*.62*smoothstep(-.0006,.0004,d);}\n#include <opaque_fragment>')};r.customProgramCacheKey=()=>'npfan'}
+ r.name='nadador_bajo_agua';r.userData.noMate=true;return r}
+function npFantasma(N_){if(N_.userData.fan)return;const L=[],M=new Map(),F=N_.userData.fan=[];N_.traverse(o=>{if(o.isMesh)L.push(o)});
+ for(const o of L){const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||!m.color||m.transparent)continue;if(!M.has(m))M.set(m,npFanMat(m));const q=new THREE.Mesh(o.geometry,M.get(m));q.renderOrder=4;q.castShadow=q.receiveShadow=false;q.raycast=()=>{};o.add(q);F.push(q)}}
+// coloca al nadador en el agua: lo llama nadoAnim. Devuelve cuánto subirlo
+function npAltura(B,N_,sup){if(B.sy==null)return 0;try{npFantasma(N_)}catch(e){N_.userData.fan=N_.userData.fan||[];if(!NP.err){NP.err=String(e);console.warn('nadopro',e)}}
+ NPU.y.value=B.sy+(B.pisc?0:mvH(P.x,P.y));const v=!window.__BAJO&&NVI.k!==2;for(const q of N_.userData.fan)q.visible=v;
+ const c=Math.max(0,Math.min(1,1-(sup-P.z)/.03));return(B.sy-sup+(NP.v?NP.v.b:0))*c*c*(3-2*c)}
+// ---- vaso para bucear: paredes y fondo alicatados, cáusticas, focos y la superficie desde abajo
+function npVaso(q){const G=new THREE.Group();G.name='vaso_piscina';const h0=q.h0||.046,h1=q.h1||.075,Y=q.y0,al=(x,z)=>{const u=((x-q.cx)*q.co+(z-q.cz)*q.si)/q.hu;const t=Math.max(0,Math.min(1,(u+.55)/1.1));return h0+(h1-h0)*t*t*(3-2*t)};
+ const lz=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+ if(!NP.tx){NP.tx=lz(256,256,(x)=>{x.fillStyle='#d3ecee';x.fillRect(0,0,256,256);for(let i=0;i<16;i++)for(let j=0;j<16;j++){const l=62+Math.random()*13;x.fillStyle=`hsl(${190+Math.random()*9},${42+Math.random()*16}%,${l}%)`;x.fillRect(i*16+1,j*16+1,14,14)}});
+  NP.tc=lz(256,256,(x,w)=>{const d=x.createImageData(w,w),S=[];for(let i=0;i<26;i++)S.push([Math.random()*w,Math.random()*w]);for(let j=0;j<w;j++)for(let i=0;i<w;i++){let a=1e9,b=1e9;for(const[p,r]of S){let dx=Math.abs(i-p),dy=Math.abs(j-r);if(dx>w/2)dx=w-dx;if(dy>w/2)dy=w-dy;const e=Math.hypot(dx,dy);if(e<a){b=a;a=e}else if(e<b)b=e}const v=Math.pow(Math.max(0,1-(b-a)/15),3)*235,n=(j*w+i)*4;d.data[n]=v*.86;d.data[n+1]=v;d.data[n+2]=v*.97;d.data[n+3]=255}x.putImageData(d,0,0)})}
+ // celdas del fondo recortadas al contorno: se subdividen los triángulos para el desnivel
+ const pf=[],uf=[],cf=[],pw=[],uw=[],cw=[],ps=[],us=[],ES=.05,sub=(t,n)=>{if(!n){for(const[x,z]of t){const h=al(x,z);pf.push(x,Y-h,z);uf.push(x/ES,z/ES);const s=1-.28*(h-h0)/(h1-h0+1e-6);cf.push(s,s,s);ps.push(x,Y,z);us.push(x/.075,z/.075)}return}
+   const[a,b,c]=t,m=(p,r)=>[(p[0]+r[0])/2,(p[1]+r[1])/2],d=m(a,b),e=m(b,c),f=m(c,a);sub([a,d,f],n-1);sub([d,b,e],n-1);sub([f,e,c],n-1);sub([d,e,f],n-1)};
+ const nd=q.T.length>12?1:4;for(const t of q.T)sub([[t[0],t[1]],[t[2],t[3]],[t[4],t[5]]],nd);
+ // contorno: lados que solo pertenecen a un triángulo
+ const E=new Map(),k1=(x,z)=>Math.round(x*2e4)+','+Math.round(z*2e4);for(const t of q.T)for(let i=0;i<3;i++){const a=[t[i*2],t[i*2+1]],b=[t[(i*2+2)%6],t[(i*2+3)%6]],A=k1(...a),B_=k1(...b),k=A<B_?A+'|'+B_:B_+'|'+A;if(A===B_)continue;if(E.has(k))E.set(k,null);else E.set(k,[a,b])}
+ let l0=0;for(const s of E.values()){if(!s)continue;const[a,b]=s,l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/.02));for(let i=0;i<n;i++){const P_=j=>[a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n],c=P_(i),d=P_(i+1);
+   for(const[y0,y1,az]of[[0,.0075,1],[.0075,1,0]]){const f=(p,t)=>{const h=al(...p);return[p[0],Y-(t<1?t:h),p[1]]},u0=(l0+l*i/n)/ES,u1=(l0+l*(i+1)/n)/ES,V=[[f(c,y0),u0],[f(d,y0),u1],[f(d,y1),u1],[f(c,y0),u0],[f(d,y1),u1],[f(c,y1),u0]];
+    for(const[p,u]of V){pw.push(...p);uw.push(u,p[1]/ES);const s=.86-.3*Math.min(1,(Y-p[1])/.075);az?cw.push(.16,.34,.62):cw.push(s*.93,s,s)}}}l0+=l}
+ const ge=(p,u,c)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));if(c)g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g};
+ const mt=new THREE.MeshBasicMaterial({map:NP.tx,vertexColors:true,side:THREE.DoubleSide}),add=(g,m,o=0)=>{const e=new THREE.Mesh(g,m);e.frustumCulled=false;e.renderOrder=o;e.userData.noLote=1;G.add(e);return e},gf=ge(pf,uf,cf);add(gf,mt);add(ge(pw,uw,cw),mt);
+ G.ca=[1,2].map(i=>{const g=gf.clone(),u=g.attributes.uv,s=i===1?.42:.31;for(let n=0;n<u.count;n++)u.setXY(n,u.getX(n)*s+i*.37,u.getY(n)*s);const t=NP.tc.clone();t.needsUpdate=true;const e=add(g,new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.34,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),1);e.position.y=.0004*i;return e});
+ // superficie desde abajo: clara y con brillos que se mueven
+ const gs=ge(ps,us);add(gs,G.ms=new THREE.MeshBasicMaterial({color:0x8fdde6,side:THREE.DoubleSide}));const ts=NP.tc.clone();ts.needsUpdate=true;const e=add(gs,new THREE.MeshBasicMaterial({map:ts,transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),1);e.position.y=-.0004;G.ca.push(e);
+ G.mt=mt;G.al=al;G.visible=false;scene.add(G);return G}
+function npVasoTick(G,t){const n=SKYU.uNight.value;G.ca.forEach((e,i)=>{e.material.map.offset.set(t*(i%2?-.021:.026)+Math.sin(t*.7+i)*.03,t*(i%2?.024:.017)+Math.cos(t*.6+i*2)*.03);e.material.opacity=(i===2?.45:.36)*(1-.55*n)*(.85+.15*Math.sin(t*1.7+i*2))});
+ G.mt.color.setRGB(1-.42*n,1-.25*n,1-.15*n);G.ms.color.setRGB(.22-.19*n,.60-.48*n,.72-.50*n)}
+// esconde o repone el mundo de la superficie
+function npMundo(B,on){for(const w of WATERS)w.visible=!on;if(on){B.oculta=B.oculta||[];for(const o of scene.children)if(o.visible&&!o.isLight&&!o.isCamera&&o!==B.W&&o!==B.nad&&!o.userData.submarino){o.visible=false;if(!B.oculta.includes(o))B.oculta.push(o)}}else if(B.oculta){for(const o of B.oculta)o.visible=true;B.oculta=null}}
+// las zonas que se cargan se vuelven a encender en cada fotograma: se apagan otra vez justo antes de dibujar
+{const m0=mvPon;mvPon=function(dt){if(window.__BAJO&&BUC.on&&(BUC.pisc||BUC.libre))npMundo(BUC,true);m0(dt)}}
+// ---- nadar y bucear en la piscina
+function npUpdate(dt){const B=BUC,q=B.pisc;dt=Math.min(dt,.05);if(!npViva(q)){nadoFin();cambiarModo('pie');return}
+ persona.visible=false;sombraPie.visible=false;const WY=q.y0,sup=WY-.012,tn=performance.now()/1000;let bajo=P.z<sup-.009;B.t+=dt;
+ if(!B.W&&(keys.alt_dn||(PAD.ry||0)>.3)){B.W=npVaso(q);B.hB=(x,z)=>WY-B.W.al(x,z)}
+ npFis(dt,B,bajo,sup,.5);
+ const nx=P.x+Math.cos(P.a)*P.v*dt,nz=P.y-Math.sin(P.a)*P.v*dt,m=.007,ok=(x,z)=>{for(let k=0;k<8;k++)if(!npDentro(q,x+Math.cos(k*.785)*m,z+Math.sin(k*.785)*m))return false;return true};
+ const ta=(x,z)=>!q.cha&&npTapa(q,x,z)&&!npTapa(q,P.x,P.y);
+ if((ok(nx,nz)||!ok(P.x,P.y)&&npDentro(q,nx,nz))&&!ta(nx,nz)){P.x=nx;P.y=nz}
+ else{if(!bajo&&keys.up&&P.v>.015&&B.t>.7&&!keys.alt_dn&&npSale())return;if(ok(nx,P.y)&&!ta(nx,P.y))P.x=nx;else if(ok(P.x,nz)&&!ta(P.x,nz))P.y=nz;P.v*=Math.max(0,1-dt*6)}
+ P.z+=P.vz*dt;const fz=B.W?B.hB(P.x,P.y)+.009:sup;if(P.z<fz){P.z=fz;if(P.vz<0)P.vz=0}if(P.z>sup){P.z=sup;if(P.vz>0)P.vz=0}bajo=P.z<sup-.009;
+ if(bajo){B.aire-=dt/26;if(B.aire<=0){B.aire=0;P.vz=.12;if(!B.avA||tn-B.avA>2.5){B.avA=tn;mostrar('¡Sin aire! Sube a la superficie')}}}else B.aire=Math.min(1,B.aire+dt*.5);
+ const ai=document.querySelector('#aire i');ai.style.width=(B.aire*100).toFixed(0)+'%';ai.style.background=B.aire<.25?'linear-gradient(90deg,#ff5a3a,#ffb08a)':'linear-gradient(90deg,#3fd0ff,#bff4ff)';
+ const N_=B.nad;try{nadoAnim(dt,B,N_,bajo,tn,sup)}catch(e){N_.position.set(P.x,P.z,P.y);N_.rotation.set(0,P.a,0);if(!NP.err){NP.err=String(e);console.warn('nadopro',e)}}N_.userData.luz.intensity=bajo?.5:0;
+ // cámara: arriba, detrás y sin meterse en las casas; abajo, siempre dentro del vaso
+ const dx=Math.cos(P.a),dz=-Math.sin(P.a);if(B.cs===undefined)B.cs=false;if(B.cs&&P.z>sup-.006)B.cs=false;else if(!B.cs&&B.W&&P.z<sup-.013)B.cs=true;
+ const ce=NVI.k===1;let d=B.cs?(ce?.06:.095):(ce?.085:.14),D=d;for(let i=1;i<=14;i++){const s=i/14*(d+.008),x=P.x-dx*s,z=P.y-dz*s;if(B.cs?!npDentro(q,x,z):!npPisa(x,z)&&!npDentro(q,x,z)||q.cha&&CHA.WA.some(w=>w[0]===0&&chaU(x)>w[1]-.2&&chaU(x)<w[3]+.2&&chaV(z)>w[2]-.2&&chaV(z)<w[4]+.2)){D=Math.max(.012,s-.012);break}}
+ if(B.csA!==B.cs){B.csA=B.cs;camInit=false}NP.cd=camInit?NP.cd+(D-NP.cd)*Math.min(1,dt*(D<NP.cd?12:3)):D;
+ const cx=P.x-dx*NP.cd,cz=P.y-dz*NP.cd,cy=B.cs?Math.max(B.hB(cx,cz)+.006,Math.min(WY-.005,P.z+.013)):WY+(ce?.034:.062)+(d-NP.cd)*.35,want=new THREE.Vector3(cx,cy,cz);if(!camInit){pcam.position.copy(want);camInit=true}else pcam.position.lerp(want,Math.min(1,dt*7));
+ if(B.cs){pcam.position.y=Math.max(B.hB(pcam.position.x,pcam.position.z)+.004,Math.min(WY-.004,pcam.position.y))}
+ const ojos=nviOjos(dt,B.cs,N_,tn);if(ojos){pcam.position.y=B.cs?Math.min(WY-.003,pcam.position.y):Math.max(WY+.006,pcam.position.y);nviMira(tn)}else{pcam.near=.004;look.set(P.x+dx*.05,B.cs?P.z+.001:WY-.002,P.y+dz*.05);pcam.lookAt(look)}pcam.fov=ojos?74:62;pcam.updateProjectionMatrix();
+ const cb=B.cs;window.__BAJO=cb;document.getElementById('bajoAgua').hidden=!cb;npMundo(B,cb);if(B.W)B.W.visible=cb;
+ if(cb){npVasoTick(B.W,tn);const n=SKYU.uNight.value;FOG.color.setRGB(.10-.07*n,.50-.30*n,.60-.30*n);FOG.near=.05;FOG.far=.62}else{FOG.near=5;FOG.far=20}
+ const v=document.getElementById('vel');v.firstChild.nodeValue=(Math.max(0,sup-P.z)/NP.mw).toFixed(1);v.querySelector('small').textContent='m de profundidad · Z bucea · Q sube · C vista';hudAccion(dt)}
+// ---------- fin de nadopro.js
 // ---------- nado libre: meterse al mar desde cualquier orilla, nadar y bucear (edit_nadolibre.py)
-function nadoEntra(x,y){const B=BUC;if(FR.on)for(const n of FR.TX)FR.tex(n);Object.assign(B,{on:true,libre:true,fase:'libre',t:0,tiene:true,aire:1,W:null,D:[x,y],moto:null,reg:null,boya:null,WY:-.03});
+function nadoEntra(x,y){const B=BUC;if(FR.on)for(const n of FR.TX)FR.tex(n);Object.assign(B,{on:true,libre:true,fase:'libre',t:0,tiene:true,aire:1,W:null,D:[x,y],moto:null,reg:null,boya:null,WY:-.03,pisc:null,sy:null,cs:undefined,csA:undefined});NP.v=null;
  const nad=new THREE.Group(),piv=new THREE.Group(),f=mkPersona();f.scale.setScalar(.8*window.ESC_PJ);f.position.y=-.026;piv.add(f);piv.rotation.z=-1.2;nad.add(piv);
  piv.userData.br=f.userData.brazos?f.userData.brazos.children:[];piv.userData.pi=f.userData.piernas?f.userData.piernas.children:[];
- const lz=new THREE.PointLight(0xa8ecff,0,.9,1.5);lz.position.set(.05,.02,0);nad.add(lz);nad.userData.luz=lz;nad.userData.f=piv;nad.position.set(x,B.WY-.012,y);scene.add(nad);B.nad=nad;
+ const lz=new THREE.PointLight(0xa8ecff,0,.9,1.5);lz.position.set(.05,.02,0);nad.add(lz);nad.userData.luz=lz;nad.userData.f=piv;nad.position.set(x,B.WY-.012,y);scene.add(nad);B.nad=nad;NP.v={g:0,b:.002,bv:-.12,bj:false};
  cambiarModo('nado');document.body.classList.add('heli');P.x=x;P.y=y;P.z=B.WY-.012;P.v=Math.min(Math.max(P.v,0),.12);P.vz=0;camInit=false;document.getElementById('aire').hidden=false;
- mostrar(document.body.classList.contains('pad')?'🏊 Nadando · joystick derecho ↓ bucea · ↑ sube · vuelve a la orilla para salir':'🏊 Nadando · Z bucea · Q sube · nada hasta la orilla para salir')}
+ mostrar(document.body.classList.contains('pad')?'🏊 Nadando · joystick derecho ↓ bucea · ↑ sube · vuelve a la orilla para salir':'🏊 Nadando · Z bucea · Q o Espacio, más rápido · nada hasta la orilla para salir')}
 function nadoFin(){const B=BUC;B.libre=false;buceoLimpia();const s_=document.querySelector('#vel small');if(s_)s_.textContent='km/h · flechas o WASD · E subir/bajar'}
 function nadoSale(x,y){nadoFin();cambiarModo('pie');P.x=x;P.y=y;P.v=0;P.vz=0;camInit=false;mostrar('🚶 Fuera del agua')}
 function nadoMundo(){const B=BUC;if(B.W){scene.remove(B.W);B.W.traverse(o=>{if(o.geometry)o.geometry.dispose()});B.W=null}B.D=[P.x,P.y];buceoMundo(B.D,B.WY)}
@@ -33073,10 +33199,10 @@ function nadoMundo(){const B=BUC;if(B.W){scene.remove(B.W);B.W.traverse(o=>{if(o
 function nadoOrilla(){let best=null,bd=1e9;for(let r=.03;r<=.14;r+=.015)for(let k=0;k<24;k++){const t=k/24*6.2832,x=P.x+Math.cos(t)*r,y=P.y+Math.sin(t)*r;if(!pieOK(cell(x,y).t))continue;
   let ok=true;for(let q=0;q<6;q++){const t2=q/6*6.2832;if(!pieOK(cell(x+Math.cos(t2)*.012,y+Math.sin(t2)*.012).t))ok=false}const s=r+Math.abs(Math.atan2(Math.sin(-Math.atan2(y-P.y,x-P.x)-P.a),Math.cos(-Math.atan2(y-P.y,x-P.x)-P.a)))*.03;if(ok&&s<bd){bd=s;best=[x,y]}}return best}
 function updateNado(dt){const B=BUC;if(!B.on||(!B.libre&&!REP.on)){const lb=B.libre;if(lb)nadoFin();else buceoLimpia();cambiarModo(lb?'pie':'coche');return}
- const sup=B.WY-.012,bajo=P.z<sup-.015,tnow=performance.now()/1000;
+ if(B.pisc){npUpdate(dt);return}
+ const sup=B.WY-.012,bajo=P.z<sup-.015,tnow=performance.now()/1000;try{npAgua(B)}catch(e){B.sy=B.WY}
  if(B.libre){B.t+=dt;if(B.W)buceoMundoTick(dt);const baja=keys.alt_dn||(PAD.ry||0)>.3;if(baja&&!bajo){if(!B.W)nadoMundo();else if(B.stream)B.stream(B,9)}}
- const tgt=keys.up?(bajo?.3:.24):keys.down?-.08:0;P.v+=(tgt-P.v)*Math.min(1,dt*3);const steer=(keys.left?1:0)-(keys.right?1:0);P.a+=steer*2.2*dt;
- const vzt=PAD.ry?-PAD.ry*.3:keys.alt_dn?-.22:keys.alt_up?.24:(P.z<sup-.002?.035:0);P.vz=(P.vz||0)+(vzt-(P.vz||0))*Math.min(1,dt*3);
+ npFis(dt,B,bajo,sup,1);
  let nx=P.x+Math.cos(P.a)*P.v*dt,ny=P.y-Math.sin(P.a)*P.v*dt;if(B.libre&&!bajo&&cell(nx,ny).t!==0&&P.v>.03){const o=pieOK(cell(nx,ny).t)?[nx+Math.cos(P.a)*.015,ny-Math.sin(P.a)*.015]:nadoOrilla();if(o&&pieOK(cell(o[0],o[1]).t)){nadoSale(o[0],o[1]);return}}if(B.libre&&!B.W&&cell(nx,ny).t===0){}else if(cell(nx,ny).t!==0||(B.W&&!B.libre&&Math.hypot(nx-B.D[0],ny-B.D[1])>B.RZ-.06)){P.v*=.3;nx=P.x;ny=P.y;if(!B.avB||tnow-B.avB>3){B.avB=tnow;mostrar(B.libre?'Sube a la superficie para salir a la orilla':'Hasta aquí: no te alejes de la zona de buceo')}}P.x=nx;P.y=ny;
  P.z+=P.vz*dt;const fz=B.W?B.hB(P.x,P.y)+.022:-9;if(P.z<fz){P.z=fz;if(P.vz<0)P.vz=0}if(P.z>sup){P.z=sup;if(P.vz>0)P.vz=0}
  // aire: se gasta bajo el agua y se recupera en la superficie
@@ -33098,7 +33224,7 @@ function updateNado(dt){const B=BUC;if(!B.on||(!B.libre&&!REP.on)){const lb=B.li
  const v=document.getElementById('vel');v.firstChild.nodeValue=Math.max(0,Math.round((sup-P.z)*70));v.querySelector('small').textContent='m de profundidad · Z bucea · Q sube · C vista';hudAccion(dt)}
 function buceoSube(){const B=BUC,mc=B.moto;P.x=mc.position.x;P.y=mc.position.z;P.v=0;scene.remove(mc);B.moto=null;scene.remove(B.nad);B.nad=null;buceoLimpia(true);cambiarModo('moto');motoNavPon(true);camInit=false;
  B.on=false;REP.fase='entregar';campDestino(['🎁 Puerto de Vigo',REP.puerto[1],REP.puerto[2]]);aviso('🎁 ¡Rescatado! Llévalo al Puerto de Vigo',2.4,'cuenta')}
-function buceoLimpia(sube){const B=BUC;pcam.near=.01;NVI.o=null;try{if(typeof nadoAnimFin==='function')nadoAnimFin()}catch(e){}B.cs=undefined;if(B.oculta){for(const o of B.oculta)o.visible=true;B.oculta=null}window.__BAJO=false;for(const w of WATERS)w.visible=true;FOG.near=5;FOG.far=20;document.getElementById('bajoAgua').hidden=true;document.getElementById('aire').hidden=true;document.body.classList.remove('heli');
+function buceoLimpia(sube){const B=BUC;B.pisc=null;B.sy=null;P.giro=0;pcam.near=.01;NVI.o=null;try{if(typeof nadoAnimFin==='function')nadoAnimFin()}catch(e){}B.cs=undefined;if(B.oculta){for(const o of B.oculta)o.visible=true;B.oculta=null}window.__BAJO=false;for(const w of WATERS)w.visible=true;FOG.near=5;FOG.far=20;document.getElementById('bajoAgua').hidden=true;document.getElementById('aire').hidden=true;document.body.classList.remove('heli');
  if(B.W){scene.remove(B.W);B.W.traverse(o=>{if(o.geometry)o.geometry.dispose()});B.W=null}if(B.boya){scene.remove(B.boya);B.boya=null}if(B.reg){scene.remove(B.reg.g);B.reg=null}if(!sube){if(B.moto){scene.remove(B.moto);B.moto=null}if(B.nad){scene.remove(B.nad);B.nad=null}B.on=false}}
 // avenidas por etapas: el centro, luego las avenidas de alrededor y al final todas las grandes vías de Vigo
 const AV_CEN=/Príncipe|García Barbón|Policarpo Sanz|Urz[aá]iz|Estación de Vigo|Colón|Porta do Sol|Rosalía de Castro|Gran Vía|Lepanto|Vía Norte/i,
@@ -33872,7 +33998,7 @@ function galTick(dt){const G=GAL;if(!G.on)return;if(MODO!=='nado'||!BUC.on){if(!
   const todo=antes<3&&galHechos()===3,mon=G.dob*5+(nuevo?100:30)+(todo?300:0);try{taxiMon(mon)}catch(e){}GALH.hidden=true;const pr=GAL_S.findIndex(q=>!(GALD[q.id]&&GALD[q.id].n));if(pr>=0)G.sel=pr;galFicha({te:'💰 '+S.te,dob:G.dob,t:G.t,rec,mon,todo})}}
 // ---------- fin de galeones.js
 R.setAnimationLoop(()=>{if(FPSLIM.on){const n_=performance.now();if(n_-FPSLIM.t<29)return;FPSLIM.t=n_}if(window.LITE&&FPSLIM.on){const n_=performance.now();if(n_-(window.__LT||0)<28)return;window.__LT=n_}let dt=Math.min(.25,clock.getDelta());try{hierbaTick(dt)}catch(e){if(!window.__hbE){window.__hbE=1;console.warn('hierba',e)}}try{arbolesTick(dt)}catch(e){if(!window.__avE){window.__avE=1;console.warn('árboles',e)}}try{granoTick(dt)}catch(e){if(!window.__grE){window.__grE=1;console.warn('granos',e)}}try{algasTick()}catch(e){if(!window.__alE){window.__alE=1;console.warn('algas',e)}}try{gppTick(dt)}catch(e){if(!window.__gpE){window.__gpE=1;console.warn('partículas',e)}}reflejosCoches();reflejosTick();zepelinTick(dt);fuentesTick(clock.elapsedTime);fachadasTick();gaviotasTick(dt);try{huellasTick(dt)}catch(e){if(!window.__huE){window.__huE=1;console.warn('huellas',e)}}try{nieveTick(dt)}catch(e){if(!window.__nvErr){window.__nvErr=1;console.error(e)}}try{delfinesTick(dt)}catch(e){if(!window.__delErr){window.__delErr=1;console.error(e)}}fondoTick();farosTick();resolucionAdaptativa(dt);if(MAPA&&UCO.uCos.value.image.width===1)texturaCosta();gestionarZonas(dt);const t=clock.elapsedTime;UW.uT.value=t;try{surfTick()}catch(e){if(!window.__surfErr){window.__surfErr=1;console.error(e)}}cielo(dt);nubesTick(dt,t);tiempoTick(dt,t);luzEntorno(dt);riaTick(dt,t);audioTick(t,dt);foco();semaforosTick(dt);paseoTick(t);try{playaSolTick(dt);if(!driving&&PAL.chica&&PAL.chica.visible)palasTick(0)}catch(e){}if(!driving&&F.vida)updateTraffic(Math.min(dt,.05));else if(!driving&&PEA_G){PEA_G.vis(false);for(const c of TRAF)c.g.visible=false}
- if(!driving)cabOff();if(driving){pcam.up.set(0,1,0);car.scale.setScalar(.6*(RACE.on?1:VSC));const d0=Math.min(dt,.05);if(RACE.on){carreraTick(d0);if(RACE.nav)navLuz()}else{updateTraffic(d0);const ns=d0>1/45?2:1;for(let i=0;i<ns;i++)updateCar(d0/ns);if(REP.on)repTick(d0)}try{palasTick(d0)}catch(e){console.error(e)}try{mundoNavTick(d0)}catch(e){console.error(e)}}for(const w of WATERS)w.emissive?.setRGB(.02+.02*Math.sin(t*1.3),.03+.02*Math.sin(t*1.3),.08+.03*Math.sin(t*1.1));if(window.__CAM)window.__CAM(dt,window.__G);if(driving){recortar(dt);nombreCalle(dt);gpsTick(dt);try{taxiTick(dt)}catch(e){console.error(e)}try{aeTick(dt)}catch(e){console.error(e)}try{surfgTick(dt)}catch(e){if(!window.__sgErr){window.__sgErr=1;console.error(e)}}try{basketTick(dt)}catch(e){if(!window.__bkErr){window.__bkErr=1;console.error(e)}}try{golfTick(dt)}catch(e){if(!window.__gjErr){window.__gjErr=1;console.error(e)}}try{galTick(dt)}catch(e){if(!window.__galErr){window.__galErr=1;console.error(e)}}try{motosTick(dt)}catch(e){if(!window.__mrErr){window.__mrErr=1;console.error(e)}}try{navmisTick(dt)}catch(e){if(!window.__nvmErr){window.__nvmErr=1;console.error(e)}}pcam.far=MR.on?260:GJ.on?240:BK.on?200:SG.on?230:/*fondoheli*/FONDO.m&&!window.LITE?260:FOG.far+4;UCUT.uCut.value=MODO==='heli'||window.__CAM||MR.on||BK.on||GJ.on?0:1;{const vh=MODO==='moto'?moto:MODO==='pie'?persona:MODO==='skate'&&(SKC.sk||SKT.sk)?(SKC.sk||SKT.sk):car;UCUT.uCar.value.set(P.x,vh.position.y+.03,P.y)}UCUT.uCamP.value.copy(pcam.position)}else UCUT.uCut.value=0;if(driving)drawMini();if(!driving){URF.uRfOn.value=0;ctl.update();R.render(scene,cam)}else{try{mvPon(dt)}catch(e){MAR3.off=true;mvQuita();if(MAR3.m)MAR3.m.visible=false;MAR3.err=String(e);console.warn('mar3d',e)}try{espTick(dt)}catch(e){ESPA.off=true;ESPA.err=String(e);console.warn('espuma',e)}pcam.aspect=cv.clientWidth/cv.clientHeight;pcam.updateProjectionMatrix();if(window.__CAMO){const o=window.__CAMO;pcam.position.set(o[0],o[1],o[2]);pcam.lookAt(o[3],o[4],o[5]);FONDO.U.uCam.value.copy(pcam.position)}espVer(false);try{nubesVolTick(dt)}catch(e){IMF.nub=false;NVB.uOn&&(NVB.uOn.value=0);if(!IMF.err++)console.warn('nubes con volumen',e)}imfVigila(dt);try{aguaReflejo()}catch(e){ARF.mal=true;URF.uRfOn.value=0;console.warn('reflejo agua',e)}espVer(true);sombrasTick();try{csmTick()}catch(e){if(!window.__csmE){window.__csmE=1;console.warn('sombras en cascada',e)}}if(COMIC.on)comicRender();else if(POST.on)postRender();else R.render(scene,pcam);mvQuita()}});
+ if(!driving)cabOff();if(driving){pcam.up.set(0,1,0);car.scale.setScalar(.6*(RACE.on?1:VSC));const d0=Math.min(dt,.05);if(RACE.on){carreraTick(d0);if(RACE.nav)navLuz()}else{updateTraffic(d0);const ns=d0>1/45?2:1;for(let i=0;i<ns;i++)updateCar(d0/ns);if(REP.on)repTick(d0)}try{palasTick(d0)}catch(e){console.error(e)}try{mundoNavTick(d0)}catch(e){console.error(e)}}for(const w of WATERS)w.emissive?.setRGB(.02+.02*Math.sin(t*1.3),.03+.02*Math.sin(t*1.3),.08+.03*Math.sin(t*1.1));if(window.__CAM)window.__CAM(dt,window.__G);if(driving){recortar(dt);nombreCalle(dt);gpsTick(dt);try{taxiTick(dt)}catch(e){console.error(e)}try{aeTick(dt)}catch(e){console.error(e)}try{surfgTick(dt)}catch(e){if(!window.__sgErr){window.__sgErr=1;console.error(e)}}try{basketTick(dt)}catch(e){if(!window.__bkErr){window.__bkErr=1;console.error(e)}}try{golfTick(dt)}catch(e){if(!window.__gjErr){window.__gjErr=1;console.error(e)}}try{galTick(dt)}catch(e){if(!window.__galErr){window.__galErr=1;console.error(e)}}try{motosTick(dt)}catch(e){if(!window.__mrErr){window.__mrErr=1;console.error(e)}}try{navmisTick(dt)}catch(e){if(!window.__nvmErr){window.__nvmErr=1;console.error(e)}}pcam.far=MR.on?260:GJ.on?240:BK.on?200:SG.on?230:/*fondoheli*/FONDO.m&&!window.LITE?260:FOG.far+4;UCUT.uCut.value=MODO==='heli'||MODO==='nado'||window.__CAM||MR.on||BK.on||GJ.on?0:1;{const vh=MODO==='moto'?moto:MODO==='pie'?persona:MODO==='skate'&&(SKC.sk||SKT.sk)?(SKC.sk||SKT.sk):car;UCUT.uCar.value.set(P.x,vh.position.y+.03,P.y)}UCUT.uCamP.value.copy(pcam.position)}else UCUT.uCut.value=0;if(driving)drawMini();if(!driving){URF.uRfOn.value=0;ctl.update();R.render(scene,cam)}else{try{mvPon(dt)}catch(e){MAR3.off=true;mvQuita();if(MAR3.m)MAR3.m.visible=false;MAR3.err=String(e);console.warn('mar3d',e)}try{espTick(dt)}catch(e){ESPA.off=true;ESPA.err=String(e);console.warn('espuma',e)}pcam.aspect=cv.clientWidth/cv.clientHeight;pcam.updateProjectionMatrix();if(window.__CAMO){const o=window.__CAMO;pcam.position.set(o[0],o[1],o[2]);pcam.lookAt(o[3],o[4],o[5]);FONDO.U.uCam.value.copy(pcam.position)}espVer(false);try{nubesVolTick(dt)}catch(e){IMF.nub=false;NVB.uOn&&(NVB.uOn.value=0);if(!IMF.err++)console.warn('nubes con volumen',e)}imfVigila(dt);try{aguaReflejo()}catch(e){ARF.mal=true;URF.uRfOn.value=0;console.warn('reflejo agua',e)}espVer(true);sombrasTick();try{csmTick()}catch(e){if(!window.__csmE){window.__csmE=1;console.warn('sombras en cascada',e)}}if(COMIC.on)comicRender();else if(POST.on)postRender();else R.render(scene,pcam);mvQuita()}});
 </script>
 <script>/* tutorial: al empezar a jugar por primera vez, recorrido por los botones con «Siguiente» y «Saltar tutorial» */
 (()=>{
