@@ -158,3 +158,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas, después de edit_plazaespana.py: python3 fuente/edit_granviafach.py (Gran Vía entera: bulevar, fachadas y fuente de Hispanidade; lee granviafach.js; se puede repetir)
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_carreraarcade.py (carrera arcade: conducción, rivales, marcador, pausa y final; lee carreraarcade.js; se puede repetir)
+
+# después de edit_samilnuevo.py, en las siete páginas: python3 fuente/edit_samilavenida.py (edificios de la avenida de Samil y coches de los aparcamientos; se puede repetir; ?samilavenida=0 compara)
