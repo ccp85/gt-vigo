@@ -11,12 +11,12 @@ def bloque(s, js, ancla):
         i = s.index(a); j = s.index(z, i) + len(z); return s[:i] + js + s[j:]
     assert s.count(ancla) == 1, (s.count(ancla), ancla); return s.replace(ancla, js + ancla)
 R = [("m.needsUpdate=true}catch", None),
-     ("m.map=t}m.roughness=.82;\n", "m.map=t}m.roughness=.82;if(EDF.on&&!(typeof RL!=='undefined'&&RL.on)){EDF.glFr(m,k);if(typeof gpuFx==='function')gpuFx('fr',m,k);return}\n"),
-     ("m.userData.fv=1;m.emissive=new THREE.Color(0xffc477);m.emissiveIntensity=1;\n", "m.userData.fv=1;m.emissive=new THREE.Color(0xffc477);m.emissiveIntensity=1;if(EDF.on&&!(typeof RL!=='undefined'&&RL.on)&&EDF.glFv(m)){if(typeof gpuFx==='function')gpuFx('fv',m);return}\n"),
+     ("m.map=t}m.roughness=.82;\n", "m.map=t}m.roughness=.82;if(EDF.on){EDF.glFr(m,k);if(typeof gpuFx==='function')gpuFx('fr',m,k);return}\n"),
+     ("m.userData.fv=1;m.emissive=new THREE.Color(0xffc477);m.emissiveIntensity=1;\n", "m.userData.fv=1;m.emissive=new THREE.Color(0xffc477);m.emissiveIntensity=1;if(EDF.on&&EDF.glFv(m)){if(typeof gpuFx==='function')gpuFx('fv',m);return}\n"),
      ("function fachadasInit(L){", "function fachadasInit(L){if(EDF.on)return;"),
      ("function centroFachadas(rt){", "function centroFachadas(rt){if(EDF.on)return;")]
-G = [("const sm=texture(map),vb=uvF.y.mul(18)", "const sm=texture(map);if(EDF.on&&!(typeof RL!=='undefined'&&RL.on)&&EDF.gpuFv(m,uvF,sm))return;const vb=uvF.y.mul(18)"),
-     ("  const fsh=attribute('fsh','float'),fcol=attribute('fcol','vec4'),pl=max(", "  if(EDF.on&&!(typeof RL!=='undefined'&&RL.on)){EDF.gpuFr(m,k,map,uvF);return}\n  const fsh=attribute('fsh','float'),fcol=attribute('fcol','vec4'),pl=max(")]
+G = [("const sm=texture(map),vb=uvF.y.mul(18)", "const sm=texture(map);if(EDF.on&&EDF.gpuFv(m,uvF,sm))return;const vb=uvF.y.mul(18)"),
+     ("  const fsh=attribute('fsh','float'),fcol=attribute('fcol','vec4'),pl=max(", "  if(EDF.on){if(EDF.rl())EDF.gpuRl(m,k,uvF);else EDF.gpuFr(m,k,map,uvF);return}\n  const fsh=attribute('fsh','float'),fcol=attribute('fcol','vec4'),pl=max(")]
 F = ("if(typeof FACH!=='undefined'&&FACH.trozos)for(const t of FACH.trozos)if(t.g)A.push(t.g);", "for(const c of EDF.CH?EDF.CH.values():[])if(c.g)A.push(c.g);")
 def pon(s, a, b, f):
     if b in s: return s

@@ -49,7 +49,7 @@ if(EDF.on){const C=2.5,RV=4.2,RC=1.7,BAY=.05,IDX=new Map(),GR=new Map(),CH=new M
    const W=[a,b,c].sort((p,q)=>p[1]-q[1]);if(W[1][1]-W[0][1]>.002||W[2][1]-W[1][1]<.03)continue;const[p,q,r]=W,L=Math.hypot(q[0]-p[0],q[2]-p[2]);if(L<.03)continue;const k=Math.round((p[0]+q[0])*200)+','+Math.round((p[2]+q[2])*200);if(vis.has(k))continue;vis.add(k);
    const h=Math.hypot(nx,nz);nx/=h;nz/=h;let u0=uv.getX(p[3])*rx+ox,u1=uv.getX(q[3])*rx+ox,yb=null,fh=.075;const pl=i=>(1-(uv.getY(i)*ry+oy))*18-(fs?fs.getX(i):0),v0=pl(p[3]),v1=pl(r[3]);
    if(Math.abs(v1-v0)>.3){const d=(r[1]-p[1])/(v1-v0);if(d>.05&&d<.11){fh=d;yb=p[1]-v0*d}}if(!fr||Math.abs(u1-u0)<.3||Math.abs(L/Math.abs(u1-u0)-BAY)>.006){const n=Math.max(1,Math.round(L/BAY));u0=0;u1=n}else{const v=LN.get(lin(p,q)),n=Math.max(1,Math.round(L/BAY));if(v&&v.u)[u0,u1]=v.p===Math.round(p[0]*400)+','+Math.round(p[2]*400)?v.u:[v.u[1],v.u[0]];else if(v){const s=u1>u0?1:-1;u0=Math.round(u0);u1=u0+s*n;v.u=[u0,u1];v.p=Math.round(p[0]*400)+','+Math.round(p[2]*400)}}
-   const fo=fc&&fc.getW(p[3])>1.5,mu=tp==='vivienda'?[.89,.82,.71]:[.84,.80,.75],cc=fo?[0,1,2].map(i=>[fc.getX(p[3]),fc.getY(p[3]),fc.getZ(p[3])][i]*(.15+.95*mu[i])):[mc.r*mu[0],mc.g*mu[1],mc.b*mu[2]],w={p,q,nx,nz,L,u0,u1,yb,fh,y1:r[1],o,t,i:[ix.getX(t),ix.getX(t+1),ix.getX(t+2)],fr,b:tp==='bloque',cc,vs:fr&&fs?LN.get(lin(p,q)):null};if(w.vs&&w.vs.u)REP.push(w);
+   const fo=fc&&fc.getW(p[3])>1.5,mu=tp==='vivienda'?[.89,.82,.71]:[.84,.80,.75],cc=fo?[0,1,2].map(i=>[fc.getX(p[3]),fc.getY(p[3]),fc.getZ(p[3])][i]*(.15+.95*mu[i])):[mc.r*mu[0],mc.g*mu[1],mc.b*mu[2]];if(EDF.rl()){const k=fo?[fc.getX(p[3]),fc.getY(p[3]),fc.getZ(p[3])]:[mc.r,mc.g,mc.b];for(let i=0;i<3;i++)cc[i]=k[i]*.6}const w={p,q,nx,nz,L,u0,u1,yb,fh,y1:r[1],o,t,i:[ix.getX(t),ix.getX(t+1),ix.getX(t+2)],fr,b:tp==='bloque',cc,vs:fr&&fs?LN.get(lin(p,q)):null};if(w.vs&&w.vs.u)REP.push(w);
    const K=clave((p[0]+q[0])/2,(p[2]+q[2])/2);let G=GR.get(K);if(!G)GR.set(K,G=[]);G.push(w)}
   // cada pared, con un número entero de vanos (ni media ventana en las esquinas): se reparten sus uv de punta a punta
   if(fr&&REP.length){if(!(uv.array instanceof Float32Array)||uv.isInterleavedBufferAttribute||uv.normalized){const n=uv.count,A=new Float32Array(n*2);for(let i=0;i<n;i++){A[i*2]=uv.getX(i);A[i*2+1]=uv.getY(i)}uv=new THREE.BufferAttribute(A,2);g.setAttribute('uv',uv)}
@@ -71,7 +71,7 @@ if(EDF.on){const C=2.5,RV=4.2,RC=1.7,BAY=.05,IDX=new Map(),GR=new Map(),CH=new M
  const cuantas=k=>{let n=0;const M=SOP.get(k);if(M)for(const A of M.values())n+=A.length;return n};
  function arbol(K){const n=cuantas(K);if(!n)return null;const F=new Float32Array(n);let q=0;for(const A of SOP.get(K).values()){F.set(A,q);q+=A.length}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(F,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));try{g.computeBoundsTree()}catch(e){}return m}
  const AS=new Map();
- function*viste(K){const W=GR.get(K)||[],T=mats(),G=geos(),H={p:[],n:[],u:[],d:[],m:[],i:[]},Ro={p:[],n:[],u:[],i:[]},Pi={p:[],n:[],u:[],c:[],i:[]},I={},D=arbol(K),src=new Map();
+ function*viste(K){const rl=EDF.rl(),YB=rl?.08:.15,W=GR.get(K)||[],T=mats(),G=geos(),H={p:[],n:[],u:[],d:[],m:[],i:[]},Ro={p:[],n:[],u:[],i:[]},Pi={p:[],n:[],u:[],c:[],i:[]},I={},D=arbol(K),src=new Map();
   const cu=(B,x,y,z,ax,az_,w,h,n,u0,v0,u1,v1,ex)=>{const b=B.p.length/3;for(const[s,t,u,v]of[[-1,0,u0,v0],[1,0,u1,v0],[1,1,u1,v1],[-1,1,u0,v1]]){B.p.push(x+ax*w/2*s,y+h*t,z+az_*w/2*s);B.n.push(...n);B.u.push(u,v);if(B.d){B.d.push(...ex);B.m.push(w,h)}if(B.c)B.c.push(...ex)}B.i.push(b,b+1,b+2,b,b+2,b+3)};
   // caja pegada a la pared (sin cara de atrás), con la piedra a su escala
   const caja=(w,s,y,an,al,fo,c,o0=0)=>{const{rx,rz,nx,nz}=w,x=w.p[0]+w.dx*s,z=w.p[2]+w.dz*s,E=.0139*1.6,F=.025*.8,f=o0+fo,m=o0+fo/2,us=s/E;cu(Pi,x+nx*f,y,z+nz*f,rx,rz,an,al,[nx,0,nz],us,y/F,us+an/E,(y+al)/F,c);
@@ -86,7 +86,7 @@ if(EDF.on){const C=2.5,RV=4.2,RC=1.7,BAY=.05,IDX=new Map(),GR=new Map(),CH=new M
    let top=w.y1;v1.set(mx-nx*.008,top+3,mz-nz*.008);rc.set(v1,v2.set(0,-1,0));rc.far=6;const hh=rc.intersectObject(o,false);if(hh.length)top=Math.max(top,hh[0].point.y);const alt=top-yb;if(alt<.06)continue;
    let tapB=false;if(D){const mira=y=>{v1.set(mx+nx*.06,y,mz+nz*.06);rc.set(v1,v2.set(-nx,0,-nz));rc.far=.0585;return rc.intersectObject(D,false).length>0};if(mira(yb+fh*Math.min(1.5,alt/fh*.6)))continue;tapB=mira(yb+fh*.45)}
    {const M=repMallas(mx+nx*.012,mz+nz*.012);if(M.length){v1.set(mx+nx*.05,yb+fh*.45,mz+nz*.05);rc.set(v1,v2.set(-nx,0,-nz));rc.far=.045;if(rc.intersectObjects(M,false).length)tapB=true}}   // piezas del propio catastro delante del bajo
-   EDF.n++;const th=Math.atan2(nx,nz),rx=nz,rz=-nx,q={p:w.p,dx:(bxx-ax)/w.L,dz:(bz-az0)/w.L,nx,nz,rx,rz},nf=Math.floor(alt/fh+.2),cen=enZonaC(mx,mz),sd=Math.abs(Math.round(Math.sin(mx*91.7+mz*47.3)*1e4)),hs=k=>az(sd%997,k,3),hE=k=>az(Math.round(yb*40),Math.round(w.cc[0]*60+w.cc[2]*33),k+Math.round(Math.abs(nx)*9)*3);
+   EDF.n++;const th=Math.atan2(nx,nz),rx=nz,rz=-nx,q={p:w.p,dx:(bxx-ax)/w.L,dz:(bz-az0)/w.L,nx,nz,rx,rz},nf=Math.floor(alt/fh+.4),cen=enZonaC(mx,mz),sd=Math.abs(Math.round(Math.sin(mx*91.7+mz*47.3)*1e4)),hs=k=>az(sd%997,k,3),hE=k=>az(Math.round(yb*40),Math.round(w.cc[0]*60+w.cc[2]*33),k+Math.round(Math.abs(nx)*9)*3);
    const um=Math.min(w.u0,w.u1),uM=Math.max(w.u0,w.u1),sD=u=>(u-w.u0)/(w.u1-w.u0)*w.L,N0=Math.ceil(um-.06),N1=Math.floor(uM+.06)-1,N=N1-N0+1,med=w.L/2,bw=w.L/Math.max(1,uM-um),kb=bw/BAY,g0=hE(1),pie=g0<.34?[.52,.50,.46]:g0<.5?[.15,.15,.155]:g0<.72?w.cc.map(v=>v*1.1):g0<.88?[.60,.53,.42]:[.33,.32,.31];
    if(cen&&w.L<.075&&alt>.3&&sd%5<3)pon('cup',mx-nx*.04,top,mz-nz*.04,th);
    if(alt>.1){caja(q,med,top-.004,w.L+.006,.006,.011,pie.map(v=>Math.min(.8,v*1.15+.08)));if(cen||hE(2)<.5)caja(q,med,top-.008,w.L+.003,.004,.006,pie.map(v=>Math.min(.75,v*1.1+.06)))}
@@ -108,9 +108,9 @@ if(EDF.on){const C=2.5,RV=4.2,RC=1.7,BAY=.05,IDX=new Map(),GR=new Map(),CH=new M
     const hb=az(n,sx,sz);
     for(let f=1;f<nf;f++){const y=yb+f*fh;
      if(n===galW){const a=bw-.003,b=fh*.965,d=.0125,dt=[hE(4)<.3?13:14,Math.floor(az(n,f,sx)*7.99),az(n,f,sz+9),0],y0=y+fh*.02,Z=(e,g,X,Y,an,nn)=>cu(H,x+rx*e+nx*g,y0,z+rz*e+nz*g,X,Y,an,b,nn,0,0,1,1,dt);Z(0,d,rx,rz,a,[nx,0,nz]);const e2=[...dt];Z(a/2,d/2,-nx,-nz,d,[rx,0,rz]);Z(-a/2,d/2,nx,nz,d,[-rx,0,-rz]);caja(q,s,y-fh*.015,a+.003,fh*.05,d+.0018,[.74,.73,.70]);if(f===nf-1)caja(q,s,y+fh*.965,a+.003,.004,d+.002,[.74,.73,.70]);continue}
-     if(f===1&&corr){pon('bal',x,y+fh*.145,z,th,1.2*kb,1,1);continue}
-     if(hb<EDF.BAL){pon(obra?'bob':'bal',x,y+fh*.150,z,th,.97*kb,1,1,obra?w.cc.map(v=>Math.min(1,v*1.5)):null);if(!obra&&az(n,f,sx+3)<.17)pon('mac',x,y+fh*.15,z,th)}
-     else pon('alf',x,y+fh*.222,z,th,kb);
+     if(f===1&&corr){pon('bal',x,y+fh*YB,z,th,1.2*kb,1,1);continue}
+     if(hb<EDF.BAL){pon(obra?'bob':'bal',x,y+fh*YB,z,th,.97*kb,1,1,obra?w.cc.map(v=>Math.min(1,v*1.5)):null);if(!obra&&az(n,f,sx+3)<.17)pon('mac',x,y+fh*YB,z,th)}
+     else pon('alf',x,y+fh*(rl?(w.b?.31:.29):.222),z,th,rl?kb*(w.b?.8:.55):kb);
      if(f>1&&az(n+7,f,sz)<.07)pon('air',x+rx*.0185*kb,y+fh*.13,z+rz*.0185*kb,th)}
     if(cab&&n!==galW){const y=yb+fh*(com?1.075:1.03);pon('cbF',x+nx*(com?.001:0),y,z+nz*(com?.001:0),th,kb);if(h(8)<.12)pon('caj',x+rx*.02,y+.004,z+rz*.02,th)}}
    // cable de lado a lado: se busca la casa de enfrente

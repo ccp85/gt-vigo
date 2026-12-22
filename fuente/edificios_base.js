@@ -7,6 +7,7 @@ const EDF={on:!window.LITE&&!/[?&]edif=0/.test(location.search),T:null};window._
 // azar que da lo mismo aquí y en la tarjeta gráfica: así los balcones de verdad caen justo delante de sus puertas
 EDF.az=(a,b,c)=>{const f=Math.fround,fr=v=>f(v-Math.floor(v));let x=fr(f(f(a)*f(.1031))),y=fr(f(f(b)*f(.1031))),z=fr(f(f(c)*f(.1031)));const d=f(x*f(z+31.32)+y*f(y+31.32)+z*f(x+31.32));x=f(x+d);y=f(y+d);z=f(z+d);return fr(f(f(x+y)*z))};
 // color del material algo menos saturado (motor nuevo)
+EDF.rl=()=>typeof RL!=='undefined'&&RL.on;
 EDF.tono=(c,o)=>{const l=c.r*.21+c.g*.72+c.b*.07;return o.setRGB(l+(c.r-l)*.7,l+(c.g-l)*.7,l+(c.b-l)*.7)};
 EDF.BAL=.38;   // parte de las columnas de ventanas que llevan balcón
 EDF.tex=()=>{if(EDF.T)return EDF.T;let s=7;const rr=()=>(s=(s*16807)%2147483647)/2147483647,rn=(a,b)=>a+(b-a)*rr();
@@ -183,6 +184,21 @@ EDF.gpuFr=(m,k,map,uvF)=>{const{vec2,vec3,vec4,float,floor,fract,mix,smoothstep,
  const cel=vec3(bay,fl,0).add(vec3(sq.x,sq.y,sq.x)),lam=select(tie,vec3(1,.85,.64).mul(dia.mul(.42).add(uLuz.mul(1.1))),GT.ventanaCol(cel).mul(GT.ventanaOn(cel)).mul(uLuz).mul(1.1));
  const int=EDF.nInterior(gla,c2,dv,select(tie,float(.075),float(.058)),select(tie,floor(hp.mul(6.99)).add(8),floor(N.az(C.add(vec3(9,4,1))).mul(7.99))),C,Rw.x,Rw.z,e1.mul(.4),e2.mul(.4),lam,tie.not());
  m.colorNode=col.mul(mix(.7,1,smoothstep(0,.5,pl))).mul(gla.oneMinus());m.roughnessNode=mix(.82,.08,gla);m.emissiveNode=mix(int,R.c,R.F).mul(gla);m.customProgramCacheKey=()=>'edFr'+k;m.needsUpdate=true};
+// con el modo realista: la pared es la suya (rlVivienda) y aquí se ponen el hueco hundido y la habitación detrás de su cristal
+EDF.capaRl=(m,gla,{M,c2,dv,C,Rw,tie,lam,rev})=>{const{float,select,mix,floor,vec3}=TSL,N=EDF.tsl(),h=N.az(C.add(vec3(5,2,3))),R=EDF.nReflejo(M,h.sub(.5)),g=(rev?select(rev,float(0),gla):gla).toVar();
+ const int=EDF.nInterior(g,c2,dv,select(tie,float(.075),float(.058)),select(tie,floor(h.mul(6.99)).add(8),floor(N.az(C.add(vec3(9,4,1))).mul(7.99))),C,Rw.x,Rw.z,M.e1.mul(.4),M.e2.mul(.4),lam.mul(.75),tie.not());
+ const c=rev?select(rev,vec3(.27,.26,.245),m.colorNode):m.colorNode;m.colorNode=c.mul(g.oneMinus());m.emissiveNode=mix(int,R.c,R.F).mul(g)};
+EDF.gpuRl=(m,k,uvF)=>{const{vec2,vec3,vec4,float,floor,fract,select,max,clamp,attribute,positionWorld:W}=TSL,N=EDF.tsl(),b=k==='b',uLuz=GT.U(UF.uLuz),dia=GT.U(UEDF.uEdDia);
+ const fsh=attribute('fsh','float'),fcol=attribute('fcol','vec4'),plr=uvF.y.oneMinus().mul(18).sub(fsh),pl=max(plr,0),fl=floor(pl).toVar(),bay=floor(uvF.x).toVar(),cu0=vec2(fract(uvF.x),fract(pl)).toVar();
+ const M=EDF.nFino(EDF.nMarco(uvF.x,plr)),{e1,e2,dv}=M,sq=floor(W.add(M.dPu.mul(cu0.x.oneMinus().sub(.5))).xz.mul(1.6)).toVar(),C=vec3(bay,sq).add(vec3(0,fl.mul(3),fl.mul(5))).toVar(),hp=N.az(C.add(vec3(5,2,3))),pb=fl.lessThan(.5);
+ const var_=select(pb,floor(N.az(vec3(bay,sq.add(7))).mul(3.999)),select(N.az(vec3(bay,sq)).lessThan(EDF.BAL),float(1),select(hp.lessThan(.12),float(3),select(hp.lessThan(.55),float(0),float(2))))).toVar(),fila=select(pb,float(0),float(1)).toVar();
+ // huecos del atlas horneado que van hundidos (las galerías y los escaparates sobresalen y se dejan)
+ const es=n=>var_.greaterThan(n-.5).and(var_.lessThan(n+.5)),Rw=(b?select(es(1),vec4(.276,.085,.724,.818),vec4(.262,.318,.738,.788)):select(es(1),vec4(.347,.085,.653,.818),vec4(.347,.3,.653,.808))).toVar(),hun=pb.not().and(b?es(3).not():fl.greaterThan(-1));
+ const den=hun.and(cu0.x.greaterThan(Rw.x)).and(cu0.x.lessThan(Rw.z)).and(cu0.y.greaterThan(Rw.y)).and(cu0.y.lessThan(Rw.w)),c2=select(den,cu0.add(dv.mul(.0032)),cu0).toVar(),rev=den.and(c2.x.lessThan(Rw.x).or(c2.x.greaterThan(Rw.z)).or(c2.y.greaterThan(Rw.w)).or(c2.y.lessThan(Rw.y)));
+ // de cerca ya está el balcón de verdad: se borra el pintado (de lejos se queda)
+ const cu1=select(den,clamp(c2,Rw.xy,Rw.zw),c2),bor=pb.not().and(es(1)).and(cu1.y.lessThan(.43)).and(TSL.length(W.sub(TSL.cameraPosition)).lessThan(3.6)),cu=select(bor,select(den,vec2(cu1.x,.43),vec2(.06,cu1.y.max(.1))),cu1).toVar(),at=vec2(var_.add(cu.x).div(4),fila.add(cu.y).div(2)),dx=vec2(e1.x.mul(.25),e1.y.mul(.5)),dy=vec2(e2.x.mul(.25),e2.y.mul(.5)),sd=vec3(sq.x.mul(1.7),0,sq.y.mul(2.3)),cel=vec3(bay,fl,0).add(vec3(sq.x,sq.y,sq.x));
+ const tie=b?pb.and(es(2).not()):pb.and(fl.lessThan(-1)),X=vec4(select(hun,Rw.x,float(.04)),0,select(hun,Rw.z,float(.96)),1);
+ rlVivienda(m,k,{u:uvF.x,pl,fcol,bay,fl,sd,var_,fila,cu,at,dx,dy,uLuz,edf:{M,c2:cu1,dv,C,Rw:X,rev,tie,lam:select(tie,vec3(1,.85,.64).mul(dia.mul(.5).add(uLuz.mul(1.2))),GT.ventanaCol(cel).mul(GT.ventanaOn(cel)).mul(uLuz).mul(1.1))}})};
 EDF.gpuFv=(m,uvF,sm)=>{const gal=/galeria/.test(m.name||'');if(!gal&&!/granito/.test(m.name||''))return false;const{vec2,vec3,float,floor,fract,mix,smoothstep,step,max,dot,positionWorld:W}=TSL,N=EDF.tsl(),uLuz=GT.U(UF.uLuz);
  const c=vec2(uvF.x.mul(gal?1:2),uvF.y.oneMinus().mul(18)),M=EDF.nMarco(c.x,c.y),lu=dot(sm.rgb,vec3(.333)),gla=max(smoothstep(.3,.42,lu).oneMinus(),step(lu,.74).mul(step(.04,sm.b.sub(sm.r)))).mul(step(1,c.y)).toVar();
  const C=vec3(floor(c),floor(W.add(M.dPu.mul(fract(c.x).oneMinus().sub(.5))).x.mul(3))).toVar(),R=EDF.nReflejo(M,N.az(C).sub(.5)),lam=GT.ventanaCol(C).mul(GT.ventanaOn(C)).mul(uLuz);

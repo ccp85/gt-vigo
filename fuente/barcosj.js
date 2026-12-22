@@ -145,7 +145,7 @@ function bcjBaja(t){const g=BCJS.g,sp=BCJS.spec;if(!g)return false;moto.remove(g
 // si dejas el modo barco por otro camino (empezar de nuevo, minijuegos…), el barco se queda donde ibas
 function bcjSuelta(){if(!BCJS.g)return;bcjAparcaActual(BCJS.x,BCJS.y,BCJS.a)}
 // el ferry: ya a bordo de pasajero, coges el timón
-function bcjTimon(){const b=P.ferry;if(!b||!window.RIA||!RIA.barcos)return false;const i=RIA.barcos.indexOf(b);if(i<0)return false;
+function bcjTimon(){const b=P.ferry;if(!b||typeof RIA==='undefined'||!RIA.barcos)return false;const i=RIA.barcos.indexOf(b);if(i<0)return false;
  RIA.barcos.splice(i,1);b.v=b.v0||b.v;P.ferry=null;P.ferryZarpa=false;const x=b.x,y=b.y,a=b.ang,wy=b.g.position.y,obj=b.g;scene.remove(obj);obj.scale.setScalar(1);obj.position.set(0,0,0);obj.rotation.set(0,0,0);
  const D=bcjMide(obj);const spec=bcjSpec('ferry',D.L,D.B,{restaura:()=>{b.s=0;b.dir=1;b.espera=20;scene.add(b.g);b.g.visible=false;if(RIA.barcos.indexOf(b)<0)RIA.barcos.push(b)}});
  bcjViste(obj,spec,wy);Object.assign(P,{x,y,a,v:0});BCJS.x=x;BCJS.y=y;BCJS.a=a;cambiarModo('moto');persona.visible=false;document.getElementById('aviso').hidden=true;mostrar('⚓ ¡Al timón del ferry '+(b.n==='Cíes'?'de las Cíes':'de '+b.n)+'!');return true}

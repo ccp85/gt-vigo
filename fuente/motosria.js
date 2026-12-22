@@ -108,7 +108,7 @@ function mrConstruir(){if(MR.G)return;const T=mrPista(),tx=mrTexturas(),G=new TH
   const cart=new THREE.Mesh(new THREE.PlaneGeometry(.22,.042),new THREE.MeshBasicMaterial({map:tx.cartel('🌊 MOTOS DE AGUA','#0b6fb8','#21b3c9'),side:THREE.DoubleSide}));cart.position.set(x1-.03,y1+.12,z);cart.rotation.y=Math.PI/2;G.add(cart);
   for(const sd of[-1,1]){const c=new THREE.Mesh(new THREE.BoxGeometry(.006,.12,.006),mb);c.position.set(x1-.03,y1+.05,z+sd*.1);G.add(c)}
   // motos de agua amarradas al pontón (decoración)
-  for(let i=0;i<3;i++){try{const m=mkMoto(false);m.position.set(xp-.06+i*.06,MR_WY-.004,z+.24);m.rotation.y=-Math.PI/2;if(i)m.traverse(q=>{if(q.isMesh&&q.material&&q.material.color&&q.material.color.getHex()===0xe0553a){q.material=q.material.clone();q.material.color.setHex(MR_RIV[i].c)}});G.add(m)}catch(e){}}}
+  for(let i=0;i<3;i++){try{const m=mkMoto(false,i?MR_RIV[i].c:null);m.position.set(xp-.06+i*.06,MR_WY-.004,z+.24);m.rotation.y=-Math.PI/2;if(i)m.traverse(q=>{if(q.isMesh&&q.material&&q.material.color&&q.material.color.getHex()===0xe0553a){q.material=q.material.clone();q.material.color.setHex(MR_RIV[i].c)}});G.add(m)}catch(e){}}}
  // estela (espuma) de las motos
  {const n=lite?220:480,im=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:tx.espuma,transparent:true,opacity:.5,depthWrite:false,fog:true}),n);im.frustumCulled=false;
   const M=new THREE.Matrix4().makeScale(0,0,0);for(let i=0;i<n;i++)im.setMatrixAt(i,M);G.add(im);MR.est={im,n,P:Array.from({length:n},()=>({t:9,x:0,z:0,a:0,s:0})),k:0}}
@@ -116,7 +116,7 @@ function mrConstruir(){if(MR.G)return;const T=mrPista(),tx=mrTexturas(),G=new TH
  MR.mon=mrMonedasPos();const cg=new THREE.CylinderGeometry(.02,.02,.005,18);cg.rotateZ(Math.PI/2);
  const cm=STD({color:0xffc21a,metalness:.85,roughness:.25,emissive:0xb07800,emissiveIntensity:.45});MR.monIM=new THREE.InstancedMesh(cg,cm,MR.mon.length);MR.monIM.frustumCulled=false;G.add(MR.monIM);
  scene.add(G);MR.G=G;mrMonedasPinta(0)}
-function mrEstela(x,z,a,sz){const E=MR.est;if(!E)return;const q=E.P[E.k];E.k=(E.k+1)%E.n;q.t=0;q.x=x;q.z=z;q.a=a;q.s=sz}
+function mrEstela(x,z,a,sz){if(!ESPA.off)return;const E=MR.est;if(!E)return;const q=E.P[E.k];E.k=(E.k+1)%E.n;q.t=0;q.x=x;q.z=z;q.a=a;q.s=sz}
 function mrEstelaTick(dt){const E=MR.est;if(!E)return;const M=MR_M4;for(let i=0;i<E.n;i++){const q=E.P[i];if(q.t>1.2)continue;q.t+=dt;const f=Math.min(1,q.t/1.1),sc=q.t>1.1?0:q.s*(1+f*1.6)*(1-f*.7);
   MR_E.set(0,q.a,0);MR_Q.setFromEuler(MR_E);MR_V1.set(q.x,MR_WY+.003,q.z);M.compose(MR_V1,MR_Q,MR_V2.set(sc*1.8,1,sc));E.im.setMatrixAt(i,M)}E.im.instanceMatrix.needsUpdate=true}
 function mrMonedasPos(){const L=[],T=MR.T,add=(s,d,y)=>{const p=mrAt(s);L.push({s:mrWrap(s),d,x:p.x-p.tz*d,z:p.z+p.tx*d,y,lap:-1,t:0})};
@@ -134,7 +134,7 @@ const MR_M4=new THREE.Matrix4(),MR_Q=new THREE.Quaternion(),MR_E=new THREE.Euler
 function mrMonedasPinta(now){if(!MR.monIM)return;const lap=MR.on&&MR.yo?MR.yo.lap:-1;
  MR.mon.forEach((c,i)=>{const vis=MR.modo==='trucos'&&MR.on?now-c.t>20:c.lap<lap||!MR.on;MR_E.set(0,now*3+i*.4,0);MR_Q.setFromEuler(MR_E);MR_V1.set(c.x,c.y+Math.sin(now*3+i)*.006,c.z);MR_M4.compose(MR_V1,MR_Q,vis?MR_S1:MR_V0);MR.monIM.setMatrixAt(i,MR_M4)});MR.monIM.instanceMatrix.needsUpdate=true}
 // ---- motos (la tuya, la que elegiste en el menú; los rivales con otros modelos y colores)
-function mrMoto(i,col){const g=mkMoto(true);g.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;if(col!=null&&o.material&&o.material.color&&o.material.color.getHex()===0xe0553a){o.material=o.material.clone();o.material.color.setHex(col)}});
+function mrMoto(i,col){const g=mkMoto(true,col);g.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;if(col!=null&&o.material&&o.material.color&&o.material.color.getHex()===0xe0553a){o.material=o.material.clone();o.material.color.setHex(col)}});
  const w=new THREE.Group();w.add(g);w.rotation.order='YZX';g.updateMatrixWorld(true);
  const bx=new THREE.Box3().setFromObject(g);w.userData.len=Math.max(.05,bx.max.x-bx.min.x);w.userData.alto=bx.max.y-bx.min.y;
  // chorro de agua de popa: crece con la velocidad y se ilumina con el turbo
@@ -366,7 +366,7 @@ function mrAterriza(o){const pn=o.p-2*Math.PI*Math.round(o.p/(2*Math.PI)),rn=o.r
  else if(o.airT>1.1)mrMsg('🛫 '+Math.round(lejos/MRK*MR_KMH)+' m','',.8)}
 function mrCaer(o,tipo){if(o.caida)return;o.caida={t:0,tipo};o.air=false;o.y=MR_WY;if(tipo==='golpe'&&o.g.visible&&(o.yo||mrCerca(o))){mrSalpica(o,1.4);mrSnd('agua',o.yo?1:.4)}
  if(o.yo&&tipo!=='reset'){MR.caidas++;mrMsg('💦 ¡Volcaste!','hay que caer recto al agua',1.4)}}
-function mrSalpica(o,k=1){if(!MR.G)return;const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthWrite:false}),gs=new THREE.SphereGeometry(.008,6,4),P_=[];
+function mrSalpica(o,k=1){if(!MR.G)return;if(espGolpe(o.wx||0,o.wz||0,k,Math.cos(o.phi||0)*(o.v||0),Math.sin(o.phi||0)*(o.v||0)))return;const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthWrite:false}),gs=new THREE.SphereGeometry(.008,6,4),P_=[];
  for(let i=0;i<20;i++){const q=new THREE.Mesh(gs,m),a=Math.random()*6.283,rr=(.05+Math.random()*.2)*k;q.userData.v=[Math.cos(a)*rr,(.25+Math.random()*.35)*k,Math.sin(a)*rr];g.add(q);P_.push(q)}
  const ring=new THREE.Mesh(new THREE.RingGeometry(.02,.032,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;g.add(ring);
  g.position.set(o.wx||0,MR_WY,o.wz||0);MR.G.add(g);(MR.spl=MR.spl||[]).push({g,P:P_,ring,m,t:0,gs})}
@@ -403,7 +403,7 @@ function mrPose(o){const p=mrAt(o.s),x=p.x-p.tz*o.d,z=p.z+p.tx*o.d,th=Math.atan2
  o.g.position.set(x,o.y-.004+bob,z);
  if(sobre&&o.v>.08&&!o.caida&&(o.yo||mrCerca(o))){const bk=o.len*.45,ex=x-Math.cos(o.phi)*bk,ez=z-Math.sin(o.phi)*bk;if(!o.est||Math.hypot(ex-o.est[0],ez-o.est[1])>.014){o.est=[ex,ez];mrEstela(ex,ez,-o.phi,.016+o.v*.014)}}o.g.rotation.set(rx,ry,rz);o.g.visible=!(o.inv>0&&Math.floor(o.inv*10)%2===0);
  const dk=mrDeck(o.s,o.d);o.sh.visible=!o.caida&&o.y>dk+.006;o.sh.position.set(x,dk+.002,z);o.sh.rotation.set(-Math.PI/2,0,-o.phi);const hh=Math.max(0,o.y-dk);o.sh.scale.set(o.len*.55*(1+hh*2),.022,1);o.sh.material.opacity=.35/(1+hh*8);
- const fl=o.g.userData.fl;if(fl){const tb=o.turboT>0||o.nitroOn;fl.visible=sobre&&o.v>.15&&!o.caida;if(fl.visible){const k=Math.min(1.4,o.v*1.1)*(tb?1.5:1);fl.scale.set(1,k*(.85+Math.random()*.3),1);fl.material.color.setHex(tb?0x8ff4ff:0xeaf8ff)}}}
+ const fl=o.g.userData.fl;if(fl){const tb=o.turboT>0||o.nitroOn;fl.visible=ESPA.off&&sobre&&o.v>.15&&!o.caida;if(fl.visible){const k=Math.min(1.4,o.v*1.1)*(tb?1.5:1);fl.scale.set(1,k*(.85+Math.random()*.3),1);fl.material.color.setHex(tb?0x8ff4ff:0xeaf8ff)}}}
 function mrCamara(dt){const o=MR.yo,C=MR.cam,m=v=>v;if(!o)return;
  let hx=Math.cos(o.phi),hz=Math.sin(o.phi);if(o.caida){[hx,hz]=C.hd}if(!C.ini)C.hd=[hx,hz];C.hd=[C.hd[0]+(hx-C.hd[0])*Math.min(1,dt*4),C.hd[1]+(hz-C.hd[1])*Math.min(1,dt*4)];const l=Math.hypot(...C.hd)||1,dx=C.hd[0]/l,dz=C.hd[1]/l;
  const lj=C.lejos?1:.7,back=(.3+o.v*.06)*lj,up=(.1+(o.air?.03:0))*lj,wp=new THREE.Vector3(o.wx-dx*back,Math.max(o.y,MR_H0)+up,o.wz-dz*back),wl=new THREE.Vector3(o.wx+dx*.22,o.y+.03,o.wz+dz*.22);
