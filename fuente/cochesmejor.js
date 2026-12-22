@@ -317,7 +317,7 @@ function cm2Mugre(){if(CM2.mug)return CM2.mug;const n=256,c=document.createEleme
  g.globalCompositeOperation='source-over';for(let k=0;k<40;k++)man(rnd()*n,rnd()*n,8+rnd()*22,.12+rnd()*.22,.4);for(let k=0;k<900;k++)man(rnd()*n,rnd()*n,.8+rnd()*rnd()*3.4,.35+rnd()*.6,.6);
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
  CM2.mug=[.4,.7,.92,1].map(o=>new THREE.MeshStandardMaterial({color:o===1?0xd9c3a4:0xffffff,map:t,vertexColors:true,transparent:true,opacity:o,depthWrite:false,roughness:1,metalness:0,envMapIntensity:.35,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));return CM2.mug}
-function mkVehiculo(tipo,col){if(window.__COCHES_VIEJOS||!CM2S[tipo])return mkVehiculo0(tipo,col);
+function mkVehiculo(tipo,col){if(tipo==='moto'&&typeof motoHay==='function'&&motoHay())try{return motoTrafico(col)}catch(e){console.warn('motosreal',e)}if(window.__COCHES_VIEJOS||!CM2S[tipo])return mkVehiculo0(tipo,col);
  let D;try{D=cm2Partes(tipo)}catch(e){console.warn('cochesmejor',e);return mkVehiculo0(tipo,col)}
  const g=new THREE.Group(),S=CM2S[tipo],GE=D.GE;
  const CROM=MV(0xc9ccd2,.3,.7),FARO=MV(0xfff6dc,.2),PILO=MV(0xc83a2a,.3);if(!CROM.userData.ref){CROM.userData.ref=1;CROM.roughness=.18;CROM.metalness=.9;REFLEJAN.add(CROM)}if(!FARO.userData.faro){FARO.userData.faro='f';FARO.emissive=new THREE.Color(0xfff2c0);PILO.userData.faro='p';PILO.emissive=new THREE.Color(0xff2a1a);FAROMATS.add(FARO);FAROMATS.add(PILO)}

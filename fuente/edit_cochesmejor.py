@@ -17,7 +17,7 @@ AE=("g=mkVehiculo(t,cs[(Math.random()*cs.length)|0]);g.position.set(x,groundY(x,
 # suspensión, piezas quietas al subirse, sombras y WebGPU: cada cambio se hace una sola vez
 def ganchos(s,f):
     G=[("c.g.visible=F.vida&&Math.hypot(c.x-F.x,c.y-F.y)<F.R*1.1}","c.g.visible=F.vida&&Math.hypot(c.x-F.x,c.y-F.y)<F.R*1.1;if(c.g.visible)cm3Tick(c,c.g.rotation.y,dt,frameN+ci)}",1),
-       ("function vestirCoche(src,tipo){const k=","function vestirCoche(src,tipo){cm3Quieto(src);const k=",1),
+       ("function vestirCoche(src,tipo){","function vestirCoche(src,tipo){cm3Quieto(src);",1),
        ("g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.scale.multiplyScalar(VSC)","g.traverse(o=>{if(o.isMesh)o.castShadow=!o.userData.sinSombra});g.scale.multiplyScalar(VSC)",1),
        ("g.traverse(o=>{if(o.isMesh)o.castShadow=true});aplanaVeh(g);","g.traverse(o=>{if(o.isMesh)o.castShadow=!o.userData.sinSombra});aplanaVeh(g);",1),
        ("const g=mkVehiculo(t,col);g.traverse(o=>{if(o.isMesh)o.castShadow=true});","const g=mkVehiculo(t,col);g.traverse(o=>{if(o.isMesh)o.castShadow=!o.userData.sinSombra});",1),
