@@ -21,7 +21,7 @@ function morCrea(root,D,PZ){const LT=!!window.LITE,t0=performance.now(),G=new TH
  const m=1/78;                                      // 1 unidad del mapa ≈ 78 m
  const PARTS=new Map(),SOLID=new Map();
  const prep=g=>{g=g.index?g.toNonIndexed():g;if(g.attributes.uv)g.deleteAttribute('uv');if(g.attributes.uv1)g.deleteAttribute('uv1');if(!g.attributes.normal)g.computeVertexNormals();return g};
- const pon=(g,mat,x,y,z,ang=0,solido=false)=>{g=prep(g);if(ang)g.rotateY(-ang);g.translate(x,y,z);const P_=solido?SOLID:PARTS;if(!P_.has(mat))P_.set(mat,[]);P_.get(mat).push(g)};
+ let EY=null;const pon=(g,mat,x,y,z,ang=0,solido=false)=>{g=prep(g);if(ang)g.rotateY(-ang);g.translate(x,y,z);if(EY)g.applyMatrix4(EY);const P_=solido?SOLID:PARTS;if(!P_.has(mat))P_.set(mat,[]);P_.get(mat).push(g)};
  const caja=(w,h,l,mat,x,y,z,ang=0,solido=false)=>pon(new THREE.BoxGeometry(w,h,l),mat,x,y+h/2,z,ang,solido);
  const LOC=(x0,z0,a)=>{const ca=Math.cos(a),sa=Math.sin(a);return(u,v)=>[x0+u*ca-v*sa,z0+u*sa+v*ca]};
  const tejado=(w,l,h)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,h);s.lineTo(-w/2,0);const g=new THREE.ExtrudeGeometry(s,{depth:l,bevelEnabled:false});g.translate(0,0,-l/2);g.rotateY(Math.PI/2);return g};
@@ -50,7 +50,8 @@ function morCrea(root,D,PZ){const LT=!!window.LITE,t0=performance.now(),G=new TH
   pon(new THREE.CylinderGeometry(.0018*s,.0022*s,.034*s,8),GRA,x,y+.03*s,z);caja(.0026*s,.012*s,.0026*s,GRA,x,y+.051*s,z,a);caja(.0026*s,.0026*s,.009*s,GRA,x,y+.0525*s,z,a)};
  // ================= 1) Cangas: Colexiata de Santiago =================
  const IG=D.iglesia;
- if(IG&&IG.tipo==='colexiata'){const y0=IG.y-.002,ang=IG.a,L=LOC(IG.x,IG.z,ang);
+ if(IG&&IG.tipo==='colexiata'){if(IG.alto)EY=new THREE.Matrix4().makeTranslation(0,IG.y,0).multiply(new THREE.Matrix4().makeScale(1,IG.alto,1)).multiply(new THREE.Matrix4().makeTranslation(0,-IG.y,0));   // las plantas del juego van estiradas en vertical: la torre tiene que asomar
+  const y0=IG.y-.002,ang=IG.a,L=LOC(IG.x,IG.z,ang);
   PZ.quitados=quitaBloque(IG.quita,IG.x,IG.z,IG.y);
   // L(u,v): u hacia la fachada (la praza), v a la izquierda de quien la mira; medidas en metros
   const LL=Math.min(44,IG.l*78-6),WW=Math.min(19,IG.w*78-12),B=(w,h,l,mat,u,v,y,sol=true)=>{const[x,z]=L(u*m,v*m);caja(w*m,h*m,l*m,mat,x,y0+y*m,z,ang,sol)};
@@ -101,7 +102,7 @@ function morCrea(root,D,PZ){const LT=!!window.LITE,t0=performance.now(),G=new TH
   {const[x,z]=L((uF+3.5)*m,0);caja(7*m,.12*m,(WW+10)*m,GRA,x,y0,z,ang)}
   // la Fonte do Cabalo va en la praza, delante de la fachada y un poco a la derecha
   {const[x,z]=L((uF+4.5)*m,-4.5*m);D.fonte=[x,z,y0+.0015,ang]}
-  PZ.colexiata=1}
+  EY=null;PZ.colexiata=1}
  // ---------- la Fonte do Cabalo (1890): pilón ochavado de granito, fuste con caños y el caballo encima ----------
  if(D.fonte){const[x,y_,z,a]=[D.fonte[0],D.fonte[2],D.fonte[1],D.fonte[3]],y=y_-.001;
   pon(new THREE.CylinderGeometry(3.4*m,3.6*m,.9*m,8),CG,x,y+.45*m,z,0,true);pon(new THREE.CylinderGeometry(3*m,3*m,.1*m,8),AGU,x,y+.8*m,z);

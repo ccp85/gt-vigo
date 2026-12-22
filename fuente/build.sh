@@ -168,5 +168,6 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 fuente/edit_coiabarrio.py (barrio de Coia: suelo, fachadas, tejados, árboles y singulares; lee coiabarrio.js y herramientas/coiabarrio_color.json; datos con herramientas/coiabarrio_hornear.py; se puede repetir; ?coiabarrio=0 compara)
 
 # después de edit_samilavenida.py, en las siete páginas: python3 fuente/edit_samildetras.py (casas, cierres y jardines de las calles de detrás de Samil; lee samildetras.js y, en el juego, samil_detras.json; se puede repetir; ?samildetras=0 compara)
+# Cangas rehecha: python3 fuente/herramientas/cangas_nucleo_hornear.py tris.json . (datos), y después edit_baionanucleo.py y edit_morrazo.py en las siete páginas
 
 # y al final de todo, en index, webgl, indexm y gpu: python3 fuente/edit_calidadviva.py (calidad 🎨 al momento, sin recargar; lee calidadviva.js; se puede repetir)

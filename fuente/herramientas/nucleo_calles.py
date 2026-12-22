@@ -13,8 +13,9 @@ def _dens(coords, paso=.03):
     for a, b in zip(coords[:-1], coords[1:]):
         a, b = np.array(a), np.array(b); n = max(1, int(np.hypot(*(b - a)) / paso)); out += [a + (b - a) * f for f in np.linspace(0, 1, n, endpoint=False)]
     return out
-def superficies(calles, plazas, hfun):
-    """calles: [clase, ancho, acera, [x,z,y,...]]; plazas: [[x,z,y,...]]; hfun(x,z) -> altura del suelo"""
+def superficies(calles, plazas, hfun, cierra=0):
+    """cierra > 0: rellena de asfalto las rendijas entre calzadas paralelas y quita las astillas de acera más finas que eso
+    calles: [clase, ancho, acera, [x,z,y,...]]; plazas: [[x,z,y,...]]; hfun(x,z) -> altura del suelo"""
     asf, ace, gra, esc = [], [], [], []
     for cl, an, ac, P in calles:
         L = np.array(P).reshape(-1, 3)[:, :2]
@@ -28,11 +29,13 @@ def superficies(calles, plazas, hfun):
     for P in plazas:
         pg = Polygon(np.array(P).reshape(-1, 3)[:, :2]).buffer(0)
         if not pg.is_empty: gra.append(pg)
+    if cierra and asf: asf = [unary_union(asf).buffer(cierra, quad_segs=3).buffer(-cierra, quad_segs=3)]
     out = {}
     for k, lst in (('asf', asf), ('ace', ace), ('gra', gra), ('esc', esc)):
         if not lst: out[k] = []; continue
         U = unary_union(lst).simplify(.0015)
         if k in ('gra', 'ace') and asf: U = U.difference(unary_union(asf)).buffer(0)     # ni el granito ni la acera se meten bajo el asfalto
+        if cierra and k == 'ace': U = U.buffer(-.006, quad_segs=2).buffer(.006, quad_segs=2)
         geoms = [U] if U.geom_type == 'Polygon' else [g for g in getattr(U, 'geoms', []) if g.geom_type == 'Polygon']
         polys = []
         for g in geoms:
