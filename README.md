@@ -246,4 +246,4 @@ Las imágenes de `realista/` salen de `fuente/herramientas/realista_hornear.py`;
 - Las paredes salen de las mallas del catastro: cada una se ajusta a un número entero de vanos (ya no hay ventanas cortadas en las esquinas) y asienta su planta baja en su acera (en las cuestas quedaba medio enterrada). Donde otro módulo ya puso su fachada (Venezuela, Berbés, Baiona...) no se añade nada.
 - Se monta por cuadrados de ~180 m a unos 300 m alrededor, por tandas de 4 ms al conducir, y sustituye a los detalles de `centroFachadas` y `vigo_fachadas.json`. En Policarpo Sanz son ~130 dibujos por imagen en total.
 - De paso, en el motor nuevo sin modo realista cada edificio recupera su color (todos salían con el del primero).
-- Pendiente: las piezas sueltas de la maqueta (galerías azules, bandas de escaparates) siguen con su dibujo de antes.
+- Las piezas sueltas de la maqueta pegadas a las fachadas (galerías azules, losas, barandillas, vitrinas y toldos lisos; unas 27.000 cajas en el centro) se retiran al cargar cada zona, y esas paredes se visten como las demás. Las de plazas, muelles y monumentos no se tocan. `window.__EDF.fuera` cuenta las retiradas.
