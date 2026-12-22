@@ -70,7 +70,7 @@ HU.ruedas=null;HU.pie=0;HU.izq=false;HU.amb=0;HU.s=0;
 function huellasTick(dt){if(!dt)return;if(!HU.pts)huIniPart();
  const c=window.__G&&__G.pcam;if(c&&R.domElement)HU.mU.uSc.value=R.domElement.height/(2*Math.tan(((c.fov||55)*Math.PI/360)));
  HU.mU.uL.value=(1-.8*UW.uN.value)*(1-.25*UMO.uWet.value);
- const vis=driving&&!RACE.on;HU.pts.visible=vis;
+ const vis=driving&&!RACE.on;HU.pts.visible=driving;
  if(vis){huVentana(P.x,P.y);
   const lluvia=UMO.uWet.value>.3,LT=!!window.LITE,M=MODO,fx=Math.cos(P.a),fz=-Math.sin(P.a),sx=-fz,sz=fx,sp=Math.abs(P.v);
   if(M==='pie'&&!BUC.on){if(sp<.01)HU.pie=Math.max(HU.pie,.008);
