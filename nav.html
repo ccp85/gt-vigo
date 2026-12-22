@@ -19214,6 +19214,35 @@ const FALDON=(()=>{
    if(typeof recortar==='function')recortar(0,true)};
   const tr=[];for(const m of mallas){tr.push(m.ar.buffer);if(m.ix)tr.push(m.ix.buffer)}
   W.postMessage({id,mallas,col},tr)}})();
+// ---------- Marcas viales posadas en el asfalto (lineasposa.js)
+// Las marcas venían a la misma altura que la calzada (casi la mitad, unos milímetros por debajo) y el asfalto se comía trozos: rayas de
+// cebra en cuña y trazos cortados. Al cargar cada zona se mide la calzada bajo cada raya y se sube la raya hasta quedar justo encima.
+const LPO={ms:0,n:0,zonas:{}};window.__LPO=LPO;
+async function lineasPosa(root){if(window.__LPO_OFF)return;let lin=null;const C=[];root.updateMatrixWorld(true);
+ root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;if(o.userData.lineasRectas)lin=o;else if(/^(calzada|carril|puente)/.test(o.name))C.push(o)});if(!lin||!C.length)return;
+ let t0=performance.now(),ms=0;const cede=async()=>{const t=performance.now();if(t-t0<6)return;ms+=t-t0;await new Promise(r=>setTimeout(r,0));t0=performance.now()};
+ // triángulos de la calzada en el mundo
+ let nt=0;for(const m of C)nt+=(m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count)/3|0;const T=new Float32Array(nt*9);let k=0,x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;const v=new THREE.Vector3();
+ for(const m of C){const p=m.geometry.attributes.position,I=m.geometry.index,V=new Float32Array(p.count*3),e=m.matrixWorld;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(e);V[i*3]=v.x;V[i*3+1]=v.y;V[i*3+2]=v.z;x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);z0=Math.min(z0,v.z);z1=Math.max(z1,v.z);if(!(i&4095))await cede()}
+  const n=(I?I.count:p.count)/3|0;for(let i=0;i<n*3;i++){const q=(I?I.getX(i):i)*3;T[k++]=V[q];T[k++]=V[q+1];T[k++]=V[q+2]}await cede()}
+ const G=.1,NX=Math.floor((x1-x0)/G)+1,NZ=Math.floor((z1-z0)/G)+1,cn=new Uint32Array(NX*NZ+1);
+ const caja=(t,f)=>{const o=t*9,i0=Math.floor((Math.min(T[o],T[o+3],T[o+6])-x0)/G),i1=Math.floor((Math.max(T[o],T[o+3],T[o+6])-x0)/G),j0=Math.floor((Math.min(T[o+2],T[o+5],T[o+8])-z0)/G),j1=Math.floor((Math.max(T[o+2],T[o+5],T[o+8])-z0)/G);for(let j=Math.max(0,j0);j<=Math.min(NZ-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(NX-1,i1);i++)f(j*NX+i)};
+ for(let t=0;t<nt;t++){caja(t,c=>cn[c+1]++);if(!(t&2047))await cede()}for(let c=1;c<cn.length;c++)cn[c]+=cn[c-1];const en=new Uint32Array(cn[cn.length-1]),fi=cn.slice(0,NX*NZ);for(let t=0;t<nt;t++){caja(t,c=>{en[fi[c]++]=t});if(!(t&2047))await cede()}
+ // la calzada más alta en (x,z) que esté cerca de la raya: la de un puente por encima o por debajo no cuenta
+ const alt=(x,z,y)=>{const i=Math.floor((x-x0)/G),j=Math.floor((z-z0)/G);if(i<0||j<0||i>=NX||j>=NZ)return NaN;let b=NaN;for(let q=cn[j*NX+i],f=cn[j*NX+i+1];q<f;q++){const o=en[q]*9,ax=T[o],az=T[o+2],bx=T[o+3]-ax,bz=T[o+5]-az,cx=T[o+6]-ax,cz=T[o+8]-az,px=x-ax,pz=z-az,d=bx*cz-cx*bz;if(Math.abs(d)<1e-12)continue;
+   const u=(px*cz-cx*pz)/d,w=(bx*pz-px*bz)/d;if(u<-1e-4||w<-1e-4||u+w>1.0002)continue;const h=T[o+1]+u*(T[o+4]-T[o+1])+w*(T[o+7]-T[o+1]);if(Math.abs(h-y)<.012&&!(h<=b))b=h}return b};
+ const g=lin.geometry,A=g.attributes.position,I=g.index.array,N=I.length,M=lin.matrixWorld,inv=M.clone().invert(),SUBE=.00035;let n=0;
+ for(let q=0;q<N;){const b=I[q],cu=q+5<N&&I[q+3]===b&&Math.max(I[q+1],I[q+2],I[q+4],I[q+5])===b+3,nv=cu?4:3;q+=cu?6:3;const P=[];for(let i=0;i<nv;i++)P.push(new THREE.Vector3().fromBufferAttribute(A,b+i).applyMatrix4(M));
+  let ok=0;for(const p of P){const h=alt(p.x,p.z,p.y);if(h===h){p.y=h;ok++}}if(!ok)continue;
+  // la calzada puede abombarse entre las esquinas: se sube la raya entera lo que asome
+  let s=0;const mira=(x,z,y)=>{const h=alt(x,z,y);if(h-y>s)s=h-y};
+  if(cu){const L=Math.hypot(P[1].x-P[0].x,P[1].z-P[0].z),W=Math.hypot(P[3].x-P[0].x,P[3].z-P[0].z),a=Math.max(2,Math.min(12,Math.ceil(L/.012))),c=Math.max(2,Math.min(12,Math.ceil(W/.012)));
+   // el cuadro son dos triángulos con la diagonal 0-2
+   for(let i=0;i<=a;i++)for(let j=0;j<=c;j++){const u=i/a,w=j/c,y=u>=w?P[0].y+(P[1].y-P[0].y)*u+(P[2].y-P[1].y)*w:P[0].y+(P[3].y-P[0].y)*w+(P[2].y-P[3].y)*u;mira(P[0].x+(P[1].x-P[0].x)*u+(P[3].x-P[0].x)*w,P[0].z+(P[1].z-P[0].z)*u+(P[3].z-P[0].z)*w,y)}}
+  else for(const[a,c,d]of[[1/3,1/3,1/3],[.5,.5,0],[0,.5,.5],[.5,0,.5]])mira(P[0].x*a+P[1].x*c+P[2].x*d,P[0].z*a+P[1].z*c+P[2].z*d,P[0].y*a+P[1].y*c+P[2].y*d);
+  s=Math.min(s,.004)+SUBE;for(let i=0;i<nv;i++){P[i].y+=s;P[i].applyMatrix4(inv);A.setXYZ(b+i,P[i].x,P[i].y,P[i].z)}n++;if(!(n&127))await cede()}
+ A.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();LPO.n+=n;LPO.zonas[root.name]=[n,Math.round(ms+performance.now()-t0)]}
+// ---------- fin de lineasposa.js
 // ---------- marcas viales rectas (edit_lineasrectas.py + lineasrectas.js)
 // Las marcas viales horneadas de cada zona («lineas») venían troceadas: trazos sesgados, cuñas sueltas, líneas de borde que
 // cruzaban las plazas y los cruces, pasos de cebra torcidos... parecían un collage. Al cargar cada zona se rehacen desde el
@@ -19673,7 +19702,7 @@ function cargaZona(id,NP,k,N){try{gtvEv('zona/'+id,'Zona '+id)}catch(e){}return 
   const root=g.scene;root.name=id;await lineasRectas(root,id);try{gvMarcas(root,id)}catch(e){console.warn('gvMarcas',e)}mk('lineas');
   // el modelo viene sin normales (pesa la mitad): se rehacen aquí, planas como antes, para que luces y sombras sean iguales
   root.traverse(o=>{if(o.isMesh&&!o.geometry.attributes.normal){for(const m of [].concat(o.material)){if(m&&!m.flatShading){m.flatShading=true;m.needsUpdate=true}}}});mk('normales');
-  await instancias(id,root);mk('instancias');try{if(!await ap9vZona(root))await ap9lAlisa(root)}catch(e){console.warn('ap9',e)}mk('ap9liso');ZROOTS.push({root,b:new THREE.Box3().setFromObject(root)});
+  await instancias(id,root);mk('instancias');try{if(!await ap9vZona(root))await ap9lAlisa(root)}catch(e){console.warn('ap9',e)}mk('ap9liso');try{await lineasPosa(root)}catch(e){console.warn('lineasPosa',e)}mk('lineasPosa');ZROOTS.push({root,b:new THREE.Box3().setFromObject(root)});
   root.updateMatrixWorld(true);root.traverse(o=>{if(o.isMesh&&/^labio/.test(o.name))labioSinMar(o);if(o.isMesh&&/^zocalo/.test(o.name))zocaloSinMar(o)});mk('labio');
   root.traverse(o=>{if(!o.isMesh)return;o.castShadow=!/agua|zocalo/.test(o.name);o.receiveShadow=!/agua|zocalo/.test(o.name);
     const m=o.material;if(m){m.roughness=.85;m.metalness=0;if(/^(playa|playita)/.test(o.name))m.color.set('#f4dfb6');{const t=/fachada_\w+_([0-9a-f]{6})$/.exec(m.name||'');if(t)m.color.set('#'+t[1]).multiplyScalar(1.08);if(/^fachada/.test(m.name||'')&&m.map)fachadaViva(m);if(/^#/.test(m.name||'')&&/^edificios/.test(o.name))tejadoReal(m)}{const sm=/^(calzada|carril|puente)/.test(o.name)?1:/^(aceras|acera|paseo|muelle|plaza)/.test(o.name)?.8:/^tierra/.test(o.name)?.4:0;if(sm)for(const mm of [].concat(o.material))mojado(mm,sm)}if(/^verde/.test(o.name))for(const mm of [].concat(o.material))cesped(mm);if(/^(calzada|puente)/.test(o.name))for(const mm of [].concat(o.material))if(mm&&mm.name==='calzada')asfaltoReal(mm);if(/^lineas/.test(o.name))for(const mm of [].concat(o.material)){marcaVial(mm);mojado(mm,.9)}if(/agua/.test(o.name)){texturaCosta();aguaSamil(m);WATERS.push(m);water=m;o.position.y+=.03}
@@ -20977,7 +21006,8 @@ function mkVehiculo0(tipo,col){const g=new THREE.Group();const pint=pintura(col)
 //    niveles: hay coches casi limpios y otros con barro (sobre todo furgonetas y pickups).
 //  - Suspensión (cm3Tick, desde updateTraffic): la carrocería es un muelle con amortiguador sobre las ruedas. Clava el morro al frenar, se
 //    sienta al arrancar, se inclina en las curvas, bota en los baches y se tumba con la cuesta; las ruedas giran, viran y suben y bajan.
-//    Solo se calcula en los coches que se ven de cerca. ?suspension=0 la apaga; estado en window.__SUSP.
+//    También la llevan los rivales de la carrera (cm3Rival) y el coche que conduces (cmYoTick). Luces de freno en todos (cm3Freno).
+//    En el tráfico solo se calcula en los coches que se ven de cerca. ?suspension=0 la apaga; estado en window.__SUSP.
 // La forma de cada tipo se calcula una vez y se comparte. Las piezas van juntas por material con el color en los vértices: unas 13 mallas por
 // coche (antes 18). De lejos se esconden el interior, el conductor y la suciedad. La pintura sigue siendo de cada coche («carroceria»).
 // El conductor se llama «conductor»: no sale en los coches que dejas aparcados. Con window.__COCHES_VIEJOS=true antes de jugar, los de cajas.
@@ -21307,7 +21337,7 @@ function mkVehiculo(tipo,col){if(tipo==='moto'&&typeof motoHay==='function'&&mot
 // ---- suspensión del tráfico: muelle y amortiguador en cabeceo, balanceo y altura; ruedas que giran, viran y siguen el suelo
 const SUSP={on:!/[?&]suspension=0/.test(location.search),k:1,R:2.6,n:0};window.__SUSP=SUSP;
 // deja las piezas en su sitio (al subirte al coche, vestirCoche las copia tal como están)
-function cm3Quieto(g){const D=g&&g.userData.cm3;if(!D)return g;for(const m of D.B){m.position.set(0,0,0);m.rotation.set(0,0,0);if(m.userData.cerca&&m.userData.lejos){m.visible=true;m.userData.lejos=0}}
+function cm3Quieto(g){if(g&&g.userData.fre)cm3Freno(g,false);const D=g&&g.userData.cm3;if(!D)return g;for(const m of D.B){m.position.set(0,0,0);m.rotation.set(0,0,0);if(m.userData.cerca&&m.userData.lejos){m.visible=true;m.userData.lejos=0}}
  D.R.forEach((m,i)=>{m.position.y=D.r;m.rotation.set(0,i%2?Math.PI:0,0)});g.rotation.x=g.rotation.z=0;return g}
 function cm3Pose(g,pit,rol,alt,vir,gir,hs){const D=g.userData.cm3;if(!D)return;
  for(const m of D.B){m.rotation.x=rol;m.rotation.z=pit;m.position.set(D.h*pit,alt,-D.h*rol)}
@@ -21315,7 +21345,19 @@ function cm3Pose(g,pit,rol,alt,vir,gir,hs){const D=g.userData.cm3;if(!D)return;
 // firme: ondulación suave y algún bache o tapa de registro; la misma calle da siempre los mismos
 function cm3Firme(x,y){const a=Math.sin(x*61+Math.sin(y*37)*2)*Math.sin(y*67+Math.sin(x*43)*2),q=Math.sin(x*17.3+y*5.1)*Math.sin(y*19.7-x*7.3);return a*.00022-(q>.93?(q-.93)*.012:0)}
 const cm3Clp=(v,m)=>v<-m?-m:v>m?m:v;
-function cm3Tick(c,ang,dt,fr){const g=c.g,D=g.userData.cm3;if(!D||!SUSP.on)return;let fx,fy;try{fx=driving?P.x:F.x;fy=driving?P.y:F.y}catch(e){fx=F.x;fy=F.y}
+// luces de freno: mientras frena o está parado, los pilotos pasan a un material encendido (compartido) y luego vuelven al suyo
+let FRENO_M=null;function frenoMat(){return FRENO_M||(FRENO_M=new THREE.MeshStandardMaterial({color:0xd01208,emissive:0xff0a04,emissiveIntensity:1.7,roughness:.3}))}
+function cm3Freno(g,on){const u=g.userData;if(!!u.fre===on)return;u.fre=on;if(!u.pil){u.pil=[];g.traverse(o=>{if(o.isMesh&&o.material&&o.material.userData&&o.material.userData.faro==='p')u.pil.push([o,o.material])});
+  // los que no traen pilotos (autobuses): dos luces atrás que solo se ven al frenar
+  if(!u.pil.length&&!/moto/.test(u.tipo||''))try{g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),b=new THREE.Box3(),t=new THREE.Box3(),q=new THREE.Matrix4();
+   g.traverse(o=>{if(!o.isMesh||o.name==='haz'||o.name==='sombra')return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.union(t.copy(o.geometry.boundingBox).applyMatrix4(q.multiplyMatrices(inv,o.matrixWorld)))});
+   const h=b.max.y-b.min.y,w=b.max.z-b.min.z;u.luz=[1,-1].map(z=>{const m=new THREE.Mesh(new THREE.BoxGeometry(h*.02,h*.12,w*.07),frenoMat());m.name='luzfreno';m.visible=false;m.position.set(b.min.x-h*.004,b.min.y+h*.34,(b.min.z+b.max.z)/2+z*w*.4);g.add(m);return m})}catch(e){}}
+ if(u.luz)for(const m of u.luz)m.visible=on;
+ for(const[o,m]of u.pil)o.material=on?frenoMat():m}
+function cm3Frena(c,dt){const v=c.vv||0,a=(v-(c.fv??v))/Math.max(.001,dt);c.fv=v;c.fa=(c.fa||0)+(cm3Clp(a,2)-(c.fa||0))*Math.min(1,dt*12);
+ // con un poco de memoria, para que no parpadeen
+ if(c.fa<-.1||v<.015)c.ft=.25;else if(c.ft>0)c.ft-=dt;cm3Freno(c.g,c.ft>0)}
+function cm3Tick(c,ang,dt,fr){const g=c.g,D=g.userData.cm3;cm3Frena(c,dt);if(!D||!SUSP.on)return;let fx,fy;try{fx=driving?P.x:F.x;fy=driving?P.y:F.y}catch(e){fx=F.x;fy=F.y}
  const d=Math.hypot(c.x-fx,c.y-fy),lej=d>SUSP.R*(window.LITE?.45:1)?1:0,s=c.su||(c.su={p:0,vp:0,r:0,vr:0,z:0,vz:0,g:0,a:0,w:0,vi:0,cu:0,cl:0,cu1:0,cl1:0,v:c.vv||0,an:ang,x:c.x,y:c.y,ko:0,h:[0,0,0,0]});
  if(s.lej!==lej){s.lej=lej;for(const m of D.B)if(m.userData.cerca){if(lej){if(m.visible){m.visible=false;m.userData.lejos=1}}else if(m.userData.lejos){m.visible=true;m.userData.lejos=0}}}
  const salto=Math.hypot(c.x-s.x,c.y-s.y)>.2;const v=c.vv||0;dt=Math.min(.05,Math.max(.001,dt));
@@ -21333,15 +21375,52 @@ function cm3Tick(c,ang,dt,fr){const g=c.g,D=g.userData.cm3;if(!D||!SUSP.on)retur
  let hm=0,hd=0,hl=0;for(let i=0;i<4;i++){const ex=(i<2?D.ej[0]:D.ej[1])*e,ez=(i%2?-1:1)*.021*e,hh=cm3Firme(c.x+ca*ex-sa*ez,c.y+sa*ex+ca*ez)*Math.min(1,v*8)+s.h[i]*(1-Math.min(1,v*8));s.h[i]=hh;hm+=hh/4;hd+=(i<2?.5:-.5)*hh;hl+=(i%2?-.5:.5)*hh}
  // golpe: el coche se bambolea
  if(c.ko>0&&!(s.ko>0)){s.vr+=(Math.random()<.5?-1:1)*(.5+Math.random()*.5);s.vp+=(Math.random()-.5)*.8;s.vz+=.015}s.ko=c.ko;
- const q=SUSP.k,bl=c.tipo==='furgoneta'?1.45:c.tipo==='pickup'?1.25:c.tipo==='deportivo'?.5:c.tipo==='familiar'?1.1:1;
+ const q=SUSP.k*(c.sk||1),bl=c.tipo==='furgoneta'?1.45:c.tipo==='pickup'?1.25:c.tipo==='deportivo'?.5:c.tipo==='familiar'?1.1:1;
  const tp=cm3Clp(s.a*.085*q*bl,.06)+hd/D.L*.8,tr=cm3Clp(v*s.w*.075*q*bl,.075)-hl/.042*.8,w=c.tipo==='deportivo'?15:c.tipo==='furgoneta'?9.5:11.5,ze=c.tipo==='deportivo'?.42:.24;
  // dos pasos cortos: estable aunque baje el ritmo de imágenes
  for(let k=0,h=dt/2;k<2;k++){s.vp+=(w*w*(tp-s.p)-2*ze*w*s.vp)*h;s.p+=s.vp*h;s.vr+=(w*w*(tr-s.r)-2*ze*w*s.vr)*h;s.r+=s.vr*h;s.vz+=(w*w*1.5*(hm*1.1-s.z)-2*ze*w*1.2*s.vz)*h;s.z+=s.vz*h}
  s.p=cm3Clp(s.p,.085);s.r=cm3Clp(s.r,.1);s.z=cm3Clp(s.z,.0014);
  s.g=(s.g+v*dt/(D.r*e))%6.28318;s.vi+=(cm3Clp(Math.atan2(D.L*e*s.w,Math.max(.06,v)),.55)*(v>.02?1:.9)-s.vi)*Math.min(1,dt*8);
  cm3Pose(g,s.p,s.r,s.z,s.vi,s.g,s.h);SUSP.n++}
+// los rivales de la carrera: igual que el tráfico, con el muelle más duro porque van más rápido
+function cm3Rival(r,dt,fr){const c=r.sus||(r.sus={g:r.g,tipo:r.t,sk:.42,ko:0});c.x=r.x;c.y=r.y;c.z=r.z;c.vv=r.v;cm3Tick(c,r.g.rotation.y,dt,fr)}
+// ---- el coche que conduces: cabeceo, balanceo, baches y cuesta; ruedas que giran y viran; luces de freno. El Tesla y las motos ya traen lo
+// suyo (al Tesla solo se le añade la cuesta). Cada pieza guarda su sitio (YO.b) y se mueve respecto a él, así sirve para cualquier coche.
+const YO={b:new WeakMap(),s:null,k0:null,L:[],fre:false,m:new Map(),q:new THREE.Quaternion(),e:new THREE.Euler(),v:new THREE.Vector3()};window.__YOSUSP=YO;
+function cmYoQuieto(){for(const m of car.children){const b=YO.b.get(m);if(b){m.position.copy(b.p);m.quaternion.copy(b.q)}}for(const[o,m]of YO.m)o.material=m;YO.m.clear();YO.fre=false;YO.s=null;if(car.userData.tipo!=='moto')car.rotation.z=0}
+function cmYoTick(dt){if(!SUSP.on||car.userData.tipo==='moto'){if(YO.s)cmYoQuieto();return}
+ dt=Math.min(.05,Math.max(.001,dt));const v=P.v,ang=P.a,E=car.scale.x;let s=YO.s;
+ if(!s||s.c0!==car.children[0]||Math.hypot(P.x-s.x,P.y-s.y)>.3){if(s)for(const m of car.children){const b=YO.b.get(m);if(b){m.position.copy(b.p);m.quaternion.copy(b.q)}}
+  s=YO.s={c0:car.children[0],n:0,x:P.x,y:P.y,v,an:ang,a:0,w:0,p:0,vp:0,r:0,vr:0,z:0,vz:0,g:0,vi:0,cu:0,cl:0,cu1:0,cl1:0,f:0,h:[0,0,0,0]}}
+ // reparto de piezas (se rehace si se añade o quita algo, como la luz del taxi)
+ if(s.n!==car.children.length){s.n=car.children.length;s.R=[];s.B=[];s.tesla=false;let rr=0;
+  for(const m of car.children){if(m.name==='teslaCaja')s.tesla=true;if(m.name==='sombra'||m.name==='haz'||m.name==='teslaCaja')continue;
+   if(!YO.b.has(m))YO.b.set(m,{p:m.position.clone(),q:m.quaternion.clone(),iz:Math.abs(m.rotation.y)>1.5});
+   if(m.name==='rueda'){const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();rr=Math.max(rr,g.boundingBox.max.y*m.scale.y);s.R.push(m)}else s.B.push(m)}
+  let a=0,b=0;for(const m of s.R){const x=YO.b.get(m).p.x;a=Math.max(a,x);b=Math.min(b,x)}s.rr=rr||.016;s.xa=a||.055;s.xb=b||-.055;s.suelto=s.R.length>0}
+ let da=ang-s.an;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;s.an=ang;s.x=P.x;s.y=P.y;
+ const K=Math.min(1,dt*12);s.a+=(cm3Clp((v-s.v)/dt,5)-s.a)*K;s.v=v;s.w+=(cm3Clp(da/dt,4)-s.w)*K;
+ const ca=Math.cos(ang),sa=-Math.sin(ang),L=(s.xa-s.xb)*E;
+ // cuesta (la cámara interior la nota también)
+ if(!s.q||frameN%4===0){const h0=P.gy,l=L/2,t=.014,h=(x,y)=>{try{return sueloVeh(x,y,h0)}catch(e){return h0}};const A=h(P.x+ca*l,P.y+sa*l),B=h(P.x-ca*l,P.y-sa*l),I=h(P.x+sa*t,P.y-ca*t),J=h(P.x-sa*t,P.y+ca*t);
+  if(Math.abs(A-B)<l*1.1)s.cu1=Math.atan2(A-B,2*l);if(Math.abs(I-J)<t*.6)s.cl1=Math.atan2(I-J,2*t);s.dy1=Math.max(-.001,cm3Clp((A+B)/2-h0,.008));if(!isFinite(s.dy1))s.dy1=0;if(!isFinite(s.cu1))s.cu1=0;if(!isFinite(s.cl1))s.cl1=0;if(!s.q){s.q=1;s.dy=s.dy1;s.cu=s.cu1;s.cl=s.cl1}}
+ s.cu+=(s.cu1-s.cu)*Math.min(1,dt*8);s.cl+=(s.cl1-s.cl)*Math.min(1,dt*8);s.dy+=(s.dy1-s.dy)*Math.min(1,dt*8);car.position.y+=s.dy;car.rotation.z=s.cu;car.rotation.x=(car.userData.lean||0)+s.cl;
+ // freno
+ const fr=!!(keys.down&&v>.02);if(fr!==YO.fre){YO.fre=fr;if(fr){for(const m of car.children)if(m.isMesh&&m.material.userData&&m.material.userData.faro==='p'){YO.m.set(m,m.material);m.material=frenoMat()}}else{for(const[o,m]of YO.m)o.material=m;YO.m.clear()}}
+ if(s.tesla)return;
+ let hm=0,hd=0,hl=0;const av=Math.abs(v);for(let i=0;i<4;i++){const ex=(i<2?s.xa:s.xb)*E,ez=(i%2?-1:1)*.013,hh=cm3Firme(P.x+ca*ex-sa*ez,P.y+sa*ex+ca*ez)*Math.min(1,av*5);s.h[i]=hh;hm+=hh/4;hd+=(i<2?.5:-.5)*hh;hl+=(i%2?-.5:.5)*hh}
+ const t=car.userData.tipo,bl=(t==='furgoneta'||t==='bus'?1.25:t==='pickup'?1.15:t==='deportivo'?.6:1)*(s.suelto?1:.45)*SUSP.k;
+ const tp=(cm3Clp(s.a*.03,.062)+hd/L)*bl,tr=(cm3Clp(v*s.w*.03,.07)-hl/.026)*bl,w=t==='deportivo'?14:11.5,ze=t==='deportivo'?.42:.28;
+ for(let k=0,h=dt/2;k<2;k++){s.vp+=(w*w*(tp-s.p)-2*ze*w*s.vp)*h;s.p+=s.vp*h;s.vr+=(w*w*(tr-s.r)-2*ze*w*s.vr)*h;s.r+=s.vr*h;s.vz+=(w*w*1.5*(hm*1.1-s.z)-2*ze*w*1.2*s.vz)*h;s.z+=s.vz*h}
+ s.p=cm3Clp(s.p,.085);s.r=cm3Clp(s.r,.09);s.z=cm3Clp(s.z,.001);
+ let st=(keys.left?1:0)-(keys.right?1:0);try{if(typeof JOY!=='undefined'&&JOY.act)st*=JOY.k}catch(e){}s.vi+=(st*(.5-.32*Math.min(1,av*1.6))-s.vi)*Math.min(1,dt*9);
+ s.g=(s.g+v*dt/(s.rr*E))%6.28318;
+ YO.q.setFromEuler(YO.e.set(s.r,0,s.p));const piv=s.rr*1.1;
+ for(const m of s.B){const b=YO.b.get(m);m.quaternion.copy(YO.q).multiply(b.q);YO.v.copy(b.p);YO.v.y-=piv;YO.v.applyQuaternion(YO.q);m.position.set(YO.v.x,YO.v.y+piv+s.z/E,YO.v.z)}
+ for(const m of s.R){const b=YO.b.get(m),d=b.p.x>0,i=(d?0:2)+(b.p.z<0?1:0);m.position.set(b.p.x,b.p.y+s.h[i]/E,b.p.z);m.rotation.set(0,(b.iz?Math.PI:0)+(d?s.vi:0),b.iz?s.g:-s.g)}
+ YO.n=(YO.n||0)+1}
 // el coche que dejas aparcado se queda sin conductor
-if(typeof copiaCoche==='function'&&!copiaCoche.cm2){const cc0=copiaCoche;copiaCoche=function(col){return cm2SinConductor(cc0(col))};copiaCoche.cm2=1}
+if(typeof copiaCoche==='function'&&!copiaCoche.cm2){const cc0=copiaCoche;copiaCoche=function(col){cmYoQuieto();return cm2SinConductor(cc0(col))};copiaCoche.cm2=1}
 // ---------- fin de cochesmejor.js
 // ---------- motos realistas en el juego (motosreal_juego.js)
 // La moto que conduces lleva las piezas separadas (ruedas, dirección, freno, piloto) y se anima en motoTick: ruedas que giran según la
@@ -21419,7 +21498,7 @@ function vestirCoche(src,tipo){cm3Quieto(src);src=motoBuena(src);const k=(src.us
   m.position.multiplyScalar(k);m.scale.multiplyScalar(k);car.add(m);if(c.name==='sombra')SOMBRAS.push(m)}
  car.userData.body=body||new THREE.MeshStandardMaterial({color:0x888888});car.userData.tipo=tipo||src.userData.tipo;
  const ghost=new THREE.MeshBasicMaterial({color:0xf08a6a,depthTest:true,depthFunc:THREE.GreaterDepth,depthWrite:false});const gg=new THREE.Group();
- car.children.forEach(m=>{if(m.isMesh&&m.name!=='sombra'&&m.name!=='haz')m.renderOrder=2;if(m.isMesh&&m.name!=='sombra'&&m.name!=='haz'&&m.geometry.type!=='CylinderGeometry'){const c=new THREE.Mesh(m.geometry,ghost);c.position.copy(m.position);c.rotation.copy(m.rotation);c.scale.copy(m.scale);c.renderOrder=1;gg.add(c);m.renderOrder=2}});car.add(gg)}
+ car.children.forEach(m=>{if(m.isMesh&&m.name!=='sombra'&&m.name!=='haz')m.renderOrder=2;if(m.isMesh&&m.name!=='sombra'&&m.name!=='haz'&&m.name!=='teslaCaja'&&m.geometry.type!=='CylinderGeometry'){const c=new THREE.Mesh(m.geometry,ghost);c.position.copy(m.position);c.rotation.copy(m.rotation);c.scale.copy(m.scale);c.renderOrder=1;gg.add(c);m.renderOrder=2}});car.add(gg)}
 window.mkVehiculoT=t=>{const g=mkVehiculo(t,VTIPOS[t].col[0]);scene.add(g);return g};window.cambiarModoT=m=>cambiarModo(m);
 const TRAF=[];window.TRAF=TRAF;let RUTAS=null;
 // ---------- ciudad viva: densidad según la hora, reacciones del tráfico y de los peatones, claxon y bocadillos
@@ -22405,7 +22484,7 @@ function updateCar(dt){if(MODO==='heli'){updateHeli(dt);return}if(MODO==='nado')
  const tnow=performance.now()/1000;
  if((P._sx!==undefined&&Math.hypot(P.x-P._sx,P.y-P._sy)>.4)||P._ng!==GROUND.length)P.gy=null;P._sx=P.x;P._sy=P.y;P._ng=GROUND.length;
  const gy=MOTO?-.03+Math.sin(tnow*3)*.003:sueloVeh(P.x,P.y,P.gy);P.gy=MOTO?null:gy;
- const veh=MOTO?moto:PIE?persona:car;veh.position.set(P.x,gy,P.y);veh.rotation.y=P.a;if(PIE){const atras=!keys.up&&(keys.down||P.v<-.03)?1:0;P.vuelta=(P.vuelta||0)+(atras-(P.vuelta||0))*Math.min(1,dt*9);veh.rotation.y=P.a+P.vuelta*Math.PI}else P.vuelta=0;if(veh===car){car.rotation.order='YXZ';const lean=car.userData.tipo==='moto'?-(keys.left?1:keys.right?-1:0)*.5*Math.min(1,Math.abs(P.v)*1.5):0;car.userData.lean=(car.userData.lean||0)+(lean-(car.userData.lean||0))*Math.min(1,dt*6);car.rotation.x=car.userData.lean}
+ const veh=MOTO?moto:PIE?persona:car;veh.position.set(P.x,gy,P.y);veh.rotation.y=P.a;if(PIE){const atras=!keys.up&&(keys.down||P.v<-.03)?1:0;P.vuelta=(P.vuelta||0)+(atras-(P.vuelta||0))*Math.min(1,dt*9);veh.rotation.y=P.a+P.vuelta*Math.PI}else P.vuelta=0;if(veh===car){car.rotation.order='YXZ';const lean=car.userData.tipo==='moto'?-(keys.left?1:keys.right?-1:0)*.5*Math.min(1,Math.abs(P.v)*1.5):0;car.userData.lean=(car.userData.lean||0)+(lean-(car.userData.lean||0))*Math.min(1,dt*6);car.rotation.x=car.userData.lean;cmYoTick(dt)}
  if(MOTO){const bal_=window.__BCJ?__BCJ.bal:1;veh.rotation.z=(Math.min(.12,P.v*.1)+Math.sin(tnow*5)*.01*Math.min(1,P.v*2))*bal_;veh.rotation.x=-(keys.left?1:keys.right?-1:0)*.15*Math.min(1,P.v*2)*bal_}
  sombraPie.visible=PIE;if(PIE){const amp=Math.min(1,Math.abs(P.v)*6);veh.position.y+=.0015+Math.abs(Math.sin(tnow*14))*.003*amp;animPersona(veh,tnow,amp);sombraPie.position.set(P.x,gy+.002,P.y)}
  estela.visible=false;espuma(dt,MOTO&&P.v>.08,P.x-Math.cos(P.a)*(MOTO&&window.__BCJ?__BCJ.L*.48:.06),P.y+Math.sin(P.a)*(MOTO&&window.__BCJ?__BCJ.L*.48:.06),P.a,P.v);if(estela.visible){estela.position.set(P.x-Math.cos(P.a)*.11,-.028,P.y+Math.sin(P.a)*.11);estela.rotation.z=P.a;estela.material.opacity=Math.min(.6,P.v*.7)}
@@ -23330,7 +23409,7 @@ function cocheCarrera(dt){const sp=RACE.spec,boost=RACE.turboT>0;const vmax=sp.v
  if(RACE.turboT>0)RACE.turboT-=dt;if(RACE.auto&&RACE.cargas&&RACE.turboT<=0&&Math.abs(curvaDelante(q.s,1)[0])<.3)usarTurbo();
  // posición en la maqueta y cámara
  if(P._ng!==GROUND.length){P.gy=null;P._ng=GROUND.length}const gy=sueloVeh(P.x,P.y,P.gy)+.009;P.gy=gy-.009;car.position.set(P.x,gy,P.y);car.rotation.order='YXZ';car.rotation.y=P.a;
- const lean=sp.t==='moto'?-steer*.38*Math.min(1,Math.abs(P.v)*1.2):0;car.userData.lean=(car.userData.lean||0)+(lean-(car.userData.lean||0))*Math.min(1,dt*6);car.rotation.x=car.userData.lean;RACE.yawD=(RACE.yawD||0)+((derrapa?RACE.derrDir*.45:0)-(RACE.yawD||0))*Math.min(1,dt*8);car.rotation.y=P.a+RACE.yawD;
+ const lean=sp.t==='moto'?-steer*.38*Math.min(1,Math.abs(P.v)*1.2):0;car.userData.lean=(car.userData.lean||0)+(lean-(car.userData.lean||0))*Math.min(1,dt*6);car.rotation.x=car.userData.lean;RACE.yawD=(RACE.yawD||0)+((derrapa?RACE.derrDir*.45:0)-(RACE.yawD||0))*Math.min(1,dt*8);car.rotation.y=P.a+RACE.yawD;cmYoTick(dt); 
  const ch=RACE.chispas;ch.visible=derrapa;if(derrapa){ch.position.copy(car.position);ch.rotation.y=car.rotation.y;const c=RACE.derrape>1.8?0xff7a1a:RACE.derrape>.9?0x3fb8ff:0xfff2c0;ch.children.forEach(m=>{m.material.color.setHex(c);m.scale.setScalar(.6+Math.random()*.8)})}
  const fu=RACE.fuego;fu.visible=RACE.turboT>0;if(fu.visible){fu.position.copy(car.position);fu.rotation.y=P.a;const s_=.8+Math.random()*.5;fu.scale.set(s_,1,1)}
  const dx=Math.cos(P.a),dz=-Math.sin(P.a);const head=new THREE.Vector3(P.x,gy+.05,P.y);const vv=Math.min(1,Math.abs(P.v)/1.6);
@@ -23362,7 +23441,7 @@ function iaRivales(dt){const n=CIR.n,d=CIR.d,dif=[.94,1,1.06][RACE.sel.dif];cons
    if(r.fin==null&&r.s>=RACE.sel.vueltas*n)r.fin=RACE.t}
   const[x,y,tx,ty]=cirPos(r.s,r.lat);const yaw=Math.atan2(-ty,tx)-Math.max(-.3,Math.min(.3,(r.latT-r.lat)*3));r.x=x;r.y=y;r.a+=(yaw-r.a+Math.PI*3)%(Math.PI*2)-Math.PI;
   const lejos=Math.hypot(x-P.x,y-P.y);if(r.z==null||(frameN+ri)%3===0)r.z=lejos<6?groundY(x,y):groundMap(x,y);
-  r.g.position.set(x,r.z+.009,y);r.g.rotation.y=r.a;r.g.visible=lejos<9;r.tag.visible=lejos<3.2&&lejos>.35;r.tag.position.set(x,r.z+.085,y)}}
+  r.g.position.set(x,r.z+.009,y);r.g.rotation.y=r.a;r.g.visible=lejos<9;if(r.g.visible)cm3Rival(r,dt,frameN+ri); r.tag.visible=lejos<3.2&&lejos>.35;r.tag.position.set(x,r.z+.085,y)}}
 function carreraTick(dt){if(!CIR)return;if(RACE.nav)navTick(dt);
  // atardecer tardío: cielo naranja y rosa pastel, luz suave y casi sin sombras arrojadas en la calzada
  if(RACE.sel.hora===1){SKYU.uZen.value.setRGB(.9,.6,.86);SKYU.uHor.value.setRGB(1.35,.58,.36);SKYU.uNight.value=.18;FOG.color.setRGB(1.0,.7,.6);NUBE_MAT.color.setRGB(1.05,.72,.78);SKYU.uDusk.value=1;
@@ -25723,7 +25802,8 @@ function frFlora(B,K,X){const{g,ROC,r,sitio,prof,roc,WY,inst,du,x0,y0,TS}=X,cc=n
  {const im=inst(K.frEsp,K.mVida,7);for(let k=0;k<7;k++){const o=GR[Math.floor(r()*GR.length)],u=r();pl(im,o,.007+r()*.010,1,c=>u<.55?c.setRGB(.50,.16,.03):u<.92?c.setRGB(.50,.34,.07):c.setRGB(.24,.12,.22),true)}mete(im)}}
 FR.eje=new THREE.Vector3();FR.ejeY=new THREE.Vector3(0,1,0);
 // ---- pecio: lo que queda de un galeón (cuadernas, quilla, tablas, palo caído, cañones y ancla)
-function frPecio(B,x,y,ry){const K=B.K,g=new THREE.Group(),L=[],H=[];let s=Math.round(x*97+ry*31)+5;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<6;i++)r();
+function frPecio(B,x,y,ry){const K=B.K,g=new THREE.Group(),L=[],H=[];let s=Math.abs(Math.round(x*97+ry*31))+5;   // siempre positivo: con x negativa el azar salía negativo y el pecio no se montaba
+ const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<6;i++)r();
  const LA=.56,MG=.085,AL=.105,sec=u=>{const e=Math.pow(Math.max(0,1-Math.pow(Math.abs(u),2.6)),.7);return MG*(.12+.88*e)},qui=u=>.022*Math.pow(Math.abs(u),3),pt=(u,t,l)=>new THREE.Vector3(u*LA/2,qui(u)+AL*(1+.35*u*u)*Math.pow(t,1.5),l*sec(u)*Math.pow(Math.sin(Math.min(1,t*1.12)*1.57),.62));
  const viga=(P,w,h)=>{const c=new THREE.CatmullRomCurve3(P),q=new THREE.TubeGeometry(c,Math.max(3,P.length*2),w,5,false);L.push(q)};
  const caja=(a,b,c,p,ro)=>{const q=new THREE.BoxGeometry(a,b,c,Math.max(1,Math.round(a/.03)),1,1);if(ro)q.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...ro)));q.translate(...p);return q};

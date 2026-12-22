@@ -41,7 +41,8 @@ function galTelon(txt,f){GAL.telon=true;GALT.textContent=txt;GALT.classList.add(
   try{f()}catch(e){console.error(e)}setTimeout(()=>{GALT.classList.remove('on');GAL.telon=false},250)},400)}
 function galEmpezar(i){const S=GAL_S[i],p=FR.pecios[i];if(typeof TAXI!=='undefined'&&TAXI.on)taxiFin('otro');if(typeof AE!=='undefined'&&AE.on)aeFin('otro');if(GPS.on)gpsParar();if(!driving)setDrive(true);
  if(!GAL.prev)GAL.prev={x:P.x,y:P.y,a:P.a,z:P.z,m:MODO,po:HELI.posado};
- galTelon('🚤 Una lancha te lleva hasta '+S.n+'…',()=>{galQuita();GAL.on=false;if(BUC.on&&BUC.libre)nadoFin();let x=p[0]+.5,y=p[1];for(let k=0;k<16;k++){const a=2.4+k*.4,X=p[0]+Math.cos(a)*.5,Y=p[1]+Math.sin(a)*.5;if(cell(X,Y).t===0){x=X;y=Y;break}}
+ galTelon('🚤 Una lancha te lleva hasta '+S.n+'…',()=>{galQuita();GAL.on=false;if(BUC.on&&BUC.libre)nadoFin();let x=p[0]+.42,y=p[1],mj=9;const ro=(X,Y)=>FMN.fbm(X*2.6+11,Y*2.6-4,3);
+  for(let k=0;k<16;k++){const a=k*.3927,C=Math.cos(a),D=Math.sin(a),X=p[0]+C*.42,Y=p[1]+D*.42;if(cell(X,Y).t!==0)continue;const m=Math.max(ro(X,Y),ro(p[0]+C*.62,p[1]+D*.62),ro(p[0]+C*.8,p[1]+D*.8));if(m<mj){mj=m;x=X;y=Y}}   // por el lado con menos rocas
   P.x=x;P.y=y;P.a=Math.atan2(-(p[1]-y),p[0]-x);P.v=0;nadoEntra(x,y);nadoMundo();Object.assign(GAL,{on:true,i,t:0,dob:0,fase:'bucea',O:null});GALH.hidden=false;
   mostrar('🤿 El galeón está justo debajo: '+(matchMedia('(pointer:coarse)').matches?'baja con el joystick derecho':'baja con Z'));try{gtvEv('mision/galeon-'+S.id,'Galeón de '+S.n)}catch(e){}})}
 function galQuita(){const O=GAL.O;GAL.O=null;if(!O)return;for(const o of O.t)if(o.parent)o.parent.remove(o);O.g.traverse(o=>{if(o.geometry&&!o.isSprite)o.geometry.dispose()});if(O.g.parent)O.g.parent.remove(O.g)}

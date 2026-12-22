@@ -128,8 +128,10 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 fuente/edit_arbolreal.py (árboles realistas: lee arbolreal.js; se puede repetir; ?arboles=0 compara)
 # y después de edit_arbolreal.py, en las siete páginas: python3 fuente/edit_arbolbarrios.py (palmeras y árboles de cada barrio; se puede repetir)
 # y al final de todo, en index y gpu: python3 fuente/edit_imagenfinal.py (TAA, nubes con volumen y color menos saturado; lee imagenfinal.js; se puede repetir; ?taa=0, ?nubes=0 y ?color=antes comparan)
+# y al final de todo, en index y gpu, después de edit_realistapbr.py: python3 fuente/edit_suelos.py (calzada, peatonales, aceras y bordillos realistas; lee suelos.js; se puede repetir; ?suelos=0 compara)
 
 # y al final de todo, en las siete páginas, después de edit_buceocalma.py: python3 fuente/edit_fondoreal.py (fondo del mar realista; lee fondoreal.js; texturas con herramientas/fondoreal_hornear.py; se puede repetir; ?fondoreal=0 compara)
 # y al final de todo, en las siete páginas: python3 fuente/edit_edificios.py (cristales con interiores falsos, portales, escaparates, balcones, rótulos y cables en toda la ciudad; lee edificios_base.js y edificios.js; se puede repetir; ?edif=0 compara)
 
 # y al final de todo, en las siete páginas, después de edit_fondoreal.py y edit_motosria.py: python3 fuente/edit_galeones.py (tres vistas al bucear y misión de los galeones; lee buceovistas.js y galeones.js; se puede repetir)
+# y al final de todo, en las siete páginas, después de edit_lineasrectas.py: python3 fuente/edit_lineasposa.py (marcas viales justo encima del asfalto; lee lineasposa.js; se puede repetir)

@@ -7301,25 +7301,140 @@ function rlTeja(c,roj,a,bb){const{vec2,vec3,mix,luminance,positionWorld:W}=TSL,t
  return mix(mix(vec3(g),c,.7).mul(mix(vec3(1),h.c,.45)).mul(.74),mix(c,vec3(.36,.17,.10).mul(g.mul(2.2).add(.45)),.65).mul(mix(vec3(luminance(t.c)),t.c,.5)).mul(.85),roj)}
 // suelos con baldosa en el centro y hormigón fuera (patios y solares), aceras y césped
 RL.centro=()=>{const{positionWorld:W,smoothstep}=TSL,x=W.x,z=W.z;return smoothstep(83.6,84,x).mul(smoothstep(103,102.6,x)).mul(smoothstep(13,13.4,z)).mul(smoothstep(24.6,24.2,z))};
-function rlMo(m,k){const n=m.name||'';if(k===.4){const f=RL.centro(),a=rlSuelo(m,'losa',3,f.mul(.9),TSL.mix(.72,.55,f)),b=rlSuelo(m,'hormigon',3,f.oneMinus().mul(.8),1);m.userData.gpuRough=TSL.mix(b,a,f)}
- else if(k===.8)m.userData.gpuRough=rlSuelo(m,'losa',2.6,.85,.62);else return;const pk=m.customProgramCacheKey;m.customProgramCacheKey=()=>pk.call(m)+'|rl'+k}
+function rlMo(m,k){const n=m.name||'';if(k===.4){const f=RL.centro(),a=SL.on?slLosas(m,true,f):rlSuelo(m,'losa',3,f.mul(.9),TSL.mix(.72,.55,f)),b=rlSuelo(m,'hormigon',3,f.oneMinus().mul(.8),1);m.userData.gpuRough=TSL.mix(b,a,f)}
+ else if(k===.8)m.userData.gpuRough=SL.on?slLosas(m,false):rlSuelo(m,'losa',2.6,.85,.62);else return;const pk=m.customProgramCacheKey;m.customProgramCacheKey=()=>pk.call(m)+'|rl'+k}
 function rlCesped(m){rlSuelo(m,'hierba',2.4,.75,.92);const pk=m.customProgramCacheKey;m.customProgramCacheKey=()=>pk.call(m)+'|rl'}
 // suelos: la foto se pega en planta (coordenadas del mundo)
-function rlSuelo(m,foto,met,k=1,niv=1){if(!RL.on)return;const{vec3,normalize,transformNormalToView,positionWorld:W,cross,dFdx,dFdy,select,mix,float,smoothstep,length,fwidth}=TSL,f=RL.foto(foto,W.xz.div(RL.MH*met),.55),vn=GT.vn;
+function rlSuelo(m,foto,met,k=1,niv=1){if(!RL.on)return;if(SL.on&&foto==='asfalto')return slAsfalto(m);const{vec3,normalize,transformNormalToView,positionWorld:W,cross,dFdx,dFdy,select,mix,float,smoothstep,length,fwidth}=TSL,f=RL.foto(foto,W.xz.div(RL.MH*met),.55),vn=GT.vn;
  const man=vn(W.xz.mul(9)).mul(.6).add(vn(W.xz.mul(31)).mul(.4)),e=man.sub(.5).mul(.5).add(1);
  GT.cadena(m,b=>b.mul(mix(vec3(1),f.c,k)).mul(e).mul(niv));
  if(!m.normalNode){const N0=normalize(cross(dFdx(W),dFdy(W))),N=select(N0.y.lessThan(0),N0.negate(),N0);m.normalNode=transformNormalToView(normalize(N.add(vec3(f.n.x,0,f.n.y.negate()).mul(TSL.float(k).mul(.9)))))}
  return f.r.mul(.4).add(.5).sub(man.mul(.12))}
-function rlLosas(){GT.ini();const m=new THREE.MeshStandardMaterial({color:0xb9b5ac,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});m.roughnessNode=rlSuelo(m,'losa',3.4,1,.6);return m}
+function rlLosas(){GT.ini();const m=new THREE.MeshStandardMaterial({color:0xb9b5ac,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});m.roughnessNode=SL.on?slLosas(m,true):rlSuelo(m,'losa',3.4,1,.6);return m}
 // luz de día: sol más fuerte y casi blanco, menos relleno y con el rebote cálido del suelo; la foto de 6 caras pone el resto
 function rlLuz(el,day,dusk){if(!RL.on)return;const w=THREE.MathUtils.smoothstep(el,-.05,.2);sun.color.lerp(_c2.set(0xfff1df),.75*THREE.MathUtils.smoothstep(el,.12,.5));sun.intensity*=1+.5*w;
  hemi.groundColor.lerp(_c2.set(0x8d8372),.8*day);hemi.color.lerp(_c2.set(0xc9d6ea),.5*day);hemi.intensity*=(1-.18*day)*(.95+.05*day);scene.environmentIntensity=.75+.25*day}
 function rlGrado(U,b,nf,du,oro){if(!RL.on)return;const d=1-nf;U.uWarm.value.set(1.015+.04*du+.04*oro+.03*nf,1+.01*du,.985-.05*du-.05*oro);U.uCool.value.set(.985-.03*nf,.995,1.01+.05*nf);
  U.uSat.value=1.04-.04*nf+.05*oro;U.uCon.value=1.13+.03*du;b.strength.value*=.6-.22*d;b.threshold.value=Math.max(b.threshold.value,.95*d);U.uAO.value*=1.15}
 // ---------- fin de realista.js
+// ---------- Suelos realistas (suelos.js)
+// Calzada: aglomerado con su piedra, roderas y goteo de aceite por carril, juntas, grietas, sellados de betún, parches, zanjas y tapas de registro.
+// Calles peatonales y aceras: losas de granito a hiladas perpendiculares a la calle, cada una con su tono, junta, manchas y desgaste; bordillo de granito.
+// Todo se orienta con el eje de la calle más cercana: alrededor del jugador se guarda, en dos texturas de números, a qué tramo pertenece cada punto.
+// Va con el modo realista (WebGPU, ordenador). ?suelos=0 deja los de antes. Texturas: herramientas/suelos_hornear.py. Estado en window.__SL.
+const SL={on:RL.on&&!/[?&]suelos=0/.test(location.search),N:320,D:.036,NM:232,DM:.05,cx:1e9,cy:1e9,n:0,ms:null,err:0};window.__SL=SL;
+SL.dt=(n,flo)=>{const t=new THREE.DataTexture(flo?new Float32Array(n*n*4):new Uint8Array(n*n*4),n,n,THREE.RGBAFormat,flo?THREE.FloatType:THREE.UnsignedByteType);t.minFilter=t.magFilter=flo?THREE.NearestFilter:THREE.LinearFilter;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=false;t.needsUpdate=true;return t};
+SL.ini=()=>{if(SL.A)return;SL.A=[SL.dt(SL.N,1),SL.dt(SL.N,1)];SL.B=[SL.dt(SL.N,1),SL.dt(SL.N,1)];SL.M=SL.dt(SL.NM,0)};
+// tramos de calle: los del tráfico (calzada) y los del callejero (incluye las peatonales)
+SL.tramos=()=>{const T=[],G=new Map();let id=0;const mete=(ps,cal,u)=>{const n=id++;let s=(n*37.7)%997/9;for(let i=1;i<ps.length;i++){const a=ps[i-1],b=ps[i],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<1e-4)continue;
+   const t={x:a[0],y:a[1],c:dx/L,s:dy/L,L,n,s0:s,cal,u,w:0,o:0};s+=L;T.push(t);const r=.6;
+   for(let gx=Math.floor((Math.min(a[0],b[0])-r)/4);gx<=Math.floor((Math.max(a[0],b[0])+r)/4);gx++)for(let gy=Math.floor((Math.min(a[1],b[1])-r)/4);gy<=Math.floor((Math.max(a[1],b[1])+r)/4);gy++){const k=gx+','+gy;let l=G.get(k);if(!l)G.set(k,l=[]);l.push(t)}}};
+ for(const r of RUTAS)mete(r.p,1,!!r.u);for(const[,,ps]of CALLES)for(const p of ps){const q=[];for(let i=0;i+1<p.length;i+=2)q.push([p[i],p[i+1]]);mete(q,0,0)}SL.G=G;SL.nT=T.length};
+// ancho real de la calzada a cada lado del eje, medido en el mapa de celdas (mediana de cinco sitios)
+SL.ancho=t=>{if(t.w)return;const I=[],D=[],k=.0125,es=(x,y)=>cell(x,y).t===2;for(const f of[.1,.3,.5,.7,.9]){const x=t.x+t.c*t.L*f,y=t.y+t.s*t.L*f;if(!es(x,y))continue;let i=0,d=0;while(i<.28&&es(x+t.s*(i+k),y-t.c*(i+k)))i+=k;while(d<.28&&es(x-t.s*(d+k),y+t.c*(d+k)))d+=k;I.push(i);D.push(d)}
+ if(!I.length){t.w=.045;return}const md=a=>a.sort((p,q)=>p-q)[a.length>>1],i=md(I),d=md(D);t.w=Math.max(.02,(i+d)/2);t.o=(d-i)/2};
+// a qué tramo pertenece cada punto de la ventana, en dos vueltas: 1) el más cercano; 2) de los que van casi encima y en el mismo sentido
+// (callejero y tráfico repiten calles), siempre el primero de la lista, para que las losas no salten; conf baja a 0 donde se cruza otra calle
+SL.barre=(ox,oy,todo,R,f)=>{const N=SL.N,D=SL.D,vis=new Set(),W=N*D;
+ for(let gx=Math.floor(ox/4);gx<=Math.floor((ox+W)/4);gx++)for(let gy=Math.floor(oy/4);gy<=Math.floor((oy+W)/4);gy++)for(const t of SL.G.get(gx+','+gy)||[]){if(vis.has(t)||(!todo&&!t.cal))continue;vis.add(t);
+  const x2=t.x+t.c*t.L,y2=t.y+t.s*t.L,i0=Math.max(0,Math.floor((Math.min(t.x,x2)-R-ox)/D)),i1=Math.min(N-1,Math.ceil((Math.max(t.x,x2)+R-ox)/D)),j0=Math.max(0,Math.floor((Math.min(t.y,y2)-R-oy)/D)),j1=Math.min(N-1,Math.ceil((Math.max(t.y,y2)+R-oy)/D));
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const px=ox+(i+.5)*D-t.x,py=oy+(j+.5)*D-t.y,s=px*t.c+py*t.s,e=s<0?-s:s>t.L?s-t.L:0,l=py*t.c-px*t.s,d=e*e+l*l;if(d<R*R)f(j*N+i,Math.sqrt(d),t)}}};
+SL.pinta1=(ox,oy,todo,R)=>{const n=SL.N*SL.N,D1=new Float32Array(n).fill(9),Q1=new Array(n);SL.barre(ox,oy,todo,R,(k,d,t)=>{if(d<D1[k]-1e-6||(d<D1[k]+1e-6&&Q1[k]&&t.n<Q1[k].n)){D1[k]=d;Q1[k]=t}});SL.v1={D1,Q1}};
+SL.pinta2=(ox,oy,todo,dst,R)=>{const N=SL.N,{D1,Q1}=SL.v1,D2=new Float32Array(N*N).fill(9),DQ=new Float32Array(N*N).fill(9),Q=new Array(N*N);SL.v1=null;
+ SL.barre(ox,oy,todo,R,(k,d,t)=>{const q=Q1[k];if(Math.abs(q.c*t.c+q.s*t.s)<.9){if(d<D2[k])D2[k]=d}else if(d<=D1[k]+.03&&(!Q[k]||t.n<Q[k].n||(t.n===Q[k].n&&d<DQ[k]))){Q[k]=t;DQ[k]=d}});
+ for(const t of new Set(Q))if(t&&t.cal)SL.ancho(t);
+ const a=dst[0].image.data,b=dst[1].image.data,io=Math.round(ox/SL.D),jo=Math.round(oy/SL.D);for(let k=0;k<N*N;k++){const t=Q[k],o=(((jo+(k/N|0))%N+N)%N*N+((io+k%N)%N+N)%N)*4;if(!t){b[o+3]=0;b[o+2]=1;b[o+1]=.05;a[o]=a[o+1]=0;a[o+2]=1;a[o+3]=0;b[o]=0;continue}
+  a[o]=t.x-t.s*t.o;a[o+1]=t.y+t.c*t.o;a[o+2]=t.c;a[o+3]=t.s;b[o]=t.s0;b[o+1]=t.w||.05;b[o+2]=Math.max(1,Math.min(8,Math.round(2*t.w/.0445)))+16*Math.ceil(t.L*20);b[o+3]=.001+Math.max(0,Math.min(1,(D2[k]-.05)/.06))}
+ dst[0].needsUpdate=dst[1].needsUpdate=true};
+// cercanía de la calzada (R) y de los edificios (G), suavizada: polvo junto al bordillo y humedad al pie de las casas
+SL.masc=(ox,oy)=>{const n=SL.NM,io=Math.round(ox/SL.DM),jo=Math.round(oy/SL.DM),a=new Float32Array(n*n),b=new Float32Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const t=cell(ox+(i+.5)*SL.DM,oy+(j+.5)*SL.DM).t;a[j*n+i]=t===2?1:0;b[j*n+i]=t===3||t===6?1:0}
+ const p=SL.M.image.data;for(let j=0;j<n;j++)for(let i=0;i<n;i++){let u=0,v=0;for(let q=-1;q<2;q++)for(let r=-1;r<2;r++){const k=Math.max(0,Math.min(n-1,j+q))*n+Math.max(0,Math.min(n-1,i+r)),w=(q?1:2)*(r?1:2)/16;u+=a[k]*w;v+=b[k]*w}const o=(((jo+j)%n+n)%n*n+((io+i)%n+n)%n)*4;p[o]=u*255;p[o+1]=v*255;p[o+3]=255}SL.M.needsUpdate=true};
+// la ventana se vuelve a centrar cada ~150 m; se pinta por partes, en imágenes distintas, y se estrena entera
+SL.tick=()=>{if(!SL.on||SL.err||!SL.A||SL.paso||typeof RUTAS==='undefined'||!RUTAS||!CALLES||!MAPA||!MI)return;const x=P.x,y=P.y;if(!isFinite(x)||Math.max(Math.abs(x-SL.cx),Math.abs(y-SL.cy))<2.2)return;
+ const S=SL.N*SL.D/2,ox=Math.round((x-S)/SL.D)*SL.D,oy=Math.round((y-S)/SL.D)*SL.D,mx=Math.round((x-SL.NM*SL.DM/2)*20)/20,my=Math.round((y-SL.NM*SL.DM/2)*20)/20;
+ const L=[()=>{if(!SL.G)SL.tramos()},()=>SL.pinta1(ox,oy,false,.35),()=>SL.pinta2(ox,oy,false,SL.A,.35),()=>SL.pinta1(ox,oy,true,.6),()=>SL.pinta2(ox,oy,true,SL.B,.6),()=>{SL.masc(mx,my);SL.cx=x;SL.cy=y;SL.n++;SL.paso=0}];SL.paso=1;
+ const sig=()=>{const t=performance.now();try{L.shift()()}catch(e){SL.err=String(e.stack||e);SL.paso=0;console.warn('suelos',e);return}(SL.ms=SL.ms||[]).push(Math.round(performance.now()-t));if(SL.ms.length>8)SL.ms.shift();if(L.length)setTimeout(sig,30)};sig()};
+if(SL.on)setInterval(()=>SL.tick(),250);
+// ---- en el sombreador: s = metros a lo largo de la calle, d = metros desde el centro de la calzada
+// Las texturas dan la vuelta sobre sí mismas (celda = posición módulo N), así no dependen de ningún origen que pueda llegar una imagen tarde;
+// cada punto comprueba que el tramo que lee es de verdad suyo.
+SL.lee=T=>{const{positionWorld:W,textureLoad,ivec2,floor,vec2,dot,mod,abs}=TSL,ij=ivec2(mod(floor(W.xz.div(SL.D)),SL.N)),a=textureLoad(T[0],ij).toVar(),b=textureLoad(T[1],ij).toVar(),v=W.xz.sub(a.xy),l=dot(v,a.zw).toVar(),t=v.y.mul(a.z).sub(v.x.mul(a.w)).toVar();
+ return{a,b,l,t,hay:b.w.greaterThan(0).and(abs(t).lessThan(.8)).and(l.greaterThan(-.8)).and(l.lessThan(floor(b.z.div(16)).mul(.05).add(.8)))}};
+SL.eje=(T,m)=>{const{select,float,length,mod,smoothstep,positionWorld:W,cameraPosition:C}=TSL,{b,l,t,hay}=SL.lee(T);
+ return{s:select(hay,l.add(b.x).div(RL.MH),m.x).toVar(),d:select(hay,t.div(RL.MH),m.y).toVar(),w:b.y.div(RL.MH),nc:mod(b.z,16),k:select(hay,b.w,float(0)).mul(smoothstep(3.4,2.9,length(W.xz.sub(C.xz)))).clamp(0,1).toVar()}};
+SL.cerca=()=>TSL.texture(SL.M,TSL.positionWorld.xz.div(SL.NM*SL.DM)).rg.toVar();
+SL.tx=(n,p)=>TSL.texture(RL.tex(n),p);
+SL.normal=(m,nx,nz)=>{const{vec3,normalize,transformNormalToView,positionWorld:W,cross,dFdx,dFdy,select}=TSL,N0=normalize(cross(dFdx(W),dFdy(W))),N=select(N0.y.lessThan(0),N0.negate(),N0);m.normalNode=transformNormalToView(normalize(N.add(vec3(nx,0,nz))))};
+SL.clave=(m,k)=>{const pk=m.customProgramCacheKey;m.customProgramCacheKey=()=>pk.call(m)+'|sl'+k};
+// ---- calzada
+function slAsfalto(m){SL.ini();const{vec2,vec3,float,floor,fract,mix,smoothstep,step,abs,max,min,clamp,length,exp,fwidth,select,sin,positionWorld:W}=TSL,vn=GT.vn,h=(c,k)=>GT.h21(vec2(c.add(k*17.31),k*3.7));
+ const p=W.xz.div(RL.MH).toVar(),fw=max(length(fwidth(p)),1e-4).toVar(),E=SL.eje(SL.A,p),{s,d,k}=E;
+ // piedra: dos muestras giradas que se alternan para que no se note la repetición
+ const a1=SL.tx('arido',p.div(1.6)),a2=SL.tx('arido',vec2(p.y.negate(),p.x).div(2.05).add(.37)),mz=smoothstep(.4,.6,vn(p.mul(.6))),ton=mix(a1.g,a2.g,mz).mul(2);
+ const nor=mix(a1.rb,vec2(a2.b,a2.r.oneMinus()),mz).mul(2).sub(1);
+ // carriles: roderas pulidas, goteo de aceite en el centro y polvo entre carriles
+ const lw=E.w.mul(2).div(E.nc),lx=fract(d.add(E.w).div(lw)).sub(.5).mul(lw).add(vn(vec2(s.mul(.03),3)).sub(.5).mul(.3)).toVar();
+ const des=vn(vec2(s.mul(.06),d.mul(.5))).toVar(),ro=exp(abs(lx).sub(.8).div(.30).pow2().negate()).mul(des.mul(.6).add(.5)).mul(k).toVar(),ac=exp(lx.div(.34).pow2().negate()).mul(vn(vec2(s.mul(.35),d.mul(2))).mul(.8).add(.25)).mul(k).toVar();
+ const cun=smoothstep(1.1,.15,E.w.sub(abs(d))).mul(k),tra=h(floor(s.div(83)),1).sub(.5).mul(.16).mul(k);
+ // parches rectangulares y zanjas de obra, a escuadra con la calle
+ const caja=(paso,sem,prob,l0,l1,a0,a1)=>{const c=floor(s.div(paso)),L=mix(l0,l1,h(c,sem+1)),A=mix(a0,a1,h(c,sem+2)),cs=c.add(.5).mul(paso).add(h(c,sem+3).sub(.5).mul(float(paso).sub(L.mul(2)).max(0))),cd=h(c,sem+4).sub(.5).mul(2).mul(max(E.w.sub(A).sub(.3),0));
+   const q=max(abs(s.sub(cs)).sub(L),abs(d.sub(cd)).sub(A)).add(vn(p.mul(7)).sub(.5).mul(.03));return{q:select(h(c,sem).lessThan(prob).and(k.greaterThan(.35)),q,float(9)),h:h(c,sem+5)}};
+ const P1=caja(23,10,.42,.8,4.5,.45,1.5),P2=caja(97,30,.45,12,38,.28,.42),den=q=>smoothstep(max(fw,.02),0,q),bor=q=>smoothstep(max(fw.mul(.7),.028),0,abs(q)).mul(smoothstep(.25,.06,fw));
+ const pm=max(den(P1.q),den(P2.q)).toVar(),pt=select(P1.q.lessThan(P2.q),mix(.70,.98,P1.h),mix(.74,.94,P2.h)),bo=max(bor(P1.q),bor(P2.q));
+ // grietas, piel de cocodrilo en las roderas gastadas, sellado y juntas de extendido
+ const gr=SL.tx('grietas',p.div(12)),li=pm.oneMinus(),gf=gr.r.mul(smoothstep(.42,.62,vn(p.mul(.052)))).mul(li).mul(1.6).clamp(0,1),co=gr.b.mul(smoothstep(.62,.80,vn(p.mul(.10).add(7)).add(ro.mul(.12)))).mul(li),se=smoothstep(.25,.7,gr.g).mul(smoothstep(.56,.66,vn(p.mul(.027).add(20)))).mul(li).toVar();
+ const ej=lw.mul(.5).sub(abs(lx)).add(vn(vec2(s.mul(2.2),1)).sub(.5).mul(.05)),ju=smoothstep(max(fw,.022),0,abs(ej)).mul(smoothstep(.45,.6,vn(vec2(s.mul(.09),9)))).mul(smoothstep(.12,.03,fw)).mul(k).mul(li);
+ // tapas de registro de fundición, con su marco y el asfalto rehecho alrededor
+ const cR=floor(s.div(31)),rs=s.sub(cR.add(.5).mul(31).add(h(cR,50).sub(.5).mul(24))),rd=d.sub(h(cR,51).sub(.5).mul(1.3).mul(E.w)),rr=length(vec2(rs,rd)),rh=h(cR,52).lessThan(.62).and(k.greaterThan(.5)),af=max(fw.mul(.7),.006);
+ const ta=select(rh,smoothstep(af,af.negate(),rr.sub(.33)),float(0)).toVar(),col=select(rh,smoothstep(.62,.56,rr.add(vn(p.mul(9)).mul(.05))),float(0)).mul(ta.oneMinus());
+ const ran=select(rh,smoothstep(af.add(.006),0,abs(rr.sub(.285))),float(0)),cu=abs(fract(vec2(rs,rd).mul(18)).sub(.5)),dib=mix(float(.8),mix(.62,1.15,smoothstep(.18,.30,max(cu.x,cu.y))),smoothstep(.05,.015,fw)).mul(step(rr,.27)).add(step(.27,rr).mul(.9));
+ const osc=clamp(max(max(gf.mul(.62),co.mul(.55)),max(ju.mul(.5),bo.mul(.5))),0,.75);
+ const gra=vn(p.mul(.16)).mul(.55).add(vn(p.mul(.9)).mul(.45)).sub(.5);
+ GT.cadena(m,b=>{let c=b.mul(vec3(1.03,1.02,1.0)).mul(mix(float(1),ton,.72)).mul(gra.mul(.20).add(1).add(tra));
+  c=c.mul(ro.mul(.17).oneMinus()).mul(ac.mul(.24).oneMinus()).mul(mix(vec3(1),vec3(.86,.82,.74),cun.mul(vn(p.mul(1.7)).mul(.7).add(.3))));
+  c=c.mul(mix(float(1),pt,pm)).mul(osc.oneMinus()).mul(col.mul(.25).oneMinus());c=mix(c,vec3(.022,.022,.024),se.mul(.85));
+  return mix(c,vec3(.062,.058,.054).mul(dib).mul(ran.mul(.75).oneMinus()),ta)});
+ const li2=se.max(ta).oneMinus().mul(.95);SL.normal(m,nor.x.mul(li2),nor.y.negate().mul(li2));SL.clave(m,'a');
+ const r=mix(float(.93),.80,ro).sub(ac.mul(.12)).sub(se.mul(.12)).sub(ta.mul(.38)).clamp(.4,.96);
+ if(m.roughnessNode)m.roughnessNode=m.roughnessNode.mul(r.div(.86)).clamp(.04,1);return r}
+// ---- marcas viales: la pintura se pierde antes en lo alto de la piedra y donde pisan las ruedas
+function slMarca(m){SL.ini();const{vec2,vec3,float,mix,smoothstep,abs,exp,fract,length,fwidth,max,positionWorld:W}=TSL,vn=GT.vn,p=W.xz.div(RL.MH),fw=max(length(fwidth(p)),1e-4),E=SL.eje(SL.A,p),a=SL.tx('arido',p.div(1.6)),lw=E.w.mul(2).div(E.nc),lx=fract(E.d.add(E.w).div(lw)).sub(.5).mul(lw),ro=exp(abs(lx).sub(.8).div(.34).pow2().negate()).mul(E.k);
+ const g=SL.tx('grietas',p.div(12)).r.mul(smoothstep(.42,.62,vn(p.mul(.052)))),f=smoothstep(.62,.34,a.g.add(vn(p.mul(2.3)).sub(.5).mul(.5)).sub(ro.mul(.10)).sub(.02)).oneMinus();
+ GT.cadena(m,b=>mix(b.mul(a.g.mul(.5).add(.72)),vec3(.075,.075,.076),max(f.oneMinus().mul(ro.mul(.4).add(.30)),g.mul(.8)).clamp(0,.9)));SL.clave(m,'m')}
+// ---- granito: hiladas perpendiculares a la calle. ped: calle peatonal (losa grande, piezas de largo distinto); si no, acera
+function slLosas(m,ped,f=1){SL.ini();const{vec2,vec3,float,floor,fract,mix,smoothstep,step,abs,max,min,clamp,length,fwidth,select,luminance,positionWorld:W}=TSL,vn=GT.vn,h21=GT.h21;f=float(f);
+ const p=W.xz.div(RL.MH).toVar(),fw=max(length(fwidth(p)),1e-4).toVar(),E=SL.eje(SL.B,p),{s,d}=E,ce=SL.cerca(),H=ped?.5:.4;
+ const fi=floor(s.div(H)).toVar(),hr=h21(vec2(fi,2.3)),L=ped?mix(.62,1.05,hr):float(.6),v=d.div(L).add(ped?h21(vec2(fi,8.1)).mul(7):fract(fi.mul(.5))).toVar(),ci=floor(v).toVar();
+ const ds=fract(s.div(H)).sub(.5).mul(H),dd=fract(v).sub(.5).mul(L),bs=float(H/2).sub(abs(ds)),bd=L.mul(.5).sub(abs(dd)),bo=min(bs,bd).toVar();
+ const h1=h21(vec2(ci,fi)),h2=h21(vec2(ci.add(31.7),fi)),h3=h21(vec2(ci,fi.add(57.3)));
+ const anc=ped?.0055:.004,junta=smoothstep(float(anc).add(max(fw,.003)),float(anc).sub(.001),bo).mul(min(float(1),float(anc*2.2).div(fw).add(.12))).toVar();
+ const g=SL.tx('granito',p.div(1.2)),gt=g.g.mul(2),gn=g.rb.mul(2).sub(1);
+ // tonos por pieza (grises, alguna más tostada o más oscura), y manchas que cruzan las losas
+ const tono=h1.sub(.5).mul(ped?.36:.26).add(1).mul(select(h2.greaterThan(.955),float(.80),float(1))),cal=mix(vec3(.97,.99,1.02),vec3(1.03,1,.94),h3);
+ const ma=vn(p.mul(.22)).mul(.5).add(vn(p.mul(.75).add(5)).mul(.3)).add(vn(p.mul(3.1)).mul(.2)).toVar(),mu=smoothstep(.12,.75,ce.y).toVar(),hum=mu.mul(vn(p.mul(1.3)).mul(.6).add(.4));
+ const cs=floor(p.div(.31)),q=fract(p.div(.31)).sub(.5).add(vec2(h21(cs.add(3)),h21(cs.add(7))).sub(.5).mul(.7)),chi=step(.84,h21(cs.add(11))).mul(smoothstep(.066,.050,length(q).add(h21(cs.add(19)).mul(.022)))).mul(smoothstep(.05,.012,fw));
+ const got=smoothstep(.74,.86,vn(p.mul(1.15).add(40))).mul(vn(p.mul(5)).mul(.5).add(.5));
+ const base=ped?vec3(.240,.238,.229):null,suc=ma.sub(.5).mul(.72).add(1).mul(hum.mul(.36).oneMinus()).mul(got.mul(.16).oneMinus()).mul(chi.mul(.42).oneMinus());
+ GT.cadena(m,b=>{let c=(base||vec3(luminance(b)).mul(vec3(.50,.495,.475))).mul(tono).mul(cal).mul(mix(float(1),gt,.85)).mul(suc);
+  const jc=mix(vec3(.085,.078,.066),vec3(.070,.085,.040),smoothstep(.55,.8,vn(p.mul(.5).add(60))).mul(mu.mul(.7).add(.3)));c=mix(c,jc,junta.mul(.86));return mix(b,c,f)});
+ // relieve: grano, canto rebajado en la junta y cada losa apenas inclinada, que es lo que rompe el brillo con el sol bajo
+ const bis=smoothstep(.022,.004,bs).mul(TSL.sign(ds)),bid=smoothstep(.022,.004,bd).mul(TSL.sign(dd)),cb=smoothstep(.03,.006,fw).mul(.42),inc=vec2(h2,h3).sub(.5).mul(.045),ns=inc.x.add(bis.mul(cb)),nd=inc.y.add(bid.mul(cb));
+ // del marco de la calle al mundo
+ const e=SL.giro(SL.B);
+ SL.normal(m,gn.x.mul(.55).add(ns.mul(e.x)).sub(nd.mul(e.y)).mul(f),gn.y.negate().mul(.55).add(ns.mul(e.y)).add(nd.mul(e.x)).mul(f));SL.clave(m,ped?'p':'c');
+ return mix(float(.9),float(.80).sub(mu.oneMinus().mul(ped?.13:.07)).add(h1.sub(.5).mul(.14)).add(junta.mul(.16)).add(gt.sub(1).mul(.10)).sub(got.mul(.10)),f).clamp(.42,.97)}
+// sentido de la calle (coseno y seno); lejos de toda calle, los ejes del mundo
+SL.giro=T=>{const{a,hay}=SL.lee(T);return TSL.select(hay,a.zw,TSL.vec2(1,0)).toVar()};
+// ---- bordillo: piezas de granito de 1 m; el canto del asfalto y los taludes (más oscuros) se quedan como estaban
+function slBordillo(m){try{GT.ini();SL.ini();const{vec2,vec3,float,floor,fract,mix,smoothstep,step,abs,max,length,fwidth,luminance,select,normalWorld:N,positionWorld:W,vertexColor}=TSL,p=W.xz.div(RL.MH),top=N.y.greaterThan(.5),e=SL.giro(SL.B),lat=vec2(N.z,N.x.negate());
+ const t=select(top,p.x.mul(e.x).add(p.y.mul(e.y)),p.x.mul(lat.x).add(p.y.mul(lat.y))).toVar(),y=W.y.div(RL.MV),fw=max(length(fwidth(p)),1e-4),g=SL.tx('granito',select(top,p.div(1.2),vec2(t,y).div(1.2))),es=step(.2,luminance(vertexColor().rgb)),c=floor(t);
+ const ju=smoothstep(max(fw,.012),0,abs(fract(t).sub(.5)).sub(.5).abs().sub(.003)).mul(smoothstep(.12,.03,fw)),to=GT.h21(vec2(c,4.7)).sub(.5).mul(.22).add(1),su=GT.vn(vec2(t.mul(1.7),y.mul(6))).mul(.35).add(.78);
+ GT.cadena(m,b=>b.mul(mix(vec3(1),vec3(.80,.79,.76).mul(g.g.mul(1.3).add(.35)).mul(to).mul(select(top,float(1),su)).mul(ju.mul(.6).oneMinus()),es)));m.roughnessNode=float(.82);SL.clave(m,'b')}catch(e){console.warn('bordillo',e)}}
+// ---------- fin de suelos.js
 function gpuFx(tipo,m,k){try{if(!m||m.userData['g_'+tipo])return;m.userData['g_'+tipo]=1;GT.ini();
  const{vec2,vec3,float,floor,fract,mix,smoothstep,step,max,min,clamp,length,pow,abs,dot,normalize,sin,cos,select,fwidth,dFdx,dFdy,texture,uniform,uv,attribute,positionWorld,cameraPosition,normalWorld,materialRoughness}=TSL;
  const LT=!!window.LITE,W=positionWorld,q=W.xz,fw=max(length(fwidth(q)),1e-6),vn=GT.vn,h21=GT.h21;
+ if(SL.on&&tipo==='mv')slMarca(m);
  if(RL.on&&tipo==='mo')rlMo(m,k);
  if(RL.on&&tipo==='asf')m.userData.gpuRough=rlSuelo(m,'asfalto',4.2,.9);
  if(tipo==='asf'){const tn=vn(q.mul(.8)).mul(.6).add(vn(q.mul(3.1)).mul(.4)).sub(.5);let oil=float(0);
@@ -7330,7 +7445,7 @@ function gpuFx(tipo,m,k){try{if(!m||m.userData['g_'+tipo])return;m.userData['g_'
   let gas=smoothstep(.5,.85,vn(q.mul(45)).mul(.6).add(vn(q.mul(130)).mul(.4))).mul(.8);if(!LT)gas=max(gas,smoothstep(.6,.8,vn(q.mul(380))).mul(.6).mul(cerca));
   GT.cadena(m,b=>mix(b,asf,clamp(gas.mul(cerca.mul(.65).add(.35)).add(lejos.mul(.28)),0,.85)))}
  else if(tipo==='mo'){const uWet=GT.U(UMO.uWet),uTm=GT.U(UMO.uTm),uLz=GT.U(UMO.uLz),wW=uWet.mul(k);
-  if(k>.95){const man=vn(q.mul(7)).mul(.55).add(vn(q.mul(23)).mul(.45)),par=smoothstep(.70,.74,vn(q.mul(5.3).add(17)));
+  if(k>.95&&!(SL.on&&m.name==='calzada')){const man=vn(q.mul(7)).mul(.55).add(vn(q.mul(23)).mul(.45)),par=smoothstep(.70,.74,vn(q.mul(5.3).add(17)));
    const grano=LT?float(0):vn(q.mul(420)).sub(.5).mul(1.3).mul(smoothstep(.003,.012,fw).oneMinus()).add(vn(q.mul(150)).sub(.5).mul(1.4).mul(smoothstep(.006,.025,fw).oneMinus()));
    const gri=LT?float(0):smoothstep(.985,1,vn(q.mul(90).add(3))).mul(smoothstep(.002,.008,fw).oneMinus());
    GT.cadena(m,b=>b.mul(man.mul(.12).add(.93)).mul(grano.mul(.3).add(1)).mul(par.mul(.06).oneMinus()).mul(gri.mul(.3).oneMinus()));
@@ -21373,7 +21488,7 @@ const FALDON=(()=>{
   const k=a.norm?(ar instanceof Int16Array?1/32767:ar instanceof Uint16Array?1/65535:ar instanceof Int8Array?1/127:ar instanceof Uint8Array?1/255:1):1;
   for(let i=0;i<n;i++){let x=ar[i*S+o]*k,y=ar[i*S+o+1]*k,z=ar[i*S+o+2]*k;if(a.norm&&k!==1&&(ar instanceof Int16Array||ar instanceof Int8Array)){x=Math.max(x,-1);y=Math.max(y,-1);z=Math.max(z,-1)}
    out[i*3]=m[0]*x+m[4]*y+m[8]*z+m[12];out[i*3+1]=m[1]*x+m[5]*y+m[9]*z+m[13];out[i*3+2]=m[2]*x+m[6]*y+m[10]*z+m[14]}return out}
- self.onmessage=e=>{const T0=performance.now();const {id,mallas,col}=e.data;try{
+ self.onmessage=e=>{const T0=performance.now();const {id,mallas,col,BORD}=e.data;try{
   // 1) todas las superficies en mundo
   const M=mallas.map(q=>{const p=leer(q);const ix=q.ix||(()=>{const a=new Uint32Array(q.n);for(let i=0;i<q.n;i++)a[i]=i;return a})();return {t:q.t,p,ix}});
   let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const m of M){const p=m.p;for(let i=0;i<p.length;i+=3){const x=p[i],z=p[i+2];if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}}
@@ -21398,11 +21513,12 @@ const FALDON=(()=>{
   const T8=16,TR=new Map(),EPS=.006;
   const trozo=(x,z)=>{const k=Math.floor(x/T8)+','+Math.floor(z/T8);let o=TR.get(k);if(!o){o={p:[],n:[],c:[],x:0,z:0,k:0};TR.set(k,o)}return o};
   // un lado vertical de A a B (arriba) que baja d; la cara mira hacia (nx,nz)
-  const lado=(p,a,b,d,base)=>{const ax=p[a],ay=p[a+1],az=p[a+2],bx=p[b],by=p[b+1],bz=p[b+2];let dx=bx-ax,dz=bz-az;const L=Math.hypot(dx,dz);if(L<1e-6)return;
+  const lado=(p,a,b,d,base,tira)=>{const ax=p[a],ay=p[a+1],az=p[a+2],bx=p[b],by=p[b+1],bz=p[b+2];let dx=bx-ax,dz=bz-az;const L=Math.hypot(dx,dz);if(L<1e-6)return;
    const nx=dz/L,nz=-dx/L,mx=(ax+bx)/2,mz=(az+bz)/2;const o=trozo(mx,mz),P=o.p,N=o.n,C=o.c;
    const fuera=(dz*d)*nx+(-dx*d)*nz>0;   // (B-A)×(A'-A) hacia fuera
    const V=[[ax,ay,az,1],[bx,by,bz,1],[bx,by-d,bz,0],[ax,ay-d,az,0]];
    for(const i of (fuera?[0,1,2,0,2,3]:[0,2,1,0,3,2])){const v=V[i];P.push(v[0],v[1],v[2]);N.push(nx,0,nz);const s=v[3]?1:.7;C.push(base[0]*s,base[1]*s,base[2]*s)}
+   if(tira){const w=-.0023,ox=nx*w,oz=nz*w,h=.0007,U=[[ax,ay+h,az],[bx,by+h,bz],[bx+ox,by+h,bz+oz],[ax+ox,ay+h,az+oz]],s=(bx-ax)*oz-(bz-az)*ox;for(const i of (s<0?[0,1,2,0,2,3]:[0,2,1,0,3,2])){const v=U[i];P.push(v[0],v[1],v[2]);N.push(0,1,0);C.push(base[0]*1.06,base[1]*1.06,base[2]*1.06)}}
    o.x+=mx;o.z+=mz;o.k++};
   for(const m of M){if(m.t===TIPO.suelo||m.t===TIPO.edificio)continue;const p=m.p,ix=m.ix,nv=p.length/3;
    const w=new Int32Array(nv),mapa=new Map();for(let i=0;i<nv;i++){const k=Math.round(p[i*3]*1e4)+'|'+Math.round(p[i*3+1]*1e4)+'|'+Math.round(p[i*3+2]*1e4);let r=mapa.get(k);if(r===undefined){r=i;mapa.set(k,i)}w[i]=r}
@@ -21434,7 +21550,7 @@ const FALDON=(()=>{
       for(let k=s0+1;k<e2&&ok;k++){const q=pt[k];const t=((p[q]-p[a])*dx+(p[q+2]-p[a+2])*dz)/(L*L);if(t<0||t>1){ok=false;break}
        const ox=p[a]+dx*t-p[q],oz=p[a+2]+dz*t-p[q+2],oy=p[a+1]+(p[b+1]-p[a+1])*t-p[q+1];if(ox*ox+oz*oz>8e-5||Math.abs(oy)>.0015)ok=false}
       if(!ok)break;dm=dd;e=e2}
-     lado(p,pt[s0],pt[e],dm,base);s0=e}};
+     lado(p,pt[s0],pt[e],dm,base,BORD&&m.t===TIPO.acera);s0=e}};
    for(let i=0;i<EA.length;i++){if(usado[i]||medio(i))continue;const c=[i];usado[i]=1;let j;while((j=sig(c[c.length-1]))>=0){usado[j]=1;c.push(j)}tramo(c)}
    for(let i=0;i<EA.length;i++){if(usado[i])continue;const c=[i];usado[i]=1;let j;while((j=sig(c[c.length-1]))>=0){usado[j]=1;c.push(j)}tramo(c)}   // anillos cerrados
   }
@@ -21460,14 +21576,43 @@ const FALDON=(()=>{
   const ct=(cTierra||new THREE.Color(.73,.67,.56)).clone().multiplyScalar(.5);if(cVerde)ct.lerp(cVerde,.3);col[1]=lin(ct);
   col[2]=col[2]||[.085,.085,.13];col[3]=col[3]||[.48,.45,.4];col[0]=[0,0,0];
   const id=++n;PEND[id]=r=>{if(r.err){console.warn('faldones',r.err);return}(window.__FALDON=window.__FALDON||[]).push([root.name,r.ms,r.nt,r.trozos.reduce((s,t)=>s+t.p.length/9,0)]);if(!r.trozos.length||!root.parent)return;   // la zona ya se descargó
-   const mat=window.LITE?new THREE.MeshLambertMaterial({vertexColors:true}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0});
+   const mat=window.LITE?new THREE.MeshLambertMaterial({vertexColors:true}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0});if(SL.on)slBordillo(mat);
    root.updateMatrixWorld(true);const inv=root.matrixWorld.equals(new THREE.Matrix4())?null:root.matrixWorld.clone().invert();
    for(const t of r.trozos){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(t.p,3));g.setAttribute('normal',new THREE.BufferAttribute(t.n,3));g.setAttribute('color',new THREE.BufferAttribute(t.c,3));
     g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.name='faldon';m.castShadow=!window.LITE;m.receiveShadow=true;m.userData.noLote=true;m.matrixAutoUpdate=false;
     if(inv)m.applyMatrix4(inv);root.add(m);m.updateMatrix();m.updateMatrixWorld(true);if(typeof TROZOS!=='undefined')TROZOS.push({m,x:t.x,y:t.z,tes:true})}
    if(typeof recortar==='function')recortar(0,true)};
   const tr=[];for(const m of mallas){tr.push(m.ar.buffer);if(m.ix)tr.push(m.ix.buffer)}
-  W.postMessage({id,mallas,col},tr)}})();
+  W.postMessage({id,mallas,col,BORD:typeof SL!=='undefined'&&SL.on},tr)}})();
+// ---------- Marcas viales posadas en el asfalto (lineasposa.js)
+// Las marcas venían a la misma altura que la calzada (casi la mitad, unos milímetros por debajo) y el asfalto se comía trozos: rayas de
+// cebra en cuña y trazos cortados. Al cargar cada zona se mide la calzada bajo cada raya y se sube la raya hasta quedar justo encima.
+const LPO={ms:0,n:0,zonas:{}};window.__LPO=LPO;
+async function lineasPosa(root){if(window.__LPO_OFF)return;let lin=null;const C=[];root.updateMatrixWorld(true);
+ root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;if(o.userData.lineasRectas)lin=o;else if(/^(calzada|carril|puente)/.test(o.name))C.push(o)});if(!lin||!C.length)return;
+ let t0=performance.now(),ms=0;const cede=async()=>{const t=performance.now();if(t-t0<6)return;ms+=t-t0;await new Promise(r=>setTimeout(r,0));t0=performance.now()};
+ // triángulos de la calzada en el mundo
+ let nt=0;for(const m of C)nt+=(m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count)/3|0;const T=new Float32Array(nt*9);let k=0,x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;const v=new THREE.Vector3();
+ for(const m of C){const p=m.geometry.attributes.position,I=m.geometry.index,V=new Float32Array(p.count*3),e=m.matrixWorld;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(e);V[i*3]=v.x;V[i*3+1]=v.y;V[i*3+2]=v.z;x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);z0=Math.min(z0,v.z);z1=Math.max(z1,v.z);if(!(i&4095))await cede()}
+  const n=(I?I.count:p.count)/3|0;for(let i=0;i<n*3;i++){const q=(I?I.getX(i):i)*3;T[k++]=V[q];T[k++]=V[q+1];T[k++]=V[q+2]}await cede()}
+ const G=.1,NX=Math.floor((x1-x0)/G)+1,NZ=Math.floor((z1-z0)/G)+1,cn=new Uint32Array(NX*NZ+1);
+ const caja=(t,f)=>{const o=t*9,i0=Math.floor((Math.min(T[o],T[o+3],T[o+6])-x0)/G),i1=Math.floor((Math.max(T[o],T[o+3],T[o+6])-x0)/G),j0=Math.floor((Math.min(T[o+2],T[o+5],T[o+8])-z0)/G),j1=Math.floor((Math.max(T[o+2],T[o+5],T[o+8])-z0)/G);for(let j=Math.max(0,j0);j<=Math.min(NZ-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(NX-1,i1);i++)f(j*NX+i)};
+ for(let t=0;t<nt;t++){caja(t,c=>cn[c+1]++);if(!(t&2047))await cede()}for(let c=1;c<cn.length;c++)cn[c]+=cn[c-1];const en=new Uint32Array(cn[cn.length-1]),fi=cn.slice(0,NX*NZ);for(let t=0;t<nt;t++){caja(t,c=>{en[fi[c]++]=t});if(!(t&2047))await cede()}
+ // la calzada más alta en (x,z) que esté cerca de la raya: la de un puente por encima o por debajo no cuenta
+ const alt=(x,z,y)=>{const i=Math.floor((x-x0)/G),j=Math.floor((z-z0)/G);if(i<0||j<0||i>=NX||j>=NZ)return NaN;let b=NaN;for(let q=cn[j*NX+i],f=cn[j*NX+i+1];q<f;q++){const o=en[q]*9,ax=T[o],az=T[o+2],bx=T[o+3]-ax,bz=T[o+5]-az,cx=T[o+6]-ax,cz=T[o+8]-az,px=x-ax,pz=z-az,d=bx*cz-cx*bz;if(Math.abs(d)<1e-12)continue;
+   const u=(px*cz-cx*pz)/d,w=(bx*pz-px*bz)/d;if(u<-1e-4||w<-1e-4||u+w>1.0002)continue;const h=T[o+1]+u*(T[o+4]-T[o+1])+w*(T[o+7]-T[o+1]);if(Math.abs(h-y)<.012&&!(h<=b))b=h}return b};
+ const g=lin.geometry,A=g.attributes.position,I=g.index.array,N=I.length,M=lin.matrixWorld,inv=M.clone().invert(),SUBE=.00035;let n=0;
+ for(let q=0;q<N;){const b=I[q],cu=q+5<N&&I[q+3]===b&&Math.max(I[q+1],I[q+2],I[q+4],I[q+5])===b+3,nv=cu?4:3;q+=cu?6:3;const P=[];for(let i=0;i<nv;i++)P.push(new THREE.Vector3().fromBufferAttribute(A,b+i).applyMatrix4(M));
+  let ok=0;for(const p of P){const h=alt(p.x,p.z,p.y);if(h===h){p.y=h;ok++}}if(!ok)continue;
+  // la calzada puede abombarse entre las esquinas: se sube la raya entera lo que asome
+  let s=0;const mira=(x,z,y)=>{const h=alt(x,z,y);if(h-y>s)s=h-y};
+  if(cu){const L=Math.hypot(P[1].x-P[0].x,P[1].z-P[0].z),W=Math.hypot(P[3].x-P[0].x,P[3].z-P[0].z),a=Math.max(2,Math.min(12,Math.ceil(L/.012))),c=Math.max(2,Math.min(12,Math.ceil(W/.012)));
+   // el cuadro son dos triángulos con la diagonal 0-2
+   for(let i=0;i<=a;i++)for(let j=0;j<=c;j++){const u=i/a,w=j/c,y=u>=w?P[0].y+(P[1].y-P[0].y)*u+(P[2].y-P[1].y)*w:P[0].y+(P[3].y-P[0].y)*w+(P[2].y-P[3].y)*u;mira(P[0].x+(P[1].x-P[0].x)*u+(P[3].x-P[0].x)*w,P[0].z+(P[1].z-P[0].z)*u+(P[3].z-P[0].z)*w,y)}}
+  else for(const[a,c,d]of[[1/3,1/3,1/3],[.5,.5,0],[0,.5,.5],[.5,0,.5]])mira(P[0].x*a+P[1].x*c+P[2].x*d,P[0].z*a+P[1].z*c+P[2].z*d,P[0].y*a+P[1].y*c+P[2].y*d);
+  s=Math.min(s,.004)+SUBE;for(let i=0;i<nv;i++){P[i].y+=s;P[i].applyMatrix4(inv);A.setXYZ(b+i,P[i].x,P[i].y,P[i].z)}n++;if(!(n&127))await cede()}
+ A.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();LPO.n+=n;LPO.zonas[root.name]=[n,Math.round(ms+performance.now()-t0)]}
+// ---------- fin de lineasposa.js
 // ---------- marcas viales rectas (edit_lineasrectas.py + lineasrectas.js)
 // Las marcas viales horneadas de cada zona («lineas») venían troceadas: trazos sesgados, cuñas sueltas, líneas de borde que
 // cruzaban las plazas y los cruces, pasos de cebra torcidos... parecían un collage. Al cargar cada zona se rehacen desde el
@@ -21927,7 +22072,7 @@ function cargaZona(id,NP,k,N){try{gtvEv('zona/'+id,'Zona '+id)}catch(e){}return 
   const root=g.scene;root.name=id;await lineasRectas(root,id);try{gvMarcas(root,id)}catch(e){console.warn('gvMarcas',e)}mk('lineas');
   // el modelo viene sin normales (pesa la mitad): se rehacen aquí, planas como antes, para que luces y sombras sean iguales
   root.traverse(o=>{if(o.isMesh&&!o.geometry.attributes.normal){for(const m of [].concat(o.material)){if(m&&!m.flatShading){m.flatShading=true;m.needsUpdate=true}}}});mk('normales');
-  await instancias(id,root);mk('instancias');try{if(!await ap9vZona(root))await ap9lAlisa(root)}catch(e){console.warn('ap9',e)}mk('ap9liso');ZROOTS.push({root,b:new THREE.Box3().setFromObject(root)});
+  await instancias(id,root);mk('instancias');try{if(!await ap9vZona(root))await ap9lAlisa(root)}catch(e){console.warn('ap9',e)}mk('ap9liso');try{await lineasPosa(root)}catch(e){console.warn('lineasPosa',e)}mk('lineasPosa');ZROOTS.push({root,b:new THREE.Box3().setFromObject(root)});
   root.updateMatrixWorld(true);root.traverse(o=>{if(o.isMesh&&/^labio/.test(o.name))labioSinMar(o);if(o.isMesh&&/^zocalo/.test(o.name))zocaloSinMar(o)});mk('labio');
   root.traverse(o=>{if(!o.isMesh)return;o.castShadow=!/agua|zocalo/.test(o.name);o.receiveShadow=!/agua|zocalo/.test(o.name);
     const m=o.material;if(m){m.roughness=.85;m.metalness=0;if(/^(playa|playita)/.test(o.name))m.color.set('#f4dfb6');{const t=/fachada_\w+_([0-9a-f]{6})$/.exec(m.name||'');if(t)m.color.set('#'+t[1]).multiplyScalar(1.08);if(/^fachada/.test(m.name||'')&&m.map)fachadaViva(m);if(/^#/.test(m.name||'')&&/^edificios/.test(o.name))tejadoReal(m)}{const sm=/^(calzada|carril|puente)/.test(o.name)?1:/^(aceras|acera|paseo|muelle|plaza)/.test(o.name)?.8:/^tierra/.test(o.name)?.4:0;if(sm)for(const mm of [].concat(o.material))mojado(mm,sm)}if(/^verde/.test(o.name))for(const mm of [].concat(o.material))cesped(mm);if(/^(calzada|puente)/.test(o.name))for(const mm of [].concat(o.material))if(mm&&mm.name==='calzada')asfaltoReal(mm);if(/^lineas/.test(o.name))for(const mm of [].concat(o.material)){marcaVial(mm);mojado(mm,.9)}if(/agua/.test(o.name)){texturaCosta();aguaSamil(m);WATERS.push(m);water=m;try{o.material=gpuAgua(false);WATERS.push(o.material)}catch(e){console.warn('agua TSL',e)}o.position.y+=.03}
@@ -22553,14 +22698,14 @@ const OFJ=(()=>{
   default:return std({color:c,roughness:o.roughness??.45,metalness:Math.min(.6,o.metalness??.2),transparent:!!o.transparent,opacity:o.opacity??1})}};
  const F=window.GTV_OF(THREE,T);
  // coche y moto: piezas sueltas (vestirCoche solo copia mallas) con la escala ya aplicada; el grupo va a .6 como el coche del juego
- const plano=(g,f,dy,sombra,haz)=>{g.updateMatrixWorld(true);const out=new THREE.Group(),S=new THREE.Matrix4().makeScale(f,f,f).premultiply(new THREE.Matrix4().makeTranslation(0,dy,0));
+ const plano=(g,f,dy,sombra,haz)=>{g.updateMatrixWorld(true);const RU=(g.userData.amg?Object.values(g.userData.amg.userData.ruedas).map(w=>w.spinPivot):g.userData.wheels||[]).filter(w=>w&&w.isObject3D),deR=o=>{for(;o;o=o.parent){const i=RU.indexOf(o);if(i>=0)return i}return -1};const out=new THREE.Group(),S=new THREE.Matrix4().makeScale(f,f,f).premultiply(new THREE.Matrix4().makeTranslation(0,dy,0));
   // se juntan las piezas que comparten material: una malla por material
   const L=new Map();g.traverse(o=>{if(!o.isMesh)return;let geo=o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(S,o.matrixWorld));if(geo.index)geo=geo.toNonIndexed();if(!geo.attributes.normal)geo.computeVertexNormals();
-   if(!L.has(o.material))L.set(o.material,{gs:[],n:o.name});const e=L.get(o.material);e.gs.push(geo);if(o.name==='carroceria')e.n='carroceria'});
-  for(const [mat,e] of L){let n=0;for(const q of e.gs)n+=q.attributes.position.count;const Pp=new Float32Array(n*3),Nn=new Float32Array(n*3);let k=0;
+   const ir=haz?deR(o):-1,kr=ir<0?o.material:o.material.uuid+ir;if(!L.has(kr))L.set(kr,{gs:[],n:o.name,mat:o.material,ir});const e=L.get(kr);e.gs.push(geo);if(o.name==='carroceria')e.n='carroceria'});
+  for(const e of L.values()){const mat=e.mat;let n=0;for(const q of e.gs)n+=q.attributes.position.count;const Pp=new Float32Array(n*3),Nn=new Float32Array(n*3);let k=0;
    for(const q of e.gs){Pp.set(q.attributes.position.array,k*3);Nn.set(q.attributes.normal.array,k*3);k+=q.attributes.position.count}
    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(Pp,3));geo.setAttribute('normal',new THREE.BufferAttribute(Nn,3));geo.computeBoundingSphere();
-   const m=new THREE.Mesh(geo,mat);m.name=e.n;m.castShadow=!mat.transparent;if(mat.transparent)m.renderOrder=3;out.add(m)}
+   const m=new THREE.Mesh(geo,mat);m.name=e.n;if(e.ir>=0){const c=RU[e.ir].getWorldPosition(new THREE.Vector3()).applyMatrix4(S);geo.translate(-c.x,-c.y,-c.z);geo.computeBoundingSphere();geo.type='CylinderGeometry';m.position.copy(c);m.name='rueda'}m.castShadow=!mat.transparent;if(mat.transparent)m.renderOrder=3;out.add(m)}
   out.add(manchaSombra(...sombra));if(haz)out.add(haz);out.scale.setScalar(.6);return out};
  const coche=(i=0,pil=true)=>{const h=hazFaros(.085);h.scale.set(1.6,1,1.6);const m0=F.coche(i,{piloto:pil});if(m0.userData.tesla)return teslaJuego(m0,i);const g=plano(m0,.038,0,[i===1?.1:.09,.18],h);g.userData.tipo='oficial'+i;g.children.forEach(m=>m.userData.oficial='coche'+i);return g};
  const moto=(i=0,pil=true)=>{if(motoHay())return motoJuego(i,pil);const h=hazFaros(.08);h.scale.set(1.3,1,.9);const g=plano(F.moto(i,{piloto:pil}),.07,.0007,[.045,.16],h);g.userData.tipo='moto';return g};
@@ -23315,7 +23460,8 @@ function mkVehiculo0(tipo,col){const g=new THREE.Group();const pint=pintura(col)
 //    niveles: hay coches casi limpios y otros con barro (sobre todo furgonetas y pickups).
 //  - Suspensión (cm3Tick, desde updateTraffic): la carrocería es un muelle con amortiguador sobre las ruedas. Clava el morro al frenar, se
 //    sienta al arrancar, se inclina en las curvas, bota en los baches y se tumba con la cuesta; las ruedas giran, viran y suben y bajan.
-//    Solo se calcula en los coches que se ven de cerca. ?suspension=0 la apaga; estado en window.__SUSP.
+//    También la llevan los rivales de la carrera (cm3Rival) y el coche que conduces (cmYoTick). Luces de freno en todos (cm3Freno).
+//    En el tráfico solo se calcula en los coches que se ven de cerca. ?suspension=0 la apaga; estado en window.__SUSP.
 // La forma de cada tipo se calcula una vez y se comparte. Las piezas van juntas por material con el color en los vértices: unas 13 mallas por
 // coche (antes 18). De lejos se esconden el interior, el conductor y la suciedad. La pintura sigue siendo de cada coche («carroceria»).
 // El conductor se llama «conductor»: no sale en los coches que dejas aparcados. Con window.__COCHES_VIEJOS=true antes de jugar, los de cajas.
@@ -23645,7 +23791,7 @@ function mkVehiculo(tipo,col){if(tipo==='moto'&&typeof motoHay==='function'&&mot
 // ---- suspensión del tráfico: muelle y amortiguador en cabeceo, balanceo y altura; ruedas que giran, viran y siguen el suelo
 const SUSP={on:!/[?&]suspension=0/.test(location.search),k:1,R:2.6,n:0};window.__SUSP=SUSP;
 // deja las piezas en su sitio (al subirte al coche, vestirCoche las copia tal como están)
-function cm3Quieto(g){const D=g&&g.userData.cm3;if(!D)return g;for(const m of D.B){m.position.set(0,0,0);m.rotation.set(0,0,0);if(m.userData.cerca&&m.userData.lejos){m.visible=true;m.userData.lejos=0}}
+function cm3Quieto(g){if(g&&g.userData.fre)cm3Freno(g,false);const D=g&&g.userData.cm3;if(!D)return g;for(const m of D.B){m.position.set(0,0,0);m.rotation.set(0,0,0);if(m.userData.cerca&&m.userData.lejos){m.visible=true;m.userData.lejos=0}}
  D.R.forEach((m,i)=>{m.position.y=D.r;m.rotation.set(0,i%2?Math.PI:0,0)});g.rotation.x=g.rotation.z=0;return g}
 function cm3Pose(g,pit,rol,alt,vir,gir,hs){const D=g.userData.cm3;if(!D)return;
  for(const m of D.B){m.rotation.x=rol;m.rotation.z=pit;m.position.set(D.h*pit,alt,-D.h*rol)}
@@ -23653,7 +23799,19 @@ function cm3Pose(g,pit,rol,alt,vir,gir,hs){const D=g.userData.cm3;if(!D)return;
 // firme: ondulación suave y algún bache o tapa de registro; la misma calle da siempre los mismos
 function cm3Firme(x,y){const a=Math.sin(x*61+Math.sin(y*37)*2)*Math.sin(y*67+Math.sin(x*43)*2),q=Math.sin(x*17.3+y*5.1)*Math.sin(y*19.7-x*7.3);return a*.00022-(q>.93?(q-.93)*.012:0)}
 const cm3Clp=(v,m)=>v<-m?-m:v>m?m:v;
-function cm3Tick(c,ang,dt,fr){const g=c.g,D=g.userData.cm3;if(!D||!SUSP.on)return;let fx,fy;try{fx=driving?P.x:F.x;fy=driving?P.y:F.y}catch(e){fx=F.x;fy=F.y}
+// luces de freno: mientras frena o está parado, los pilotos pasan a un material encendido (compartido) y luego vuelven al suyo
+let FRENO_M=null;function frenoMat(){return FRENO_M||(FRENO_M=new THREE.MeshStandardMaterial({color:0xd01208,emissive:0xff0a04,emissiveIntensity:1.7,roughness:.3}))}
+function cm3Freno(g,on){const u=g.userData;if(!!u.fre===on)return;u.fre=on;if(!u.pil){u.pil=[];g.traverse(o=>{if(o.isMesh&&o.material&&o.material.userData&&o.material.userData.faro==='p')u.pil.push([o,o.material])});
+  // los que no traen pilotos (autobuses): dos luces atrás que solo se ven al frenar
+  if(!u.pil.length&&!/moto/.test(u.tipo||''))try{g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),b=new THREE.Box3(),t=new THREE.Box3(),q=new THREE.Matrix4();
+   g.traverse(o=>{if(!o.isMesh||o.name==='haz'||o.name==='sombra')return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.union(t.copy(o.geometry.boundingBox).applyMatrix4(q.multiplyMatrices(inv,o.matrixWorld)))});
+   const h=b.max.y-b.min.y,w=b.max.z-b.min.z;u.luz=[1,-1].map(z=>{const m=new THREE.Mesh(new THREE.BoxGeometry(h*.02,h*.12,w*.07),frenoMat());m.name='luzfreno';m.visible=false;m.position.set(b.min.x-h*.004,b.min.y+h*.34,(b.min.z+b.max.z)/2+z*w*.4);g.add(m);return m})}catch(e){}}
+ if(u.luz)for(const m of u.luz)m.visible=on;
+ for(const[o,m]of u.pil)o.material=on?frenoMat():m}
+function cm3Frena(c,dt){const v=c.vv||0,a=(v-(c.fv??v))/Math.max(.001,dt);c.fv=v;c.fa=(c.fa||0)+(cm3Clp(a,2)-(c.fa||0))*Math.min(1,dt*12);
+ // con un poco de memoria, para que no parpadeen
+ if(c.fa<-.1||v<.015)c.ft=.25;else if(c.ft>0)c.ft-=dt;cm3Freno(c.g,c.ft>0)}
+function cm3Tick(c,ang,dt,fr){const g=c.g,D=g.userData.cm3;cm3Frena(c,dt);if(!D||!SUSP.on)return;let fx,fy;try{fx=driving?P.x:F.x;fy=driving?P.y:F.y}catch(e){fx=F.x;fy=F.y}
  const d=Math.hypot(c.x-fx,c.y-fy),lej=d>SUSP.R*(window.LITE?.45:1)?1:0,s=c.su||(c.su={p:0,vp:0,r:0,vr:0,z:0,vz:0,g:0,a:0,w:0,vi:0,cu:0,cl:0,cu1:0,cl1:0,v:c.vv||0,an:ang,x:c.x,y:c.y,ko:0,h:[0,0,0,0]});
  if(s.lej!==lej){s.lej=lej;for(const m of D.B)if(m.userData.cerca){if(lej){if(m.visible){m.visible=false;m.userData.lejos=1}}else if(m.userData.lejos){m.visible=true;m.userData.lejos=0}}}
  const salto=Math.hypot(c.x-s.x,c.y-s.y)>.2;const v=c.vv||0;dt=Math.min(.05,Math.max(.001,dt));
@@ -23671,15 +23829,52 @@ function cm3Tick(c,ang,dt,fr){const g=c.g,D=g.userData.cm3;if(!D||!SUSP.on)retur
  let hm=0,hd=0,hl=0;for(let i=0;i<4;i++){const ex=(i<2?D.ej[0]:D.ej[1])*e,ez=(i%2?-1:1)*.021*e,hh=cm3Firme(c.x+ca*ex-sa*ez,c.y+sa*ex+ca*ez)*Math.min(1,v*8)+s.h[i]*(1-Math.min(1,v*8));s.h[i]=hh;hm+=hh/4;hd+=(i<2?.5:-.5)*hh;hl+=(i%2?-.5:.5)*hh}
  // golpe: el coche se bambolea
  if(c.ko>0&&!(s.ko>0)){s.vr+=(Math.random()<.5?-1:1)*(.5+Math.random()*.5);s.vp+=(Math.random()-.5)*.8;s.vz+=.015}s.ko=c.ko;
- const q=SUSP.k,bl=c.tipo==='furgoneta'?1.45:c.tipo==='pickup'?1.25:c.tipo==='deportivo'?.5:c.tipo==='familiar'?1.1:1;
+ const q=SUSP.k*(c.sk||1),bl=c.tipo==='furgoneta'?1.45:c.tipo==='pickup'?1.25:c.tipo==='deportivo'?.5:c.tipo==='familiar'?1.1:1;
  const tp=cm3Clp(s.a*.085*q*bl,.06)+hd/D.L*.8,tr=cm3Clp(v*s.w*.075*q*bl,.075)-hl/.042*.8,w=c.tipo==='deportivo'?15:c.tipo==='furgoneta'?9.5:11.5,ze=c.tipo==='deportivo'?.42:.24;
  // dos pasos cortos: estable aunque baje el ritmo de imágenes
  for(let k=0,h=dt/2;k<2;k++){s.vp+=(w*w*(tp-s.p)-2*ze*w*s.vp)*h;s.p+=s.vp*h;s.vr+=(w*w*(tr-s.r)-2*ze*w*s.vr)*h;s.r+=s.vr*h;s.vz+=(w*w*1.5*(hm*1.1-s.z)-2*ze*w*1.2*s.vz)*h;s.z+=s.vz*h}
  s.p=cm3Clp(s.p,.085);s.r=cm3Clp(s.r,.1);s.z=cm3Clp(s.z,.0014);
  s.g=(s.g+v*dt/(D.r*e))%6.28318;s.vi+=(cm3Clp(Math.atan2(D.L*e*s.w,Math.max(.06,v)),.55)*(v>.02?1:.9)-s.vi)*Math.min(1,dt*8);
  cm3Pose(g,s.p,s.r,s.z,s.vi,s.g,s.h);SUSP.n++}
+// los rivales de la carrera: igual que el tráfico, con el muelle más duro porque van más rápido
+function cm3Rival(r,dt,fr){const c=r.sus||(r.sus={g:r.g,tipo:r.t,sk:.42,ko:0});c.x=r.x;c.y=r.y;c.z=r.z;c.vv=r.v;cm3Tick(c,r.g.rotation.y,dt,fr)}
+// ---- el coche que conduces: cabeceo, balanceo, baches y cuesta; ruedas que giran y viran; luces de freno. El Tesla y las motos ya traen lo
+// suyo (al Tesla solo se le añade la cuesta). Cada pieza guarda su sitio (YO.b) y se mueve respecto a él, así sirve para cualquier coche.
+const YO={b:new WeakMap(),s:null,k0:null,L:[],fre:false,m:new Map(),q:new THREE.Quaternion(),e:new THREE.Euler(),v:new THREE.Vector3()};window.__YOSUSP=YO;
+function cmYoQuieto(){for(const m of car.children){const b=YO.b.get(m);if(b){m.position.copy(b.p);m.quaternion.copy(b.q)}}for(const[o,m]of YO.m)o.material=m;YO.m.clear();YO.fre=false;YO.s=null;if(car.userData.tipo!=='moto')car.rotation.z=0}
+function cmYoTick(dt){if(!SUSP.on||car.userData.tipo==='moto'){if(YO.s)cmYoQuieto();return}
+ dt=Math.min(.05,Math.max(.001,dt));const v=P.v,ang=P.a,E=car.scale.x;let s=YO.s;
+ if(!s||s.c0!==car.children[0]||Math.hypot(P.x-s.x,P.y-s.y)>.3){if(s)for(const m of car.children){const b=YO.b.get(m);if(b){m.position.copy(b.p);m.quaternion.copy(b.q)}}
+  s=YO.s={c0:car.children[0],n:0,x:P.x,y:P.y,v,an:ang,a:0,w:0,p:0,vp:0,r:0,vr:0,z:0,vz:0,g:0,vi:0,cu:0,cl:0,cu1:0,cl1:0,f:0,h:[0,0,0,0]}}
+ // reparto de piezas (se rehace si se añade o quita algo, como la luz del taxi)
+ if(s.n!==car.children.length){s.n=car.children.length;s.R=[];s.B=[];s.tesla=false;let rr=0;
+  for(const m of car.children){if(m.name==='teslaCaja')s.tesla=true;if(m.name==='sombra'||m.name==='haz'||m.name==='teslaCaja')continue;
+   if(!YO.b.has(m))YO.b.set(m,{p:m.position.clone(),q:m.quaternion.clone(),iz:Math.abs(m.rotation.y)>1.5});
+   if(m.name==='rueda'){const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();rr=Math.max(rr,g.boundingBox.max.y*m.scale.y);s.R.push(m)}else s.B.push(m)}
+  let a=0,b=0;for(const m of s.R){const x=YO.b.get(m).p.x;a=Math.max(a,x);b=Math.min(b,x)}s.rr=rr||.016;s.xa=a||.055;s.xb=b||-.055;s.suelto=s.R.length>0}
+ let da=ang-s.an;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;s.an=ang;s.x=P.x;s.y=P.y;
+ const K=Math.min(1,dt*12);s.a+=(cm3Clp((v-s.v)/dt,5)-s.a)*K;s.v=v;s.w+=(cm3Clp(da/dt,4)-s.w)*K;
+ const ca=Math.cos(ang),sa=-Math.sin(ang),L=(s.xa-s.xb)*E;
+ // cuesta (la cámara interior la nota también)
+ if(!s.q||frameN%4===0){const h0=P.gy,l=L/2,t=.014,h=(x,y)=>{try{return sueloVeh(x,y,h0)}catch(e){return h0}};const A=h(P.x+ca*l,P.y+sa*l),B=h(P.x-ca*l,P.y-sa*l),I=h(P.x+sa*t,P.y-ca*t),J=h(P.x-sa*t,P.y+ca*t);
+  if(Math.abs(A-B)<l*1.1)s.cu1=Math.atan2(A-B,2*l);if(Math.abs(I-J)<t*.6)s.cl1=Math.atan2(I-J,2*t);s.dy1=Math.max(-.001,cm3Clp((A+B)/2-h0,.008));if(!isFinite(s.dy1))s.dy1=0;if(!isFinite(s.cu1))s.cu1=0;if(!isFinite(s.cl1))s.cl1=0;if(!s.q){s.q=1;s.dy=s.dy1;s.cu=s.cu1;s.cl=s.cl1}}
+ s.cu+=(s.cu1-s.cu)*Math.min(1,dt*8);s.cl+=(s.cl1-s.cl)*Math.min(1,dt*8);s.dy+=(s.dy1-s.dy)*Math.min(1,dt*8);car.position.y+=s.dy;car.rotation.z=s.cu;car.rotation.x=(car.userData.lean||0)+s.cl;
+ // freno
+ const fr=!!(keys.down&&v>.02);if(fr!==YO.fre){YO.fre=fr;if(fr){for(const m of car.children)if(m.isMesh&&m.material.userData&&m.material.userData.faro==='p'){YO.m.set(m,m.material);m.material=frenoMat()}}else{for(const[o,m]of YO.m)o.material=m;YO.m.clear()}}
+ if(s.tesla)return;
+ let hm=0,hd=0,hl=0;const av=Math.abs(v);for(let i=0;i<4;i++){const ex=(i<2?s.xa:s.xb)*E,ez=(i%2?-1:1)*.013,hh=cm3Firme(P.x+ca*ex-sa*ez,P.y+sa*ex+ca*ez)*Math.min(1,av*5);s.h[i]=hh;hm+=hh/4;hd+=(i<2?.5:-.5)*hh;hl+=(i%2?-.5:.5)*hh}
+ const t=car.userData.tipo,bl=(t==='furgoneta'||t==='bus'?1.25:t==='pickup'?1.15:t==='deportivo'?.6:1)*(s.suelto?1:.45)*SUSP.k;
+ const tp=(cm3Clp(s.a*.03,.062)+hd/L)*bl,tr=(cm3Clp(v*s.w*.03,.07)-hl/.026)*bl,w=t==='deportivo'?14:11.5,ze=t==='deportivo'?.42:.28;
+ for(let k=0,h=dt/2;k<2;k++){s.vp+=(w*w*(tp-s.p)-2*ze*w*s.vp)*h;s.p+=s.vp*h;s.vr+=(w*w*(tr-s.r)-2*ze*w*s.vr)*h;s.r+=s.vr*h;s.vz+=(w*w*1.5*(hm*1.1-s.z)-2*ze*w*1.2*s.vz)*h;s.z+=s.vz*h}
+ s.p=cm3Clp(s.p,.085);s.r=cm3Clp(s.r,.09);s.z=cm3Clp(s.z,.001);
+ let st=(keys.left?1:0)-(keys.right?1:0);try{if(typeof JOY!=='undefined'&&JOY.act)st*=JOY.k}catch(e){}s.vi+=(st*(.5-.32*Math.min(1,av*1.6))-s.vi)*Math.min(1,dt*9);
+ s.g=(s.g+v*dt/(s.rr*E))%6.28318;
+ YO.q.setFromEuler(YO.e.set(s.r,0,s.p));const piv=s.rr*1.1;
+ for(const m of s.B){const b=YO.b.get(m);m.quaternion.copy(YO.q).multiply(b.q);YO.v.copy(b.p);YO.v.y-=piv;YO.v.applyQuaternion(YO.q);m.position.set(YO.v.x,YO.v.y+piv+s.z/E,YO.v.z)}
+ for(const m of s.R){const b=YO.b.get(m),d=b.p.x>0,i=(d?0:2)+(b.p.z<0?1:0);m.position.set(b.p.x,b.p.y+s.h[i]/E,b.p.z);m.rotation.set(0,(b.iz?Math.PI:0)+(d?s.vi:0),b.iz?s.g:-s.g)}
+ YO.n=(YO.n||0)+1}
 // el coche que dejas aparcado se queda sin conductor
-if(typeof copiaCoche==='function'&&!copiaCoche.cm2){const cc0=copiaCoche;copiaCoche=function(col){return cm2SinConductor(cc0(col))};copiaCoche.cm2=1}
+if(typeof copiaCoche==='function'&&!copiaCoche.cm2){const cc0=copiaCoche;copiaCoche=function(col){cmYoQuieto();return cm2SinConductor(cc0(col))};copiaCoche.cm2=1}
 // ---------- fin de cochesmejor.js
 // ---------- motos realistas en el juego (motosreal_juego.js)
 // La moto que conduces lleva las piezas separadas (ruedas, dirección, freno, piloto) y se anima en motoTick: ruedas que giran según la
@@ -23757,7 +23952,7 @@ function vestirCoche(src,tipo){cm3Quieto(src);src=motoBuena(src);const k=(src.us
   m.position.multiplyScalar(k);m.scale.multiplyScalar(k);car.add(m);if(c.name==='sombra')SOMBRAS.push(m)}
  car.userData.body=body||new THREE.MeshStandardMaterial({color:0x888888});car.userData.tipo=tipo||src.userData.tipo;
  const ghost=new THREE.MeshBasicMaterial({color:0xf08a6a,depthTest:true,depthFunc:THREE.GreaterDepth,depthWrite:false});const gg=new THREE.Group();
- car.children.forEach(m=>{if(m.isMesh&&m.name!=='sombra'&&m.name!=='haz')m.renderOrder=2;if(m.isMesh&&m.name!=='sombra'&&m.name!=='haz'&&m.geometry.type!=='CylinderGeometry'){const c=new THREE.Mesh(m.geometry,ghost);c.position.copy(m.position);c.rotation.copy(m.rotation);c.scale.copy(m.scale);c.renderOrder=1;gg.add(c);m.renderOrder=2}});car.add(gg)}
+ car.children.forEach(m=>{if(m.isMesh&&m.name!=='sombra'&&m.name!=='haz')m.renderOrder=2;if(m.isMesh&&m.name!=='sombra'&&m.name!=='haz'&&m.name!=='teslaCaja'&&m.geometry.type!=='CylinderGeometry'){const c=new THREE.Mesh(m.geometry,ghost);c.position.copy(m.position);c.rotation.copy(m.rotation);c.scale.copy(m.scale);c.renderOrder=1;gg.add(c);m.renderOrder=2}});car.add(gg)}
 window.mkVehiculoT=t=>{const g=mkVehiculo(t,VTIPOS[t].col[0]);scene.add(g);return g};window.cambiarModoT=m=>cambiarModo(m);
 const TRAF=[];window.TRAF=TRAF;let RUTAS=null;
 // ---------- ciudad viva: densidad según la hora, reacciones del tráfico y de los peatones, claxon y bocadillos
@@ -24760,7 +24955,7 @@ function updateCar(dt){if(MR.on){mrUpdate(dt);return}if(BK.on){bkUpdate(dt);retu
  const tnow=performance.now()/1000;
  if((P._sx!==undefined&&Math.hypot(P.x-P._sx,P.y-P._sy)>.4)||P._ng!==GROUND.length)P.gy=null;P._sx=P.x;P._sy=P.y;P._ng=GROUND.length;
  const gy=MOTO?-.03+Math.sin(tnow*3)*.003:sueloVeh(P.x,P.y,P.gy);P.gy=MOTO?null:gy;
- const veh=MOTO?moto:PIE?persona:car;veh.position.set(P.x,gy,P.y);veh.rotation.y=P.a;if(PIE){const atras=!keys.up&&(keys.down||P.v<-.03)?1:0;P.vuelta=(P.vuelta||0)+(atras-(P.vuelta||0))*Math.min(1,dt*9);veh.rotation.y=P.a+P.vuelta*Math.PI}else P.vuelta=0;if(veh===car){car.rotation.order='YXZ';const lean=car.userData.tipo==='moto'?-(keys.left?1:keys.right?-1:0)*.5*Math.min(1,Math.abs(P.v)*1.5):0;car.userData.lean=(car.userData.lean||0)+(lean-(car.userData.lean||0))*Math.min(1,dt*6);car.rotation.x=car.userData.lean}
+ const veh=MOTO?moto:PIE?persona:car;veh.position.set(P.x,gy,P.y);veh.rotation.y=P.a;if(PIE){const atras=!keys.up&&(keys.down||P.v<-.03)?1:0;P.vuelta=(P.vuelta||0)+(atras-(P.vuelta||0))*Math.min(1,dt*9);veh.rotation.y=P.a+P.vuelta*Math.PI}else P.vuelta=0;if(veh===car){car.rotation.order='YXZ';const lean=car.userData.tipo==='moto'?-(keys.left?1:keys.right?-1:0)*.5*Math.min(1,Math.abs(P.v)*1.5):0;car.userData.lean=(car.userData.lean||0)+(lean-(car.userData.lean||0))*Math.min(1,dt*6);car.rotation.x=car.userData.lean;cmYoTick(dt)}
  if(MOTO){const bal_=window.__BCJ?__BCJ.bal:1;veh.rotation.z=(Math.min(.12,P.v*.1)+Math.sin(tnow*5)*.01*Math.min(1,P.v*2))*bal_;veh.rotation.x=-(keys.left?1:keys.right?-1:0)*.15*Math.min(1,P.v*2)*bal_}
  sombraPie.visible=PIE;if(PIE){const amp=Math.min(1,Math.abs(P.v)*6);veh.position.y+=.0015+Math.abs(Math.sin(tnow*14))*.003*amp;animPersona(veh,tnow,amp);sombraPie.position.set(P.x,gy+.002,P.y)}
  estela.visible=false;espuma(dt,MOTO&&P.v>.08,P.x-Math.cos(P.a)*(MOTO&&window.__BCJ?__BCJ.L*.48:.06),P.y+Math.sin(P.a)*(MOTO&&window.__BCJ?__BCJ.L*.48:.06),P.a,P.v);if(estela.visible){estela.position.set(P.x-Math.cos(P.a)*.11,-.028,P.y+Math.sin(P.a)*.11);estela.rotation.z=P.a;estela.material.opacity=Math.min(.6,P.v*.7)}
@@ -27975,7 +28170,7 @@ function cocheCarrera(dt){const sp=RACE.spec,boost=RACE.turboT>0;const vmax=sp.v
  if(RACE.turboT>0)RACE.turboT-=dt;if(RACE.auto&&RACE.cargas&&RACE.turboT<=0&&Math.abs(curvaDelante(q.s,1)[0])<.3)usarTurbo();
  // posición en la maqueta y cámara
  if(P._ng!==GROUND.length){P.gy=null;P._ng=GROUND.length}const gy=sueloVeh(P.x,P.y,P.gy)+.009;P.gy=gy-.009;car.position.set(P.x,gy,P.y);car.rotation.order='YXZ';car.rotation.y=P.a;
- const lean=sp.t==='moto'?-steer*.38*Math.min(1,Math.abs(P.v)*1.2):0;car.userData.lean=(car.userData.lean||0)+(lean-(car.userData.lean||0))*Math.min(1,dt*6);car.rotation.x=car.userData.lean;RACE.yawD=(RACE.yawD||0)+((derrapa?RACE.derrDir*.45:0)-(RACE.yawD||0))*Math.min(1,dt*8);car.rotation.y=P.a+RACE.yawD;
+ const lean=sp.t==='moto'?-steer*.38*Math.min(1,Math.abs(P.v)*1.2):0;car.userData.lean=(car.userData.lean||0)+(lean-(car.userData.lean||0))*Math.min(1,dt*6);car.rotation.x=car.userData.lean;RACE.yawD=(RACE.yawD||0)+((derrapa?RACE.derrDir*.45:0)-(RACE.yawD||0))*Math.min(1,dt*8);car.rotation.y=P.a+RACE.yawD;cmYoTick(dt); 
  const ch=RACE.chispas;ch.visible=derrapa;if(derrapa){ch.position.copy(car.position);ch.rotation.y=car.rotation.y;const c=RACE.derrape>1.8?0xff7a1a:RACE.derrape>.9?0x3fb8ff:0xfff2c0;ch.children.forEach(m=>{m.material.color.setHex(c);m.scale.setScalar(.6+Math.random()*.8)})}
  const fu=RACE.fuego;fu.visible=RACE.turboT>0;if(fu.visible){fu.position.copy(car.position);fu.rotation.y=P.a;const s_=.8+Math.random()*.5;fu.scale.set(s_,1,1)}
  const dx=Math.cos(P.a),dz=-Math.sin(P.a);const head=new THREE.Vector3(P.x,gy+.05,P.y);const vv=Math.min(1,Math.abs(P.v)/1.6);
@@ -28007,7 +28202,7 @@ function iaRivales(dt){const n=CIR.n,d=CIR.d,dif=[.94,1,1.06][RACE.sel.dif];cons
    if(r.fin==null&&r.s>=RACE.sel.vueltas*n)r.fin=RACE.t}
   const[x,y,tx,ty]=cirPos(r.s,r.lat);const yaw=Math.atan2(-ty,tx)-Math.max(-.3,Math.min(.3,(r.latT-r.lat)*3));r.x=x;r.y=y;r.a+=(yaw-r.a+Math.PI*3)%(Math.PI*2)-Math.PI;
   const lejos=Math.hypot(x-P.x,y-P.y);if(r.z==null||(frameN+ri)%3===0)r.z=lejos<6?groundY(x,y):groundMap(x,y);
-  r.g.position.set(x,r.z+.009,y);r.g.rotation.y=r.a;r.g.visible=lejos<9;r.tag.visible=lejos<3.2&&lejos>.35;r.tag.position.set(x,r.z+.085,y)}}
+  r.g.position.set(x,r.z+.009,y);r.g.rotation.y=r.a;r.g.visible=lejos<9;if(r.g.visible)cm3Rival(r,dt,frameN+ri); r.tag.visible=lejos<3.2&&lejos>.35;r.tag.position.set(x,r.z+.085,y)}}
 function carreraTick(dt){if(!CIR)return;if(RACE.nav)navTick(dt);
  // atardecer tardío: cielo naranja y rosa pastel, luz suave y casi sin sombras arrojadas en la calzada
  if(RACE.sel.hora===1){SKYU.uZen.value.setRGB(.9,.6,.86);SKYU.uHor.value.setRGB(1.35,.58,.36);SKYU.uNight.value=.18;FOG.color.setRGB(1.0,.7,.6);NUBE_MAT.color.setRGB(1.05,.72,.78);SKYU.uDusk.value=1;
@@ -30597,7 +30792,8 @@ function frFlora(B,K,X){const{g,ROC,r,sitio,prof,roc,WY,inst,du,x0,y0,TS}=X,cc=n
  {const im=inst(K.frEsp,K.mVida,7);for(let k=0;k<7;k++){const o=GR[Math.floor(r()*GR.length)],u=r();pl(im,o,.007+r()*.010,1,c=>u<.55?c.setRGB(.50,.16,.03):u<.92?c.setRGB(.50,.34,.07):c.setRGB(.24,.12,.22),true)}mete(im)}}
 FR.eje=new THREE.Vector3();FR.ejeY=new THREE.Vector3(0,1,0);
 // ---- pecio: lo que queda de un galeón (cuadernas, quilla, tablas, palo caído, cañones y ancla)
-function frPecio(B,x,y,ry){const K=B.K,g=new THREE.Group(),L=[],H=[];let s=Math.round(x*97+ry*31)+5;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<6;i++)r();
+function frPecio(B,x,y,ry){const K=B.K,g=new THREE.Group(),L=[],H=[];let s=Math.abs(Math.round(x*97+ry*31))+5;   // siempre positivo: con x negativa el azar salía negativo y el pecio no se montaba
+ const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<6;i++)r();
  const LA=.56,MG=.085,AL=.105,sec=u=>{const e=Math.pow(Math.max(0,1-Math.pow(Math.abs(u),2.6)),.7);return MG*(.12+.88*e)},qui=u=>.022*Math.pow(Math.abs(u),3),pt=(u,t,l)=>new THREE.Vector3(u*LA/2,qui(u)+AL*(1+.35*u*u)*Math.pow(t,1.5),l*sec(u)*Math.pow(Math.sin(Math.min(1,t*1.12)*1.57),.62));
  const viga=(P,w,h)=>{const c=new THREE.CatmullRomCurve3(P),q=new THREE.TubeGeometry(c,Math.max(3,P.length*2),w,5,false);L.push(q)};
  const caja=(a,b,c,p,ro)=>{const q=new THREE.BoxGeometry(a,b,c,Math.max(1,Math.round(a/.03)),1,1);if(ro)q.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...ro)));q.translate(...p);return q};
@@ -31868,7 +32064,8 @@ function galTelon(txt,f){GAL.telon=true;GALT.textContent=txt;GALT.classList.add(
   try{f()}catch(e){console.error(e)}setTimeout(()=>{GALT.classList.remove('on');GAL.telon=false},250)},400)}
 function galEmpezar(i){const S=GAL_S[i],p=FR.pecios[i];if(typeof TAXI!=='undefined'&&TAXI.on)taxiFin('otro');if(typeof AE!=='undefined'&&AE.on)aeFin('otro');if(GPS.on)gpsParar();if(!driving)setDrive(true);
  if(!GAL.prev)GAL.prev={x:P.x,y:P.y,a:P.a,z:P.z,m:MODO,po:HELI.posado};
- galTelon('🚤 Una lancha te lleva hasta '+S.n+'…',()=>{galQuita();GAL.on=false;if(BUC.on&&BUC.libre)nadoFin();let x=p[0]+.5,y=p[1];for(let k=0;k<16;k++){const a=2.4+k*.4,X=p[0]+Math.cos(a)*.5,Y=p[1]+Math.sin(a)*.5;if(cell(X,Y).t===0){x=X;y=Y;break}}
+ galTelon('🚤 Una lancha te lleva hasta '+S.n+'…',()=>{galQuita();GAL.on=false;if(BUC.on&&BUC.libre)nadoFin();let x=p[0]+.42,y=p[1],mj=9;const ro=(X,Y)=>FMN.fbm(X*2.6+11,Y*2.6-4,3);
+  for(let k=0;k<16;k++){const a=k*.3927,C=Math.cos(a),D=Math.sin(a),X=p[0]+C*.42,Y=p[1]+D*.42;if(cell(X,Y).t!==0)continue;const m=Math.max(ro(X,Y),ro(p[0]+C*.62,p[1]+D*.62),ro(p[0]+C*.8,p[1]+D*.8));if(m<mj){mj=m;x=X;y=Y}}   // por el lado con menos rocas
   P.x=x;P.y=y;P.a=Math.atan2(-(p[1]-y),p[0]-x);P.v=0;nadoEntra(x,y);nadoMundo();Object.assign(GAL,{on:true,i,t:0,dob:0,fase:'bucea',O:null});GALH.hidden=false;
   mostrar('🤿 El galeón está justo debajo: '+(matchMedia('(pointer:coarse)').matches?'baja con el joystick derecho':'baja con Z'));try{gtvEv('mision/galeon-'+S.id,'Galeón de '+S.n)}catch(e){}})}
 function galQuita(){const O=GAL.O;GAL.O=null;if(!O)return;for(const o of O.t)if(o.parent)o.parent.remove(o);O.g.traverse(o=>{if(o.geometry&&!o.isSprite)o.geometry.dispose()});if(O.g.parent)O.g.parent.remove(O.g)}
