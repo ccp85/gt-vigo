@@ -14054,13 +14054,49 @@ const VERJM=new THREE.MeshStandardMaterial({color:0x2e5a3a,transparent:true,opac
 //   en los cruces, el camping de O Faro entre los pinos y el socorrista de Rodas.
 // · Unos 900 bolos de granito en la costa, ~3.200 matas de toxo (algunas en flor), y colonias de gaivota patiamarela
 //   planeando sobre los acantilados. El arbolado nuevo (pino marítimo y eucalipto) va en cies_inst.json.
-// Datos en cies_detalle.json (fuente/herramientas/cies_hornear.py).
+// Segunda pasada (dic 2026), con los colores y manchas de la ortofoto del IGN como referencia:
+// · Suelo dibujado (cies_suelo.jpg) con grano de cerca (cies_grano.jpg): granito tostado en toda la costa, matorral, prado,
+//   pinocha bajo las masas de pinar, duna con barrón y sendas y pista de tierra. Fuera las manchas amarillas y el asfalto.
+// · Playas de la cara este con arena que baja al agua; fuera el muro, los cubos de escollera y las calas de la cara oeste.
+// · 4.200 bolos de granito, islotes, matorral nuevo y el pinar en masas (el del paquete PNG era el antiguo).
+// · Centro de visitantes de San Estevo, restaurante de Rodas, caseta de información y el barco de la ría en el muelle.
+// · El mar sigue hacia el oeste y el sur, más allá del borde del mapa.
+// Datos en cies_detalle.json (fuente/herramientas/cies_hornear.py) y cies2_detalle.json (cies2_hornear.py).
 const CIE={root:null,datos:null,carga:null};window.__CIE=CIE;
 function ciesChk(){if(!MAPA||!MI)return;const z=ZROOTS.find(q=>q.root&&q.root.name==='cies'&&q.root.parent);if(!z||CIE.root===z.root)return;
  const r=z.root;CIE.root=r;
- (CIE.carga||(CIE.carga=fetch('cies_detalle.json').then(x=>{if(!x.ok)throw new Error('HTTP '+x.status);return x.json()}))).then(d=>{CIE.datos=d;if(CIE.root!==r||!r.parent)return;
+ (CIE.carga||(CIE.carga=Promise.all(['cies_detalle.json','cies2_detalle.json'].map(f=>fetch(f).then(x=>{if(!x.ok)throw new Error('HTTP '+x.status);return x.json()}))).then(([a,b])=>(a.b=b,a)))).then(d=>{CIE.datos=d;if(CIE.root!==r||!r.parent)return;
   setTimeout(()=>{if(!r.parent)return;try{ciesCrea(r,d)}catch(e){console.warn('cies',e);CIE.err=String(e)+' '+String(e.stack).slice(0,600)}},1100)}).catch(e=>{CIE.carga=null;CIE.root=null;console.warn('cies json',e)})}
-function ciesCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE.Group();G.name='cies_detalle';
+// suelo dibujado de las islas: lámina vista desde arriba y grano (hierba, granito con grietas, arena) que en lo empinado va por las paredes
+function ciesTex(f,rep){const t=new THREE.TextureLoader().load(f,q=>{q.needsUpdate=true});t.flipY=false;t.colorSpace=rep?THREE.NoColorSpace:THREE.SRGBColorSpace;t.wrapS=t.wrapT=rep?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=window.LITE?2:8;return t}
+function ciesSuelo(m,R){if(m.userData.cie)return m;m.userData.cie=1;const T=CIE.tx||(CIE.tx=[ciesTex('cies_suelo.jpg',false),ciesTex('cies_grano.jpg',true)]);
+ const U={uCiM:{value:T[0]},uCiG:{value:T[1]},uCiR:{value:new THREE.Vector4(R[0],R[1],R[2],R[3])}},prev=m.onBeforeCompile;
+ m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);Object.assign(sh.uniforms,U);
+  sh.vertexShader='varying vec3 vWci;varying vec3 vNci;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWci=(modelMatrix*vec4(transformed,1.)).xyz;vNci=mat3(modelMatrix)*objectNormal;');
+  sh.fragmentShader='uniform sampler2D uCiM,uCiG;uniform vec4 uCiR;varying vec3 vWci;varying vec3 vNci;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   {vec3 cn=abs(normalize(vNci+vec3(0.,1e-5,0.)));float cl=(1.-smoothstep(.05,.6,cn.y))*4.;   // en las paredes, la lámina borrosa: sin rayas verticales
+    vec3 cb=texture2D(uCiM,(vWci.xz-uCiR.xy)/uCiR.zw,cl).rgb;vec3 cw=pow(cn,vec3(4.));cw/=cw.x+cw.y+cw.z;
+    vec3 cg=vec3(0.);for(int k=0;k<2;k++){float e=k==0?1.1:7.3;cg+=.5*(texture2D(uCiG,vWci.zy*e).rgb*cw.x+texture2D(uCiG,vWci.xz*e).rgb*cw.y+texture2D(uCiG,vWci.xy*e).rgb*cw.z);}
+    float kr=smoothstep(-.01,.035,cb.r-cb.g),ka=smoothstep(.42,.6,cb.g),dt=mix(mix(cg.r,cg.g,kr),cg.b,ka)*2.;
+    diffuseColor.rgb*=cb*mix(1.,dt,mix(1.15,.8,ka));}`)};
+ m.customProgramCacheKey=()=>'cieSuelo';m.needsUpdate=true;
+ // lo mismo en TSL para las páginas con WebGPU
+ if(typeof gpuFx==='function'&&typeof GT!=='undefined'&&typeof TSL!=='undefined')try{const{vec2,vec3,float,texture,positionWorld:W,normalWorld,abs,pow,mix,smoothstep}=TSL;
+  GT.cadena(m,b=>{const cb=texture(T[0],W.xz.sub(vec2(R[0],R[1])).div(vec2(R[2],R[3]))).bias(smoothstep(.05,.6,abs(normalWorld.y)).oneMinus().mul(4)).rgb,p4=pow(abs(normalWorld),vec3(4)),cw=p4.div(p4.x.add(p4.y).add(p4.z).max(1e-4));let cg=vec3(0);
+   for(const e of[1.1,7.3])cg=cg.add(texture(T[1],W.zy.mul(e)).rgb.mul(cw.x).add(texture(T[1],W.xz.mul(e)).rgb.mul(cw.y)).add(texture(T[1],W.xy.mul(e)).rgb.mul(cw.z)).mul(.5));
+   const kr=smoothstep(-.01,.035,cb.r.sub(cb.g)),ka=smoothstep(.42,.6,cb.g),dt=mix(mix(cg.r,cg.g,kr),cg.b,ka).mul(2);
+   return b.mul(cb).mul(mix(float(1),dt,mix(1.15,.8,ka)))})}catch(e){console.warn('cies gpu',e)}
+ return m}
+// mar más allá del borde oeste y sur del mapa (antes, desde el Monte Faro, el agua se cortaba en línea recta)
+function ciesMar(){if(CIE.mar||typeof MARG==='undefined'||!MARG||!MAPA)return;const m=new THREE.MeshStandardMaterial({color:0x2a3f9a});aguaSamil(m);WATERS.push(m);const x0=MAPA.ox,z0=MAPA.oy,z1=z0+MAPA.h/MAPA.res,L=[];
+ for(const[a,b,c,d]of[[x0-170,x0,z0-60,z1+60]]){const g=new THREE.PlaneGeometry(b-a,d-c,1,1);g.rotateX(-Math.PI/2);g.translate((a+b)/2,0,(c+d)/2);L.push(g)}
+ const q=new THREE.Mesh(L[0],m);q.name='mar_cies';q.position.y=MARG.position.y;q.renderOrder=-1;q.receiveShadow=false;scene.add(q);CIE.mar=q;
+ // en los últimos 130 m del mapa el fondo baja hasta lo hondo, para que no se vea la costura entre los dos mares
+ let n=0;const iv=setInterval(()=>{if(++n>240||window.__APF&&window.__APF.off){clearInterval(iv);return}if(!window.__APF||!window.__APF.listo)return;clearInterval(iv);
+  const t=UPF.uPf.value,W=t.image.width,H=t.image.height,d=t.image.data,k=Math.max(2,Math.round(1.7/(UCO.uCoR.value.z/W)));
+  for(let j=0;j<H;j++)for(let i=0;i<k&&i<W;i++){const a=1-i/k,f=a*a*(3-2*a),o=(j*W+i)*4;d[o]=Math.round(d[o]+(255-d[o])*f);d[o+1]=Math.round(d[o+1]*(1-f))}t.needsUpdate=true},500)}
+function ciesCrea(root,D){const N=D.b;try{ciesMar()}catch(e){console.warn('mar cies',e)}
+ const LT=!!window.LITE,t0=performance.now(),G=new THREE.Group();G.name='cies_detalle';
  let rs=53;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
  const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.9},o));
  const C3=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
@@ -14072,26 +14108,20 @@ function ciesCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
  const LOC=(x0,z0,a)=>{const ca=Math.cos(a),sa=Math.sin(a);return(u,v)=>[x0+u*ca-v*sa,z0+u*sa+v*ca]};
  const ns=(x,z)=>.5+.25*Math.sin(x*23.1+Math.sin(z*17.3)*1.7)+.25*Math.sin(z*19.7+Math.cos(x*13.9)*2.3);
  const S=D.suelo,kv=(x,z)=>{const i=Math.floor((x-S.x0)/S.s),j=Math.floor((z-S.z0)/S.s);if(i<0||j<0||i>=S.w||j>=S.h)return 0;return S.k.charCodeAt(j*S.w+i)-48};
- // ---------- 1) suelo: se repintan las superficies de la propia maqueta (sin triángulos de más) ----------
- {const PAL={1:['#4b5a2e','#55613a','#3f512b','#5e5a38','#4a4a2c','#566b34'],2:['#8f897d','#a19b8e','#7b766c','#9a9474','#a39a6a'],3:['#4a5230','#565a34','#43492b','#5f5c3a','#50553a','#5b5040'],
-   4:['#ece5d2','#f1ebdb','#e4dac3'],5:['#cfc39a','#b9b17f','#a8a56d','#c2b98a'],6:['#5e5a52','#4f4b45','#67625a'],7:['#9c8461','#8d7656','#a68e6a']};
-  const P={};for(const k in PAL)P[k]=PAL[k].map(C3);const FLOR=C3('#b9982c'),LIQ=C3('#b4ad86');
-  const POR={verde:1,tierra:1,playa:4,roca:2};
-  const color=(x,y,z,k)=>{const n=ns(x,z),n2=ns(x*2.7+5,z*2.7-3),p=P[k];let c=p[(n*2.3+n2*3.1|0)%p.length];
-   if(k===3&&n2>.86)c=FLOR;if(k===2&&n2>.82)c=LIQ;
-   if(k===4&&y<.03)c=c.map(v=>v*.86);                         // arena mojada junto al agua
-   const f=.9+n2*.2;return[c[0]*f,c[1]*f,c[2]*f]};
-  const mats=new Map(),v=new THREE.Vector3();let nv=0;
-  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material))return;const nm=(o.name.match(/^(verde|tierra|playa|roca)/)||[])[1];if(!nm)return;
-   if(o.layers.mask!==1)return;                                 // las que el móvil ya junta en lotes se quedan como están
-   o.updateMatrixWorld(true);const g=o.geometry,p=g.attributes.position,col=new Float32Array(p.count*3),mw=o.matrixWorld;
-   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(mw);let k=kv(v.x,v.z);if(!k)k=POR[nm];const c=color(v.x,v.y,v.z,k);col[i*3]=c[0];col[i*3+1]=c[1];col[i*3+2]=c[2]}
-   g.setAttribute('color',new THREE.BufferAttribute(col,3));nv+=p.count;
+ // ---------- 1) suelo: las superficies de la propia maqueta, con el suelo dibujado (sin triángulos de más) ----------
+ {const mats=new Map();let nv=0;const fuera=[];
+  root.traverse(o=>{if(!o.isMesh)return;
+   if(o.name==='orilla_arena'||o.name==='vida_playa'){                       // las calas y bañistas de la cara oeste no existen: cantil
+    if(o.isInstancedMesh){if(!o.boundingSphere)o.computeBoundingSphere();if(o.boundingSphere.center.x<-79.3)fuera.push(o)}
+    else{if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();if(o.geometry.boundingBox.max.x<-79.3)fuera.push(o)}return}
+   if(o.isInstancedMesh||Array.isArray(o.material)||!/^(verde|tierra|playa|roca|muro_costa|calzada|aceras|faldon)/.test(o.name))return;
+   // también las que ya van juntas en un lote o en trozos: al cambiarles el material, el lote se rehace solo (firma)
+   const g=o.geometry;nv+=g.attributes.position.count;
    const viejo=o.userData.materialReal||o.material;let m=mats.get(viejo);
-   if(!m){m=LT?new THREE.MeshLambertMaterial({vertexColors:true,side:viejo.side}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,side:viejo.side});
-    m.name=viejo.name;m.flatShading=!!viejo.flatShading||!g.attributes.normal;if(viejo.polygonOffset){m.polygonOffset=true;m.polygonOffsetFactor=viejo.polygonOffsetFactor;m.polygonOffsetUnits=viejo.polygonOffsetUnits}mats.set(viejo,m)}
+   if(!m){m=LT?new THREE.MeshLambertMaterial({color:0xffffff,side:viejo.side}):new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0,side:viejo.side});
+    m.name='suelo_cies';m.flatShading=!g.attributes.normal;if(viejo.polygonOffset){m.polygonOffset=true;m.polygonOffsetFactor=viejo.polygonOffsetFactor;m.polygonOffsetUnits=viejo.polygonOffsetUnits}ciesSuelo(m,N.suelo);mats.set(viejo,m)}
    o.material=m});
-  CIE.vertices=nv}
+  for(const o of fuera)o.parent.remove(o);CIE.vertices=nv}
  // ---------- 2) fuera la torre vieja de la cima (va el faro nuevo) ----------
  {const[fx,fz,r,ymin]=D.faro_viejo,v=new THREE.Vector3(),inv=new THREE.Matrix4();
   root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!/^piezas/.test(o.name))return;o.updateMatrixWorld(true);inv.copy(o.matrixWorld).invert();
@@ -14112,15 +14142,10 @@ function ciesCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
    const n=1+amp*(.55*Math.sin(ux*4.1+seed)*Math.cos(uz*3.7-seed)+.3*Math.sin(uy*6.3+seed*2)+.15*Math.sin((ux+uz)*11+seed));p.setXYZ(i,px*n,py*n,pz*n);
    const q=.5+.5*Math.sin(px*91+pz*37+seed),c=GR[(q*3.9|0)%4],k=py>cy?1.06:.9;let cc=[c[0]*k,c[1]*k,c[2]*k];if(py>cy&&q>.83)cc=LQ;if(py<b.min.y+(b.max.y-b.min.y)*.12&&q<.25)cc=MU;col.set(cc,i*3)}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();if(ang)g.rotateY(-ang);g.translate(x,y,z);ROC.push(g)};
- // ---------- 3) sendas de sauló ----------
- {const pos=[],col=[],SA=['#b8a27c','#ad976f','#c2ad86','#a48f6a'].map(C3);
-  const cinta=(L,w)=>{for(let i=0;i+1<L.length;i++){const[a,b]=[L[i],L[i+1]],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l*w/2,nz=dx/l*w/2;
-    const A1=[a[0]+nx,a[2]+.005,a[1]+nz],A2=[a[0]-nx,a[2]+.005,a[1]-nz],B1=[b[0]+nx,b[2]+.005,b[1]+nz],B2=[b[0]-nx,b[2]+.005,b[1]-nz];
-    for(const q of[A1,B1,A2,A2,B1,B2]){pos.push(...q);const c=SA[(ns(q[0]*3,q[2]*3)*3.9|0)%4];col.push(...c)}}};
-  for(const k in D.sendas)cinta(D.sendas[k],k==='campa'?.028:.04);
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
-  const nn=g.attributes.normal;for(let i=0;i<nn.count;i++)if(nn.getY(i)<0)nn.setXYZ(i,-nn.getX(i),-nn.getY(i),-nn.getZ(i));
-  const ms=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));ms.name='sendas_cies';ms.receiveShadow=true;G.add(ms)}
+ // ---------- 3) playas del este: la arena baja suave al agua y tapa el muro de la orilla ----------
+ {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(N.playas.p,3));g.setIndex(N.playas.i);g.computeVertexNormals();
+  const mt=new THREE.MeshStandardMaterial({color:0xfffaf0,roughness:.9,metalness:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});try{arenaReal(mt)}catch(e){}
+  const p=new THREE.Mesh(g,mt);p.name='playa_cies';p.receiveShadow=true;p.userData.noLote=1;G.add(p);SUELOS.push(p)}
  // ---------- 4) Faro de Cíes ----------
  const lamparas=[];
  {const[x0,z0,yt,ang]=D.faro,y0=yt-.002,L=LOC(x0,z0,ang);
@@ -14215,17 +14240,59 @@ function ciesCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
    if(s>.6){const[px,pz]=LOC(x,z,a)(2.6*m,0);caja(1.6*m,.06*m,.7*m,MAD,px,y+.7*m,pz,a);caja(1.6*m,.06*m,.25*m,MAD,px,y+.4*m,pz+.5*m,a)}}}
  // ---------- 11) postes de madera con las flechas de las rutas ----------
  {const FL=[AMA,VER,M(0x2f6fd6,{roughness:.7}),BLA];for(const[x,z,y]of D.postes){caja(.22*m,2.2*m,.22*m,MAD2,x,y,z,0,true);FL.forEach((f,k)=>caja(1.2*m,.22*m,.06*m,f,x,y+(1.3+k*.25)*m,z,k*.8))}}
- // ---------- 12) bolos de granito en la costa ----------
- {const L_=LT?D.bolos.filter((b,i)=>i%2===0):D.bolos;for(const[x,z,y,r,s]of L_){const g=new THREE.IcosahedronGeometry(1,LT?0:1);g.scale(r*(1+s*.5),r*(.55+s*.35),r*(1.1-s*.3));g.rotateY(s*6.28);roca(g,s*40,.2,x,y,z)}}
+ // ---------- 12) islotes y agujas de granito frente a la cara oeste ----------
+ N.islotes.forEach(([x,z,r,s])=>{const g=new THREE.IcosahedronGeometry(r,LT?1:2);g.scale(1+s*.4,.75+s*.55,1.25-s*.4);roca(g,s*40,.42,x,-.03,z,s*6.28)});
  // ---------- juntar las rocas (un solo dibujo) ----------
  if(ROC.length){const g=mergeGeometries(ROC);const mm=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}));mm.name='rocas_cies';mm.castShadow=!LT;mm.receiveShadow=true;G.add(mm);try{colaBVH(mm)}catch(e){}}
- // ---------- 13) toxo, xesta y brezo ----------
- {const L_=LT?D.toxos.filter((t,i)=>i%3===0):D.toxos;const g=new THREE.IcosahedronGeometry(1,0);g.scale(1,.55,1);g.translate(0,.3,0);
-  const im=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({roughness:1}),L_.length);im.name='toxos_cies';
-  const CO=['#3c4a26','#46532c','#53602f','#4a4f2a','#6f7a3a'].map(c=>new THREE.Color(c)),FL=[new THREE.Color('#c9a82a'),new THREE.Color('#b8962c')],BR=new THREE.Color('#6b4a5a');
-  const M4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3();
-  L_.forEach(([x,z,y,s,h],i)=>{e.set(0,h*.0628,0);q.setFromEuler(e);M4.compose(v.set(x,y-.001,z),q,sc.set(s*(1+(h%7)*.06),s*.8,s));im.setMatrixAt(i,M4);im.setColorAt(i,h<22?FL[h%2]:h<30?BR:CO[h%5])});
-  im.castShadow=false;im.receiveShadow=true;im.computeBoundingSphere();G.add(im)}
+ // ---------- 13) bolos, toxo, xesta, brezo y barrón: por instancias, en franjas para no dibujar lo que no se ve ----------
+ {const M4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3(),FR=[];
+  const siembra=(L_,geo,mat,nom,pon,lejos)=>{const K_=new Map();for(const it of L_){const k=Math.floor(it[1]/8);(K_.get(k)||K_.set(k,[]).get(k)).push(it)}
+   for(const L of K_.values()){const im=new THREE.InstancedMesh(geo,mat,L.length);im.name=nom;L.forEach((it,i)=>pon(im,it,i));im.castShadow=!LT&&nom==='bolos_cies';im.receiveShadow=true;im.computeBoundingSphere();G.add(im);if(lejos)FR.push([im,lejos])}};
+  const bulto=(n,amp,seed,det)=>{const L=[];for(let k=0;k<n;k++){let g=new THREE.IcosahedronGeometry(1,det);const p=g.attributes.position;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=1+amp*(Math.sin(x*3.7+seed+k)*Math.cos(z*4.3-seed)+.5*Math.sin(y*6.1+k*2+seed));p.setXYZ(i,x*f,y*f,z*f)}
+    g.computeVertexNormals();if(k){const a=k*2.4+seed,s=.55+.2*Math.sin(k*5);g.scale(s,s*.9,s);g.translate(Math.cos(a)*.75,-.1,Math.sin(a)*.75)}L.push(prep(g))}const g=mergeGeometries(L);
+   // más oscuro por debajo
+   const p=g.attributes.position,c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const f=.6+.4*Math.min(1,Math.max(0,p.getY(i)*.7+.55));c[i*3]=c[i*3+1]=c[i*3+2]=f}g.setAttribute('color',new THREE.BufferAttribute(c,3));return g};
+  const CB=['#a79c88','#b8ad97','#958a77','#c2b8a2','#8a8371'].map(c=>new THREE.Color(c)),gB=[bulto(1,.13,1.3,LT?0:1),bulto(2,.16,4.1,LT?0:1)],mB=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95});
+  for(const t of[0,1])siembra((LT?N.bolos.filter((b,i)=>i%3===0):N.bolos).filter((b,i)=>i%2===t),gB[t],mB,'bolos_cies',(im,[x,z,y,r,s],i)=>{e.set(s*.5-.25,s*6.28,(s*7%1)*.5-.25);q.setFromEuler(e);M4.compose(v.set(x,y,z),q,sc.set(r*(1+s*.5),r*(.6+(s*13%1)*.4),r*(1.15-s*.3)));im.setMatrixAt(i,M4);im.setColorAt(i,CB[(s*97|0)%5])});
+  const CO=['#5d6a34','#6b7540','#7d8148','#565f30','#87864e'].map(c=>new THREE.Color(c)),FL=[new THREE.Color('#8f8440'),new THREE.Color('#857c42')],BR=new THREE.Color('#7d5a63'),gM=bulto(3,.2,2.2,LT?0:1),mM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});
+  // en el ordenador, matas de hoja como las de los barrios (arbolreal.js); en el móvil, o si no están, el bulto sencillo
+  let RM=LT?N.matas.filter((b,i)=>i%4===0):N.matas;const CH=[0x6b7a3a,0x7a8444,0x5b6b32,0x868a4c];
+  if(!LT&&typeof arbPon==='function')for(const[x,z,y,s,h]of RM)arbPon(x,y-s*.2,z,s*1.25,s*(1.5+(h%5)*.12),'ma',h<11?0xa89a45:h<15?0x80686a:CH[h%4]);   // el bulto queda dentro, de relleno
+  siembra(RM,gM,mM,'toxos_cies',(im,[x,z,y,s,h],i)=>{e.set(0,h*.0628,0);q.setFromEuler(e);M4.compose(v.set(x,y+s*.12,z),q,sc.set(s*(1+(h%7)*.07),s*.55,s));im.setMatrixAt(i,M4);im.setColorAt(i,h<9?FL[h%2]:h<14?BR:CO[h%5])},LT?14:30);
+  // barrón de la duna: penachos de hojas finas
+  const hj=[];for(let k=0;k<9;k++){const a=k*2.4,l=.5+.5*((k*37)%10)/10,g=new THREE.BufferGeometry(),cx=Math.cos(a),sz=Math.sin(a),w=.07;g.setAttribute('position',new THREE.Float32BufferAttribute([-sz*w,0,cx*w,sz*w,0,-cx*w,cx*l*.7,1.1+l*.6,sz*l*.7],3));g.setAttribute('normal',new THREE.Float32BufferAttribute([0,1,0,0,1,0,0,1,0],3));hj.push(g)}
+  siembra(LT?N.barron.filter((b,i)=>i%3===0):N.barron,mergeGeometries(hj),new THREE.MeshStandardMaterial({color:0xa9ab6c,roughness:1,side:THREE.DoubleSide}),'barron_cies',(im,[x,z,y,s,h],i)=>{e.set(0,h*.0628,0);q.setFromEuler(e);M4.compose(v.set(x,y,z),q,sc.set(s*1.4,s*1.6,s*1.4));im.setMatrixAt(i,M4)},9);
+  let tv=0;CIE.lejos=()=>{const t=performance.now();if(t-tv<400||!window.pcam)return;tv=t;const c=(window.__CAMV&&window.__CAMV.p)||pcam.position.toArray();for(const[im,d]of FR){const b=im.boundingSphere;im.visible=Math.hypot(b.center.x-c[0],b.center.z-c[2])-b.radius<d}}}
+ // ---------- 13 b) edificios: San Estevo, el restaurante de Rodas, la caseta y el barco en el muelle ----------
+ {const TEJ=M(0x7a4636,{roughness:.95}),TOL=M(0xf3efe4,{roughness:.8}),MV=1/40;               // 1 m de alto = 0,025
+  for(const o of root.children.flatMap(c=>c.name==='edificios'?c.children:[c]))if(o.isMesh&&!Array.isArray(o.material)&&/^#(e0553a|e8743f|dc653c|f08a4b)$/.test(o.material.name)){o.material=o.material.clone();o.material.color.set('#7a4636')}
+  const casa=([x0,z0,ya,yb],ang)=>{const L=LOC(x0,z0,ang),y0=yb-.02;return{y:ya+.004,L,ang,
+   B:(w,h,l,mat,u,v,y,sol=true)=>{const[x,z]=L(u*m,v*m);caja(w*m,h*MV,l*m,mat,x,ya+.004+y*MV,z,ang,sol)},
+   plinto:(w,l,u=0,v=0)=>{const[x,z]=L(u*m,v*m);caja(w*m,ya+.004-y0,l*m,GRA2,x,y0,z,ang,true)},
+   tejado:(w,h,l,u,v,y)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,h);s.lineTo(-w/2,0);const g=new THREE.ExtrudeGeometry(s,{depth:l,bevelEnabled:false});g.translate(0,0,-l/2);g.scale(m,MV,m);const[x,z]=L(u*m,v*m);pon(g,TEJ,x,ya+.004+y*MV,z,ang,true)}}};
+  // antiguo monasterio de San Estevo: cuerpo largo de piedra de dos alturas con teja, ala baja y patio con cruceiro
+  {const c=casa(N.centro,.25);c.plinto(20,31);c.B(9,5.6,24,GRA,-3,0,0);c.tejado(10.4,2.8,25,-3,0,5.6);c.B(8,3.2,8,GRA,5.4,-8,0);c.tejado(9.2,2,9,5.4,-8,3.2);
+   for(let k=-4;k<=4;k++){c.B(.12,1.1,1.1,GRAO,1.56,k*2.6,3.7,false);c.B(.1,.2,1.5,BLA2,1.6,k*2.6,3.45,false);c.B(.12,1.1,1.1,GRAO,-7.56,k*2.6,3.7,false);if(k%2)c.B(.12,1.1,1.1,GRAO,1.56,k*2.6,1.2,false)}
+   c.B(.14,2.4,1.7,MAD2,1.58,2.6,0,false);c.B(.12,1.1,1.2,GRAO,9.46,-8,1.2,false);
+   c.B(1.8,.4,1.8,GRA2,6,6,0);c.B(1.1,.4,1.1,GRA2,6,6,.4);c.B(.32,3,.32,GRA,6,6,.8);c.B(.3,.28,1.3,GRA,6,6,3.2);c.B(.1,1.3,2.2,PAN,3.6,10,.7,false);c.B(.14,2,.14,MAD2,3.6,9,0,false);c.B(.14,2,.14,MAD2,3.6,11,0,false)}
+  // restaurante de Rodas: planta baja blanca con teja y terraza de madera con parasoles mirando a la playa
+  {const c=casa(N.restaurante,0);c.plinto(20,19);c.B(7.5,3.3,15,BLA,-5,0,0);c.B(7.7,.5,15.2,GRA,-5,0,0,false);c.tejado(8.9,2,16.2,-5,0,3.3);
+   for(let k=-2;k<=2;k++)c.B(.12,k===0?2.3:1.4,2,k===0?MAD2:GRAO,-1.2,k*2.9,k===0?0:.9,false);
+   c.B(10.5,.12,16,MAD,4.2,0,.02);for(const u of[1.8,5,8])for(const v of[-6,-2,2,6]){c.B(1.5,.07,1.5,MAD2,u,v,.8,false);c.B(.12,2.4,.12,HIE,u,v,.1,false);for(const s of[-1,1])c.B(.5,.5,1.2,MAD,u+s*1.1,v,.1,false);
+    const[x,z]=c.L(u*m,v*m);pon(new THREE.ConeGeometry(1.75*m,.7*MV,8),TOL,x,c.y+2.75*MV,z)}
+   for(let k=-4;k<=4;k++)c.B(.12,1,.12,MAD2,9.4,k*2,0,false);c.B(.1,.1,16,MAD,9.4,0,1,false)}
+  // caseta de información del Parque, de madera, al salir del muelle
+  {const c=casa(N.caseta,0);c.plinto(5.6,6.6);c.B(4,2.7,5,MAD,0,0,0);c.tejado(5.2,1.1,6,0,0,2.7);c.B(.1,1.1,2.6,GRAO,2.03,0,1.1,false);c.B(.5,.1,3,MAD2,2.2,0,1,false);c.B(.1,1.5,2.4,PAN,3.2,4.6,.6,false);c.B(.1,1.4,1.6,VER,3.2,-4.6,.7,false)}
+  // barco de la ría (Vigo–Cangas–Cíes), amarrado en la punta del muelle
+  {const F=new THREE.Group(),x=-74.79,z=40.78,hu=[[-13,-2.4],[-13.4,0],[-13,2.4],[-9,3.1],[4,3.1],[9.5,2.1],[13.5,0],[9.5,-2.1],[4,-3.1],[-9,-3.1]];const PF=new Map(),pf=(g,mt)=>{g=prep(g);if(!PF.has(mt))PF.set(mt,[]);PF.get(mt).push(g)};
+   const casco=(k,y,h,mt)=>{const s=new THREE.Shape();hu.forEach(([u,v],i)=>s[i?'lineTo':'moveTo'](u*k,v*k));s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,y,0);g.scale(m,MV,m);pf(g,mt)},AZ=M(0x1f4f8f,{roughness:.5});
+   const b=(w,h,l,u,y,v,mt)=>{const g=new THREE.BoxGeometry(w,h,l);g.translate(u,y+h/2,v);g.scale(m,MV,m);pf(g,mt)};
+   casco(.95,-1,1.5,AZ);casco(1,.5,1.1,BLA);b(18,2.1,5,-2,1.6,0,BLA);b(16.5,.9,5.06,-2,2.35,0,VID);b(18.6,.15,5.4,-2,3.7,0,BLA2);b(3.2,1.8,3.6,4.6,3.8,0,BLA);b(3.3,.75,3.7,4.7,4.5,0,VID);
+   for(let k=0;k<6;k++)for(const s of[-1,1])b(.6,.5,1.8,-9.5+k*2.2,3.85,s*1.3,AZ);for(const s of[-1,1]){b(15,.07,.07,-3.6,4.9,s*2.6,HIE);for(let k=0;k<8;k++)b(.07,1.1,.07,-11+k*2.1,3.85,s*2.6,HIE)}
+   b(.1,2.6,.1,4,5.6,0,HIE);b(.6,.7,.6,-10.5,1.6,1.8,ROJ);
+   for(const[mt,gs]of PF){const q=new THREE.Mesh(mergeGeometries(gs),mt);q.castShadow=!LT;q.receiveShadow=true;F.add(q)}
+   F.name='barco_cies';F.rotation.y=Math.PI/2;F.position.set(x,-.03,z);G.add(F);CIE.barco=F}}
  // ---------- 14) gaviotas patiamarelas sobre los acantilados ----------
  if(typeof GAV!=='undefined'&&GAV.im){const B_=[];let n=0;for(const[x,z,y,k]of D.gaviotas){const kk=LT?Math.ceil(k/2):k,bd=[];for(let i=0;i<kk;i++)bd.push({r:.25+rn()*.9,w:(.2+rn()*.25)*(rn()<.5?-1:1),a:rn()*6.28,h:.15+rn()*.7,hp:rn()*6.28});B_.push({x,z,y,bd});n+=kk}
   const im=new THREE.InstancedMesh(GAV.im.geometry,GAV.im.material,n);im.name='gaviotas_cies';im.frustumCulled=false;im.castShadow=false;
@@ -14239,7 +14306,7 @@ function ciesCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
  const junta=(P_,nombre,solido)=>{for(const[mat,gs]of P_){if(!gs.length)continue;const mm=new THREE.Mesh(mergeGeometries(gs),mat);mm.name=nombre;mm.castShadow=!LT;mm.receiveShadow=true;G.add(mm);if(solido)try{colaBVH(mm)}catch(e){}}};
  junta(PARTS,'piezas_cies',false);
  // ---------- noche: lámparas y el haz del Faro de Cíes ----------
- {const ref=lamparas[0].m;ref.frustumCulled=false;ref.onBeforeRender=()=>{const t=performance.now()/1000,nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0,on=THREE.MathUtils.smoothstep(nf,.25,.6);
+ {const ref=lamparas[0].m;ref.frustumCulled=false;ref.onBeforeRender=()=>{CIE.lejos&&CIE.lejos();const t=performance.now()/1000;if(CIE.barco){CIE.barco.position.y=-.03+Math.sin(t*.9)*.0022;CIE.barco.rotation.x=Math.sin(t*.7)*.012}const nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0,on=THREE.MathUtils.smoothstep(nf,.25,.6);
    if(CIE.haz){CIE.haz.rotation.y=-t*.42;CIE.hazMat.opacity=(LT?.16:.22)*on;CIE.haz.visible=on>.01}
    for(const L of lamparas){let k=1;if(L.tipo==='porta')k=(t%8)<.6||((t%8)>1.4&&(t%8)<2)?1:.05;else if(L.tipo==='peito')k=(t%5)<.5?1:.05;else if(L.tipo==='bicos')k=(t%4)<.4||((t%4)>1&&(t%4)<1.4)?1:.05;
     L.m.material.emissiveIntensity=.3+on*4*k}}}
