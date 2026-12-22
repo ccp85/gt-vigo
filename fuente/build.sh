@@ -150,6 +150,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas, después de edit_lineasrectas.py: python3 fuente/edit_lineasposa.py (marcas viales justo encima del asfalto; lee lineasposa.js; se puede repetir)
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_coruxo.py (Coruxo: polígono, VG-20, xunqueira, depuradora, suelo y muros; lee coruxo.js y bouzas.js; datos con herramientas/coruxo_hornear.py; se puede repetir; ?coruxo=0 compara)
+# después de edit_calzoa.py y edit_coruxo.py, en las siete páginas: python3 fuente/edit_calzoario.py (puente y desembocadura del Lagares, arena de A Calzoa; lee calzoario.js; datos con herramientas/calzoario_hornear.py, después de coruxo_hornear.py; ?calzoario=0 compara)
 # y al final de todo, en las siete páginas: python3 fuente/edit_pantallacarga.py (pantalla de carga con frases; lee pantallacarga.js; fondo img/carga.jpg; se puede repetir; ?pantallacarga=0 la quita)
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_samilnuevo.py (Samil rehecho: arena sin coches ni árboles, paseo detrás, césped y servicios; lee samilnuevo.js; se puede repetir; ?samilnuevo=0 compara)
