@@ -155,3 +155,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en index, webgl, indexm y gpu: python3 fuente/edit_menunuevo.py (menú principal nuevo; lee menunuevo.html, menunuevo.css, menunuevo.js y menujuego.js; fotos en img/menu con herramientas/menu_fotos.py; se puede repetir)
 # y justo después: python3 fuente/edit_gpsmapa.py (GPS con mapa de la ría, sitios y minijuegos; lee gpsmapa.js; usa los nombres de menunuevo.js; se puede repetir)
 # y al final de todo, en las siete páginas, después de edit_plazaespana.py: python3 fuente/edit_granviafach.py (Gran Vía entera: bulevar, fachadas y fuente de Hispanidade; lee granviafach.js; se puede repetir)
+
+# y al final de todo, en las siete páginas: python3 fuente/edit_coiabarrio.py (barrio de Coia: suelo, fachadas, tejados, árboles y singulares; lee coiabarrio.js y herramientas/coiabarrio_color.json; datos con herramientas/coiabarrio_hornear.py; se puede repetir; ?coiabarrio=0 compara)
