@@ -231,7 +231,8 @@ function frFlora(B,K,X){const{g,ROC,r,sitio,prof,roc,WY,inst,du,x0,y0,TS}=X,cc=n
  {const im=inst(K.frEsp,K.mVida,7);for(let k=0;k<7;k++){const o=GR[Math.floor(r()*GR.length)],u=r();pl(im,o,.007+r()*.010,1,c=>u<.55?c.setRGB(.50,.16,.03):u<.92?c.setRGB(.50,.34,.07):c.setRGB(.24,.12,.22),true)}mete(im)}}
 FR.eje=new THREE.Vector3();FR.ejeY=new THREE.Vector3(0,1,0);
 // ---- pecio: lo que queda de un galeón (cuadernas, quilla, tablas, palo caído, cañones y ancla)
-function frPecio(B,x,y,ry){const K=B.K,g=new THREE.Group(),L=[],H=[];let s=Math.round(x*97+ry*31)+5;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<6;i++)r();
+function frPecio(B,x,y,ry){const K=B.K,g=new THREE.Group(),L=[],H=[];let s=Math.abs(Math.round(x*97+ry*31))+5;   // siempre positivo: con x negativa el azar salía negativo y el pecio no se montaba
+ const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<6;i++)r();
  const LA=.56,MG=.085,AL=.105,sec=u=>{const e=Math.pow(Math.max(0,1-Math.pow(Math.abs(u),2.6)),.7);return MG*(.12+.88*e)},qui=u=>.022*Math.pow(Math.abs(u),3),pt=(u,t,l)=>new THREE.Vector3(u*LA/2,qui(u)+AL*(1+.35*u*u)*Math.pow(t,1.5),l*sec(u)*Math.pow(Math.sin(Math.min(1,t*1.12)*1.57),.62));
  const viga=(P,w,h)=>{const c=new THREE.CatmullRomCurve3(P),q=new THREE.TubeGeometry(c,Math.max(3,P.length*2),w,5,false);L.push(q)};
  const caja=(a,b,c,p,ro)=>{const q=new THREE.BoxGeometry(a,b,c,Math.max(1,Math.round(a/.03)),1,1);if(ro)q.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...ro)));q.translate(...p);return q};
