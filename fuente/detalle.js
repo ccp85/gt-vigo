@@ -105,7 +105,7 @@ async function detPiezas(){const C=DET.C,R=DET.R,K=DET_K,LT=!!window.LITE;
   pone(PART.tierra,caja(1.06,.03,1.06),x,y,z,0,0x4a3a2c);
   pone(PART.tronco,cil(.15,.1,2.6*e,6),x,y,z,h2*6,0x5b4636);
   const verdes=[0x4f7a3a,0x5d8a42,0x47703a,0x6a8f45],cv=verdes[(h2*4)|0];
-  const c1=new THREE.IcosahedronGeometry(1.9*e*s,0);c1.scale(1,1.12,1);c1.translate(0,2.6*e+1.5*e*s,0);pone(PART.copa,c1,x,y,z,h1*6,cv,(h1-.5)*.2);
+  if(arbPon(x,y,z,2.15*e*s*K,(2.6*e+3.6*e*s)*K,'fr',cv)){nP.arbol++;return}const c1=new THREE.IcosahedronGeometry(1.9*e*s,0);c1.scale(1,1.12,1);c1.translate(0,2.6*e+1.5*e*s,0);pone(PART.copa,c1,x,y,z,h1*6,cv,(h1-.5)*.2);
   const c2=new THREE.IcosahedronGeometry(1.25*e*s,0);c2.translate(.9*e*s,2.6*e+2.4*e*s,.35);pone(PART.copa,c2,x,y,z,h2*6,cv,.08);
   const c3=new THREE.IcosahedronGeometry(1.1*e*s,0);c3.translate(-.8*e*s,2.6*e+1.1*e*s,-.4);pone(PART.copa,c3,x,y,z,h1*9,cv,-.06);nP.arbol++};
  const banco=(x,y,z,rot)=>{apunta('b',x,y,z,rot);// rot: hacia donde mira el que se sienta

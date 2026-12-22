@@ -120,7 +120,7 @@ function c2Crea(){const t0=performance.now(),LT=!!window.LITE,D=C2D,G=new THREE.
  const libre=(x,y,r)=>{for(const[a,b]of[[0,0],[r,0],[-r,0],[0,r],[0,-r]])if(T(x+a,y+b)!==1)return false;return true};
  // quitar primero los árboles sueltos que caían en las plazas, sendas y escaleras
  {const mm=new THREE.Matrix4(),pp=new THREE.Vector3(),qq=new THREE.Quaternion(),sc=new THREE.Vector3();let n=0;
-  scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.c2||o.userData.c4||o.count>5000)return;let ch=false;for(let k=0;k<o.count;k++){o.getMatrixAt(k,mm);mm.decompose(pp,qq,sc);if(sc.x<=0)continue;const w=pp.clone().applyMatrix4(o.matrixWorld);if(w.x<84.9||w.x>87.2||w.z<23.45||w.z>26.6)continue;if(enZ(w.x,w.z)){sc.setScalar(0);mm.compose(pp,qq,sc);o.setMatrixAt(k,mm);ch=true;n++}}if(ch)o.instanceMatrix.needsUpdate=true});C2.oc=n}
+  scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.userData.c2||o.userData.c4||o.count>5000)return;let ch=false;for(let k=0;k<o.count;k++){o.getMatrixAt(k,mm);mm.decompose(pp,qq,sc);if(sc.x<=0)continue;const w=pp.clone().applyMatrix4(o.matrixWorld);if(w.x<84.9||w.x>87.2||w.z<23.45||w.z>26.6)continue;if(enZ(w.x,w.z)){sc.setScalar(0);mm.compose(pp,qq,sc);o.setMatrixAt(k,mm);ch=true;n++}}if(ch)o.instanceMatrix.needsUpdate=true});C2.oc=n}
  const TR=[],paso=LT?.07:.045;for(let y=23.5;y<=26.4;y+=paso)for(let x=84.95;x<=87.1;x+=paso){const px=x+(rn()-.5)*paso*.9,py=y+(rn()-.5)*paso*.9;
   if(py>25.6&&px<86.6)continue;// junto al hornabeque ya planta castro.js
   if(!libre(px,py,.018)||enZ(px,py)||dentroU(px,py))continue;const n=.55+.25*Math.sin(px*4.1+Math.sin(py*2.7)*1.3)+.2*Math.sin(py*3.3+Math.cos(px*2.1)*2);if(n<.3)continue;

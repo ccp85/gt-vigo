@@ -40,11 +40,11 @@ function rlFachada(m,uvF,uLuz){const gal=/galeria/.test(m.name||''),gra=/granito
  RL.sombraDirecta(m,som);
  const cel=vec3(floor(u.mul(2)),floor(pl),0).add(floor(W.mul(3)).mul(vec3(1.7,0,2.3))),V=normalize(cameraPosition.sub(W)),fr=pow(clamp(dot(V,M.N),0,1).oneMinus(),4).mul(.5).add(.04);
  const cielo=mix(GT.U(SKYU.uHor),GT.U(SKYU.uZen),.35).mul(GT.U(SKYU.uNight).mul(.75).oneMinus());
- m.emissiveNode=GT.ventanaCol(cel).mul(GT.ventanaOn(cel)).mul(gla).mul(uLuz).mul(tc.mul(1.6).add(.22)).mul(.62).add(cielo.mul(fr).mul(gla).mul(.6));m.customProgramCacheKey=()=>'rl_'+K;m.needsUpdate=true;return true}   // clave propia: si no, el motor reutiliza el programa de otra fachada
+ m.emissiveNode=GT.ventanaCol(cel).mul(GT.ventanaOn(cel)).mul(gla).mul(uLuz).mul(tc.mul(1.6).add(.22)).mul(.62).add(cielo.mul(fr).mul(gla).mul(.6));if(EDF.on){const c=vec2(u.mul(gal?1:2),pl),Mk=EDF.nFino(EDF.nMarco(u,pl)),C=vec3(floor(c),floor(W.x.mul(3)));EDF.capaRl(m,gla.mul(TSL.step(1,pl)),{M:Mk,c2:fract(c).add(Mk.dv.mul(vec2(gal?1:2,1)).mul(.003)),dv:Mk.dv.mul(vec2(gal?1:2,1)),C,Rw:TSL.vec4(gal?.04:.2,0,gal?.96:.8,1),tie:pl.lessThan(-1),lam:GT.ventanaCol(C).mul(GT.ventanaOn(C)).mul(uLuz)})}m.customProgramCacheKey=()=>'rl_'+K;m.needsUpdate=true;return true}   // clave propia: si no, el motor reutiliza el programa de otra fachada
 // color propio de cada material (los programas se comparten entre fachadas)
 RL.color=()=>TSL.uniform(new THREE.Color(1,1,1)).onObjectUpdate(({material:o},n)=>{if(o&&o.color)n.value.copy(o.color)});
 // viviendas y bloques: atlas horneado de 4 huecos x 2 filas; pared con foto de revoco o de sillería (fcol.a>2,5)
-function rlVivienda(m,k,{u,pl,fcol,bay,fl,sd,var_,fila,cu,at,dx,dy,uLuz}){
+function rlVivienda(m,k,{u,pl,fcol,bay,fl,sd,var_,fila,cu,at,dx,dy,uLuz,edf}){
  const{vec2,vec3,float,mix,smoothstep,select,texture,positionWorld:W,Fn,If,Loop,dot,max,clamp,length,fwidth,normalize,transformNormalToView,cameraPosition,pow,luminance}=TSL,vn=GT.vn;
  const N_='viv'+k+'_',tc0=texture(RL.tex(N_+'c'),at).grad(dx,dy).rgb,tn=texture(RL.tex(N_+'n'),at).grad(dx,dy),tm=texture(RL.tex(N_+'m'),at).grad(dx,dy),M=RL.marco(u,pl);
  // rótulos y toldos de los bajos: tres familias de color
@@ -64,7 +64,7 @@ function rlVivienda(m,k,{u,pl,fcol,bay,fl,sd,var_,fila,cu,at,dx,dy,uLuz}){
     const h=texture(RL.tex(N_+'n'),org.add(clamp(c2,.004,.996)).div(vec2(4,2))).level(0).b.mul(.9);oc.assign(max(oc,smoothstep(.015,.05,h.sub(h0.add(s))).mul(den)))});r.assign(oc.mul(.92).oneMinus())});return r})();
  RL.sombraDirecta(m,som);
  const cel=vec3(bay,fl,0).add(sd),V=normalize(cameraPosition.sub(W)),fr=pow(clamp(dot(V,M.N),0,1).oneMinus(),4).mul(.5).add(.04),cielo=mix(GT.U(SKYU.uHor),GT.U(SKYU.uZen),.35).mul(GT.U(SKYU.uNight).mul(.75).oneMinus());
- m.emissiveNode=GT.ventanaCol(cel).mul(GT.ventanaOn(cel)).mul(gla).mul(uLuz).mul(tc.mul(1.6).add(.22)).mul(.62).add(cielo.mul(fr).mul(gla).mul(.6));m.customProgramCacheKey=()=>'rl_fr'+k;m.needsUpdate=true}
+ m.emissiveNode=GT.ventanaCol(cel).mul(GT.ventanaOn(cel)).mul(gla).mul(uLuz).mul(tc.mul(1.6).add(.22)).mul(.62).add(cielo.mul(fr).mul(gla).mul(.6));if(edf)EDF.capaRl(m,gla,edf);m.customProgramCacheKey=()=>'rl_fr'+k;m.needsUpdate=true}
 // naves y demás fachadas sencillas: revoco encima de su textura
 function rlRev(m,uvF){const{vec2,positionWorld:W}=TSL,f=RL.foto('revoco',vec2(uvF.x.mul(3.6/2.5),W.y.div(RL.MV*2.5)),.5);GT.cadena(m,b=>b.mul(f.c).mul(.85));const pk=m.customProgramCacheKey;m.customProgramCacheKey=()=>pk.call(m)+'|rl'}
 // tejas de foto a favor de la pendiente (a) y a lo ancho (bb); azoteas de hormigón

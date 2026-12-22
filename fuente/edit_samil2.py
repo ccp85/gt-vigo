@@ -38,7 +38,7 @@ function samTrasPaseo(G,C,n,ocultar,gy,t){const LT=!!window.LITE;let rs=91;const
       x+=fila%2?.18:.11;fila++}}
    else{quad(CES,x0,x1,z0,z1);
     // palmeras en hilera y setos bajos
-    for(let px=x0+.05;px<x1-.03;px+=.14){if(j%2)continue;const pz=gy(px,y);if(pz==null)continue;const h=.06+rn()*.025;add(new THREE.CylinderGeometry(.0018,.0026,h,6),PAL,px,pz+h/2,y);
+    for(let px=x0+.05;px<x1-.03;px+=.14){if(j%2)continue;const pz=gy(px,y);if(pz==null)continue;const h=.06+rn()*.025;if(arbPon(px,pz,y,.034,h*1.22,'pa'))continue;add(new THREE.CylinderGeometry(.0018,.0026,h,6),PAL,px,pz+h/2,y);
      for(let q=0;q<7;q++){const a=q/7*6.283+rn()*.3;const hg=new THREE.BoxGeometry(.03,.0012,.007);hg.translate(.015,0,0);hg.rotateZ(-.45);add(hg,HOJ,px,pz+h,y,a)}}
     if(j%3===0)add(new THREE.BoxGeometry(Math.max(.02,x1-x0-.06),.008,.012),SETO,(x0+x1)/2,(z0+z1)/2+.006,y+.03)}}
   i+=L}
