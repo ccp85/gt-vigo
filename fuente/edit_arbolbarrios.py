@@ -1,4 +1,5 @@
 # Árboles y palmeras hechos aparte en cada barrio → árboles realistas con arbPon (arbolreal.js). Va después de edit_arbolreal.py.
+# También pone piel de hojas a los setos (arbSeto) y los árboles de la AP-9.
 # Cambia las siete páginas y también los módulos de fuente/, para que no se pierda al volver a pasar sus scripts. Repetible.
 # En el móvil o con ?arboles=0 arbPon devuelve false y cada módulo hace los suyos de siempre.
 import sys,os,glob
@@ -45,6 +46,15 @@ C=[
  ('ecuador',)+antes("add(new THREE.IcosahedronGeometry(.021*k,1),HOJ,x,z+.062*k,y);","if(arbPon(x,z,y,.025*k,.092*k,'fr'))return;"),
  ('porta do sol',)+antes("add(new THREE.IcosahedronGeometry(.016,1),HOJ,x,z+.04,y);","if(arbPon(x,z+.007,y,.019,.054,'fr'))return;"),
  ('ap-9 centro',)+antes("add(new THREE.IcosahedronGeometry(.019,0),(A.i%2)?MT.ARB:MT.ARB2,ax,az+.04,ay)","if(!arbPon(ax,az,ay,.021,.062,'fr'))"),
+ # --- autopista (cada árbol sale de los datos, así que al volver a una celda no se repite)
+ ('ap-9 norte',)+antes("const ry=Math.random()*6.28;\n  if(ty===0){geo('mate',GB.cil,col(0xd9d1c1)","if(ty===0?arbPon(x,zz-.002,y,.019*s,.118*s,'eu'):ty===1?arbPon(x,zz-.002,y,.027*s,.092*s,'pi'):arbPon(x,zz-.002,y,.011*s,.017*s,'ma',0x7d8a3a))return true;\n  "),
+ ('ap-9 mirador',"if(Math.round(u*100)%2){geo('mate',GB.cil,col(0x7b4b30),.0024,.05,.0024,0,q[0],h+.025,q[1]);","if(Math.round(u*100)%2?arbPon(q[0],h,q[1],.021,.07,'pi'):arbPon(q[0],h,q[1],.018,.057,'fr'))continue;if(Math.round(u*100)%2){geo('mate',GB.cil,col(0x7b4b30),.0024,.05,.0024,0,q[0],h+.025,q[1]);"),
+ # --- setos con hojas
+ ('seto samil',"SETO=M(0x2f6b2c),","SETO=arbSeto(M(0x2f6b2c)),"),
+ ('seto castros',"SETO=M(0x2f6b2c,{roughness:1})","SETO=arbSeto(M(0x2f6b2c,{roughness:1}))"),
+ ('seto ladera',"SETO=M(0x2c5f2a,{roughness:1})","SETO=arbSeto(M(0x2c5f2a,{roughness:1}))"),
+ ('seto ecuador',"SETO=M(0x2f6a2e),","SETO=arbSeto(M(0x2f6a2e)),"),
+ ('seto chalet',"seto:M(0xffffff,{map:T.seto,roughness:1})","seto:arbSeto(M(0xffffff,{map:T.seto,roughness:1}))"),
  # --- los que limpian árboles genéricos de su zona respetan estos
  ('limpieza','scene.traverse(o=>{if(!o.isInstancedMesh||o.','scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.'),
 ]

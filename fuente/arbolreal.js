@@ -7,9 +7,9 @@
 //  · Las hojas dejan pasar la luz al mirarlas a contraluz y la copa se sombrea como un volumen, no como láminas.
 //  · Mientras no carga la textura (o si falla) se ven los de siempre. No actúa en el móvil (LITE). Se quita con ?arboles=0.
 // Unidad: radio de copa 1 y la misma altura que los modelos de antes (la instancia escala r,h,r).
-const ARR={on:!window.LITE&&!/[?&]arboles=0/.test(location.search),ok:false,mat:null,esp:{},cola:[],cerca:{},t:0,RC:.95,NC:180,n:0,K:{},su:[],suK:new Set(),suN:0};window.__ARR=ARR;
-function arrGeo(tipo,niv){let s_={fr:4243,pi:9091,eu:15013,ab:6151,pa:7919,ma:3571}[tipo];const R=()=>{s_=(s_*16807)%2147483647;return s_/2147483647},V=(x,y,z)=>new THREE.Vector3(x,y,z);
- const H={fr:3.1,pi:3.1,eu:8.4,ab:4,pa:2.5,ma:2.2}[tipo],TOP=tipo==='fr'?1.38:1,pos=[],nor=[],uv=[],col=[],hoj=[];
+const ARR={on:!window.LITE&&!/[?&]arboles=0/.test(location.search),ok:false,mat:null,esp:{},cola:[],cerca:{},t:0,RC:.95,NC:180,n:0,K:{},setoM:new Set(),setoT:[],nS:0,su:[],suK:new Set(),suN:0};window.__ARR=ARR;
+function arrGeo(tipo,niv){let s_={fr:4243,pi:9091,eu:15013,ab:6151,pa:7919,ma:3571,se:6607}[tipo];const R=()=>{s_=(s_*16807)%2147483647;return s_/2147483647},V=(x,y,z)=>new THREE.Vector3(x,y,z);
+ const H={fr:3.1,pi:3.1,eu:8.4,ab:4,pa:2.5,ma:2.2,se:1}[tipo],TOP=tipo==='fr'?1.38:1,pos=[],nor=[],uv=[],col=[],hoj=[];
  const v=(p,n,u,w,c,h)=>{pos.push(p.x,p.y/H*TOP,p.z);const k=Math.hypot(n.x,n.y*H/TOP,n.z)||1;nor.push(n.x/k,n.y*H/TOP/k,n.z/k);uv.push(u,1-w);col.push(c,c,c);hoj.push(h)};
  // tubo con corteza (tira vertical del atlas)
  const cort={fr:0,pi:1,eu:2,ab:0,pa:1,ma:0}[tipo]*.125,tubo=(pts,rs,ld)=>{let L=0;const A=pts.map((p,i)=>{const d=(i<pts.length-1?pts[i+1].clone().sub(p):p.clone().sub(pts[i-1])).normalize(),a=Math.abs(d.y)>.95?V(1,0,0):V(0,1,0),x=a.clone().cross(d).normalize(),y=d.clone().cross(x);if(i)L+=p.distanceTo(pts[i-1]);
@@ -48,6 +48,8 @@ function arrGeo(tipo,niv){let s_={fr:4243,pi:9091,eu:15013,ab:6151,pa:7919,ma:35
    for(let i=0;i<=sg;i++){const t=i/sg,d=V(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e)),up=lt.clone().cross(d).normalize();if(up.y<0)up.negate();K.push([p.clone(),up,t]);p=p.clone().addScaledVector(d,L/sg);e-=cae/sg*(.5+t)}
    for(let i=0;i<sg;i++)for(const s of[-1,1]){const Q=(j,b)=>{const[q,up,t]=K[j],x=lt.clone().addScaledVector(up,-.5+ti*s*.3).normalize();v(q.clone().addScaledVector(x,b*s*w*.5),up.clone().multiplyScalar(.75).addScaledVector(lt,s*b*.35).add(V(Math.cos(a)*.25,.25,Math.sin(a)*.25)).normalize(),U0+(U1-U0)*t,(W0+W1)/2+s*b*(W1-W0)/2,c0*(.7+.3*Math.min(1,t*2.5)),1)};
      Q(i,0);Q(i,1);Q(i+1,0);Q(i,1);Q(i+1,1);Q(i+1,0)}}}
+ else if(tipo==='se'){const n=niv?2:4;for(let k=0;k<n;k++){const a=k/n*6.283+R()*.8;lam(V(0,0,0),V(Math.cos(a),.35+.4*R(),Math.sin(a)),R()*6.28,niv?1.25:.95,k%2,.72+.28*R(),V(Math.cos(a)*.35,1,Math.sin(a)*.35).normalize())}   // roseta de hojas para la piel de los setos (diminuta: así el viento casi no la mueve)
+  for(let i=0;i<pos.length;i++)pos[i]*=.05}
  else if(tipo==='ma'){const C=V(0,1.08,0),n=niv?30:170;   // copa sola, hasta el suelo: camelias y matas redondas (el tronco lo pone cada zona)
   for(let k=0;k<n;k++){const yy=1-(k+.5)/n*1.9,q=Math.sqrt(Math.max(0,1-yy*yy)),a=k*2.39996,d=V(Math.cos(a)*q,yy,Math.sin(a)*q),l=1+.13*Math.sin(a*3+yy*4),f=(niv?.42:.5+.22*R())*l,p=C.clone().add(V(d.x*f,d.y*f*1.05,d.z*f)),ao=.5+.28*(yy+1)/2+.24*R();
    lam(p,d.clone().add(V((R()-.5)*.9,(R()-.5)*.7+.15,(R()-.5)*.9)),R()*6.28,niv?.8:.5,k%2,ao,d.clone().setY(d.y+.2).normalize())}}
@@ -63,7 +65,7 @@ function arrGeo(tipo,niv){let s_={fr:4243,pi:9091,eu:15013,ab:6151,pa:7919,ma:35
   for(let k=0;k<(niv?2:7);k++)lam(tr[5],V((R()-.5)*1.6,.7,(R()-.5)*1.6),R()*6.28,niv?.95:.6,6+k%2,1,V(R()-.5,1,R()-.5).normalize())}
  // misma medida que los de antes: la copa cabe en radio .98 y acaba en TOP (los tres niveles con la escala del completo)
  if(niv===0){let r=0,t=0;for(let i=0;i<pos.length;i+=3){r=Math.max(r,Math.hypot(pos[i],pos[i+2]));t=Math.max(t,pos[i+1])}ARR.K[tipo]=[1/r,TOP/t]}
- if(niv<2){const[a,b]=ARR.K[tipo];for(let i=0;i<pos.length;i+=3){pos[i]*=a;pos[i+2]*=a;pos[i+1]*=b}}
+ if(niv<2&&tipo!=='se'){const[a,b]=ARR.K[tipo];for(let i=0;i<pos.length;i+=3){pos[i]*=a;pos[i+2]*=a;pos[i+1]*=b}}
  const g=new THREE.BufferGeometry(),A=(n,a,k)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,k));A('position',pos,3);A('normal',nor,3);A('uv',uv,2);A('color',col,3);A('hoja',hoj,1);return g}
 // material común: color y recorte del atlas, sin voltear la normal por detrás y con luz a través de las hojas
 ARR.U={dir:{value:new THREE.Vector3(0,1,0)},col:{value:new THREE.Color(0,0,0)}};
@@ -84,7 +86,7 @@ function arrMat(tc,ta){const m=new THREE.MeshStandardMaterial({map:tc,alphaMap:t
  return m}
 function arrIni(){if(!ARR.on||ARR.ini)return;ARR.ini=1;const L=new THREE.TextureLoader();
  Promise.all([L.loadAsync('arbol_color.jpg'),L.loadAsync('arbol_alfa.png')]).then(([c,a])=>{for(const t of[c,a]){t.anisotropy=4;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping}c.colorSpace=THREE.SRGBColorSpace;
-  for(const e of['fr','pi','eu'])ARR.esp[e]=[0,1,2].map(n=>arrGeo(e,n));{const a0=arrGeo('ab',0),a1=arrGeo('ab',1);ARR.esp.ab=[a0,a1,a1]}for(const e of['pa','ma']){const a0=arrGeo(e,0),a1=arrGeo(e,1);ARR.esp[e]=[a0,a1,a1]}ARR.mat=arrMat(c,a);ARR.ok=true;const q=ARR.cola;ARR.cola=[];for(const f of q)try{f()}catch(e){console.warn('árbol',e)}}).catch(e=>{ARR.on=false;ARR.cola=[];console.warn('árboles realistas: se quedan los de siempre',e)})}
+  for(const e of['fr','pi','eu'])ARR.esp[e]=[0,1,2].map(n=>arrGeo(e,n));{const a0=arrGeo('ab',0),a1=arrGeo('ab',1);ARR.esp.ab=[a0,a1,a1]}for(const e of['pa','ma','se']){const a0=arrGeo(e,0),a1=arrGeo(e,1);ARR.esp[e]=[a0,a1,a1]}ARR.mat=arrMat(c,a);ARR.ok=true;const q=ARR.cola;ARR.cola=[];for(const f of q)try{f()}catch(e){console.warn('árbol',e)}}).catch(e=>{ARR.on=false;ARR.cola=[];console.warn('árboles realistas: se quedan los de siempre',e)})}
 // el tinte de cada árbol pasa a ser un matiz suave sobre el color real de las hojas
 const _arC=new THREE.Color();
 function arrTinte(im,n){if(!im.instanceColor)return;const a=im.instanceColor.array;for(let i=0;i<n*3;i+=3){const l=(a[i]*.3+a[i+1]*.55+a[i+2]*.15)||1,b=Math.min(1.22,Math.max(.78,.72+l*1.9));for(let k=0;k<3;k++){const m=a[i+k]/l;a[i+k]=b*[1.05,.92,.98][k]*(1+(Math.min(1.5,Math.max(.5,m))-1)*.22)}}im.instanceColor.needsUpdate=true}
@@ -92,13 +94,13 @@ function arrEsp(g){return g===TREE_R?'fr':g===TREE_GEO?'pi':_EUCA.includes(g)?'e
 function arrConv(m){if(m.userData.arr!==undefined)return m.userData.arr;if(!m.isInstancedMesh)return m.userData.arr=null;const e=m.userData.arrE||arrEsp(m.userData.hi||m.geometry);if(!e)return m.userData.arr=null;
  m.geometry=ARR.esp[e][2];m.material=ARR.mat;m.receiveShadow=true;arrTinte(m,m.instanceMatrix.count);m.computeBoundingSphere();ARR.n+=m.count;m.userData.arr=e;return e}
 // nivel de detalle de cada trozo (lo llama lodArb)
-function arrLod(t){const m=t.m,e=arrConv(m);if(!e)return false;const d=driving?Math.hypot(t.x-P.x,t.y-P.y):1e9,bos=m.name==='bosque';
+function arrLod(t){const m=t.m,e=arrConv(m);if(!e)return false;const d=driving?Math.hypot(t.x-P.x,t.y-P.y):1e9;if(e==='se'){m.visible=m.visible&&d<3.4;const g=ARR.esp.se[d<1.5?0:1];if(m.geometry!==g)m.geometry=g;return true}const bos=m.name==='bosque';
  const g=ARR.esp[e][d<(bos?2.6:e==='pi'?3:3.8)?1:2];if(m.geometry!==g)m.geometry=g;
  const n0=m.userData.n0??(m.userData.n0=m.count);m.count=driving&&bos?Math.max(1,Math.round(n0*(d<2.5?1:d<5?.6:.35))):n0;if(RACE.on)m.castShadow=!bos&&d<3;
  if(d<ARR.RC+2.2&&m.visible)ARR.trz.push(t);return true}
 // los más cercanos, uno a uno, con el modelo completo: se esconden en su trozo y se dibujan en copas_cerca
 ARR.trz=[];const _arM=new THREE.Matrix4(),_arK=1e-5;
-function arrCerca(){if(ARR.su.length&&(ARR.ok||!ARR.on))arrSuelta();if(!ARR.ok)return;const Tz=ARR.trz;ARR.trz=[];const S=ARR.U,dia=1-(typeof CIELO!=='undefined'&&CIELO.nf||0);S.dir.value.copy(sun.position).sub(sun.target.position).normalize();S.col.value.copy(sun.color).multiplyScalar(Math.min(3,sun.intensity)*.3*dia*dia*(1-.75*((window.TIEMPO&&TIEMPO.W&&TIEMPO.W.cov)||0)));
+function arrCerca(){if(ARR.setoT.length&&ARR.ok&&performance.now()>ARR.setoT[0]){ARR.setoT.shift();arrSetos()}if(ARR.su.length&&(ARR.ok||!ARR.on))arrSuelta();if(!ARR.ok)return;const Tz=ARR.trz;ARR.trz=[];const S=ARR.U,dia=1-(typeof CIELO!=='undefined'&&CIELO.nf||0);S.dir.value.copy(sun.position).sub(sun.target.position).normalize();S.col.value.copy(sun.color).multiplyScalar(Math.min(3,sun.intensity)*.3*dia*dia*(1-.75*((window.TIEMPO&&TIEMPO.W&&TIEMPO.W.cov)||0)));
  const L={fr:[],pi:[],eu:[],ab:[],pa:[],ma:[]},RC=ARR.RC;if(driving&&!window.__ARBOLES_CERCA_OFF)for(const t of Tz){const m=t.m,e=m.userData.arr,w=m.matrixWorld.elements,a=m.instanceMatrix.array,n=m.count;for(let i=0;i<n;i++){const o=i*16,x=a[o+12]*w[0]+a[o+14]*w[8]+w[12],z=a[o+12]*w[2]+a[o+14]*w[10]+w[14],dx=x-P.x,dz=z-P.y;if(dx<RC&&dx>-RC&&dz<RC&&dz>-RC){const d=dx*dx+dz*dz;if(d<RC*RC&&a[o+5]!==0)L[e].push([d,m,i])}}}
  for(const e in L){let C=ARR.cerca[e];const l=L[e];if(!C){if(!l.length)continue;const im=new THREE.InstancedMesh(ARR.esp[e][0],ARR.mat,ARR.NC);im.name='copas_cerca';im.userData.cha=1;im.userData.noLote=true;im.userData.arrB=1;im.frustumCulled=false;im.castShadow=im.receiveShadow=true;im.setColorAt(0,_arC.setRGB(1,1,1));im.count=0;scene.add(im);C=ARR.cerca[e]={im,S:new Map()}}
   const NC=Math.round(ARR.NC*Math.max(.35,window.QF?window.QF():1));if(l.length>NC){l.sort((a,b)=>a[0]-b[0]);l.length=NC}
@@ -129,4 +131,17 @@ function arrSuelta(){if(ARR.su.length!==ARR.suN){ARR.suN=ARR.su.length;return}  
  
   L.forEach(([x,y,z,r,h,,c],i)=>{const u=Math.abs(Math.sin(x*53.1+z*17.7)*1e4)%1;q.setFromAxisAngle(V.set(0,1,0),u*6.283);M.compose(V.set(x,y,z),q,S.set(r,h/(e==='fr'||!ARR.ok?1.38:1),r));im.setMatrixAt(i,M);const P_=ARB_COL[e];_arC.set(c==null?P_[(u*P_.length)|0]:c);im.setColorAt(i,_arC);sx+=x;sz+=z});
   im.castShadow=im.receiveShadow=true;scene.add(im);TROZOS.push({m:im,x:sx/L.length,y:sz/L.length});if(ARR.ok)arrConv(im)}}
+// setos: arbSeto(material) apunta el material de seto de un módulo; a las mallas que lo usen se les pone una piel de hojas
+// (rosetas repartidas por sus caras, en trozos de 1,5 u que solo se ven de cerca) y el verde liso de debajo se oscurece, como sombra
+function arbSeto(m){if(ARR.on){ARR.setoM.add(m);const t=performance.now();ARR.setoT.push(t+2500,t+7000,t+16000,t+35000);ARR.setoT.sort((a,b)=>a-b)}return m}
+function arrSetos(){const L=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.setoH&&ARR.setoM.has(o.material)&&o.geometry.attributes.position)L.push(o)});let s_=4241;const R=()=>{s_=(s_*16807)%2147483647;return s_/2147483647};
+ const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3(),u=new THREE.Vector3(),w=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),q=new THREE.Quaternion(),q2=new THREE.Quaternion(),M=new THREE.Matrix4(),S=new THREE.Vector3(),C=[0x47703a,0x3f6634,0x557d3e];
+ for(const o of L){o.userData.setoH=1;o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position,ix=o.geometry.index,N=ix?ix.count:p.count,K=new Map();let nt=0;
+  for(let i=0;i+2<N&&nt<60000;i+=3){[a,b,c].forEach((v,k)=>v.fromBufferAttribute(p,ix?ix.getX(i+k):i+k).applyMatrix4(o.matrixWorld));u.subVectors(b,a);w.subVectors(c,a);n.crossVectors(u,w);const A=n.length()/2;if(!(A>1e-8))continue;n.normalize();if(n.y<-.5)continue;
+   const e=Math.min(u.length(),w.length(),b.distanceTo(c)),sz=Math.min(.011,Math.max(.0055,e*.8)),f=A/(sz*sz*.8),k=Math.floor(f)+(R()<f%1?1:0);
+   for(let j=0;j<k;j++){let r1=R(),r2=R();if(r1+r2>1){r1=1-r1;r2=1-r2}const x=a.x+u.x*r1+w.x*r2-n.x*sz*.12,y=a.y+u.y*r1+w.y*r2-n.y*sz*.12,z=a.z+u.z*r1+w.z*r2-n.z*sz*.12,g=Math.floor(x/1.5)+','+Math.floor(z/1.5);
+    S.set(n.x+(R()-.5)*.5,n.y+(R()-.5)*.4+.15,n.z+(R()-.5)*.5).normalize();q.setFromUnitVectors(Y,S).multiply(q2.setFromAxisAngle(Y,R()*6.283));const t=sz*20*(.75+.4*R());M.compose(u.clone().set(x,y,z),q,S.set(t,t,t));if(!K.has(g))K.set(g,[]);K.get(g).push(M.clone());nt++}}
+  if(!nt)continue;ARR.nS+=nt;if(!o.material.userData.setoO){o.material.userData.setoO=1;o.material.color.multiplyScalar(.55)}
+  for(const T of K.values()){const im=new THREE.InstancedMesh(ARR.esp.se[1],ARR.mat,T.length);im.name='setos_hoja';Object.assign(im.userData,{arrE:'se',noLote:true,cha:1,arrB:1});let sx=0,sz=0;T.forEach((m,i)=>{im.setMatrixAt(i,m);im.setColorAt(i,_arC.setHex(C[(R()*3)|0]));sx+=m.elements[12];sz+=m.elements[14]});
+   im.castShadow=false;im.receiveShadow=true;im.visible=false;scene.add(im);TROZOS.push({m:im,x:sx/T.length,y:sz/T.length})}}}
 // ---------- fin de arbolreal.js

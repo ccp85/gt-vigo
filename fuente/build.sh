@@ -128,3 +128,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 fuente/edit_arbolreal.py (árboles realistas: lee arbolreal.js; se puede repetir; ?arboles=0 compara)
 # y después de edit_arbolreal.py, en las siete páginas: python3 fuente/edit_arbolbarrios.py (palmeras y árboles de cada barrio; se puede repetir)
 # y al final de todo, en index y gpu: python3 fuente/edit_imagenfinal.py (TAA, nubes con volumen y color menos saturado; lee imagenfinal.js; se puede repetir; ?taa=0, ?nubes=0 y ?color=antes comparan)
+# y después de edit_cochesmejor.py y edit_arbolreal.py, en las siete páginas: python3 fuente/edit_aparcados.py (coches aparcados de Samil; lee aparcados.js)

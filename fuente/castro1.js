@@ -28,7 +28,7 @@ function c1Crea(){const t0=performance.now(),LT=!!window.LITE,D=C1D,G=new THREE.
   AGU=new THREE.MeshStandardMaterial({color:0x6f8f86,map:tAGU,roughness:.06,metalness:.25,emissive:0x0b2420,emissiveIntensity:.25,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),
   GRA=M(0xffffff,{map:tPIE,roughness:.95}),GRAL=M(0xb7b0a2,{roughness:.9}),GRAO=M(0x8a8376,{roughness:.95}),NEG=M(0x111214,{roughness:1}),
   BRO=M(0x6b5338,{metalness:.65,roughness:.45}),HIE=M(0x2a2d33,{metalness:.55,roughness:.45}),MAD=M(0x8a6040,{roughness:.9}),
-  TEJ=M(0xcfcac2,{roughness:.8}),PAN=M(0x2d4a63,{roughness:.6}),PANB=M(0xe9e4d6,{roughness:.7}),SETO=M(0x2f6b2c,{roughness:1});
+  TEJ=M(0xcfcac2,{roughness:.8}),PAN=M(0x2d4a63,{roughness:.6}),PANB=M(0xe9e4d6,{roughness:.7}),SETO=arbSeto(M(0x2f6b2c,{roughness:1}));
  const PARTS=new Map(),SOLID=new Map();
  const prep=(g,keepUV)=>{g=g.index?g.toNonIndexed():g.clone();if(!keepUV&&g.attributes.uv)g.deleteAttribute('uv');if(g.attributes.uv1)g.deleteAttribute('uv1');if(!g.attributes.normal)g.computeVertexNormals();return g};
  const add=(geo,mat,x,y,z,ry=0,solid=false)=>{const g=prep(geo,!!mat.map);if(ry)g.rotateY(ry);g.translate(x,y,z);const P_=solid?SOLID:PARTS;if(!P_.has(mat))P_.set(mat,[]);P_.get(mat).push(g)};
