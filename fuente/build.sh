@@ -149,3 +149,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 fuente/edit_espana.py y python3 fuente/edit_plazaespana.py (Praza de España: monumento, isleta, plaza y bordes; leen espana.js y plazaespana.js; se pueden repetir)
 
 # y al final de todo, en index, webgl, indexm y gpu: python3 fuente/edit_menunuevo.py (menú principal nuevo; lee menunuevo.html, menunuevo.css, menunuevo.js y menujuego.js; fotos en img/menu con herramientas/menu_fotos.py; se puede repetir)
+# y al final de todo, en las siete páginas, después de edit_plazaespana.py: python3 fuente/edit_granviafach.py (Gran Vía entera: bulevar, fachadas y fuente de Hispanidade; lee granviafach.js; se puede repetir)
