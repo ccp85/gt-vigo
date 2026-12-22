@@ -103,6 +103,6 @@ function lrbGuarda(){const L=lrb();if(!L.quad||!L.ssr||L.nivel>0||window.__SSR_O
 function lrbAntes(dt,nf,pla){const L=lrb();L.on.value=L.listo&&L.ssr&&!L.nivel&&!window.__SSR_OFF?1:0;
  if(L.uGI)L.uGI.value=window.__GI_OFF||L.nivel?0:L.fuerza*(4.2+.5*pla-1.3*nf);
  const ok=!document.hidden&&dt<.099&&performance.now()-(L.ini||(L.ini=performance.now()))>20000;
- if(ok){L.t+=dt;L.n=(L.n||0)+1;if(L.t>=2){L.mal=L.n/L.t<23?L.mal+1:0;L.fps=L.n/L.t;L.t=0;L.n=0;
-  if(L.mal>=4){L.mal=0;if(L.nivel<1){L.nivel=1;console.info('luz rebotada y reflejos apagados: equipo justo')}else{POST.on=false;try{mostrar('⚡ Gráficos: rendimiento (G para volver)')}catch(e){}}}}}}
+ if(ok){L.t+=dt;L.n=(L.n||0)+1;if(L.t>=2){L.mal=L.n/L.t<(FPSLIM.on?22:28)?L.mal+1:0;L.fps=L.n/L.t;L.t=0;L.n=0;
+  if(L.mal>=3&&!L.nivel){L.nivel=1;IMF.k=0;IMF.ft=0;console.info('luz rebotada y reflejos apagados: equipo justo')}}}}   // si aun así no llega, imfVigila quita la calidad alta
 // ---------- fin de luzrebote.js

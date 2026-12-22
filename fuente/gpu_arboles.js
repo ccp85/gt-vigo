@@ -26,7 +26,7 @@ function gpuArbol(m){try{if(!m||m.userData.g_arbol)return;m.userData.g_arbol=1;G
   wd.x.mul(sway).add(wp.x.mul(lado)).mul(amp).add(dirP.x.mul(empuje)).add(fl),
   sway.mul(amp).mul(-.18).sub(empuje.mul(.25)).add(fl.mul(.6)),
   wd.y.mul(sway).add(wp.y.mul(lado)).mul(amp).add(dirP.y.mul(empuje)).add(fl.mul(-.8)));
- m.positionNode=p.add(off.mul(uOn));
+ m.positionNode=p.add(off.mul(uOn));if(m.userData.arr){AV.n++;return}   // los realistas (arbolreal.js) llevan su propio color
  // color (lo que hacía hojas() en GLSL): ruido de hojas a dos escalas en coordenadas de mundo y tronco pardo
  const W=positionWorld,fw=length(fwidth(W)),n1=GT.vn3(W.mul(160)),n2=GT.vn3(W.mul(48).add(7));
  const leaf=mix(.5,n1,smoothstep(.002,.01,fw).oneMinus());
