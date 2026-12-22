@@ -5551,10 +5551,10 @@ new MutationObserver(despierta).observe(SZ,{attributes:true,attributeFilter:['hi
 addEventListener('resize',despierta);setInterval(despierta,1000);despierta();
 }}})();
 </script>
-<div id="selCar" hidden><div class="c"><h3>🏁 Gran Premio de Vigo</h3><p class="sub">Gran Vía · Coia · Avenida de Europa · Samil · Bouzas · Beiramar</p>
+<div id="selCar" hidden><div class="c"><h3>🏁 Gran Premio de Vigo</h3><p class="sub">Avenidas: Gran Vía · Castelao · Bouzas · Beiramar · Rúa da Coruña<br>Costa: también Avenida de Europa y Samil</p>
 <div class="car"><button class="prev" aria-label="Coche anterior">◀</button><canvas id="carPrev" width="360" height="220" aria-label="Vista previa del coche"></canvas><button class="next" aria-label="Coche siguiente">▶</button></div>
 <div class="nom"></div><div class="cols"></div><div class="stats"></div>
-<div class="opt"><span>Trazado</span><button data-t="1">🛣️ Avenidas (fácil)</button><button data-t="0">🏁 Original</button></div>
+<div class="opt"><span>Trazado</span><button data-t="1">🛣️ Avenidas</button><button data-t="0">🌊 Costa (largo)</button></div>
 <div class="opt"><span>Vueltas</span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div>
 <div class="opt"><span>Cámara</span><button data-k="0">🎥 Persecución</button><button data-k="1">🚗 Pegada</button><button data-k="3">🪟 Interior</button></div>
 <div class="opt"><span>Hora</span><button data-h="0">☀️ Día</button><button data-h="1">🌅 Tarde</button><button data-h="2">🌙 Noche</button></div>
@@ -27071,11 +27071,11 @@ let MAPA=null,MI=null;window.dbg=()=>({MAPA,MI});
 const cell=(x,y)=>{if(!MAPA)return{t:1,z:0};if(x>139.9&&window.__PEC){const q=window.__PEC(x,y);if(q)return q}const i=Math.round((x-MAPA.ox)*MAPA.res),j=Math.round((y-MAPA.oy)*MAPA.res);if(i<0||j<0||i>=MAPA.w||j>=MAPA.h)return{t:-1,z:0};const o=(j*MAPA.w+i)*4;return{t:Math.round(MI[o]/40),z:MI[o+1]/255*MAPA.zmax,c:MI[o+2]>127}};   // c: paso de cebra
 const GROUND=[];const RCGd=new THREE.Raycaster();RCGd.firstHitOnly=true;const _o=new THREE.Vector3(),_dn=new THREE.Vector3(0,-1,0);
 const groundMap=(x,y)=>{const c=cell(x,y);return c.t===4?Math.max(.1,c.z):c.t===5?Math.max(.02,c.z+.01):c.z+(c.t===2?.025:0)};
-const groundY=(x,y)=>{if(GROUND.length){_o.set(x,9,y);RCGd.set(_o,_dn);RCGd.far=12;const h=RCGd.intersectObjects(GROUND,false);if(h.length)return oriSuelo(h[0],x,y)}{const v=ORI.Z.length?ORI.h(x,y):null;if(v!==null)return v}return groundMap(x,y)};
+const groundY=(x,y)=>{{const z_=window.CAPISO&&window.CAPISO(x,y);if(z_!=null)return z_}if(GROUND.length){_o.set(x,9,y);RCGd.set(_o,_dn);RCGd.far=12;const h=RCGd.intersectObjects(GROUND,false);if(h.length)return oriSuelo(h[0],x,y)}{const v=ORI.Z.length?ORI.h(x,y):null;if(v!==null)return v}return groundMap(x,y)};
 // suelo bajo el vehículo: con puentes y pasos elevados elige la superficie que queda justo debajo (no la de arriba),
 // así se puede pasar por debajo de un tablero sin aparecer encima
 const RCall=new THREE.Raycaster();
-function sueloVeh(x,y,prev){if(prev==null||!GROUND.length)return groundY(x,y);_o.set(x,9,y);RCall.set(_o,_dn);RCall.far=12;RCall.firstHitOnly=false;
+function sueloVeh(x,y,prev){{const z_=window.CAPISO&&window.CAPISO(x,y);if(z_!=null)return z_}if(prev==null||!GROUND.length)return groundY(x,y);_o.set(x,9,y);RCall.set(_o,_dn);RCall.far=12;RCall.firstHitOnly=false;
  const h=RCall.intersectObjects(GROUND,false);if(!h.length)return groundMap(x,y);if(h.length===1)return oriSuelo(h[0],x,y);
  for(const q of h){const yq=oriSuelo(q,x,y);if(yq<=prev+.09)return yq}return oriSuelo(h[h.length-1],x,y)}
 // costuras entre zonas: las calzadas de dos zonas vecinas no llegan a tocarse (queda una rendija de ~3 m de tierra);
@@ -33275,7 +33275,7 @@ async function circuito(){const f=RACE.nav?'vigo_circuito_navidad.json':RACE.sel
  const grid=new Map(),gk=(x,y)=>Math.floor(x/.5)+','+Math.floor(y/.5);for(let i=0;i<n;i++){const k=gk(X[i],Y[i]);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(i)}
  // curvatura media por delante (para la IA) y tramos rectos (turbos)
  const K=Float32Array.from(j.k);
- CIR={f,n,X,Y,TX,TY,WL:Float32Array.from(j.wl),WR:Float32Array.from(j.wr),K,d:j.L/n,L:j.L,grid,gk};return CIR}
+ CIR={f,n,X,Y,TX,TY,WL:Float32Array.from(j.wl),WR:Float32Array.from(j.wr),K,d:j.L/n,L:j.L,grid,gk,pz:j.pz};return CIR}
 const wrapI=i=>{const n=CIR.n;return((i%n)+n)%n};
 // punto del circuito en un índice fraccionario (con desplazamiento lateral)
 function cirPos(s,lat=0){const n=CIR.n,i0=Math.floor(s),t=s-i0,a=wrapI(i0),b=wrapI(i0+1);const x=CIR.X[a]+(CIR.X[b]-CIR.X[a])*t,y=CIR.Y[a]+(CIR.Y[b]-CIR.Y[a])*t;
@@ -33288,7 +33288,7 @@ function cirProyGlobal(x,y){let bi=0,bd=1e9;for(let i=0;i<CIR.n;i++){const d=Mat
 const anchoI=(s,lado)=>{const a=wrapI(Math.floor(s)),b=wrapI(a+1),t=s-Math.floor(s);const W=lado>0?CIR.WL:CIR.WR;return W[a]+(W[b]-W[a])*t};
 const curvaDelante=(s,dist)=>{let m=0,sum=0;const n=Math.max(1,Math.round(dist/CIR.d));for(let k=0;k<n;k+=2){const v=CIR.K[wrapI(Math.floor(s)+k)];sum+=v;if(Math.abs(v)>Math.abs(m))m=v}return[m,sum/(n/2)]};
 // ---------- decorado del circuito: vallas, turbos en el suelo, cajas de turbo, arco de salida
-function sueloOk(x,y){if(!GROUND.length||RACE.rcB<=0)return null;RACE.rcB--;_o.set(x,9,y);RCGd.set(_o,_dn);RCGd.far=12;const h=RCGd.intersectObjects(GROUND,false);return h.length?h[0].point.y:null}
+function sueloOk(x,y){{const z_=window.CAPISO&&window.CAPISO(x,y);if(z_!=null)return z_}if(!GROUND.length||RACE.rcB<=0)return null;RACE.rcB--;_o.set(x,9,y);RCGd.set(_o,_dn);RCGd.far=12;const h=RCGd.intersectObjects(GROUND,false);return h.length?h[0].point.y:null}
 function vallas(){const n=CIR.n,seg=[];
  const dentroDeOtro=(x,y,i)=>{const gx=Math.floor(x/.5),gy=Math.floor(y/.5);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=CIR.grid.get((gx+a)+','+(gy+b));if(!L)continue;
   for(const j of L){let di=Math.abs(j-i);di=Math.min(di,n-di);if(di<45)continue;const tx=CIR.TX[j],ty=CIR.TY[j];const lat=(x-CIR.X[j])*(-ty)+(y-CIR.Y[j])*tx,al=(x-CIR.X[j])*tx+(y-CIR.Y[j])*ty;
@@ -33409,7 +33409,7 @@ function publico(objs){const n=CIR.n,P_=[];const R_=(a,b)=>a+Math.random()*(b-a)
  const iM=new THREE.InstancedMesh(mast,mM,Math.max(1,sitios.length));const iBs=BAN.map(m=>new THREE.InstancedMesh(bf,m,Math.max(1,sitios.length)));const cnt=[0,0,0,0];
  sitios.forEach(([x,y,a],k)=>{Q.setFromAxisAngle(UP,a);V.set(x,groundMap(x,y),y);S.setScalar(1);M.compose(V,Q,S);iM.setMatrixAt(k,M);const b=k%4;iBs[b].setMatrixAt(cnt[b]++,M)});
  iM.count=sitios.length;iBs.forEach((im,b)=>{im.count=cnt[b]});for(const im of[iM,...iBs]){im.frustumCulled=false;scene.add(im);objs.push(im)}RACE.ban={S:sitios,ims:[iM,...iBs],cnt}}
-function sueloOk2(x,y){_o.set(x,9,y);RCGd.set(_o,_dn);RCGd.far=12;const h=RCGd.intersectObjects(GROUND,false);return h.length?h[0].point.y:null}
+function sueloOk2(x,y){{const z_=window.CAPISO&&window.CAPISO(x,y);if(z_!=null)return z_}_o.set(x,9,y);RCGd.set(_o,_dn);RCGd.far=12;const h=RCGd.intersectObjects(GROUND,false);return h.length?h[0].point.y:null}
 function confeti(){const N=400,g=new THREE.BufferGeometry(),pos=new Float32Array(N*3),col=new Float32Array(N*3),vel=[];const[x,y]=cirPos(0,0);const z=groundMap(x,y)+.15;const C=[0xe0553a,0xf2c230,0x58a8d8,0x2fa84f,0xffffff,0x9b59d0];const c=new THREE.Color();
  for(let i=0;i<N;i++){pos.set([x+(Math.random()-.5)*.3,z,y+(Math.random()-.5)*.3],i*3);c.set(C[i%C.length]);col.set([c.r,c.g,c.b],i*3);vel.push([(Math.random()-.5)*.5,Math.random()*.6+.2,(Math.random()-.5)*.5])}
  g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));const pt=gpuPoints(g,new THREE.PointsMaterial({size:.012,vertexColors:true}));scene.add(pt);RACE.objs.push(pt);
@@ -33551,12 +33551,34 @@ body.carrera #vel{color:#fff;font-size:44px;text-shadow:0 2px 8px rgba(0,0,0,.65
  addEventListener('keydown',e=>{if(e.code==='KeyP'&&!e.repeat&&RACE.on&&(RACE.fase==='carrera'||RACE.fase==='cuenta'))pausaCarrera(!RACE.pausa)});
  addEventListener('blur',()=>{if(RACE.on)caSuelta()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&RACE.on&&!RACE.auto&&!window.__TRAILER&&(RACE.fase==='carrera'||RACE.fase==='cuenta'))pausaCarrera(true)})}
+// piso liso del circuito (CIR.pz: altura de los dos bordes en cada punto): tapa la mediana hundida de la doble calzada de Bouzas.
+// Lo consultan sueloOk2, sueloVeh y groundY antes de mirar el terreno; fuera de la pista, o sin carrera, devuelve null
+window.CAPISO=(x,y)=>{const z=RACE.on&&!RACE.nav&&CIR&&CIR.pz;if(!z)return null;const b=z.b;if(x<b[0]||x>b[1]||y<b[2]||y>b[3])return null;
+ let bi=-1,bd=.64;const n=z.H.length;for(let k=0;k<n;k++){const dx=CIR.X[z.a+k]-x,dy=CIR.Y[z.a+k]-y,d=dx*dx+dy*dy;if(d<bd){bd=d;bi=k}}if(bi<0)return null;
+ const q=cirProy(x,y,z.a+bi,2),f=q.s-z.a;if(f<0||f>n-1||q.lat>anchoI(q.s,1)+.03||q.lat<-anchoI(q.s,-1)-.03)return null;
+ const i=Math.min(n-2,Math.floor(f)),t=f-i,A=z.H[i],B=z.H[i+1],u=Math.max(0,Math.min(1,(q.lat+anchoI(q.s,-1))/(anchoI(q.s,1)+anchoI(q.s,-1))));
+ const hd=A[1]+(B[1]-A[1])*t,hi=A[0]+(B[0]-A[0])*t;return hd+(hi-hd)*u};
+// despejar la pista: árboles, farolas y demás piezas repetidas que caen dentro de las vallas se hunden mientras dura la carrera
+// (50 u hacia abajo) y vuelven a su sitio al salir. Se mira malla a malla, unos 3 ms por imagen, y otra vez cuando carga una zona
+const CAD={L:new Set(),cola:[],t:0,m:null,f:null};
+function caMascara(){const n=CIR.n,R=20;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<n;i++){x0=Math.min(x0,CIR.X[i]);x1=Math.max(x1,CIR.X[i]);y0=Math.min(y0,CIR.Y[i]);y1=Math.max(y1,CIR.Y[i])}x0--;y0--;x1++;y1++;
+ const w=Math.ceil((x1-x0)*R),h=Math.ceil((y1-y0)*R),B=new Uint8Array(w*h);for(let i=0;i<n;i+=.5){const a=anchoI(i,-1)-.01,b=anchoI(i,1)-.01;for(let l=-a;l<=b;l+=.035){const c=cirPos(i,l);B[((c[1]-y0)*R|0)*w+((c[0]-x0)*R|0)]=1}}CAD.m={x0,y0,w,h,R,B};CAD.f=CIR.f}
+function caDespeja(dt){if(RACE.nav||!CIR)return;if(CAD.f!==CIR.f)caMascara();CAD.t-=dt;
+ if(CAD.t<=0&&!CAD.cola.length){CAD.t=1;const no=new Set();for(const a of[...RACE.objs,RACE.monIM,RACE.vallas,...(RACE.pub?RACE.pub.ims:[]),...(RACE.ban?RACE.ban.ims:[]),...RACE.rivales.map(r=>r.g),car])if(a&&a.traverse)a.traverse(o=>no.add(o));   // lo de la carrera no se toca
+  scene.traverse(o=>{if(o.isInstancedMesh&&!CAD.L.has(o)&&!no.has(o)&&!/gente|peaton|playa|copas_cerca|coche|traf|apar/i.test(o.name))CAD.cola.push(o)})}
+ const t0=performance.now(),{x0,y0,w,h,R,B}=CAD.m;while(CAD.cola.length&&performance.now()-t0<3){const o=CAD.cola.pop();CAD.L.add(o);if(o.instanceMatrix.usage===THREE.DynamicDrawUsage)continue;let p=o,vivo=false;while(p){if(p===scene)vivo=true;p=p.parent}if(!vivo){CAD.L.delete(o);continue}
+  const a=o.instanceMatrix.array,e=o.matrixWorld.elements,q=[],n=o.userData.n0||o.count;for(let i=0;i<n;i++){const k=i*16,X=a[k+12],Y=a[k+13],Z=a[k+14],x=X*e[0]+Y*e[4]+Z*e[8]+e[12],z=X*e[2]+Y*e[6]+Z*e[10]+e[14],u=(x-x0)*R|0,v=(z-y0)*R|0;if(u<0||v<0||u>=w||v>=h||!B[v*w+u]||x<x0||z<y0)continue;
+   const y=X*e[1]+Y*e[5]+Z*e[9]+e[13];if(y<-5||Math.abs(y-groundMap(x,z))>.4)continue;a[k+13]-=50;q.push(i)}
+  if(q.length){o.instanceMatrix.needsUpdate=true;(CAD.q=CAD.q||new Map()).set(o,q);caCerca(o,q,-50)}}}
+// la copia detallada de los árboles próximos guarda su propia posición
+function caCerca(o,q,d){if(typeof ARR==='undefined'||!ARR.cerca)return;const s=new Set(q);for(const e in ARR.cerca)for(const c of ARR.cerca[e].S.values())if(c.m===o&&s.has(c.i)&&c.M)c.M[13]+=d}
+function caRepone(){if(CAD.q)for(const[o,q]of CAD.q){const a=o.instanceMatrix.array;for(const i of q)if(a[i*16+13]<-20)a[i*16+13]+=50;o.instanceMatrix.needsUpdate=true;caCerca(o,q,50)}CAD.q=null;CAD.L.clear();CAD.cola.length=0;CAD.t=0}
 function caSuelta(){for(const k in keys)keys[k]=false}
 // ---------- pausa, reinicio y salida
 function pausaCarrera(on){if(!RACE.on||!!RACE.pausa===on)return;RACE.pausa=on;caSuelta();const el=document.getElementById('rPausa');el.hidden=!on;if(on)el.querySelector('.seguir').focus({preventScroll:true});else if(document.activeElement)document.activeElement.blur();
  try{if(AC){if(on)AC.suspend();else if(soundOn)AC.resume()}}catch(e){}}
 function escCarrera(){const f=document.getElementById('rFin');if(!f.hidden){f.querySelector('.menu').click();return}if(RACE.fase==='fin'){salirCarrera(true);return}pausaCarrera(!RACE.pausa)}
-function alSalirCarrera(){clearTimeout(RACE.finT);pausaCarrera(false);document.getElementById('rPausa').hidden=true;document.getElementById('rFin').hidden=true;document.getElementById('rVelo').style.opacity=0;document.getElementById('rBar').className='';if(typeof CRL!=='undefined'){CRL.sk=0;CRL.r=null}}
+function alSalirCarrera(){try{caRepone()}catch(e){console.warn(e)}clearTimeout(RACE.finT);pausaCarrera(false);document.getElementById('rPausa').hidden=true;document.getElementById('rFin').hidden=true;document.getElementById('rVelo').style.opacity=0;document.getElementById('rBar').className='';if(typeof CRL!=='undefined'){CRL.sk=0;CRL.r=null}}
 // otra carrera con lo mismo: si la zona de salida sigue cargada, vuelve a la parrilla sin cargar nada
 function reiniciarCarrera(){clearTimeout(RACE.finT);document.getElementById('rFin').hidden=true;pausaCarrera(false);
  let zs=null,zd=1e9;for(const z of ZMETA.zonas){const d=zonaDist(z,CIR.X[0],CIR.Y[0]);if(d<zd){zd=d;zs=z}}
@@ -33635,7 +33657,7 @@ function cocheCarrera(dt){const sp=RACE.spec,boost=RACE.turboT>0,reb=(RACE.reb||
    const al=Math.cos(P.a)*nx-Math.sin(P.a)*ny,dv=P.v-r.v;if(al<-.3){if(dv>0){P.v-=dv*Math.min(1,dt*9)*wP;r.v=Math.min(r.v+dv*Math.min(1,dt*9)*(1-wP),r.vmax*1.2)}}else if(al>.3&&dv<0)r.v+=dv*Math.min(1,dt*9)*wP;if(Math.abs(dv)>.25){golpe();RACE.shk=Math.max(RACE.shk||0,.35)}}}
  // progreso y vueltas
  const prev=RACE.idx;RACE.idx=q.i;if(prev>n-200&&q.i<200)RACE.vuelta++;else if(prev<200&&q.i>n-200)RACE.vuelta--;
- RACE.prog=RACE.vuelta*n+q.s;RACE.latYo=q.lat;caRebufo(dt,q);
+ RACE.prog=RACE.vuelta*n+q.s;RACE.latYo=q.lat;caRebufo(dt,q);try{caDespeja(dt)}catch(e){if(!CA.eD){CA.eD=1;console.warn('despejar',e)}}
  // sentido contrario
  const fw=Math.cos(P.a)*tx-Math.sin(P.a)*ty;if(fw<-.3&&!enCuenta&&!acabado)RACE.contraT+=dt;else RACE.contraT=0;if(RACE.contraT>1.2&&RACE.fase==='carrera'&&RACE.sel.dif===0){RACE.endT=.8;RACE.contraT=0}document.getElementById('contra').hidden=RACE.contraT<.8;
  // atascado contra las vallas o fuera: reaparece en el centro de la calzada
@@ -33701,7 +33723,7 @@ function iaRivales(dt){const n=CIR.n,d=CIR.d,D=RACE.sel.dif,dif=[.94,1,1.06][D],
 // ---------- final: la tabla se hace al abrirla, con los tiempos reales de los que ya han llegado
 function terminar(){const yo=posicion(),V=RACE.sel.vueltas,nR=RACE.rivales.length+1;musPara(yo<=3);if(RACE.nav){sonMotor(0,false);sonCampana(3,.7);setTimeout(()=>sonPublico(1.3),400);setTimeout(sonJoJo,1800)}else setTimeout(()=>{try{sonPublico(1.2)}catch(e){}},200);
  RACE.derrape=0;RACE.derrDir=0;RACE.derrN=0;try{confeti()}catch(e){}aviso(yo===1?'🏆 ¡Ganaste!':'🏁 '+yo+'º',2.2,'cuenta');bip(1320,.5,.2);
- const suf=V+(RACE.nav?'_nav':RACE.sel.traz===1?'_f':''),lee=k=>{try{return +localStorage.getItem(k)||null}catch(e){return null}},pon=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ const suf=V+(RACE.nav?'_nav':RACE.sel.traz===1?'_av':''),lee=k=>{try{return +localStorage.getItem(k)||null}catch(e){return null}},pon=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
  const rec=lee('gtvigo_record_'+suf),nuevo=!rec||RACE.fin<rec;if(nuevo)pon('gtvigo_record_'+suf,RACE.fin);
  let mv=1e9;RACE.vueltaT.forEach((t,k)=>{mv=Math.min(mv,t-(k?RACE.vueltaT[k-1]:0))});
  clearTimeout(RACE.finT);RACE.finT=setTimeout(()=>{if(!RACE.on||RACE.fase!=='fin')return;const spec=LISTA()[RACE.sel.c],col=spec.col[RACE.sel.col%spec.col.length];
@@ -34147,7 +34169,7 @@ function pintarSel(){const s=RACE.sel,spec=LISTA()[s.c];const el=document.getEle
  const sw=el.querySelector('.cols');sw.innerHTML='';spec.col.forEach((c,i)=>{const b=document.createElement('button');b.style.background='#'+c.toString(16).padStart(6,'0');b.setAttribute('aria-label','Color '+(i+1));if(i===s.col%spec.col.length)b.className='on';b.onclick=()=>{s.col=i;pintarSel()};sw.appendChild(b)});
  el.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.vueltas));el.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('on',+b.dataset.d===s.dif));el.querySelectorAll('[data-veh]').forEach(b=>b.classList.toggle('on',+b.dataset.veh===(s.veh||0)));el.querySelectorAll('[data-h]').forEach(b=>b.classList.toggle('on',+b.dataset.h===s.hora));el.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',+b.dataset.k===CAMC));el.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',+b.dataset.t===s.traz));el.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s===(COMIC.on?1:0)));
  if(RACE.nav&&s.modo!==1){const r_=repRecords(!!s.veh)[0];el.querySelector('.rec').textContent=(r_?'🏆 Récord: '+r_.n+' · '+(s.veh?r_.r+' regalos':'⭐ '+r_.r):(s.veh?'Sin tiempo: reparte todos los que puedas':'Misiones por el centro, los alrededores, en helicóptero hasta una chimenea y en moto de agua hasta Cangas… y Vigo se va abriendo'))+(s.veh?'':' · '+['Papá Noel: el saco más grande (8)','Melchor: turbo más largo','Gaspar: el más ágil en los giros','Baltasar: su combo dura más'][s.c]||'')+(s.veh?' · vuela por todo Vigo y aterriza junto a las chimeneas':'');el.querySelector('.ayuda').textContent=s.veh?'▲▼ avanzar/frenar · ◀▶ girar · ⤒ Q subir · ⤓ Z bajar · C: cámara':'▲▼◀▶ o WASD para conducir · C: cámara · G: gráficos';previa();return}
- let rec=null;try{rec=+localStorage.getItem('gtvigo_record_'+s.vueltas+(RACE.nav?'_nav':s.traz===1?'_f':''))||null}catch(e){}el.querySelector('.rec').textContent=rec?'Tu récord ('+s.vueltas+(s.vueltas>1?' vueltas':' vuelta')+'): '+fmtT(rec):'Circuito de '+(CIR?(CIR.L*70/1000).toFixed(1).replace('.',','):'12')+' km por vuelta';
+ let rec=null;try{rec=+localStorage.getItem('gtvigo_record_'+s.vueltas+(RACE.nav?'_nav':s.traz===1?'_av':''))||null}catch(e){}el.querySelector('.rec').textContent=rec?'Tu récord ('+s.vueltas+(s.vueltas>1?' vueltas':' vuelta')+'): '+fmtT(rec):'Circuito de '+(CIR?(CIR.L*70/1000).toFixed(1).replace('.',','):'12')+' km por vuelta';
  previa()}
 {const el=document.getElementById('selCar');
  const modo=nv=>{if(!!RACE.nav!==nv){RACE.nav=nv;RACE.sel.c=0;RACE.sel.col=0;RACE.sel.vueltas=nv?3:1}};document.getElementById('selzCarrera').addEventListener('click',()=>modo(false),true);

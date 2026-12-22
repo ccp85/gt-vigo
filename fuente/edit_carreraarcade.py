@@ -5,10 +5,28 @@ uso (desde la raíz): python3 fuente/edit_carreraarcade.py [paginas]"""
 import os,sys
 D=os.path.dirname(os.path.abspath(__file__));JS=open(D+'/carreraarcade.js',encoding='utf8').read()
 INI='// ---------- Carrera arcade: conducción, rivales';FIN='// ---------- fin de carreraarcade.js\n'
+def avenidas(s,f):
+    # circuito solo por avenidas: piso liso del enlace con Bouzas, textos y récord aparte (la vuelta es más corta)
+    v='function sueloOk(x,y){'   # las vallas
+    if v in s and v+'{const z_' not in s:s=s.replace(v,'function sueloOk(x,y){{const z_=window.CAPISO&&window.CAPISO(x,y);if(z_!=null)return z_}')
+    if 'pz:j.pz' in s:return s
+    def r(a,b):
+        nonlocal s
+        assert s.count(a)==1,(f,s.count(a),a[:90]);s=s.replace(a,b)
+    r("K,d:j.L/n,L:j.L,grid,gk};return CIR}","K,d:j.L/n,L:j.L,grid,gk,pz:j.pz};return CIR}")
+    P="{const z_=window.CAPISO&&window.CAPISO(x,y);if(z_!=null)return z_}"
+    r("function sueloOk2(x,y){","function sueloOk2(x,y){"+P)
+    r("function sueloVeh(x,y,prev){","function sueloVeh(x,y,prev){"+P)
+    r("const groundY=(x,y)=>{","const groundY=(x,y)=>{"+P)
+    r("s.traz===1?'_f':''","s.traz===1?'_av':''")
+    r("🛣️ Avenidas (fácil)","🛣️ Avenidas")
+    r('data-t="0">🏁 Original<','data-t="0">🌊 Costa (largo)<')
+    r('<p class="sub">Gran Vía · Coia · Avenida de Europa · Samil · Bouzas · Beiramar</p>','<p class="sub">Avenidas: Gran Vía · Castelao · Bouzas · Beiramar · Rúa da Coruña<br>Costa: también Avenida de Europa y Samil</p>')
+    return s
 for f in sys.argv[1:] or [p+'.html' for p in('index','webgl','gpu','indexm','gp','nav','navm')]:
     s=open(f,encoding='utf8').read()
     if INI in s:
-        i=s.index(INI);j=s.index(FIN,i)+len(FIN);s=s[:i]+JS+s[j:];open(f,'w',encoding='utf8').write(s);print('actualizado',f);continue
+        i=s.index(INI);j=s.index(FIN,i)+len(FIN);s=s[:i]+JS+s[j:];s=avenidas(s,f);open(f,'w',encoding='utf8').write(s);print('actualizado',f);continue
     def r(a,b,n=1):
         global s
         assert s.count(a)==n,(f,s.count(a),a[:90]);s=s.replace(a,b)
@@ -54,4 +72,4 @@ for f in sys.argv[1:] or [p+'.html' for p in('index','webgl','gpu','indexm','gp'
     # reflejos en webgl: esa versión de three.js solo tiene el nombre antiguo
     if 'three@0.160' in s:s=s.replace('new THREE.CubeRenderTarget(','new (THREE.CubeRenderTarget||THREE.WebGLCubeRenderTarget)(')
     r('//@@CARRERA@@\n',JS)
-    open(f,'w',encoding='utf8').write(s);print('ok carrera arcade',f)
+    s=avenidas(s,f);open(f,'w',encoding='utf8').write(s);print('ok carrera arcade',f)
