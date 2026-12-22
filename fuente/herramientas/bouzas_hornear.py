@@ -77,6 +77,9 @@ okT = TIE & ~fuera_s
 paved = okT & (enCasco | (dens > .42) | (grande & (dB < .25)) | ((dB < .028) & (hshv(PAR.astype(np.float64), 3.1) < .45)))
 lawn = okT & ~paved & (dB <= .32)
 prado = okT & ~paved & (dB > .32)
+if CFG.get('clases'):   # clases del suelo sacadas de la ortofoto (teis_hornear.py): PNG a RES px/u, R césped, G prado, B solado
+    q = np.array(Image.open(CFG['clases']).convert('RGB'))[:H, :W] > 127
+    lawn, prado, paved = okT & q[..., 0], okT & q[..., 1] & ~q[..., 0], okT & q[..., 2] & ~q[..., 0] & ~q[..., 1]
 def baja(m):
     f = ndi.gaussian_filter(m.astype(np.float32), .8)
     h2, w2 = f.shape[0] // 2 * 2, f.shape[1] // 2 * 2

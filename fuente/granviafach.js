@@ -192,6 +192,11 @@ function gvfCrea(S){const t0=performance.now(),b_=S.b,LT=!!window.LITE,G=new THR
   beigeesq:{p:x=>{muro(x,'#dcc9ae','#cfbb9f',64);ven(x,30,34,68,54,'#f2eee5','#50636f',.25)},c:'#c8b497',balf:.12,b:['tienda','tienda','portal'],r:['#2563a8','#c4161c']},
   grisesq:{p:x=>{muro(x,'#bdb9b0','#aca89f',64);ven(x,24,34,80,54,'#f0eee8','#465a6b',.3)},c:'#a39f96',balp:[3,'#c9c5bb'],b:['tienda','tienda','portal'],r:['#c4161c','#2b2b2e']},
   granviejo:{p:x=>{muro(x,'#968c79','#807764',16);x.fillStyle='#b0a693';x.fillRect(30,18,68,92);ven(x,38,26,52,76,'#e6e0d4','#3e4a52',.3)},c:'#857c69',balf:.5,b:['madera','tienda'],r:['#2b2b2e']},
+  // Teis (teis.js): ladrillo rojo con cantos de forjado grises, blanco a bandas de ladrillo, ladrillo ocre y blanco con machones de ladrillo claro
+  ladbandas:{p:x=>{muro(x,'#a8452f','#963b28',8);x.fillStyle='#b9b2a8';x.fillRect(0,116,128,12);ven(x,30,36,68,48,'#f3f1ec','#4d5e6a',.35)},c:'#a59e94',b:['tienda','tienda','portal'],r:['#efece6','#8f2f26','#2563a8']},
+  blancolad:{p:x=>{muro(x,'#efeeea');x.fillStyle='#a5573f';x.fillRect(0,92,128,26);ven(x,20,28,88,56,'#f7f6f2','#4f606c',.3)},c:'#9c4f38',gal:.3,b:['tienda','tienda','portal'],r:['#5b3b8c','#2b2b2e','#2563a8']},
+  ladocre:{p:x=>{muro(x,'#a9834f','#8d6b3e',7);ven(x,16,32,96,52,'#e9ebe8','#55707e',.2)},c:'#6f5a3d',b:['tienda','tienda','portal'],r:['#2b2b2e','#3f5a2c']},
+  blancopil:{p:x=>{muro(x,'#ecebe7','#dcdad4',32);x.fillStyle='#c9ad93';x.fillRect(0,0,14,128);x.fillRect(114,0,14,128);ven(x,34,34,60,48,'#f7f6f3','#52636e',.35)},c:'#c3a78d',b:['tienda','tienda','portal'],r:['#2563a8','#3b3f44','#b8322b'],toldo:'#5a4a40'},
   blanco4:{p:x=>{muro(x,'#edebe5');ven(x,34,34,60,56,'#c9c6bf','#4c5b66',.3);x.fillStyle='#d9d6ce';x.fillRect(0,118,128,10)},c:'#c96a45',b:['tienda','portal'],r:['#5a5f66','#2563a8']}});
  const USA=new Set([...S.E,...S.O].map(f=>f[2]));for(const k in TI)if(!USA.has(k)&&k!=='granito'&&k!=='eci')delete TI[k];
  const MAT={},PO=f=>({polygonOffset:true,polygonOffsetFactor:f,polygonOffsetUnits:f});

@@ -25,7 +25,7 @@ const GVE_H=[['M',.24,.36,.2,.12,2,'ROS',{chi:1}],['M',.53,.35,.17,.12,2,'CRE',{
  ['S',.8,.35,.14,.1,2,'CEM',{chi:1}],['S',1.13,.36,.15,.1,1,'CRE',{chi:1}],['S',4.82,.325,.15,.08,2,'CEM',{esq:1}],['S',6.52,.335,.22,.11,1,'CRE',{esq:1,chi:1}],['S',8.31,.345,.27,.12,1,'BLA',{esq:1}],
  ['S',9.52,.35,.28,.12,1,'CRE',{esq:1,arc:1,lar:1}],['S',9.9,.35,.24,.12,1,'BLA',{esq:1,arc:1}],['S',10.34,.335,.17,.1,2,'BLA',{esq:2,rot:'Escola Infantil',tol:1}],
  ['S',11.29,.36,.22,.12,2,'PIE',{esq:1,chi:1,cen:1}],['S',11.86,.345,.22,.11,2,'PIE',{bal:2,chi:1}],['S',12.14,.345,.18,.1,2,'PIE',{chi:2}],['S',12.35,.345,.15,.1,2,'BLA',{esq:2,arc:1}],['S',12.74,.33,.15,.09,1,'CEM',{chi:1}]];
-const GVE_V=[['S',.2,.27,0],['S',1.68,.03,1],['S',1.83,.03,2],['S',2.52,.03,3],['S',6.22,.02,0],['S',6.96,.04,2],['S',10.58,.03,1],['S',10.71,.03,3],['S',10.84,.03,0],['M',2.38,.03,3]];   // vallas publicitarias
+const GVE_V=[['S',.2,.27,0],['S',1.68,.03,1],['S',1.83,.03,2],['S',2.36,.03,3],['S',6.22,.02,0],['S',6.96,.04,2],['S',10.58,.03,1],['S',10.71,.03,3],['S',10.84,.03,0],['M',2.38,.03,3]];   // vallas publicitarias
 let GVE_M=null;
 function gveMats(){if(GVE_M)return GVE_M;const A=pesMats(),B=gvfMats();let s=97;const rn=()=>(s=(s*16807)%2147483647)/2147483647;
  const tx=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
@@ -49,6 +49,7 @@ function gveMats(){if(GVE_M)return GVE_M;const A=pesMats(),B=gvfMats();let s=97;
   R4:S({roughness:.6,map:tx(512,96,(x,w,h)=>{x.fillStyle='#d98a90';x.fillRect(0,0,w,h);T(x,'LAVADO DE COCHES','bold 46px Arial,sans-serif','#fff',30,64)})})})}
 function gveCrea(E,sa,sb){const t0=performance.now(),LT=!!window.LITE,M=gveMats(),P=GVE_L[E],G=new THREE.Group();G.name='granvia_este';const PARTS=new Map(),CH=[],add=(m,g)=>{if(!PARTS.has(m))PARTS.set(m,[]);PARTS.get(m).push(g)};
  let sd=(Math.round(sa*977)+(E==='M'?31:7))%9973+3;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,caja=pgbCaja,cil=pgbCil;
+ const AR=gveEnK([E,sa])?[]:null;
  const W=(s,d)=>{const[x,z,tx,tz]=vblEn(P,s);return[x+tz*d,z-tx*d]},giro=s=>{const[,,tx,tz]=vblEn(P,s);return Math.atan2(-tz,tx)};   // giro: la cara +z del modelo mira a la avenida y +x sigue la s
  // suelo del juego, con memoria; r=calzada
  const HC=new Map(),su=(s,d)=>{const k=Math.round(s*100)+','+Math.round(d*100);let v=HC.get(k);if(v===undefined){const[x,z]=W(s,d);v=sueloRap(x,z);if(v==null)v=groundY(x,z);HC.set(k,v)}return v};
@@ -71,7 +72,7 @@ function gveCrea(E,sa,sb){const t0=performance.now(),LT=!!window.LITE,M=gveMats(
  for(const[e,a,b,f,t]of GVE_P){if(e!==E)continue;const[p,q]=cor(a,b);if(q-p<.03)continue;const o=manto(p,q,s=>bordi(s)==null?null:muro(s)+.002,()=>f,{hie:M.HIE,asf:M.ASF,tie:M.TIE,los:M.LOS}[t],t==='los'?.075:.09,.003,t==='los');if(o)SU.push(o)}
  const uvs=(g,u,v,du=0)=>{const t=g.attributes.uv;for(let i=0;i<t.count;i++)t.setXY(i,t.getX(i)*u+du,t.getY(i)*v);return g};
  const choque=(x,z,w,h,d,ry,y)=>CH.push(caja(w,h,d,x,y+h/2,z,ry));
- const mata=(s,d,r,h,e,c)=>{const[x,z]=W(s,d);if(cal(s,d))return false;const y=(d<=muro(s)+.004?niv(s):ys(s,d))+.001;if(typeof arbPon==='function')arbPon(x,y,z,r,h,e,c);GVE.arb++;return true},VERD=[0x4a7234,0x587f3b,0x3f662f,0x5f8a40];
+ const mata=(s,d,r,h,e,c)=>{const[x,z]=W(s,d);if(cal(s,d)||(AR&&e!=='fr'))return false;const y=(d<=muro(s)+.004?niv(s):ys(s,d))+.001;if(AR)AR.push([x,y,z,r,h,c]);else if(typeof arbPon==='function')arbPon(x,y,z,r,h,e,c);GVE.arb++;return true},VERD=[0x4a7234,0x587f3b,0x3f662f,0x5f8a40];
  // ---- cierres
  for(const[e,a,b,t,hu]of GVE_C){if(e!==E)continue;const L0=b-a,n=Math.max(1,Math.round(L0/.055)),l=L0/n;for(let i=0;i<n;i++){const s=a+(i+.5)*l;if(s<sa||s>=sb)continue;if(bordi(s)==null)continue;const dm=muro(s);if(dm<.195||cal(s,dm))continue;
    const p=W(s-l/2,muro(s-l/2)),q=W(s+l/2,muro(s+l/2)),L=Math.hypot(q[0]-p[0],q[1]-p[1])+.0015,ry=-Math.atan2(q[1]-p[1],q[0]-p[0]),x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,y0=Math.min(niv(s-l/2),niv(s+l/2)),y=(niv(s-l/2)+niv(s+l/2))/2,puerta=hu.some(h=>Math.abs(h-s)<=l/2+.0001);
@@ -140,16 +141,20 @@ function gveCrea(E,sa,sb){const t0=performance.now(),LT=!!window.LITE,M=gveMats(
    if(t==='mat')mata(s,d,.02+r*.022,.035+r*.05,'ma',VERD[(r*4)|0]);else if(t==='jar')r<.5?mata(s,d,.02+r*.02,.05+r*.04,'ma',VERD[(r*8)|0]):mata(s,d,.036+r*.012,.13+r*.06,'fr',VERD[(q*4)|0]);else r<.4?mata(s,d,.06,.26+r*.1,'ab',0x3d5f49):r<.5?mata(s,d,.034,.1,'fr',0x6d2f3a):mata(s,d,.045,.18+r*.05,'fr',VERD[(q*4)|0])}}
  // seto y árbol propios de la casona y la casa de Santa Lucía: palmera
  if(E==='M'&&dentro(1.16)){mata(1.16,.31,.065,.32,'ab',0x3d5f49)}
- gvfMonta(G,PARTS,CH);G.traverse(o=>{o.userData.gve=1;o.userData.pes=1});GROUND.push(...SU);GVE.n++;GVE.ms=Math.max(GVE.ms,Math.round(performance.now()-t0));return G}
+ gvfMonta(G,PARTS,CH);G.traverse(o=>{o.userData.gve=1;o.userData.pes=1});GROUND.push(...SU);if(AR){const Q={G,ar:[]};GVF.GB.push(Q);gvfArboles(Q,AR)}GVE.n++;GVE.ms=Math.max(GVE.ms,Math.round(performance.now()-t0));return G}
 // fuera los árboles genéricos de la franja y los bloques del catastro que ahora tienen modelo propio
 function gveLimpia(){const V=(L,x,z)=>{for(let i=1;i<L.length;i++){const a=L[i-1],c=L[i],vx=c[0]-a[0],vz=c[1]-a[1],l=vx*vx+vz*vz,t=((x-a[0])*vx+(z-a[1])*vz)/l;if(t<0||t>1)continue;const d=((x-a[0])*vz-(z-a[1])*vx)/Math.sqrt(l);if(d>.15&&d<.44)return true}return false};let k=0;
  scene.traverse(o=>{if(!o.isInstancedMesh||o.name!=='arboles')return;const w=o.matrixWorld.elements,a=o.instanceMatrix.array;let ch=false;for(let i=0;i<o.instanceMatrix.count;i++){const q=i*16;if(a[q]===0&&a[q+5]===0)continue;const x=a[q+12]*w[0]+a[q+13]*w[4]+a[q+14]*w[8]+w[12],z=a[q+12]*w[2]+a[q+13]*w[6]+a[q+14]*w[10]+w[14];if(x<78||x>93.2||z<32.4||z>47||!(V(GVE_L.M,x,z)||V(GVE_L.S,x,z)))continue;for(const j of[0,1,2,4,5,6,8,9,10])a[q+j]=0;ch=true;k++}if(ch)o.instanceMatrix.needsUpdate=true});GVE.lim=(GVE.lim||0)+k}
 // bloques del catastro (eje, s0, s1, d0, d1)
 const GVE_O=[['M',.08,.65,.21,.45],['M',.82,1.02,.21,.44],['M',1.38,1.72,.18,.36],['M',2.85,3.12,.21,.45],['M',3.18,3.42,.2,.4],['M',3.5,3.82,.2,.4],['S',.68,.92,.24,.42],['S',1.02,1.26,.3,.46],['S',1.38,1.5,.22,.36],['S',3.62,4.5,.17,.42],['S',4.68,4.9,.2,.36],['S',6.34,6.68,.22,.42],['S',7.7,8.13,.26,.46],['S',8.12,8.5,.22,.46],['S',8.52,8.9,.2,.6],['S',9.32,9.7,.2,.42],['S',9.7,10.08,.2,.42],['S',10.22,10.48,.22,.4],['S',11.1,11.44,.22,.42],['S',11.7,12.42,.22,.42],['S',12.6,12.88,.22,.4]];
 function gveOculta(){for(const[e,a,b,c,d]of GVE_O){const q=(s,h)=>{const[x,z,tx,tz]=vblEn(GVE_L[e],s);return[x+tz*h,z-tx*h]};try{pesOculta([q(a,c),q(b,c),q(b,d),q(a,d)],0)}catch(x){GVE.errO=String(x)}}}
-const GVE_Q=[];for(let s=0;s<3.8;s+=1.27)GVE_Q.push(['M',s,Math.min(3.81,s+1.27)]);for(let s=.02;s<15.9;s+=1.45)GVE_Q.push(['S',s,Math.min(15.98,s+1.45)]);
+// los circuitos pisan esta acera en tres sitios (salida de Hispanidade, horquilla del circuito fácil y llegada a América): esos trozos van aparte
+// y gvfCarrera los retira durante la carrera
+const GVE_K=[[.02,1.3],[2.5,3.6],[15.3,15.98]],gveEnK=Q=>Q[0]==='S'&&GVE_K.some(k=>k[0]===Q[1]);
+const GVE_Q=[];for(let s=0;s<3.8;s+=1.27)GVE_Q.push(['M',s,Math.min(3.81,s+1.27)]);for(const[a,b]of[[.02,1.3],[1.3,2.5],[2.5,3.6],[3.6,4.9],[4.9,6.4],[6.4,7.9],[7.9,9.4],[9.4,10.93],[10.93,12.4],[12.4,13.9],[13.9,15.3],[15.3,15.98]])GVE_Q.push(['S',a,b]);
 function gveChk(){if(window.__GVE_OFF||window.SOLO_CARRERA||GVE.ocupado)return;const ahora=performance.now();if(ahora-GVE.t<700)return;GVE.t=ahora;if(typeof MAPA==='undefined'||!MAPA)return;
  if(!GVE.ini){for(const[e,s]of[['M',.3],['M',2],['M',3.6],['S',2],['S',5],['S',8],['S',11.3],['S',14]]){const[x,z,tx,tz]=vblEn(GVE_L[e],s);if(gvfCal(x,z)==null||sueloRap(x+tz*.22,z-tx*.22)==null)return}GVE.ini=1;gveLimpia();gveOculta();for(const t of[5000,14000,30000,70000])setTimeout(()=>{try{gveLimpia();gveOculta()}catch(e){}},t);return}
+ if(GVE_Q.length&&gveEnK(GVE_Q[0])&&GVF.car){if(GVE_Q.length>1)GVE_Q.push(GVE_Q.shift());return}
  const Q=GVE_Q.shift();if(!Q)return;GVE.ocupado=1;setTimeout(()=>{try{gveCrea(...Q)}catch(e){console.warn('granviaeste',Q,e);GVE.err=String(e)+' '+String(e.stack).slice(0,500)}GVE.ocupado=0;if(!GVE_Q.length)GVE.hecha=1},60)}
 setInterval(()=>{try{gveChk()}catch(e){GVE.errC=String(e)}},400);
 // ---------- fin de granviaeste.js
