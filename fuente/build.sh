@@ -89,8 +89,8 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y justo después de edit_vilaboa.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_areal.py (muelles del Areal y del Transversal: lee areal.js; datos con herramientas/areal_hornear.py)
 # y justo después de edit_areal.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_peinador.py (zona nueva Peinador: lee peinador.js; datos con herramientas/peinador_hornear.py)
 # y al final de todo, en las siete páginas, después de edit_areal.py: python3 /home/claude/work/carrera/nav/edit_arbolesosm.py (árboles de OpenStreetMap: tipos 13 conífera y 14 frondosa en el arbolado de vigo_mobiliario.json; datos con herramientas/arboles_osm_hornear.py)
-# campo de golf del Real Aero Club: va dentro de peinador.js (peiGolf) con herramientas/golf_datos.json; tras cambiar el trazado, volver a pasar edit_peinador.py y herramientas/golf_hornear.py (quita árboles de peinador_inst.json)
-# minijuego de golf: después de edit_basket.py y de edit_peinador.py, en index.html e indexm.html: python3 fuente/edit_golfjuego.py (lee golfjuego.js; se puede repetir)
+# campo de golf del Real Aero Club: va dentro de peinador.js (peiGolf) con herramientas/golf_datos.json; tras cambiar el trazado, volver a pasar edit_peinador.py y herramientas/golf_hornear.py (quita árboles de peinador_inst.json; después, rehacer peinador_inst_json.png con herramientas/png_empaqueta.py)
+# minijuego de golf: después de edit_basket.py y de edit_peinador.py, en index, indexm, webgl y gpu: python3 fuente/edit_golfjuego.py (lee golfjuego.js y golfcampo.js; se puede repetir)
 # y al final de todo, en las siete páginas: python3 fuente/edit_heliaero.py (helicóptero sale del aeropuerto y sube más)
 # y al final de todo, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_cochevisible.py (el coche no desaparece al bajarse con la vista interior)
 # y al final de todo, en las siete páginas: python3 fuente/edit_aceras.py (peatones solo por aceras y pasos de cebra, sin hundirse en la calzada); semáforos siempre sobre la acera: python3 fuente/herramientas/semaforos_hornear.py
