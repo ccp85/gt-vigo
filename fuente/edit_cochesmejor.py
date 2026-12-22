@@ -22,6 +22,20 @@ def ganchos(s,f):
        ("g.traverse(o=>{if(o.isMesh)o.castShadow=true});aplanaVeh(g);","g.traverse(o=>{if(o.isMesh)o.castShadow=!o.userData.sinSombra});aplanaVeh(g);",1),
        ("const g=mkVehiculo(t,col);g.traverse(o=>{if(o.isMesh)o.castShadow=true});","const g=mkVehiculo(t,col);g.traverse(o=>{if(o.isMesh)o.castShadow=!o.userData.sinSombra});",1),
        ("window.__COCHES_PIEZAS||g.userData.piezas)return g;","window.__COCHES_PIEZAS||g.userData.piezas||g.userData.cm3)return g;",1)]
+    # el coche que conduces, los rivales y, en los coches oficiales, las ruedas sueltas para que giren y viren
+    H=[("*Math.min(1,dt*6);car.rotation.x=car.userData.lean}","*Math.min(1,dt*6);car.rotation.x=car.userData.lean;cmYoTick(dt)}"),
+       ("car.rotation.y=P.a+RACE.yawD;","car.rotation.y=P.a+RACE.yawD;cmYoTick(dt); "),
+       ("r.g.rotation.y=r.a;r.g.visible=lejos<9;","r.g.rotation.y=r.a;r.g.visible=lejos<9;if(r.g.visible)cm3Rival(r,dt,frameN+ri); ")]
+    # el Tesla va dentro de una caja: sin silueta naranja, que asomaba por debajo del suelo en las cuestas
+    H+=[("m.name!=='haz'&&m.geometry.type!=='CylinderGeometry'){const c=new THREE.Mesh(m.geometry,ghost)","m.name!=='haz'&&m.name!=='teslaCaja'&&m.geometry.type!=='CylinderGeometry'){const c=new THREE.Mesh(m.geometry,ghost)")]
+    if 'const plano=(g,f,dy,sombra,haz)=>' in s:H+=[
+       ("const plano=(g,f,dy,sombra,haz)=>{g.updateMatrixWorld(true);","const plano=(g,f,dy,sombra,haz)=>{g.updateMatrixWorld(true);const RU=(g.userData.amg?Object.values(g.userData.amg.userData.ruedas).map(w=>w.spinPivot):g.userData.wheels||[]).filter(w=>w&&w.isObject3D),deR=o=>{for(;o;o=o.parent){const i=RU.indexOf(o);if(i>=0)return i}return -1};"),
+       ("if(!L.has(o.material))L.set(o.material,{gs:[],n:o.name});const e=L.get(o.material);","const ir=haz?deR(o):-1,kr=ir<0?o.material:o.material.uuid+ir;if(!L.has(kr))L.set(kr,{gs:[],n:o.name,mat:o.material,ir});const e=L.get(kr);"),
+       ("for(const [mat,e] of L){let n=0;","for(const e of L.values()){const mat=e.mat;let n=0;"),
+       ("const m=new THREE.Mesh(geo,mat);m.name=e.n;m.castShadow=!mat.transparent;","const m=new THREE.Mesh(geo,mat);m.name=e.n;if(e.ir>=0){const c=RU[e.ir].getWorldPosition(new THREE.Vector3()).applyMatrix4(S);geo.translate(-c.x,-c.y,-c.z);geo.computeBoundingSphere();geo.type='CylinderGeometry';m.position.copy(c);m.name='rueda'}m.castShadow=!mat.transparent;")]
+    for a,b in H:
+        if b in s:continue
+        assert s.count(a)==1,(f,s.count(a),a[:70]);s=s.replace(a,b)
     gpu='function aplanaVeh(' in s
     for k,(a,b,n) in enumerate(G):
         if b in s:continue
