@@ -12,7 +12,7 @@ FILES = sys.argv[1:] or [f for f in ['index.html', 'webgl.html', 'gpu.html', 'in
 F = ("\n// dos fotos (edit_cubo.py): se dibuja en RCUBO.rt mientras el suelo mojado lee RCUBO.rt2; al terminar se cambian.\n"
      "// El suelo mojado apunta aquí (rcuboReg) los nudos con los que lee la foto: así no hay que buscarlos por los sombreados.\n"
      "function rcuboReg(n){(RCUBO.nodos||(RCUBO.nodos=[])).push(n);if(RCUBO.lee)n.value=RCUBO.lee;return n}\n"
-     "function rcuboLee(){if(!RCUBO.rt)return;if(!RCUBO.rt2)RCUBO.rt2=new THREE.CubeRenderTarget(RCUBO.rt.width,{type:THREE.HalfFloatType,generateMipmaps:false});"
+     "function rcuboLee(){if(!RCUBO.rt)return;if(!RCUBO.rt2)RCUBO.rt2=new (THREE.CubeRenderTarget||THREE.WebGLCubeRenderTarget)(RCUBO.rt.width,{type:THREE.HalfFloatType,generateMipmaps:false});"
      "const t=RCUBO.rt2.texture;RCUBO.lee=t;for(const n of RCUBO.nodos||[])if(n.value!==t)n.value=t}\n"
      "function rcuboCambia(){if(!RCUBO.rt2)return;const a=RCUBO.rt;RCUBO.rt=RCUBO.rt2;RCUBO.rt2=a;RCUBO.lee=a.texture;for(const n of RCUBO.nodos||[])n.value=a.texture}")
 R = [

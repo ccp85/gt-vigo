@@ -2,19 +2,20 @@
 # uso: python3 coruxo_hornear.py tris.json osm.json ortofoto_en_juego.png RAIZ
 #  tris.json: triángulos de las mallas de samil, baiona, sur, vincios, hueco1 y oeste alrededor de Coruxo (bouzas_glbtris.mjs)
 #  osm.json: [{id,t:{tags},p:[[lat,lon],...]}] de OpenStreetMap (© colaboradores, ODbL)
-#  ortofoto: PNOA del IGN llevada al mapa del juego, 80 px/u, origen (6,76); solo para clasificar suelo, copas y color de cubiertas
+#  ortofoto: PNOA del IGN llevada al mapa del juego, 80 px/u, origen (-10,73); solo para clasificar suelo, copas y color de cubiertas
 import json,sys,os,math
 import numpy as np,cv2
 from scipy import ndimage as ndi
 from scipy.interpolate import RBFInterpolator
 from shapely.geometry import Polygon,LineString,box,Point,MultiPolygon
 from shapely.ops import unary_union
+# después: python3 vitrasa_hornear.py (las líneas de autobús guardan el tamaño de la red)
 TR,OS,OR,RAIZ=sys.argv[1:5];AQ=os.path.dirname(os.path.abspath(__file__))
 A=json.load(open(AQ+'/coruxo_ajuste.json'));S=np.array(A['S']);KX=111320*math.cos(math.radians(A['lat0']));KZ=111070.
 f=RBFInterpolator(np.array(A['src'])/100,np.array(A['dis']),kernel='thin_plate_spline',smoothing=.3,degree=1)
 def Wj(ll):
     q=np.asarray(ll,float).reshape(-1,2);p=np.c_[(q[:,1]-A['lon0'])*KX,(q[:,0]-A['lat0'])*KZ];return np.c_[p,np.ones(len(p))]@S+f(p/100)
-T=json.load(open(TR));O=json.load(open(OS));J=cv2.imread(OR);X0,Z0,X1,Z1,R=6,76,42,100,80;H,WW=J.shape[:2]
+T=json.load(open(TR));O=json.load(open(OS));J=cv2.imread(OR);X0,Z0,X1,Z1,R=-10,73,42,100,80;H,WW=J.shape[:2]
 def tri(n):
     t=np.array(T.get(n,[])).reshape(-1,3,3);return t[(t[:,:,0].max(1)>X0)&(t[:,:,0].min(1)<X1)&(t[:,:,2].max(1)>Z0)&(t[:,:,2].min(1)<Z1)]
 def capa(ns):
@@ -165,7 +166,7 @@ pas=unary_union([LineString(CPc).buffer(.105,cap_style=2),LineString(PERc).buffe
 UBA=UBA.difference(UVG.buffer(.01)).difference(LineString(PERc).buffer(.045,cap_style=2))
 UAC=UAC.difference(UBA).difference(UVG.buffer(.02)).difference(pas)
 recorte=[]                                                                       # las aceras nuevas no pisan calzadas viejas
-mv=ndi.binary_dilation(CA>0,iterations=1).astype(np.uint8);cs,_=cv2.findContours(mv[int(1*R):int(23*R)],cv2.RETR_LIST,cv2.CHAIN_APPROX_SIMPLE,offset=(0,int(1*R)))
+mv=ndi.binary_dilation(CA>0,iterations=1).astype(np.uint8);cs,_=cv2.findContours(mv[int(4*R):int(26*R)],cv2.RETR_LIST,cv2.CHAIN_APPROX_SIMPLE,offset=(0,int(4*R)))
 VIE=unary_union([Polygon(c[:,0,:]/R+[X0,Z0]).buffer(0) for c in cs if len(c)>3 and cv2.contourArea(c)>30 and box(*UAC.buffer(.3).bounds).intersects(Polygon(c[:,0,:]/R+[X0,Z0]).buffer(0))]) if cs else Polygon()
 def fueraviejo(pol):
     out=[]
@@ -213,16 +214,17 @@ c1=lambda a,b:(a/80+22,b/80+77)                                                 
 extra=[([(612,470),(644,474),(614,546),(586,538)],0),([(574,556),(628,540),(642,590),(580,618)],2),([(498,592),(546,588),(546,618),(500,622)],0),([(446,640),(467,637),(468,690),(451,690)],0),([(497,632),(545,627),(541,655),(500,690)],0),
  ([(1112,389),(1160,386),(1161,415),(1118,418)],0),([(870,782),(1116,705),(1120,717),(875,796)],1),([(876,800),(1122,721),(1128,733),(884,822)],1),([(711,588),(735,585),(737,602),(713,605)],3),([(745,580),(768,575),(771,592),(748,597)],3),([(840,571),(858,569),(860,586),(842,588)],3),
  ([(862,568),(874,567),(875,585),(863,586)],3),([(815,600),(835,597),(837,618),(817,621)],3),([(838,596),(858,594),(859,612),(839,614)],3),([(816,628),(848,625),(849,642),(817,645)],3),([(700,610),(720,607),(722,622),(702,625)],3),([(1350,360),(1372,357),(1374,405),(1352,408)],0)]
+PZ=mask(['piezas']);TIE=mask(['tierra','verde','verde_paseo','playa']);FUE={'354356520','167066534','301994771','1011043464'}   # con modelo propio en la costa
 cand=[]
 for w in O:
     t=w['t']
     if 'building' not in t or len(w['p'])<4:continue
     p=Wj(w['p'])
-    if p[:,0].min()<8 or p[:,0].max()>41.5 or p[:,1].min()<77 or p[:,1].max()>99.5:continue
+    if p[:,0].min()<-9 or p[:,0].max()>41.5 or p[:,1].min()<75.5 or p[:,1].max()>99.5:continue
     g=Polygon(p).buffer(0)
     if g.geom_type!='Polygon' or g.area<.0012:continue
     m=ras(g);s=max(m.sum(),1)
-    if (m&ED).sum()/s<.12 and (m&CA).sum()/s<.2:cand.append((g,None,w['id'],t))
+    if (m&ED).sum()/s<.12 and (m&CA).sum()/s<.2 and (m&PZ).sum()/s<.25 and (m&TIE).sum()/s>.8 and w['id'] not in FUE:cand.append((g,None,w['id'],t))
 for q,tp in extra:
     g=Polygon([c1(*a) for a in q]);m=ras(g)
     if (m&ED).sum()/max(m.sum(),1)<.15:cand.append((g,tp,None,{}))
@@ -239,16 +241,17 @@ for g,tp,i,t in cand:
     c=color(g);am=g.area/.0139**2;y=[at(SU,*q) for q in g.exterior.coords]
     if tp is None:
         if EDAR.contains(g.centroid):tp=4
+        elif g.centroid.x<22 and am>230:tp=5                                       # en el barrio, edificio moderno de cubierta plana: aquí no hay naves
         elif am>9000:tp=1
         elif am>260:tp=2 if (max(c)-min(c)<14 and min(c)<150 and am<1800) else 0
         else:tp=3
-    hh=.075*(2 if am>55 else 1) if tp==3 else(.15 if tp==4 else(.2+.03*(am>1500)))
+    hh=.075*(2 if am>55 else 1) if tp==3 else(.15 if tp in(4,5) else(.2+.03*(am>1500)))
     if i=='1324649427':tp=1;hh=.24
     rr=np.array(g.minimum_rotated_rectangle.exterior.coords);e=[rr[k+1]-rr[k] for k in range(2)];e=max(e,key=lambda v:np.hypot(*v));an=math.atan2(e[1],e[0])
     if i=='1324649427':an=math.atan2(-.24,1)
     P=np.array(g.exterior.coords)[:-1]
     ed.append([tp,r4(an),r4(min(y)-.015),r4(max(y)+.004),r4(hh),c,[round(float(v),3) for v in P.ravel()]]);OC|=m
-print('edificios nuevos',len(ed),{k:sum(1 for e in ed if e[0]==k) for k in range(5)})
+print('edificios nuevos',len(ed),{k:sum(1 for e in ed if e[0]==k) for k in range(6)})
 D['ed']=ed
 D['tanques']=[[round(c1(a,b)[0],3),round(c1(a,b)[1],3),round(r/80,3),r4(at(SU,*c1(a,b))),k] for a,b,r,k in((372,608,12,0),(407,601,13,0),(348,630,9,0),(345,612,6,0),(443,621,11,1),(470,615,11,1))]
 ce=[(24.62,82.95),(25.3,82.78),(28.0,82.62),(28.9,82.75),(28.98,83.3),(28.55,84.35),(28.1,84.82),(26.6,85.1),(25.95,85.33),(24.78,85.3)]
@@ -293,19 +296,27 @@ TI=(CA==0)&(ED==0)
 dE=ndi.distance_transform_edt((ED|OC)==0)/R
 ces=(exg>14);pav=(~ces)&(sat<20)&(br>112)&(dE<.3)|((dE<.02)&(exg<6));pra=~ces&~pav
 xs=ras(XU)>0;pra|=xs;ces&=~xs;pav&=~xs
+are=ras(unary_union([Polygon(Wj(OW[i]['p'])) for i in('246362383','300029453')]))>0;ces&=~are;pav&=~are;pra|=are
 pav|=(ras(EDAR)>0)&(exg<10)
 def baja(m):
     q=cv2.GaussianBlur(m.astype(np.float32),(0,0),1.6);return cv2.resize(q,(WW//4,H//4),interpolation=cv2.INTER_AREA)
-im=np.stack([baja(ces),baja(pra),baja(pav)],-1);cv2.imwrite(os.path.join(RAIZ,'coruxo_suelo.png'),cv2.cvtColor(np.clip(im*255,0,255).astype(np.uint8),cv2.COLOR_RGB2BGR),[cv2.IMWRITE_PNG_COMPRESSION,9])
+im=np.stack([baja(ces),baja(pra),baja(pav)],-1)
+# los bordes del recuadro se deshacen a manchas (antes se cortaba en línea recta)
+hh_,ww_=im.shape[:2];jj_,ii_=np.mgrid[0:hh_,0:ww_];db=np.minimum.reduce([ii_,ww_-1-ii_,hh_-1-jj_,jj_+60]).astype(float)/20.;nz_=ndi.gaussian_filter(np.random.default_rng(3).random((hh_,ww_)),5);nz_=(nz_-nz_.min())/np.ptp(nz_)
+im*=np.clip((db/2.6-nz_*.9)*4+.6,0,1)[:,:,None];cv2.imwrite(os.path.join(RAIZ,'coruxo_suelo.png'),cv2.cvtColor(np.clip(im*255,0,255).astype(np.uint8),cv2.COLOR_RGB2BGR),[cv2.IMWRITE_PNG_COMPRESSION,9])
 D['mascara']=[X0,Z0,(WW//4*4)/R,(H//4*4)/R];print('suelo césped %.2f prado %.2f pavimento %.2f'%(ces.mean(),pra.mean(),pav.mean()))
 # ---------------- árboles: copas oscuras de la ortofoto
-cop=(exg>4)&(br<86)&(cv2.GaussianBlur(J,(31,31),0)[:,:,1].astype(float)>0)&(CA==0)&(ED==0)&(OC==0)&(AG==0)&(ag==0)
+_ia=json.load(open(os.path.join(RAIZ,'samil_inst.json')))['arboles'];YA={}
+for q in _ia:
+    if q[4]>.06:YA.setdefault((int(q[0]//.1),int(q[1]//.1)),[]).append((q[0],q[1]))
+cop=(exg>4)&(br<86)&(PZ==0)&(mask(['playa'])==0)&((TIE)>0)&(cv2.GaussianBlur(J,(31,31),0)[:,:,1].astype(float)>0)&(CA==0)&(ED==0)&(OC==0)&(AG==0)&(ag==0)
 cop&=(ras(unary_union([UBA,UVG,UAC,pas,SEN]))==0);cop=cv2.morphologyEx(cop.astype(np.uint8),cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5)))
 dcp=cv2.distanceTransform(cop,cv2.DIST_L2,5)/R;cand=np.argwhere(dcp>.028);cand=cand[np.argsort(-dcp[cand[:,0],cand[:,1]]+rng.random(len(cand))*.05)]
 cel={};arb=[]
 for j,i in cand:
     x,z=X0+(i+.5)/R,Z0+(j+.5)/R
-    if not(8.2<x<41 and 77.6<z<99.6):continue
+    if not(-8.6<x<41 and 76<z<99.6):continue
+    if any(math.hypot(x-u,z-v)<.075 for p in(-1,0,1) for q in(-1,0,1) for u,v in YA.get((int(x//.1)+p,int(z//.1)+q),())):continue
     d=min(dcp[j,i],.09);sep=.105 if dcp[j,i]>.12 else .07+.4*d;a,b2=int(x/.12),int(z/.12)
     if any(math.hypot(x-u,z-v)<sep for p in range(a-1,a+2) for q in range(b2-1,b2+2) for u,v in cel.get((p,q),())):continue
     cel.setdefault((a,b2),[]).append((x,z));bos=dcp[j,i]>.12;t=rng.random()
@@ -314,13 +325,14 @@ for j,i in cand:
 D['arb']=arb;print('árboles',len(arb))
 # ---------------- rendijas entre las mallas de dos zonas: una lámina de tierra justo por debajo que las tapa
 hay=(S0<-8)&(AG==0);hay=hay&(ndi.uniform_filter((S0>-8).astype(np.float32),31)>.45);lb,nl=ndi.label(hay,np.ones((3,3)));tm=ndi.sum(hay,lb,np.arange(nl+1));hay=(tm>25)[lb]&hay
-hay=ndi.binary_dilation(hay,iterations=3)&(AG==0);hay[:int(1.2*R)]=False;su_=np.zeros((H,WW),np.uint8)                                                     # y las finas: donde se tocan los bordes de dos zonas (<zona>_tris.json junto a tris.json)
+hay=ndi.binary_dilation(hay,iterations=3)&(AG==0);hay[:int((77.2-Z0)*R)]=False;hay[:,:int((21-X0)*R)]=False;su_=np.zeros((H,WW),np.uint8)                                                     # y las finas: donde se tocan los bordes de dos zonas (<zona>_tris.json junto a tris.json)
 for zn in('samil','baiona','sur','vincios','hueco1','oeste'):
     fz=os.path.join(os.path.dirname(os.path.abspath(TR)),zn+'_tris.json')
     if not os.path.exists(fz):continue
     Tz=json.load(open(fz));T_={**T};T.clear();T.update(Tz);mz=mask(['tierra','verde','verde_paseo']);T.clear();T.update(T_);su_+=ndi.binary_dilation(mz>0,iterations=2).astype(np.uint8)
-hay|=(su_>=2)&(AG==0)&(CA==0);hay[:int(1.2*R)]=False
+hay|=(su_>=2)&(AG==0)&(CA==0);hay[:int((77.2-Z0)*R)]=False;hay[:,:int((21-X0)*R)]=False
 GR=trz(hay);D['ren']=trocea(GR,lambda x,z:at(SU,x,z)-.0025,.1);print('rendijas',round(GR.area,3),'u2')
+exec(open(AQ+'/coruxo_costa.py').read())
 # ---------------- iglesia y cementerio
 for w in O:
     if w['t'].get('name')=='Igrexa de San Salvador de Coruxo':
@@ -329,13 +341,15 @@ for w in O:
     if w['t'].get('name')=='Cemiterio de Coruxo':
         g=Polygon(Wj(w['p']));D['cem']=[round(float(v),3) for q in list(g.exterior.coords)[:-1] for v in(q[0],q[1])]+[];print('cementerio',D['cem'])
 D['cemY']=[r4(min(at(SU,D['cem'][k],D['cem'][k+1]) for k in range(0,len(D['cem']),2))),r4(max(at(SU,D['cem'][k],D['cem'][k+1]) for k in range(0,len(D['cem']),2)))]
-# ---------------- celdas del mapa (colisiones y minimapa): 1 calle, 2 edificio, 3 agua de la marisma no choca
-RR=20;nx,nz=int((X1-X0)*RR),int((Z1-Z0)*RR);C=np.zeros((nz,nx),np.uint8);mR=ras(unary_union([UBA,UVG,pas]));mE=OC
+# ---------------- celdas del mapa (colisiones y minimapa): 1 calle, 2 edificio, 3 roca que sale del mar (se puede andar)
+RR=20;nx,nz=int((X1-X0)*RR),int((Z1-Z0)*RR);C=np.zeros((nz,nx),np.uint8);mR=ras(unary_union([UBA,UVG,pas]));mE=OC;mC2=ras(unary_union([rect('167066534'),rect('354356520')]))
 for j in range(nz):
     for i in range(nx):
         a,b3=int(i*R/RR),int(j*R/RR)
         if mR[b3,a]:C[j,i]=1
         elif mE[b3,a]:C[j,i]=2
+        elif rk[b3,a] and not tier[b3,a] and HRo[b3,a]>-.03:C[j,i]=3
+        elif mC2[b3,a]:C[j,i]=2
 rle=[]
 for j in range(nz):
     q=C[j].astype(int);ch=np.flatnonzero(np.diff(np.r_[-1,q,-1])!=0);rle.append([int(v) for a,b3 in zip(ch[:-1],ch[1:]) for v in(q[a],b3-a)])
@@ -347,3 +361,6 @@ nu=lambda c,P,u=None:TV.append({'c':c,'b':False,'p':[[round(a,3),round(b,3)] for
 nu('T',VGs,1);nu('T',VGn,1);nu('S',RMc);nu('P',CPc)
 k=min(range(len(ROMc)),key=lambda k:math.hypot(ROMc[k][0]-PERc[0][0],ROMc[k][1]-PERc[0][1]));PERt=[ROMc[k]]+PERc[1:]
 nu('m',ROMc[:k+1]);nu('m',ROMc[k:]);nu('m',PERt);open(F,'w').write(json.dumps(TV,separators=(',',':')));print('tráfico',n0,'->',len(TV))
+# el juego lee estas dos listas de su copia empaquetada en PNG (JPNG en las páginas): hay que rehacerla siempre
+import subprocess
+for n in('vigo_trafico','samil_inst'):subprocess.run([sys.executable,AQ+'/png_empaqueta.py',os.path.join(RAIZ,n+'.json'),os.path.join(RAIZ,n+'_json.png')],check=True)

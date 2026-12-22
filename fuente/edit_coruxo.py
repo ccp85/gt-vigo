@@ -1,4 +1,4 @@
-# Coruxo (coruxo.js), en las siete páginas; va al final de todo. Lee coruxo_detalle.json, coruxo_jardin.json y
+# Coruxo (coruxo.js y su costa, coruxocosta.js), en las siete páginas; va al final de todo. Lee coruxo_detalle.json, coruxo_jardin.json y
 # coruxo_suelo.png (herramientas/coruxo_hornear.py) y el suelo de parcelas de bouzas.js, del que saca cxSuelo (una segunda
 # máscara sobre la misma tierra, con sus propios nombres de uniformes). Repetible. ?coruxo=0 compara.
 import sys,os,re
@@ -7,6 +7,7 @@ FILES=sys.argv[1:] or [f for f in ['index.html','webgl.html','indexm.html','gpu.
 b=open(os.path.join(D,'bouzas.js'),encoding='utf8').read();i=b.index('function bzSuelo(m,D,id');j=b.index('function bzDique(');q=b[i:j]
 for a,c in (('bzSueloGPU','cxSueloGPU'),('bzSuelo','cxSuelo'),('BZT','CXT'),('uBz','uCx'),('vWbz','vWcx'),('hBz','hCx'),('nBz','nCx'),('g_bzs','g_cxs'),('userData.bzs','userData.cxs'),("'|bzs'","'|cxs'")):q=q.replace(a,c)
 JS=open(os.path.join(D,'coruxo.js'),encoding='utf8').read().strip('\n')+'\n'
+JS=JS.replace('/*__COSTA__*/',open(os.path.join(D,'coruxocosta.js'),encoding='utf8').read().strip('\n'))
 JS=JS.replace('/*__CXSUELO__*/','const CXT={};\n'+q.strip('\n'))
 INI='// ---------- Coruxo: polígono, VG-20, xunqueira do Lagares, depuradora e iglesia (coruxo.js)'
 FIN='// ---------- fin de coruxo.js\n'
