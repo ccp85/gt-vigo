@@ -120,3 +120,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 fuente/edit_chalet.py (chalet de O Castro: la partida empieza en casa, con piscina y garaje; lee chalet.js; se puede repetir; ?chalet=0 lo quita)
 # y justo después de edit_aguaviva.py, en las siete páginas: python3 fuente/edit_mar3d.py (mar con volumen y barcos que suben y bajan; lee mar3d.js; se puede repetir; ?mar3d=0 lo quita)
 # y justo después de edit_mar3d.py, en las siete páginas: python3 fuente/edit_motoagua.py (moto de agua realista y espuma; lee motoagua.js; se puede repetir; ?motoagua=0 deja lo de antes)
+# motos realistas (al final de todo, siete páginas): python3 fuente/edit_motosreal.py
