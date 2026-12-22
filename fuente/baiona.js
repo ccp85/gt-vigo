@@ -118,7 +118,7 @@ function bynCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
    for(const t of[-1,1])caja(.004,.0055,.0035,GRA2,x-sa*t*.009,y,z+ca*t*.009,a,true);
    caja(.0055,.0012,.024,MAD,x,y+.0055,z,a);caja(.0012,.006,.024,MAD2,x-ca*.0028,y+.0067,z-sa*.0028,a)}
   for(const[x,z,y,s]of(LT?PS.arboles.filter((t,i)=>i%2===0):PS.arboles)){const h=.03+s*.012;   // tamarindos y plátanos del paseo, con alcorque
-   caja(.012,.0012,.012,GRA2,x,y,z,0);pon(new THREE.CylinderGeometry(.0013,.0019,h,6),TRO,x,y+h/2,z);
+   caja(.012,.0012,.012,GRA2,x,y,z,0);if(arbPon(x,y,z,.013+s*.004,h+.016,'fr'))continue;pon(new THREE.CylinderGeometry(.0013,.0019,h,6),TRO,x,y+h/2,z);
    for(let k=0;k<3;k++){const g=new THREE.IcosahedronGeometry(.009+s*.004-k*.0015,0);g.scale(1.15,.8,1.1);pon(g,k%2?HOJ2:HOJ,x+Math.cos(k*2.1+s*6)*.004,y+h+k*.004,z+Math.sin(k*2.1+s*6)*.004)}}}
  // ---------- 4) norays en los muelles ----------
  if(D.norays)for(const[x,z,y]of(LT?D.norays.filter((n,i)=>i%2===0):D.norays)){pon(new THREE.CylinderGeometry(.0022,.0026,.0045,8),NEG,x,y+.00225,z);pon(new THREE.CylinderGeometry(.003,.003,.0012,8),NEG,x,y+.005,z)}

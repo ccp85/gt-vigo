@@ -82,7 +82,7 @@ function bzCrea(root,D,PZ){const LT=!!window.LITE,t0=performance.now(),G=new THR
    for(let i=0;i<p.count;i++){const x=p.getX(i);p.setY(i,p.getY(i)*(1-x/.5)*1.0);p.setZ(i,-x*x*cai*2.2)}f.rotateX(-Math.PI/2);f.rotateZ(.35);f.rotateY(a);f.translate(.035,.9,0);tin(f,k%4===0?[.44,.56,.3]:[.3,.5,.26],1)}
   const pg=mergeGeometries(parts);pg.computeVertexNormals();
   const mt=M(0xffffff,{vertexColors:true,roughness:.8,side:THREE.DoubleSide});recorteVista(mt);hojas(mt);
-  trozos(D.palmeras.map(p=>[p[0],p[1],p[2],p[3]]),pg,mt,'arboles',(im,[x,z,y,h],i)=>{Q.setFromAxisAngle(V.set(0,1,0),(x*53.7+z*19.1)%6.283);M4.compose(V.set(x,y-.003,z),Q,S.set(h,h,h));im.setMatrixAt(i,M4)})}
+  trozos(D.palmeras.filter(p=>!arbPon(p[0],p[2]-.003,p[1],p[3]*.42,p[3]*1.04,'pa')).map(p=>[p[0],p[1],p[2],p[3]]),pg,mt,'arboles',(im,[x,z,y,h],i)=>{Q.setFromAxisAngle(V.set(0,1,0),(x*53.7+z*19.1)%6.283);M4.compose(V.set(x,y-.003,z),Q,S.set(h,h,h));im.setMatrixAt(i,M4)})}
  // arbustos: verdes y con flor (hortensias azules y rosas, camelias)
  if(!LT){const g0=new THREE.IcosahedronGeometry(1,1);g0.scale(1,.7,1);g0.translate(0,.45,0);{const p=g0.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+.16*Math.sin(x*7.1+z*5.3+y*3.1);p.setXYZ(i,x*n,y*n,z*n)}}
   g0.deleteAttribute('uv');const g=g0.toNonIndexed();g.setAttribute('hoja',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(1),1));{const n=g.attributes.position.count,a=new Float32Array(n*3).fill(1);g.setAttribute('color',new THREE.BufferAttribute(a,3))}g.computeVertexNormals();

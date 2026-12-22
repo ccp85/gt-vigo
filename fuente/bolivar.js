@@ -233,7 +233,7 @@ function vblCarril(add,M){if(VBL.carril)return;const L=VBL_L.VZ;let tot=0;for(le
  const mk=(A,mat)=>{if(!A.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(A),3));g.computeVertexNormals();
   if(g.attributes.normal.getY(0)<0){const p=g.attributes.position.array;for(let k=0;k<p.length;k+=9)for(let c=0;c<3;c++){const t=p[k+3+c];p[k+3+c]=p[k+6+c];p[k+6+c]=t}g.computeVertexNormals()}add(mat,g)};
  mk(V,M.BICI);mk(W,M.LIN);VBL.carrilN=V.length/18}
-function vblArbol(add,M,x,y,z,copa,e){add(M.TRON,pgbCil(.0018*e,.0026*e,.075*e,x,y+.037*e,z,6));
+function vblArbol(add,M,x,y,z,copa,e){if(arbPon(x,y,z,.034*e,.165*e,'fr'))return;add(M.TRON,pgbCil(.0018*e,.0026*e,.075*e,x,y+.037*e,z,6));
  const c=new THREE.IcosahedronGeometry(.03*e,1);c.scale(1,1.45,1);c.translate(x,y+.12*e,z);add(copa,c);
  const c2=new THREE.IcosahedronGeometry(.02*e,0);c2.scale(1,1.3,1);c2.translate(x+.012*e,y+.1*e,z-.008*e);add(copa,c2)}
 // ---------- fin de bolivar.js
