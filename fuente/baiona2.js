@@ -557,8 +557,9 @@ function byn2Crea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THRE
     const g=new THREE.PlaneGeometry(.022,.014,6,1),p=g.attributes.position;for(let k=0;k<p.count;k++){const u=(p.getX(k)+.011)/.022;p.setZ(k,Math.sin(u*5+i)*.0018*u)}g.computeVertexNormals();g.translate(.011,0,0);
     pon(g,mats[i%mats.length],x,y+h-.009,z,.6+((i*.37)%1)*.5)})}
   // árboles podados en bola en jardineras de granito, del lado de la calle
-  {const HB=M(0x5f8f3a,{roughness:.95}),TRB=M(0x6c5a48,{roughness:1});for(const[x,z,y]of PB.bolas){caja(.024,.008,.024,GRA,x,y,z,0,true);caja(.02,.0016,.02,M(0x4c3b2c),x,y+.008,z,0);
-   if(arbPon(x,y+.008,z,.017,.058,'fr'))continue;pon(new THREE.CylinderGeometry(.0014,.0018,.035,6),TRB,x,y+.008+.0175,z);const c=new THREE.IcosahedronGeometry(.016,1);c.scale(1,.85,1);pon(c,HB,x,y+.052,z)}}
+  {const HB=M(0x5f8f3a,{roughness:.95}),TRB=M(0x6c5a48,{roughness:1});for(const[x,z,y,ya]of PB.bolas){caja(.024,.008,.024,GRA,x,y,z,0,true);caja(.02,.0016,.02,M(0x4c3b2c),x,y+.008,z,0);
+   if(arbPon(x,(ya??y)+.008,z,.017,.058,'fr'))continue;   // ya: cota ya aplanada (arbPon planta en la escena y el aplanado no lo mueve)
+   pon(new THREE.CylinderGeometry(.0014,.0018,.035,6),TRB,x,y+.008+.0175,z);const c=new THREE.IcosahedronGeometry(.016,1);c.scale(1,.85,1);pon(c,HB,x,y+.052,z)}}
   // bancos largos de madera sobre patas de hierro, mirando al mar
   for(const[x,z,y,a]of PB.bancos){const ca=Math.cos(a),sa=Math.sin(a);for(const t of[-1,0,1])caja(.006,.006,.002,HIERRO,x-sa*t*.016,y+.0005,z+ca*t*.016,a);
    caja(.007,.0015,.04,MAD,x,y+.0065,z,a);caja(.0015,.006,.04,MAD,x-ca*.0035,y+.009,z-sa*.0035,a)}
