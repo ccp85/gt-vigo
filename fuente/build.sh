@@ -90,6 +90,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_balaidos.py (Estadio de Balaídos: lee balaidos.js; se puede repetir; ?balaidos=0 lo quita)
 # y después: python3 fuente/edit_toralla.py (Torre de Toralla, visible desde la costa; lee toralla.js; se puede repetir)
 # y después: python3 fuente/edit_islatoralla.py (Isla de Toralla: chalés, centro marino, playa, escollera; lee islatoralla.js; se puede repetir)
+# y después: python3 fuente/edit_pazo.py (Pazo Quiñones de León y sus jardines, en Castrelos; lee pazo.js; se puede repetir)
 # y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_panificadora.py (A Panificadora: silos, molienda, edificio principal en ruina y Falperra; lee panificadora.js; se puede repetir; ?panificadora=0 lo quita)
 # y después de edit_panificadora.py, en las siete páginas: python3 fuente/edit_concatedral.py (Concatedral de Santa María; lee concatedral.js; se puede repetir; ?concatedral=0 la quita)
 # y después de edit_concatedral.py, en las siete páginas: python3 fuente/edit_cascopaso.py (Casco Vello paseable: rejilla fina de choques; lee cascopaso.js; se puede repetir; ?cascopaso=0 lo quita)
