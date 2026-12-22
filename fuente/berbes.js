@@ -80,7 +80,7 @@ function bbCrea(){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group(
  S.forEach((w,i)=>{const r=k=>hs(w.x,w.z,k),bx=w.x+w.nx*m(12),bz=w.z+w.nz*m(12),y=gy(bx,bz);
   if(i%4===0){const H=m(3.8);add(cil(m(.06),m(.09),H,8),FOR,bx,y+H/2,bz,0,true);add(cub(m(.34),m(.46),m(.34)),LUZ,bx,y+H+m(.2),bz);add(new THREE.ConeGeometry(m(.32),m(.28),4),FOR,bx,y+H+m(.57),bz,Math.PI/4)}
   if(i%4===2&&!LT){const a=Math.atan2(w.nx,w.nz);add(cub(m(1.8),m(.08),m(.45)),MAD,bx,y+m(.45),bz,a);add(cub(m(1.8),m(.4),m(.06)),MAD,bx-w.nx*m(.22),y+m(.72),bz-w.nz*m(.22),a);for(const s of[-1,1])add(cub(m(.08),m(.45),m(.5)),FOR,bx+w.nz*s*m(.75),y+m(.22),bz-w.nx*s*m(.75),a,true)}
-  if(i%3===1){const ax=w.x+w.nx*m(16),az=w.z+w.nz*m(16),ya=gy(ax,az),h=m(5+r(4)*2.5);add(cil(m(.14),m(.2),h,6),TRON,ax,ya+h/2,az,0,true);const c=new THREE.IcosahedronGeometry(m(2.3+r(5)),1);c.scale(1,.8,1);add(c,HOJA,ax,ya+h+m(1.2),az)}
+  if(i%3===1){const ax=w.x+w.nx*m(16),az=w.z+w.nz*m(16),ya=gy(ax,az),h=m(5+r(4)*2.5);add(cil(m(.14),m(.2),h,6),TRON,ax,ya+h/2,az,0,true);if(!arbPon(ax,ya,az,m(2.7+r(5)),h+m(3.3),'fr')){const c=new THREE.IcosahedronGeometry(m(2.3+r(5)),1);c.scale(1,.8,1);add(c,HOJA,ax,ya+h+m(1.2),az)}}
  });
  // ===== dornas y gamelas varadas, redes, cajas de pescado y terrazas =====
  const dorna=(x,z,a,len,col,fr)=>{const y=gy(x,z);  const h2=new THREE.SphereGeometry(1,12,6,0,Math.PI*2,Math.PI/2,Math.PI/2);h2.scale(len/2,m(.75),len*.17);add(h2,CASCO[col],x,y+m(.95),z,a);
@@ -113,7 +113,7 @@ function bbCrea(){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group(
   F(cub(m(.95),m(.2),m(.2)),-m(.45),m(1.6),m(.2),0,.35);F(cub(m(.95),m(.2),m(.2)),-m(.45),m(1.5),-m(.2),0,.25);
   const red=new THREE.IcosahedronGeometry(m(.6),0);red.scale(1.4,.5,1.1);F(red,-m(1.1),-m(.0),0);F(cil(m(.05),m(.05),m(1.2),5),-m(1),m(1.2),0,0,1.1);
   // árboles de sombra
-  for(let k=0;k<6;k++){const a2=k/6*6.283+.4,ax=cx+Math.cos(a2)*m(11),az=cz+Math.sin(a2)*m(8.5),ya=gy(ax,az),h=m(5.5);if(Math.abs(ya-y)>m(.4))continue;add(cil(m(.15),m(.22),h,6),TRON,ax,ya+h/2,az,0,true);const c=new THREE.IcosahedronGeometry(m(2.8),1);c.scale(1,.8,1);add(c,HOJA,ax,ya+h+m(1.4),az)}
+  for(let k=0;k<6;k++){const a2=k/6*6.283+.4,ax=cx+Math.cos(a2)*m(11),az=cz+Math.sin(a2)*m(8.5),ya=gy(ax,az),h=m(5.5);if(Math.abs(ya-y)>m(.4))continue;add(cil(m(.15),m(.22),h,6),TRON,ax,ya+h/2,az,0,true);if(!arbPon(ax,ya,az,m(3.1),h+m(3.6),'fr')){const c=new THREE.IcosahedronGeometry(m(2.8),1);c.scale(1,.8,1);add(c,HOJA,ax,ya+h+m(1.4),az)}}
   BB.cruceiro=[x0,z0];BB.pescador=[x1,z1]}
  // ===== juntar =====
  for(const[mat,R]of RAW){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(R.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(R.u,2));g.computeVertexNormals();const mm=new THREE.Mesh(g,mat);mm.name='berbes_losas';mm.receiveShadow=true;G.add(mm)}

@@ -175,13 +175,13 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
    quad(MRIB,[a_.x,y,a_.y],[b_.x,y,b_.y],[b_.x+nx*.02,-.075,b_.y+nz*.02],[a_.x+nx*.02,-.075,a_.y+nz*.02],[0,0],[1,0],[1,1],[0,1],BLANCO,[nx*.7,.7,nz*.7])}}
  if(cubo(MTIE).p.length)SUELO_EXTRA.push(MTIE);
  // árboles de la pradera: tilos, plátanos, olivos y algún liquidámbar
- if(D.arb&&D.arb.length){const CO=[0x4e7a34,0x5d8a3a,0x6f7f4a,0x7a6a2e],TR=new THREE.MeshStandardMaterial({color:0x5e4c3c,roughness:1});
+ if(D.arb&&D.arb.length&&!(ARR.on&&D.arb.every(([x,z,y,t,e])=>arbPon(x,y,z,.017*e,.058*e,'fr',[null,0x5d8a3a,0x7b8a63,0x9a7a34][t])))){const CO=[0x4e7a34,0x5d8a3a,0x6f7f4a,0x7a6a2e],TR=new THREE.MeshStandardMaterial({color:0x5e4c3c,roughness:1});
   const gT=new THREE.CylinderGeometry(.0013,.0019,.03,6);gT.translate(0,.015,0);const gC=new THREE.IcosahedronGeometry(.016,1);gC.scale(1,.85,1);gC.translate(0,.042,0);
   const mT=new THREE.InstancedMesh(gT,TR,D.arb.length);const mC=CO.map(c=>new THREE.InstancedMesh(gC,new THREE.MeshStandardMaterial({color:c,roughness:.95}),D.arb.length));const nC=[0,0,0,0];
   D.arb.forEach(([x,z,y,t,e],i)=>{M4.compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(),new THREE.Vector3(e,e,e));mT.setMatrixAt(i,M4);mC[t].setMatrixAt(nC[t]++,M4)});
   mT.castShadow=true;mT.userData.plano=1;G.add(mT);mC.forEach((m,t)=>{m.count=nC[t];m.castShadow=true;m.userData.plano=1;m.name='arboles_pradera';G.add(m)})}
  // monte: carballos y pinos de copa sencilla (pocas caras, son muchos)
- if(D.bos&&D.bos.length){const CO=[0x3e5f2a,0x2f4f2a,0x4a6a30],TR=new THREE.MeshStandardMaterial({color:0x564434,roughness:1});
+ if(D.bos&&D.bos.length&&!(ARR.on&&D.bos.every(([x,z,y,t,e])=>arbPon(x,y,z,.022*e,.08*e,t===1?'pi':'fr')))){const CO=[0x3e5f2a,0x2f4f2a,0x4a6a30],TR=new THREE.MeshStandardMaterial({color:0x564434,roughness:1});
   const gT=new THREE.CylinderGeometry(.0015,.0022,.04,5);gT.translate(0,.02,0);const gC=new THREE.IcosahedronGeometry(.02,0);gC.scale(1,1.1,1);gC.translate(0,.055,0);
   const mT=new THREE.InstancedMesh(gT,TR,D.bos.length);const mC=CO.map(c=>new THREE.InstancedMesh(gC,new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true}),D.bos.length));const nC=[0,0,0];
   D.bos.forEach(([x,z,y,t,e],i)=>{M4.compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),i*2.3),new THREE.Vector3(e,e,e));mT.setMatrixAt(i,M4);mC[t].setMatrixAt(nC[t]++,M4)});

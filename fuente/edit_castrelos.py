@@ -25,7 +25,7 @@ function casCrea(){const G=new THREE.Group();G.name='castrelos';const t=(x,y)=>c
  const PARTS=new Map(),add=(geo,mat,x,y,z,ry=0)=>{const g=geo.index?geo.toNonIndexed():geo.clone();g.deleteAttribute('uv');g.rotateY(ry);g.translate(x,y,z);if(!PARTS.has(mat))PARTS.set(mat,[]);PARTS.get(mat).push(g)};
  const cil=(a,b,h,s=8)=>new THREE.CylinderGeometry(a,b,h,s),cub=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
  const ocultar=dentro=>{const mm=new THREE.Matrix4(),pp=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();let n=0;
-  scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.cas||o.count>5000)return;let ch=false;for(let k=0;k<o.count;k++){o.getMatrixAt(k,mm);mm.decompose(pp,q,sc);if(sc.x<=0)continue;const w=pp.clone().applyMatrix4(o.matrixWorld);if(dentro(w.x,w.z)){sc.setScalar(0);mm.compose(pp,q,sc);o.setMatrixAt(k,mm);ch=true;n++}}if(ch)o.instanceMatrix.needsUpdate=true});return n};
+  scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.userData.cas||o.count>5000)return;let ch=false;for(let k=0;k<o.count;k++){o.getMatrixAt(k,mm);mm.decompose(pp,q,sc);if(sc.x<=0)continue;const w=pp.clone().applyMatrix4(o.matrixWorld);if(dentro(w.x,w.z)){sc.setScalar(0);mm.compose(pp,q,sc);o.setMatrixAt(k,mm);ch=true;n++}}if(ch)o.instanceMatrix.needsUpdate=true});return n};
  // 1) superficie del parque: celdas verdes conectadas entre el río y la avenida
  const st=.05,K=(x,y)=>Math.round(x/st)+','+Math.round(y/st),PQ=new Set();{const Q=[[82.5,52.4]];let n=0;while(Q.length&&n<40000){const[x,y]=Q.pop(),k=K(x,y);if(PQ.has(k)||x<77.5||x>88||y<48.5||y>57.5)continue;if(t(x,y)!==1){continue}PQ.add(k);n++;Q.push([x+st,y],[x-st,y],[x,y+st],[x,y-st])}}
  const enP=(x,y)=>PQ.has(K(x,y));CAS.celdas=PQ.size;

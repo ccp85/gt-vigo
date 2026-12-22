@@ -124,3 +124,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 fuente/edit_cochesmejor.py (3.ª pasada del tráfico: carrocería, faros con hueco, interior, suciedad y suspensión; lee cochesmejor.js y engancha updateTraffic, vestirCoche y, en WebGPU, aplanaVeh)
 # motos realistas (al final de todo, siete páginas): python3 fuente/edit_motosreal.py
 # y al final de todo, en las siete páginas: python3 fuente/edit_arbolreal.py (árboles realistas: lee arbolreal.js; se puede repetir; ?arboles=0 compara)
+# y después de edit_arbolreal.py, en las siete páginas: python3 fuente/edit_arbolbarrios.py (palmeras y árboles de cada barrio; se puede repetir)
