@@ -78,7 +78,7 @@ def enclub(e):
 n0 = len(D['ed']); D['ed'] = [e for e in D['ed'] if not enclub(e)]; print('huellas quitadas en el club', n0 - len(D['ed']))
 # las que no son de la urbanización, sin 'fa' (por si se repite)
 for e in D['ed']:
-    if len(e) > 8 and not PR.contains(Polygon(np.array(e[5]).reshape(-1, 2)).centroid): del e[8:]
+    if len(e) > 8 and not PR.contains(Polygon(np.array(e[5]).reshape(-1, 2)).centroid): e[8] = 0   # (el 9.º, el tejado, se queda)
 print('casas con fachada', nfa, 'hileras', len(H)); print(sorted(cnt.items()))
 # ---------- remate: cierres de parcela (Street View: cada casa tiene su jardín delantero cerrado a la calle) ----------
 #  fa 1 (visera de teja): muro blanco macizo de ~1,4 m con albardilla y una cancela blanca por casa
@@ -89,7 +89,11 @@ print('casas con fachada', nfa, 'hileras', len(H)); print(sorted(cnt.items()))
 # Y el césped de cada jardín (delantero y trasero), cuatro esquinas [x,z]*4 y sus alturas [y]*4: el suelo viejo de debajo salía gris.
 from shapely.geometry import MultiLineString
 from shapely.strtree import STRtree
-if D.get('ca'):   # formato viejo: una cinta por vía [clase, ancho, acera, [x,z,y,...]]
+if D.get('malla'):   # malla única (ramallosa_hornear.py): la calle es la unión de asfalto y aceras, con la altura del suelo
+    import pickle
+    K_ = pickle.load(open('/tmp/ramallosa.pkl', 'rb')); CPOL = unary_union([K_['A'], K_['S'], K_['G']]); H_ = K_['H']
+    jj, ii = np.nonzero(K_['RAS'] == 1); CAX = [np.c_[-24 + (ii + .5) / 80, 177.5 + (jj + .5) / 80, H_[jj, ii]]]
+elif D.get('ca'):   # formato viejo: una cinta por vía [clase, ancho, acera, [x,z,y,...]]
     calles = [c for c in D['ca'] if c[0] in (0, 1)]   # 0: calle con aceras; 1: las calles de la urba (sin acera)
     CPOL = unary_union([LineString(np.array(c[3]).reshape(-1, 3)[:, [0, 1]]).buffer(c[1] / 2 + c[2], cap_style=2) for c in calles])   # puntos (x, z, y)
     CAX = [(np.array(c[3]).reshape(-1, 3)) for c in calles]
@@ -136,7 +140,7 @@ def pon_(x0, z0, y0, x1, z1, y1, t, c=0):
     if k in vistos or math.hypot(x1 - x0, z1 - z0) < .006: return
     vistos.add(k); cier.append([round(x0, 4), round(z0, 4), round(y0, 4), round(x1, 4), round(z1, 4), round(y1, 4), t, c])
 for e in D['ed']:
-    if len(e) < 9: continue
+    if len(e) < 9 or not e[8]: continue
     fa = e[8]; P_ = np.array(e[5]).reshape(-1, 2); PO_ = Polygon(P_).buffer(0); propia = None
     for q in TREE.query(PO_.centroid):
         if CASAS[int(q)].equals(PO_) or CASAS[int(q)].contains(PO_.centroid): propia = CASAS[int(q)]
