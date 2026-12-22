@@ -7,7 +7,7 @@ Si eres una IA: **léela entera antes de tocar ningún archivo.** Para el detall
 
 GT Vigo es un juego 3D de mundo abierto tipo GTA que corre en el navegador, hecho con three.js 0.187 (motor WebGPU, con WebGL de reserva). Está ambientado en Vigo, su ría, Cangas, Moaña, Rande, Baiona y Nigrán, con cámara detrás del protagonista, del coche, de la moto o del helicóptero. No hay framework, ni npm, ni bundler: son páginas HTML grandes que cargan three.js desde jsDelivr (importmap) y leen datos con `fetch`.
 
-**Prioridades del autor:** es un juego sobre todo para **PC**; el móvil queda en segundo plano. El look es el de siempre, sencillo pero detallado, con luz cálida y sombra fría tipo óleo (el look cartoon se probó y se descartó). Las zonas buscan parecerse a la realidad, con Street View, la ortofoto y OpenStreetMap como referencia.
+**Prioridades del autor:** es un juego sobre todo para **PC**; el móvil queda en segundo plano. El look es realista (`fuente/realista.js`: texturas de foto, relieve y luz natural); el óleo y el cartoon se probaron y se descartaron. Las zonas buscan parecerse a la realidad, con Street View, la ortofoto y OpenStreetMap como referencia.
 
 ## 2. Mapa del repositorio
 
