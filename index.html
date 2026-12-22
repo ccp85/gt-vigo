@@ -32614,7 +32614,7 @@ function postFallo(e){console.error('posprocesado WebGPU',e);POST.fallo=true;POS
  try{localStorage.setItem('gtvigo_post','0')}catch(_){}const t_='⚡ Calidad alta no disponible en este equipo';try{if(RACE.on)aviso(t_,2,'peq');else mostrar(t_)}catch(_){}}
 function postInit(){if(POST.comp||POST.cargando||POST.fallo)return;POST.cargando=true;
  Promise.all([import('three/addons/tsl/display/BloomNode.js'),import('three/addons/tsl/display/SMAANode.js').catch(()=>null),import('three/addons/tsl/display/GTAONode.js').catch(()=>null),import('three/addons/tsl/display/DepthOfFieldNode.js').catch(()=>null)]).then(([{bloom},sm,gt,df])=>{const T=TSL;
-  const sp=T.pass(scene,pcam,{samples:IMF.taa?0:4});const col=sp.getTextureNode('output'),dep=sp.getTextureNode('depth');
+  const sp=T.pass(scene,pcam,{samples:IMF.taa?0:4});const col=sp.getTextureNode('output'),dep=sp.getTextureNode('depth'),opa=T.float(1);   // opa: la imagen sale opaca del todo (edit_hojasopacas.py)
   const U={uWarm:T.uniform(new THREE.Vector3(1,1,1)),uCool:T.uniform(new THREE.Vector3(1,1,1)),uSat:T.uniform(1.08),uCon:T.uniform(1.06),uLift:T.uniform(0),uLiftC:T.uniform(new THREE.Vector3(1,1,1)),
    uAO:T.uniform(0),uFn:T.uniform(5),uFf:T.uniform(20),uGR:T.uniform(0),uSunUV:T.uniform(new THREE.Vector2(.5,.5)),uSunC:T.uniform(new THREE.Vector3(1,.8,.5)),uAsp:T.uniform(1),
    uFoc:T.uniform(.3),uFl:T.uniform(1.5),uBk:T.uniform(0),uMB:T.uniform(0),uMn:T.uniform(.05),uP00:T.uniform(1),uP11:T.uniform(1),uRep:T.uniform(new THREE.Matrix4())};
@@ -32629,7 +32629,7 @@ function postInit(){if(POST.comp||POST.cargando||POST.fallo)return;POST.cargando
    const d=vz(dep.sample(s0).r),lejos=T.smoothstep(U.uFn,U.uFf,d);
    base=base.mul(T.mix(T.float(1),ao,U.uAO.mul(lejos.oneMinus()).mul(T.smoothstep(.12,.5,d))));POST.ao=A}   // ni pegado a la cámara (suelo rasante)
   {const lz=lrbLuz(T,col,dep,vz,U);if(lz)base=lz(base);lrbPrepara(sp,T,vz)}   // luz que rebota y copia para los reflejos (luzrebote.js)
-  let lim=col;if(IMF.taa){const A=imfTAA(T.convertToTexture(T.vec4(base,col.a)),dep,vz);POST.taa=A;lim=A.tex;base=imfNitida(A.tex)}   // TAA (imagenfinal.js)
+  let lim=col;if(IMF.taa){const A=imfTAA(T.convertToTexture(T.vec4(base,opa)),dep,vz);POST.taa=A;lim=A.tex;base=imfNitida(A.tex)}   // TAA (imagenfinal.js)
   const b=bloom(lim,.32,.55,.92);
   // 2) profundidad de campo solo en el fondo: todo lo que está más cerca de uFoc (unas 8 veces la distancia al vehículo:
   //    el vehículo, la calle y las casas de alrededor) queda nítido, y desde ahí lo lejano se va desenfocando poco a poco
@@ -32652,7 +32652,7 @@ function postInit(){if(POST.comp||POST.cargando||POST.fallo)return;POST.cargando
    x=x.mul(T.mix(U.uCool,U.uWarm,T.smoothstep(.15,.75,T.luminance(x))));   // sombras frías, luces cálidas
    x=T.mix(x,U.uLiftC,U.uLift.mul(T.float(1).sub(T.luminance(x))));         // negros levantados (aire húmedo, niebla)
    return T.vec4(x,c.a)});
-  const pp=new THREE.RenderPipeline(R);pp.outputColorTransform=false;const _tt=typeof toonTintaNodo==='function'?toonTintaNodo(T,dep,vz):null;const gr=grade(T.renderOutput(T.vec4(_tt?base.add(b.rgb).add(sol).mul(_tt):base.add(b.rgb).add(sol),col.a)));pp.outputNode=sm&&sm.smaa&&!IMF.taa?sm.smaa(gr):gr;   // suavizado de bordes SMAA al final (como edit_suavizado.py)
+  const pp=new THREE.RenderPipeline(R);pp.outputColorTransform=false;const _tt=typeof toonTintaNodo==='function'?toonTintaNodo(T,dep,vz):null;const gr=grade(T.renderOutput(T.vec4(_tt?base.add(b.rgb).add(sol).mul(_tt):base.add(b.rgb).add(sol),opa)));pp.outputNode=sm&&sm.smaa&&!IMF.taa?sm.smaa(gr):gr;   // suavizado de bordes SMAA al final (como edit_suavizado.py)
   POST.comp=pp;POST.bloom=b;POST.U=U;POST.cargando=false;window.POST=POST}).catch(postFallo)}
 const _poV=new THREE.Vector3(),_poD=new THREE.Vector3();
 function postRender(){postInit();if(!POST.comp){R.render(scene,pcam);return}
