@@ -131,3 +131,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 
 # y al final de todo, en las siete páginas, después de edit_buceocalma.py: python3 fuente/edit_fondoreal.py (fondo del mar realista; lee fondoreal.js; texturas con herramientas/fondoreal_hornear.py; se puede repetir; ?fondoreal=0 compara)
 # y al final de todo, en las siete páginas: python3 fuente/edit_edificios.py (cristales con interiores falsos, portales, escaparates, balcones, rótulos y cables en toda la ciudad; lee edificios_base.js y edificios.js; se puede repetir; ?edif=0 compara)
+# y al final de todo, en las siete páginas: python3 fuente/edit_vitrasa.py (Vitrasa: autobús nuevo y líneas reales solo por la ciudad, de Canido a Chapela; lee vitrasa.js y vitrasa.json, que se hace con herramientas/vitrasa_hornear.py; se puede repetir; ?vitrasa=0 compara)
