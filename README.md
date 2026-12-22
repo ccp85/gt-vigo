@@ -262,3 +262,12 @@ Las imágenes de `realista/` salen de `fuente/herramientas/realista_hornear.py`;
 - Se monta por cuadrados de ~180 m a unos 300 m alrededor, por tandas de 4 ms al conducir, y sustituye a los detalles de `centroFachadas` y `vigo_fachadas.json`. En Policarpo Sanz son ~130 dibujos por imagen en total.
 - De paso, en el motor nuevo sin modo realista cada edificio recupera su color (todos salían con el del primero).
 - Pendiente: las piezas sueltas de la maqueta (galerías azules, bandas de escaparates) siguen con su dibujo de antes.
+
+## Coruxo
+
+`fuente/coruxo.js` + `fuente/edit_coruxo.py` (repetible, las siete páginas, al final de todo; `?coruxo=0` compara; estado en `window.__COX`). Datos: `coruxo_detalle.json`, `coruxo_jardin.json` y `coruxo_suelo.png`, de `fuente/herramientas/coruxo_hornear.py`, con el encaje mapa real → juego de `coruxo_ajuste.json` (ejes de calle a ~2 m). Referencias: OpenStreetMap (© colaboradores, ODbL) y ortofoto PNOA (IGN), sin meter ninguna foto en el juego.
+- **El agujero entre zonas**, relleno: 4,2 km de calles empalmadas (la **VG-20** entera, Ricardo Mella, Camposancos, Camiño do Romeu, As Pereiras y las del polígono) y dos **pasos elevados** sobre la autovía; se puede pasar por debajo (`corxDebajo`). Tramos nuevos en `vigo_trafico.json` (clave `cx`), así que hay tráfico.
+- **Polígono**: 95 edificios (naves a dos aguas, en diente de sierra o planas, con el color de cubierta real, rótulos de gremios sin marcas) y las casas que faltaban. **Depuradora** del Lagares con decantadores, digestores y valla.
+- **Xunqueira do Lagares**: canales y charcas, lodo, xuncos, garzas y senda.
+- **Igrexa de San Salvador** en su sitio (estaba a ~2 km, junto a Canido) y **cementerio** con calles de nichos.
+- **Toda la parroquia**: suelo de césped, huerta, prado y patios (`cxSuelo`, segunda máscara sobre la tierra), muros, sebes, parras y postes (piezas de `bouzas.js`), ~5.700 árboles donde los hay y colores de fachada (`corColor`).
