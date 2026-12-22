@@ -6,7 +6,7 @@
 // destellando porque el material es el mismo. El haz de los faros y la sombra quedan aparte. Al subirte a un coche del
 // tráfico se le devuelven sus piezas de siempre. Con window.__COCHES_PIEZAS=true (antes de jugar) no se juntan.
 const AVH={n:0,antes:0,despues:0};window.__AVH=AVH;
-function aplanaVeh(g){try{if(!g||window.__COCHES_PIEZAS||g.userData.piezas)return g;
+function aplanaVeh(g){try{if(!g||window.__COCHES_PIEZAS||g.userData.piezas||g.userData.cm3)return g;
  g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),grupos=new Map(),fuera=[];let n=0;
  g.traverse(o=>{if(!o.isMesh||o===g)return;n++;
   if(o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||o.name==='haz'||o.name==='sombra'||!o.visible||o.morphTargetInfluences||o.children.length){fuera.push(o);return}
