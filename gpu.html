@@ -6544,7 +6544,7 @@ function nvbCielo(d,col,cs,U){nvbU();const T=TSL,{float,vec2,vec3,max,min,mix,po
 const _hal=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r},IMFJ=Array.from({length:16},(_,i)=>[_hal(i+1,2)-.5,_hal(i+1,3)-.5]);
 // entra: imagen de la escena (HDR) y su profundidad; sale: nodo de textura con la imagen acumulada
 function imfTAA(ent,dep,vz){const T=TSL,{float,vec2,vec3,vec4,Fn,If,max,min,mix,clamp,abs,texture,uniform,step,smoothstep}=T;
- const U={rep:uniform(new THREE.Matrix4()),veh:uniform(new THREE.Matrix4()),aVeh:uniform(new THREE.Matrix4()),p00:uniform(1),p11:uniform(1),px:uniform(new THREE.Vector2(1,1)),r:uniform(.06),on:uniform(0),off:uniform(new THREE.Vector2())};
+ const U={mez:uniform(0),rep:uniform(new THREE.Matrix4()),veh:uniform(new THREE.Matrix4()),aVeh:uniform(new THREE.Matrix4()),p00:uniform(1),p11:uniform(1),px:uniform(new THREE.Vector2(1,1)),r:uniform(.06),on:uniform(0),off:uniform(new THREE.Vector2())};
  const op={type:THREE.HalfFloatType,depthBuffer:false},hist=new THREE.RenderTarget(1,1,op),sal=new THREE.RenderTarget(1,1,op),H=texture(hist.texture);
  let vp=null,va=null,pa=null,da=null,ma='',ji=0,sig=null;const n_={n:0,a:0};   // sig: lo de esta imagen, que solo pasa a «anterior» cuando de verdad se ha acumulado
  const mat=new THREE.NodeMaterial();mat.depthTest=mat.depthWrite=false;const q=new THREE.QuadMesh(mat);
@@ -6581,7 +6581,7 @@ function imfTAA(ent,dep,vz){const T=TSL,{float,vec2,vec3,vec4,Fn,If,max,min,mix,
      fino=max(max(fuera(-2,0),fuera(2,0)).oneMinus(),max(fuera(0,-2),fuera(0,2)).oneMinus()),
      hr=mix(ce.add(v.div(max(mr,1))),hc,fino.mul(mix(float(.7),float(.25),smoothstep(0,5,pix))));
     const den=step(0,hu.x).mul(step(hu.x,1)).mul(step(0,hu.y)).mul(step(hu.y,1)).mul(step(1e-6,pc.w)).mul(U.on);
-    const pe=mix(float(1),mix(float(.07),float(.2),smoothstep(3,50,pix)),den);
+    const pe=mix(float(1),max(mix(float(.07),float(.2),smoothstep(3,50,pix)),U.mez.mul(esVeh.oneMinus())),den);   // mez: con agua que corre (surf) se fía menos de lo anterior
     const o=mix(hr,c0.xyz,pe),res=des(clamp(rgb(o),0,.996));
     return vec4(res,mix(h0.a,c0.a,pe))})();
    return this.texS}}
@@ -6591,11 +6591,12 @@ function imfTAA(ent,dep,vz){const T=TSL,{float,vec2,vec3,vec4,Fn,If,max,min,mix,
   // antes de dibujar: matrices de la imagen anterior y el pequeño desplazamiento de la cámara
   antes(foc){pcam.clearViewOffset();pcam.updateProjectionMatrix();pcam.updateMatrixWorld();const e=pcam.projectionMatrix.elements;U.p00.value=e[0];U.p11.value=e[5];
    pcam.getWorldDirection(_d);const vpA=_a.multiplyMatrices(pcam.projectionMatrix,pcam.matrixWorldInverse).clone(),y=UCUT.uCar.value.y-.03,yv=MODO==='heli'?(P.z||0):y;
-   const M=new THREE.Matrix4().makeRotationY(P.a||0).setPosition(P.x,yv,P.y),cab=typeof CAB!=='undefined'&&CAB.on;
-   const corte=!vp||pcam.position.distanceTo(pa)>Math.max(.4,foc*3)||_d.dot(da)<.8||ma!==MODO+cab;U.on.value=corte?0:1;
+   // window.__TAAFOC={m,r,y,mez,id}: lo que sigue la cámara no es tu vehículo sino otra cosa (el surfista); m es su matriz en el mundo
+   const F_=window.__TAAFOC||null,M=F_?F_.m.clone():new THREE.Matrix4().makeRotationY(P.a||0).setPosition(P.x,yv,P.y),cab=typeof CAB!=='undefined'&&CAB.on,md=MODO+cab+(F_?F_.id:'');U.mez.value=F_?F_.mez||0:0;
+   const corte=!vp||pcam.position.distanceTo(pa)>Math.max(.4,foc*3)||_d.dot(da)<.8||ma!==md;U.on.value=corte?0:1;
    if(!corte){U.rep.value.multiplyMatrices(vp,pcam.matrixWorld);U.veh.value.multiplyMatrices(vp,_b.multiplyMatrices(va,_c.copy(M).invert())).multiply(pcam.matrixWorld)}
-   U.aVeh.value.makeTranslation(-P.x,-yv,-P.y).multiply(pcam.matrixWorld);U.r.value=cab?0:MODO==='pie'?.012:MODO==='heli'?.13:MODO==='coche'?.045:.03;
-   sig=[vpA,M,pcam.position.clone(),_d.clone(),MODO+cab];n_.a++;
+   if(F_){const e_=F_.m.elements;U.aVeh.value.makeTranslation(-e_[12],-e_[13]-(F_.y||0),-e_[14])}else U.aVeh.value.makeTranslation(-P.x,-yv,-P.y);U.aVeh.value.multiply(pcam.matrixWorld);U.r.value=F_?F_.r:cab?0:MODO==='pie'?.012:MODO==='heli'?.13:MODO==='coche'?.045:.03;
+   sig=[vpA,M,pcam.position.clone(),_d.clone(),md];n_.a++;
    const s=R.getDrawingBufferSize(new THREE.Vector2()),j=IMFJ[ji=(ji+1)%IMFJ.length];pcam.setViewOffset(s.x,s.y,j[0],j[1],s.x,s.y)},
   despues(){pcam.clearViewOffset()}}}
 // imagen acumulada con un toque de nitidez (el TAA ablanda un poco); no se pasa de los colores vecinos, así que no deja halos
@@ -29947,7 +29948,7 @@ body.surfg #bNoche,body.surfg .bar,body.surfg #pad,body.surfg #mini,body.surfg #
 #sgHud .retos div{background:rgba(6,30,44,.6);border-radius:8px;padding:3px 8px;font:600 11px var(--body)}#sgHud .retos div.ok{background:rgba(20,128,74,.85)}
 #sgHud .msg{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);text-align:center;font:900 30px/1.1 var(--body);text-shadow:0 3px 12px rgba(0,0,0,.55);white-space:nowrap;opacity:0;transition:opacity .2s}
 #sgHud .tfx{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 62% 55% at 60% 46%,rgba(255,255,220,0) 38%,rgba(120,150,60,.28) 66%,rgba(20,60,45,.62) 100%)}
-#sgHud .vel{position:absolute;inset:-12%;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 46%,rgba(255,255,255,0) 0deg 3.1deg,rgba(255,255,255,.20) 3.4deg 3.6deg,rgba(255,255,255,0) 4.1deg 7.3deg,rgba(255,255,255,.13) 7.5deg 7.6deg,rgba(255,255,255,0) 8deg 11deg);-webkit-mask-image:radial-gradient(ellipse at 50% 46%,transparent 46%,#000 82%);mask-image:radial-gradient(ellipse at 50% 46%,transparent 46%,#000 82%);animation:sgVel .16s steps(3) infinite}
+#sgHud .vel{position:absolute;inset:-12%;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 46%,rgba(255,255,255,0) 0deg 3.1deg,rgba(255,255,255,.20) 3.4deg 3.6deg,rgba(255,255,255,0) 4.1deg 7.3deg,rgba(255,255,255,.13) 7.5deg 7.6deg,rgba(255,255,255,0) 8deg 11deg);-webkit-mask-image:radial-gradient(ellipse at 50% 46%,transparent 46%,#000 82%);mask-image:radial-gradient(ellipse at 50% 46%,transparent 46%,#000 82%);}
 @keyframes sgVel{to{transform:rotate(11deg)}}
 #sgHud .gotas{position:absolute;inset:0;opacity:0;background-repeat:no-repeat}
 #sgHud .bajo{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 30% 40%,rgba(255,255,255,.55),transparent 22%),radial-gradient(circle at 68% 30%,rgba(255,255,255,.5),transparent 26%),radial-gradient(circle at 55% 72%,rgba(255,255,255,.45),transparent 24%),linear-gradient(180deg,rgba(120,205,200,.85),rgba(8,70,90,.94));animation:sgBajo 1.1s ease-in-out infinite alternate}
@@ -30118,7 +30119,7 @@ const SGC=(()=>{const g=d=>Math.exp(-Math.pow(2*d/3.7,2)),q=d=>{const t=d/2.1;re
    f.push([0,1].map(k=>.5*(2*p1[k]+(p2[k]-p0[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t*t+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t*t*t)))}
   const S=[0];for(let a=1;a<=N;a++)S.push(S[a-1]+Math.hypot(f[a][0]-f[a-1][0],f[a][1]-f[a-1][1]));const o=[];let a=0;for(let k=0;k<n;k++){const w=S[N]*k/(n-1);while(a<N-1&&S[a+1]<w)a++;const t=(w-S[a])/(S[a+1]-S[a]||1);o.push(f[a][0]+(f[a+1][0]-f[a][0])*t,f[a][1]+(f[a+1][1]-f[a][1])*t)}return o};
  const tab=(F,n)=>{const C=F.map(P=>cu(P,n)),R=[];for(let k=0;k<NK;k++){const v=k/(NK-1);let i=0;while(i<2&&v>KK[i+1])i++;const t=(v-KK[i])/(KK[i+1]-KK[i]);R.push(C[i].map((x,j)=>x+(C[i+1][j]-x)*t))}
-  let A=R;for(let p=0;p<14;p++)A=A.map((r,k)=>k===0||k===NK-1?r:r.map((x,j)=>(A[k-1][j]+2*x+A[k+1][j])/4));const o=new Float32Array(NK*n*2);A.forEach((r,k)=>o.set(r,k*n*2));return o};
+  let A=R;for(let p=0;p<14;p++)A=A.map((r,k)=>k===0?r:r.map((x,j)=>(A[k-1][j]+2*x+A[k===NK-1?k-1:k+1][j])/4));const o=new Float32Array(NK*n*2);A.forEach((r,k)=>o.set(r,k*n*2));return o};
  return{NK,A:tab(FA,SG_NA+1),B:tab(FB,SG_NB)}})();
 // sección: por punto [d (hacia la orilla), y, parte, a (avance dentro de la parte), –]
 // partes: 0 mar de fuera y espalda, 1 labio por fuera, 2 cara de dentro (0 punta del labio … 1 pie de la ola), 4 llano
@@ -30269,7 +30270,7 @@ function sgEmpezar(){const sp=sgSpot();if(!sp||!driving)return;if(!SC.H){mostrar
  document.body.classList.add('surfg');SGH.hidden=false;SG.sf.g.visible=true;SGD.sesiones++;sgGuardar();sgRetosHud();sgPrimera();SGW.Lc=SG.S.L;SGE.f.fill(0);SGT.f.fill(0);
  try{gtvEv('minijuego/surf','Surf Patos')}catch(e){}}
 function sgTerminar(motivo){if(!SG.on)return;SG.on=false;SG.pts=Math.round(SG.pts);SG.padA=0;document.body.classList.remove('surfg');SGH.hidden=true;if(SGW.m)SGW.m.visible=false;if(SG.sf)SG.sf.g.visible=false;if(SG.cies)SG.cies.visible=false;
- sgPartFin();if(typeof SURF!=='undefined'&&SURF.m)SURF.m.visible=true;
+ window.__TAAFOC=null;sgPartFin();if(typeof SURF!=='undefined'&&SURF.m)SURF.m.visible=true;
  if(SG.prevCielo){CIELO.modo=SG.prevCielo.modo;CIELO.h=SG.prevCielo.h;CIELO.txt='';SG.prevCielo=null;try{cielo(0)}catch(e){}}
  if(SG.prevPie)persona.visible=true;SG.prevPie=false;camInit=false;sgRugido(0);SG.cerca=true;SG.W=null;
  if(SG.pts>SGD.mejor)SGD.mejor=SG.pts;const rec=SG.pts>SG.mejor0,gana=SG.gana;
@@ -30365,7 +30366,7 @@ function surfUpdate(dt){dt=window.__SGPAUSA?0:Math.min(dt,.05);const sp=SG.sp,S=
  if(SG.fase==='pie'||SG.fase==='ola'){const td=[tv[0]*W.dir,tv[1]*W.dir];
   // la rompiente no avanza siempre igual: a veces una sección se echa encima y luego afloja (y el tubo se abre)
   if(SG.fase==='ola'){W.secT-=dt;if(W.secT<=0){W.secT=6.5+Math.random()*4;W.sec=1.4;sgMsg('⚠️ ¡Sección rápida!','baja para coger velocidad',1.1)}}if(W.sec>-1.4)W.sec-=dt;
-  {const L=S.s*W.dir;if(S.rideT>=N.T-1.5||L*W.dir>(W.dir>0?2.3:4.0))W.cierra=1;}W.abre=W.cierra?Math.max(0,W.abre-dt*.75):.94+.06*Math.sin(W.t*1.1+W.ph);   // al final de la ola el tubo se abre y te deja salir
+  {const L=S.s*W.dir;if(S.rideT>=N.T-1.5||L*W.dir>(W.dir>0?2.3:4.0))W.cierra=1;}if(W.cierra)W.vA=Math.min(.75,(W.vA||0)+dt*1.2);W.abre=W.cierra?Math.max(0,W.abre-dt*W.vA):.94+.06*Math.sin(W.t*1.1+W.ph);   // al final de la ola el tubo se abre y te deja salir
   W.c+=W.vc*(W.sec>0?1.55:W.sec>-1.4&&S.rideT>3?.86:1)*(1+.10*Math.sin(W.t*.7))*dt;W.pk=Math.min(1,W.pk+dt*1.35);
   if(SG.fase==='pie'){S.popT+=dt;S.h=Math.max(.30,S.h-dt*.75);S.vs=W.vc*(1.2+.5*S.popT);S.s+=S.vs*dt;S.hv=-.55;if(S.popT>.7)SG.fase='ola'}
   else{S.rideT+=dt;
@@ -30400,7 +30401,7 @@ function surfUpdate(dt){dt=window.__SGPAUSA?0:Math.min(dt,.05);const sp=SG.sp,S=
   // posición en la pared
   const H=W.H,F=sgFila(W,S.s-W.c),Fk=F.k,Hl=F.H,sec=sgSeccion(Math.max(Hl,.001),Fk,F.b,SGW.sec),s5=SGW.sec,P0=sec.P0,P1=SGW.P1,Ht=s5[P0*5+1],hy=Math.min(1,S.h)*Ht;let j=P0;while(j<P1-1&&s5[(j+1)*5+1]>hy)j++;
   const y1=s5[j*5+1],y2=s5[(j+1)*5+1],x1=s5[j*5],x2=s5[(j+1)*5],qq=y1-y2>1e-6?Math.max(0,Math.min(1,(y1-hy)/(y1-y2))):0;S.d=sgL(x1,x2,qq);
-  let y=hy;if(S.h>1)y+=(S.h-1)*Hl*.6;let sl=x2-x1>.002?Math.max(-2.6,(y2-y1)/(x2-x1)):-2.6;S.sl=(S.sl??sl)+(sl-(S.sl??sl))*Math.min(1,dt*10);sl=S.sl;
+  let y=hy;if(S.h>1)y+=(S.h-1)*Hl*.6;let sl=(y2-y1)/Math.max(x2-x1,(y1-y2)/2.6,1e-5);S.sl=(S.sl??sl)+(sl-(S.sl??sl))*(1-Math.exp(-dt*6));sl=S.sl;
   S.L=S.s*W.dir;S.w=W.wc+S.d;const no=.003;[px,pz]=mundo(S.L,W.wc+S.d+no*Math.min(1,-sl)),py=WY+.0015+y+sgAmb(S.L,S.w)+.0022+(S.aireY||0);
   const fx=S.vs*td[0]-S.hv*sec.Fw*n[0]*.55,fz=S.vs*td[1]-S.hv*sec.Fw*n[1]*.55;yaw=Math.atan2(-fz,fx);
   if(SG.fase==='pie'){const a0=Math.atan2(-n[1],n[0]);let dy=yaw-a0;dy=Math.atan2(Math.sin(dy),Math.cos(dy));yaw=a0+dy*sgSm(.05,.7,S.popT)}
@@ -30435,6 +30436,7 @@ function surfUpdate(dt){dt=window.__SGPAUSA?0:Math.min(dt,.05);const sp=SG.sp,S=
   else if(pose==='rema'){x.fi=fy;x.v=rema||S.pv>.05?8:0;if(S.pato>0){po='pato';x.q=1-S.pato/1.25}if(SG.fase==='pie'){po='pie';Object.assign(x,{f:SGD.quien==='ella'?-1:1,muro,cr:1.4,pop:Math.min(1,S.popT/.62)})}}
   else if(cae){t_=S.fallT;x.f=SGD.quien==='ella'?-1:1}
   if(sf.c&&dt>0)scPose(sf.c,po,t_,dt,x)}
+ G.updateMatrixWorld(true);{const F_=SG.foc||(SG.foc={m:new THREE.Matrix4(),r:.048,y:-.022,mez:.28,id:'surf'});F_.m.copy(G.matrixWorld);window.__TAAFOC=F_}   // el suavizado de imagen (imagenfinal.js) sigue al surfista, no al coche aparcado
  // las Cíes al fondo si el día está claro
  if(SG.cies){const Wt=TIEMPO.W;SG.cies.visible=Wt.fog<.35&&Wt.rain<.3&&CIELO.nf<.75;if(SG.cies.visible){SG.cies.material.color.copy(FOG.color).lerp(new THREE.Color(0x8fa4ac),.35).multiplyScalar(1-CIELO.nf*.6);
   const cp=SG.cam.p,D=Math.hypot(cp.x+76,cp.z-45),k=pcam.far>D+25?1:Math.max(.02,pcam.far*.55/D);SG.cies.scale.setScalar(k);SG.cies.position.set(cp.x*(1-k),cp.y*(1-k),cp.z*(1-k))}}
@@ -30455,12 +30457,12 @@ function surfUpdate(dt){dt=window.__SGPAUSA?0:Math.min(dt,.05);const sp=SG.sp,S=
   if(!SG.cam.ini){SG.cam.p.copy(want);SG.cam.l.copy(lk);SG.cam.ini=true}
   else{if(ola){const mv=S.vs*dt,mw=W.vw*dt;SG.cam.p.x+=td[0]*mv+n[0]*mw;SG.cam.p.z+=td[1]*mv+n[1]*mw;SG.cam.l.x+=td[0]*mv+n[0]*mw;SG.cam.l.z+=td[1]*mv+n[1]*mw}SG.cam.p.lerp(want,1-Math.exp(-dt*kp));SG.cam.l.lerp(lk,1-Math.exp(-dt*kl))}   // la cámara va con la ola: no se queda atrás
   if(window.__SGCAM){const c=window.__SGCAM;SG.cam.p.set(c[0],c[1],c[2]);SG.cam.l.set(c[3],c[4],c[5])}   // para revisar la ola desde fuera
-  SG.sac=Math.max(0,(SG.sac||0)-dt);const tm=(ola?.0009*vr*(1+1.6*tb):0)+.006*SG.sac+(SG.fase==='caida'?.004*(1-Math.min(1,S.fallT)):0),T=SG.tt*31;
+  SG.sac=Math.max(0,(SG.sac||0)-dt);const tm=.0045*SG.sac+(SG.fase==='caida'?.004*(1-Math.min(1,S.fallT)):0),T=SG.tt*9;
   pcam.position.copy(SG.cam.p);pcam.position.x+=(SGN(T,1)-.5)*tm*2;pcam.position.y+=(SGN(T,9)-.5)*tm*2;pcam.position.z+=(SGN(T,17)-.5)*tm*2;pcam.lookAt(SG.cam.l);pcam.far=230;
   SG.fov=sgL(SG.fov||62,sgL((vert?74:60)+(ola?20*Math.max(0,vr-.35):0),vert?100:88,tb),Math.min(1,dt*3.5));pcam.fov=SG.fov;pcam.updateProjectionMatrix();
   SG.rol=sgL(SG.rol||0,ola?(-st*.05-.05*W.dir*tb):0,Math.min(1,dt*4));pcam.rotateZ(SG.rol);
   const Q=k=>SGH.querySelector(k);SG.vel=sgL(SG.vel||0,ola?Math.max(0,vr-.55)*1.3*(1+.4*tb):0,Math.min(1,dt*3));SG.gotas=Math.max(0,(SG.gotas||0)-dt*.55);
-  Q('.tfx').style.opacity=(tb*.35).toFixed(2);Q('.vel').style.opacity=Math.min(.75,SG.vel).toFixed(2);Q('.gotas').style.opacity=Math.min(1,SG.gotas).toFixed(2);Q('.bajo').style.opacity=Math.max(vis,SG.fase==='mar'&&S.pato>0?.55*Math.sin((1-S.pato/1.25)*Math.PI):0).toFixed(2)}
+  Q('.tfx').style.opacity=(tb*.35).toFixed(2);Q('.vel').style.opacity=Math.min(.34,SG.vel*.5).toFixed(2);Q('.gotas').style.opacity=Math.min(1,SG.gotas).toFixed(2);Q('.bajo').style.opacity=Math.max(vis,SG.fase==='mar'&&S.pato>0?.55*Math.sin((1-S.pato/1.25)*Math.PI):0).toFixed(2)}
  {const Wt=TIEMPO.W;FOG.far=34*(1-.7*Wt.fog)*(1-.3*Wt.rain);FOG.near=7*(1-.85*Wt.fog)}
  // --- marcador
  const s_=Math.floor(SG.tt),ride=SG.fase==='ola'||SG.fase==='pie';SGH.querySelector('.pt b').textContent=Math.floor(SG.pts);SGH.querySelector('.mul b').textContent='x'+SG.mult;SGH.querySelector('.tm b').textContent=ride?Math.round(Math.hypot(S.vs,W.va)/.0139*1.6)+'':Math.floor(s_/60)+':'+String(s_%60).padStart(2,'0');SGH.querySelector('.tm small').textContent=ride?'km/h':'sesión';

@@ -100,7 +100,7 @@ function nvbCielo(d,col,cs,U){nvbU();const T=TSL,{float,vec2,vec3,max,min,mix,po
 const _hal=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r},IMFJ=Array.from({length:16},(_,i)=>[_hal(i+1,2)-.5,_hal(i+1,3)-.5]);
 // entra: imagen de la escena (HDR) y su profundidad; sale: nodo de textura con la imagen acumulada
 function imfTAA(ent,dep,vz){const T=TSL,{float,vec2,vec3,vec4,Fn,If,max,min,mix,clamp,abs,texture,uniform,step,smoothstep}=T;
- const U={rep:uniform(new THREE.Matrix4()),veh:uniform(new THREE.Matrix4()),aVeh:uniform(new THREE.Matrix4()),p00:uniform(1),p11:uniform(1),px:uniform(new THREE.Vector2(1,1)),r:uniform(.06),on:uniform(0),off:uniform(new THREE.Vector2())};
+ const U={mez:uniform(0),rep:uniform(new THREE.Matrix4()),veh:uniform(new THREE.Matrix4()),aVeh:uniform(new THREE.Matrix4()),p00:uniform(1),p11:uniform(1),px:uniform(new THREE.Vector2(1,1)),r:uniform(.06),on:uniform(0),off:uniform(new THREE.Vector2())};
  const op={type:THREE.HalfFloatType,depthBuffer:false},hist=new THREE.RenderTarget(1,1,op),sal=new THREE.RenderTarget(1,1,op),H=texture(hist.texture);
  let vp=null,va=null,pa=null,da=null,ma='',ji=0,sig=null;const n_={n:0,a:0};   // sig: lo de esta imagen, que solo pasa a «anterior» cuando de verdad se ha acumulado
  const mat=new THREE.NodeMaterial();mat.depthTest=mat.depthWrite=false;const q=new THREE.QuadMesh(mat);
@@ -137,7 +137,7 @@ function imfTAA(ent,dep,vz){const T=TSL,{float,vec2,vec3,vec4,Fn,If,max,min,mix,
      fino=max(max(fuera(-2,0),fuera(2,0)).oneMinus(),max(fuera(0,-2),fuera(0,2)).oneMinus()),
      hr=mix(ce.add(v.div(max(mr,1))),hc,fino.mul(mix(float(.7),float(.25),smoothstep(0,5,pix))));
     const den=step(0,hu.x).mul(step(hu.x,1)).mul(step(0,hu.y)).mul(step(hu.y,1)).mul(step(1e-6,pc.w)).mul(U.on);
-    const pe=mix(float(1),mix(float(.07),float(.2),smoothstep(3,50,pix)),den);
+    const pe=mix(float(1),max(mix(float(.07),float(.2),smoothstep(3,50,pix)),U.mez.mul(esVeh.oneMinus())),den);   // mez: con agua que corre (surf) se fía menos de lo anterior
     const o=mix(hr,c0.xyz,pe),res=des(clamp(rgb(o),0,.996));
     return vec4(res,mix(h0.a,c0.a,pe))})();
    return this.texS}}
@@ -147,11 +147,12 @@ function imfTAA(ent,dep,vz){const T=TSL,{float,vec2,vec3,vec4,Fn,If,max,min,mix,
   // antes de dibujar: matrices de la imagen anterior y el pequeño desplazamiento de la cámara
   antes(foc){pcam.clearViewOffset();pcam.updateProjectionMatrix();pcam.updateMatrixWorld();const e=pcam.projectionMatrix.elements;U.p00.value=e[0];U.p11.value=e[5];
    pcam.getWorldDirection(_d);const vpA=_a.multiplyMatrices(pcam.projectionMatrix,pcam.matrixWorldInverse).clone(),y=UCUT.uCar.value.y-.03,yv=MODO==='heli'?(P.z||0):y;
-   const M=new THREE.Matrix4().makeRotationY(P.a||0).setPosition(P.x,yv,P.y),cab=typeof CAB!=='undefined'&&CAB.on;
-   const corte=!vp||pcam.position.distanceTo(pa)>Math.max(.4,foc*3)||_d.dot(da)<.8||ma!==MODO+cab;U.on.value=corte?0:1;
+   // window.__TAAFOC={m,r,y,mez,id}: lo que sigue la cámara no es tu vehículo sino otra cosa (el surfista); m es su matriz en el mundo
+   const F_=window.__TAAFOC||null,M=F_?F_.m.clone():new THREE.Matrix4().makeRotationY(P.a||0).setPosition(P.x,yv,P.y),cab=typeof CAB!=='undefined'&&CAB.on,md=MODO+cab+(F_?F_.id:'');U.mez.value=F_?F_.mez||0:0;
+   const corte=!vp||pcam.position.distanceTo(pa)>Math.max(.4,foc*3)||_d.dot(da)<.8||ma!==md;U.on.value=corte?0:1;
    if(!corte){U.rep.value.multiplyMatrices(vp,pcam.matrixWorld);U.veh.value.multiplyMatrices(vp,_b.multiplyMatrices(va,_c.copy(M).invert())).multiply(pcam.matrixWorld)}
-   U.aVeh.value.makeTranslation(-P.x,-yv,-P.y).multiply(pcam.matrixWorld);U.r.value=cab?0:MODO==='pie'?.012:MODO==='heli'?.13:MODO==='coche'?.045:.03;
-   sig=[vpA,M,pcam.position.clone(),_d.clone(),MODO+cab];n_.a++;
+   if(F_){const e_=F_.m.elements;U.aVeh.value.makeTranslation(-e_[12],-e_[13]-(F_.y||0),-e_[14])}else U.aVeh.value.makeTranslation(-P.x,-yv,-P.y);U.aVeh.value.multiply(pcam.matrixWorld);U.r.value=F_?F_.r:cab?0:MODO==='pie'?.012:MODO==='heli'?.13:MODO==='coche'?.045:.03;
+   sig=[vpA,M,pcam.position.clone(),_d.clone(),md];n_.a++;
    const s=R.getDrawingBufferSize(new THREE.Vector2()),j=IMFJ[ji=(ji+1)%IMFJ.length];pcam.setViewOffset(s.x,s.y,j[0],j[1],s.x,s.y)},
   despues(){pcam.clearViewOffset()}}}
 // imagen acumulada con un toque de nitidez (el TAA ablanda un poco); no se pasa de los colores vecinos, así que no deja halos
