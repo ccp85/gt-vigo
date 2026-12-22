@@ -8354,7 +8354,10 @@ const _arC=new THREE.Color();
 function arrTinte(im,n){if(!im.instanceColor)return;const a=im.instanceColor.array;for(let i=0;i<n*3;i+=3){const l=(a[i]*.3+a[i+1]*.55+a[i+2]*.15)||1,b=Math.min(1.22,Math.max(.78,.72+l*1.9));for(let k=0;k<3;k++){const m=a[i+k]/l;a[i+k]=b*[1.05,.92,.98][k]*(1+(Math.min(1.5,Math.max(.5,m))-1)*.22)}}im.instanceColor.needsUpdate=true}
 function arrEsp(g){return g===TREE_R?'fr':g===TREE_GEO?'pi':_EUCA.includes(g)?'eu':null}
 function arrConv(m){if(m.userData.arr!==undefined)return m.userData.arr;if(!m.isInstancedMesh)return m.userData.arr=null;const e=m.userData.arrE||arrEsp(m.userData.hi||m.geometry);if(!e)return m.userData.arr=null;
- m.geometry=ARR.esp[e][2];m.material=ARR.mat;m.receiveShadow=true;arrTinte(m,m.instanceMatrix.count);m.computeBoundingSphere();ARR.n+=m.count;m.userData.arr=e;return e}
+ m.geometry=ARR.esp[e][2];m.material=ARR.mat;m.receiveShadow=true;arrTinte(m,m.instanceMatrix.count);
+ // frondosas muy altas para su copa: se ensancha hasta 1,6 veces para que ni la copa ni las hojas salgan estiradas
+ if(e==='fr'){const A=m.instanceMatrix.array;for(let i=0;i<m.instanceMatrix.count;i++){const o=i*16,r=Math.hypot(A[o],A[o+2]),f=r>0?Math.min(1.6,A[o+5]/r/2.7):0;if(f>1)for(const j of[0,1,2,8,9,10])A[o+j]*=f}m.instanceMatrix.needsUpdate=true}
+ m.computeBoundingSphere();ARR.n+=m.count;m.userData.arr=e;return e}
 // nivel de detalle de cada trozo (lo llama lodArb)
 function arrLod(t){const m=t.m,e=arrConv(m);if(!e)return false;const d=driving?Math.hypot(t.x-P.x,t.y-P.y):1e9;if(e==='se'){m.visible=m.visible&&d<3.4;const g=ARR.esp.se[d<1.5?0:1];if(m.geometry!==g)m.geometry=g;return true}const bos=m.name==='bosque';
  const g=ARR.esp[e][d<(bos?2.6:e==='pi'?3:3.8)?1:2];if(m.geometry!==g)m.geometry=g;
