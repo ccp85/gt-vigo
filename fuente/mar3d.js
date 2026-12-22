@@ -70,6 +70,6 @@ function mvPon(dt){MAR3T.R.length=0;MAR3.cam=null;if(MAR3.off||!driving||!MAPA||
  else if(P.ferry){hj=mvH(P.x,P.y);MAR3T.R.push([persona,persona.position.y,persona.rotation.x,persona.rotation.y,persona.rotation.z]);persona.position.y+=hj}
  if(typeof DEL!=='undefined'&&DEL.G&&DEL.G.visible){MAR3T.R.push([DEL.G,DEL.G.position.y,0,DEL.G.rotation.y,0]);DEL.G.position.y+=.011*MAR3.uA.value*mvK(P.x,P.y)}
  // la cámara acompaña a medias (se nota el sube y baja) y nunca se mete dentro de una ola
- MAR3.yC+=((hj||0)*(MODO==='nado'?.92:.55)-MAR3.yC)*Math.min(1,dt*(MODO==='nado'?7:3.5));if(!O&&!window.__CAMO&&(hj!=null||MAR3.yC>1e-4)){const y0=pcam.position.y,piso=me.position.y+mvH(pcam.position.x,pcam.position.z)+.03;MAR3.cam=y0;pcam.position.y=Math.max(y0+MAR3.yC,y0>me.position.y?piso:-9);pcam.updateMatrixWorld()}}
+ MAR3.yC+=((hj||0)*.55-MAR3.yC)*Math.min(1,dt*3.5);if(!O&&!window.__CAMO&&(hj!=null||MAR3.yC>1e-4)){const y0=pcam.position.y,piso=me.position.y+mvH(pcam.position.x,pcam.position.z)+.03;MAR3.cam=y0;pcam.position.y=Math.max(y0+MAR3.yC,y0>me.position.y?piso:-9);pcam.updateMatrixWorld()}}
 function mvQuita(){const L=MAR3T.R;for(let i=L.length-1;i>=0;i--){const[g,y,a,b,c]=L[i];g.position.y=y;g.rotation.x=a;g.rotation.y=b;g.rotation.z=c}L.length=0;if(MAR3.cam!=null){pcam.position.y=MAR3.cam;MAR3.cam=null}}
 // ---------- fin de mar3d.js

@@ -244,7 +244,7 @@ function peiCrea(root){const t0=performance.now(),LT=!!window.LITE,D=PED,G=new T
   add(cajaUV(w,hh,d,m(7),m(3.1)),mat,x,y-.02+hh/2,z,ry,true);
   const rh=Math.min(w,d)*.38;if(tipo===2)add(cub(w+m(.3),m(.6),d+m(.3)),HOR2,x,y-.02+hh+m(.3),z,ry);else add(tipo===1?cuatroAguas(w,d,rh,m(.5)):tejado(w,d,rh,m(.5)),TEJ,x,y-.02+hh,z,ry)}
  {const CC=['#d7d9dc','#1d2228','#8a1f22','#2c4f7c','#f2f2ef','#5f6a72','#b8b9bb','#2e5c45'].map(c=>M(c,{roughness:.35,metalness:.4}));const VI=M(0x1b232b,{roughness:.1,metalness:.6});
-  const INVC=M(0x000000);INVC.visible=false;const coche=(x,z,ry,mat)=>{if(apcPon(x,YA,z,ry,mat.color.getHex(),.58)){add(cub(m(4.3),m(.9),m(1.8)),INVC,x,YA+m(.75),z,ry,true);return}add(cub(m(4.3),m(.9),m(1.8)),mat,x,YA+m(.75),z,ry,true);add(cub(m(2.3),m(.6),m(1.6)),VI,x-Math.cos(ry)*m(.2),YA+m(1.45),z+Math.sin(ry)*m(.2),ry)};
+  const coche=(x,z,ry,mat)=>{add(cub(m(4.3),m(.9),m(1.8)),mat,x,YA+m(.75),z,ry,true);add(cub(m(2.3),m(.6),m(1.6)),VI,x-Math.cos(ry)*m(.2),YA+m(1.45),z+Math.sin(ry)*m(.2),ry)};
   for(const[ta,tb]of[[.85,3.2],[-3.2,.15]])for(const sr of[-8.7,-7.9,-7.55,-6.75]){let t=ta+.0675;while(t<tb-.05){if(rn()<(LT?.35:.62)){const p=P(t,sr);coche(p[0],p[1],RYE+(rn()-.5)*.05,CC[Math.floor(rn()*CC.length)])}t+=2.5*K}}
   for(let k=0;k<6;k++){if(rn()<.3)continue;const p=P(-10.85+k*.25,-5.68);coche(p[0],p[1],RYE+Math.PI/2*0,CC[Math.floor(rn()*CC.length)])}}
  // ================================================================ 9) campo de golf del Real Aero Club (peiGolf, más abajo)

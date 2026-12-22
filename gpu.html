@@ -4909,9 +4909,7 @@ window.GTV_OF_INFO={
  heli:[{n:'Cíes H-1',k:'Vuelo libre',s:[95,100,60]},{n:'Rande SR',k:'Rescate',s:[80,92,70]},{n:'Ons Vortex',k:'Acrobático',s:[100,84,94]}]};
 </script>
 <div id="selz" class="v2">
- <div class="iBg" aria-hidden="true"><div class="sun"></div><div class="lines"></div>
-  <svg viewBox="0 0 1440 240" preserveAspectRatio="none"><path fill="#090818" d="M0 240V170l40-6 20-30h14v-22h10v22h18l10-18 12 18h20v-34h16v34h12l14-26h22v26h18v-46h20v46l40-28 60-38 18-12h10v-12h40v12h10l20 14 60 40 30 4v-30h18v30h10v-58h22v58h16v-40h14v40h20v-70h26v70h18v-36h12l6-12 6 12v36h24v-52h18v52h40l4-74 4 74h10v-60h4l70 0v4h-70v56h30l4-80 4 80h50v-30h20v30h40l8-20h24l10 20h70l90 6h40v-2l4-60 4 60h96l90-60 90 60v2h40l4-60 4 60h80V240Z"/><path fill="none" stroke="#090818" stroke-width="2" d="M1060 172 1138 112 1220 172M1138 112 1100 172M1138 112 1176 172M1260 172 1312 112 1380 172"/><rect y="200" width="1440" height="40" fill="#04040c" opacity=".7"/></svg>
-  <div class="vig"></div></div>
+ <div class="iBg" aria-hidden="true"><i data-f="img/menu/fondo1.jpg"></i><i data-f="img/menu/fondo2.jpg"></i><i data-f="img/menu/fondo3.jpg"></i><div class="vig"></div></div>
  <canvas id="iGl" aria-hidden="true"></canvas>
  <div class="iHead">
   <div class="iT" role="heading" aria-level="1" aria-label="GT Vigo"><span style="--i:0">G</span><span style="--i:1">T</span><span class="sp"></span><span class="o" style="--i:2">V</span><span class="o" style="--i:3">I</span><span class="o" style="--i:4">G</span><span class="o" style="--i:5">O</span></div>
@@ -4943,17 +4941,31 @@ window.GTV_OF_INFO={
    <span class="edge"></span>
   </button>
  </div>
- <div class="iFoot">
-  <div id="iPct"></div>
-  <button id="selzJugar"><span class="in"><span class="tri"></span><span class="tx"><b>JUGAR</b><small id="iSub">Conducir el Ría GT 300</small></span></span></button>
-  <div class="iAlt"><button id="selzCarrera">🏁 Carrera</button><button id="selzNavidad">🎄 Navidad 2026</button><button id="iMapaB">🗺️ Elegir lugar</button></div>
-  <div class="iHint">◀ ▶ elegir vehículo · Enter jugar</div>
- </div>
+<!-- menunuevo -->
+ <nav id="iNav" aria-label="Menú principal">
+  <button id="iCont" class="pri" hidden><b>Continuar</b><small id="iContT"></small></button>
+  <button id="selzJugar"><b>Jugar</b><small id="iSub">Empezar en casa · O Castro</small></button>
+  <button id="iMinB"><b>Minijuegos</b><small id="iMinT"></small></button>
+  <button id="iCarB"><b>Carrera</b><small>Elige coche y corre por Vigo</small></button>
+  <button id="iNadB" hidden><b>Navidad 2026</b><small>Reparto con Papá Noel y los Reyes</small></button>
+  <button id="iAjB"><b>Ajustes</b><small>Calidad, sonido y controles</small></button>
+  <div id="iPct" role="status"></div>
+  <button id="iMapaB" hidden></button><button id="selzCarrera" hidden>Carrera</button><button id="selzNavidad" hidden>Navidad 2026</button>
+ </nav>
+ <div class="iPan" id="iMin" hidden role="dialog" aria-label="Minijuegos"><div class="c"><div class="h"><b>Minijuegos</b><button class="menu" aria-label="Cerrar">✕</button></div><div class="g"></div></div></div>
+ <div class="iPan" id="iAj" hidden role="dialog" aria-label="Ajustes"><div class="c"><div class="h"><b>Ajustes</b><button class="menu" aria-label="Cerrar">✕</button></div>
+  <div class="aj"><div class="n"><b>Calidad gráfica</b><small id="ajCalT"></small></div><div class="op" id="ajCal"></div></div>
+  <div class="aj"><div class="n"><b>Imágenes por segundo</b><small>Si va a tirones, prueba con 30</small></div><div class="op" id="ajFps"><button data-v="30">30</button><button data-v="60">60</button></div></div>
+  <div class="aj"><div class="n"><b>Sonido del juego</b><small>Motor, ciudad y mar</small></div><div class="op" id="ajSon"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
+  <div class="aj"><div class="n"><b>Música del menú</b><small id="ajMusT"></small></div><div class="op" id="ajMus"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
+  <div class="aj ct"><div class="n"><b>Controles</b></div><div class="op" id="ajCt"><button data-v="teclado">Teclado</button><button data-v="mando">Mando</button></div><div id="ajDib"></div></div>
+ </div></div>
+<!-- /menunuevo -->
  <div class="iTick" aria-hidden="true"><div id="iTk"></div></div>
  <button id="iSnd" aria-label="Sonido del menú" title="Sonido del menú">🔈</button>
  <div id="iMapa" hidden><div class="c">
-  <div class="h"><b>¿Dónde empiezas?</b><button class="menu" id="iMapaX" aria-label="Cerrar">✕</button></div>
-  <div class="s">Toca un sitio del mapa y arrancas allí en <span id="iMapaV">coche</span></div>
+  <div class="h"><b>¿A dónde vas?</b><button class="menu" id="iMapaX" aria-label="Cerrar">✕</button></div>
+  <div class="s">Elige un nombre o toca cualquier punto. Llegas en <span id="iMapaV">coche</span></div>
   <canvas id="selzMap" width="760" height="760" aria-label="Mapa de Vigo"></canvas>
  </div></div>
 </div>
@@ -5113,7 +5125,7 @@ function sel(i,quiet){
  cards.forEach((c,k)=>{const on=k===cur;c.classList.toggle('on',on);c.setAttribute('aria-checked',on)});
  const c=cards[cur],v=V[c.dataset.v],n=c.querySelector('.name');
  SZ.style.setProperty('--acc',v.acc);SZ.style.setProperty('--acc2',v.acc2);SZ.style.setProperty('--accRGB',v.rgb);SZ.style.setProperty('--gx',[22,50,78][cur]+'%');
- letras(n,n.dataset.n);$('iSub').textContent=v.verbo+' '+n.dataset.n;$('iMapaV').textContent=v.txt;
+ letras(n,n.dataset.n);$('iMapaV').textContent=v.txt;
  try{localStorage.setItem('gtvigo_veh',c.dataset.v)}catch(e){}
  if(!quiet)vroom(c.dataset.v);
 }
@@ -5124,7 +5136,7 @@ cards.forEach((c,i)=>{
 });
 // teclado: flechas para elegir, Enter para jugar (solo con el menú a la vista, sin el mapa ni la carrera encima)
 document.addEventListener('keydown',e=>{
- if(!visible())return;
+ if(!visible()||window.GTV_MENU)return;
  if(!mapa.hidden){if(e.key==='Escape'){mapa.hidden=true;e.stopImmediatePropagation()}return}
  const sc=$('selCar');if(sc&&!sc.hidden)return;
  if(e.key==='ArrowRight'||e.key==='ArrowDown'){sel(cur+1);e.preventDefault();e.stopImmediatePropagation()}
@@ -5157,7 +5169,7 @@ mapa.addEventListener('click',e=>{if(e.target===mapa)mapa.hidden=true});
 // al jugar: animación y, en cuanto la ciudad está cargada, se monta en el vehículo elegido
 let arm=0;
 function cartel(k){const v=V[k],g=document.createElement('div');g.id='iGo';g.style.setProperty('--accRGB',v.rgb);
- g.innerHTML=`<div><b>${v.go}</b><small>${(v.verbo+' '+cards[cur].querySelector('.name').dataset.n).toUpperCase()}</small></div>`;
+ g.innerHTML=`<div><b>${v.go}</b><small>${cards[cur].querySelector('.name').dataset.n}</small></div>`;
  document.querySelector('#iGo')?.remove();document.body.appendChild(g);setTimeout(()=>g.remove(),1600)}
 function arrancar(){
  const k=cards[cur].dataset.v,id=++arm,t0=performance.now();cartel(k);vroom(k);
@@ -5224,13 +5236,205 @@ INI.sel(cards.findIndex(c=>c.classList.contains('on')),true);
 for(const k in MS){window.GTV_MODELO3D&&window.GTV_MODELO3D(k,MS[k]);window.GTV_ponModelo&&window.GTV_ponModelo(k,MS[k])}
 // teclado: ▲ ▼ cambian el modelo del vehículo elegido (◀ ▶ siguen cambiando de vehículo)
 addEventListener('keydown',e=>{
- if(SZ.hidden||!SZ.getClientRects().length||!document.getElementById('iMapa').hidden)return;
+ if(window.GTV_MENU||SZ.hidden||!SZ.getClientRects().length||!document.getElementById('iMapa').hidden)return;
  const sc=document.getElementById('selCar');if(sc&&!sc.hidden)return;
  if(e.key==='ArrowUp'||e.key==='ArrowDown'){cambia(INI.vehiculo,e.key==='ArrowDown'?1:-1);e.preventDefault();e.stopImmediatePropagation()}
 },true);
-const h=SZ.querySelector('.iHint');if(h)h.textContent='◀ ▶ vehículo · ▲ ▼ modelo · Enter jugar';
+
 })();
 </script>
+<style id="menuNuevoCss">
+/* ===== Menú principal nuevo (menunuevo.css): encima de inicio.css ===== */
+html body #selz.v2{grid-template-columns:minmax(400px,40vw) 1fr;grid-template-rows:auto 1fr;grid-template-areas:"cab veh" "nav veh";background:#0b1018}
+#selz.v2 .iBg{background:#0b1018}
+#selz.v2 .iBg i{position:absolute;inset:-3%;background:center/cover no-repeat;opacity:0;transition:opacity 2.4s ease;will-change:transform,opacity}
+#selz.v2 .iBg i.on{opacity:1;animation:mnPaseo 26s linear both}
+#selz.v2 .iBg i:nth-child(even).on{animation-name:mnPaseo2}
+@keyframes mnPaseo{from{transform:scale(1) translateX(1.2%)}to{transform:scale(1.08) translateX(-1.6%)}}
+@keyframes mnPaseo2{from{transform:scale(1.08) translateX(-1.4%)}to{transform:scale(1.01) translateX(1.2%)}}
+#selz.v2 .iBg .vig{background:linear-gradient(90deg,rgba(8,11,18,.86) 0,rgba(8,11,18,.62) 30%,rgba(8,11,18,.08) 58%,transparent),linear-gradient(0deg,rgba(8,11,18,.9) 0,rgba(8,11,18,.45) 24%,transparent 48%)}
+#selz.v2 .iTick,#selz.v2 .iCard .mq,#selz.v2 .iCard .num,#selz.v2 .iCard .pick,#selz.v2 .iCard .edge,#selz.v2 .iCard .bgc{display:none}
+#selz.v2 .iHead{grid-area:cab;text-align:left;padding:clamp(20px,5.5vh,60px) 0 0 clamp(24px,4.4vw,76px)}
+#selz.v2 .iT{font-size:clamp(54px,7.4vw,132px);transform:skewX(-9deg);transform-origin:0 100%}
+#selz.v2 .iT span{animation:iLetIn .7s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i)*50ms);filter:drop-shadow(0 .04em .1em rgba(0,0,0,.45));background:#fff;-webkit-background-clip:text;background-clip:text}
+#selz.v2 .iT span.o{background:linear-gradient(180deg,#ffc14d 20%,#ff5a36 82%);-webkit-background-clip:text;background-clip:text}
+#selz.v2 .iTag{letter-spacing:.02em;text-transform:none;font:500 clamp(14px,1.15vw,18px) var(--body);color:rgba(255,255,255,.85);margin-top:clamp(8px,1.8vh,18px)}
+#selz.v2 .iTag i{display:none}
+html body #selz.v2 #iVis{margin-left:0!important;margin-right:auto!important}
+/* lista del menú */
+#selz.v2 #iNav{grid-area:nav;position:relative;z-index:6;align-self:end;display:flex;flex-direction:column;align-items:flex-start;gap:clamp(1px,.5vh,6px);padding:16px 0 clamp(20px,5vh,56px) clamp(24px,4.4vw,76px)}
+html body #selz.v2 #iNav button{display:block;width:min(100%,360px);text-align:left;color:#fff;background:none;border:0;border-radius:8px;box-shadow:none;margin:0 0 0 -16px;padding:clamp(5px,1vh,11px) 16px;cursor:pointer;transform:none;animation:none;transition:background .15s,color .15s}
+html body #selz.v2 #iNav button[hidden]{display:none}
+#selz.v2 #iNav b{display:block;font:400 clamp(19px,3.1vh,30px)/1.15 var(--disp)}
+#selz.v2 #iNav small{display:block;font:500 clamp(12px,1.65vh,14.5px)/1.35 var(--body);color:rgba(255,255,255,.72);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #selz.v2 #iNav button:hover,html body #selz.v2 #iNav button:focus-visible,body.pad #selz.v2 #iNav button:focus{background:rgba(255,255,255,.15);outline:none}
+html body #selz.v2 #iNav button.pri{background:#ff5a36;color:#160a06;margin:0 0 8px;padding:clamp(9px,1.6vh,16px) 20px}
+#selz.v2 #iNav button.pri small{color:#160a06;opacity:.85}
+html body #selz.v2 #iNav button.pri:hover,html body #selz.v2 #iNav button.pri:focus-visible,body.pad #selz.v2 #iNav button.pri:focus{background:#ff7a55;outline:2px solid #fff;outline-offset:3px}
+html body #selz.v2 #iNav button:disabled{opacity:.55;cursor:wait}
+html body #selz.v2 #iNav #iNadB b{color:#ffd35c}
+#selz.v2 #iPct{letter-spacing:0;text-transform:none;font:500 14px var(--body);color:rgba(255,255,255,.75);padding-top:8px}
+/* vehículo elegido, grande */
+#selz.v2 #iGl{transition:opacity 1.4s}#selz.v2.sincoche #iGl{opacity:0}
+#selz.v2 #iSel{grid-area:veh;display:block;padding:0;position:relative;min-height:0}
+#selz.v2 .iCard{display:none;clip-path:none;animation:none}
+#selz.v2 .iCard.on{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#selz.v2 .iCard.on .stage{inset:0}
+#selz.v2 .iCard .info,#selz.v2 .iCard .mdl{display:none!important}
+html body #selz.v2 .op button{font:600 15px/1.2 var(--body);color:#fff;background:rgba(8,11,18,.5);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:10px 18px;cursor:pointer;box-shadow:none}
+html body #selz.v2 .op button.on{background:#fff;color:#0b1018;border-color:#fff}
+html body #selz.v2 .op button:hover:not(.on){background:rgba(255,255,255,.18)}
+#selz.v2 button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* paneles: minijuegos y ajustes */
+#selz.v2.pan .iHead,#selz.v2.pan #iNav,#selz.v2.pan #iSel,#selz.v2.pan #iSnd{visibility:hidden}
+#selz.v2 .iPan{position:absolute;inset:0;z-index:12;overflow:auto;background:rgba(8,11,18,.82);display:flex;padding:clamp(14px,3.6vh,44px) clamp(14px,4.4vw,76px)}
+#selz.v2 .iPan[hidden]{display:none}
+#selz.v2 .iPan .c{margin:auto;width:100%;max-width:1240px}
+#selz.v2 #iAj .c{max-width:760px}
+#selz.v2 .iPan .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:clamp(12px,2.6vh,26px)}
+#selz.v2 .iPan .h b,#selz.v2 #iMapa .h b{font:400 clamp(26px,3vw,42px)/1.1 var(--disp);transform:none}
+html body #selz.v2 .iPan .h .menu{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;font:600 18px var(--body);cursor:pointer;padding:0}
+#selz.v2 .g{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.3vw,20px)}
+html body #selz.v2 .g button{position:relative;display:block;aspect-ratio:4/3;min-height:0;padding:0;border:0;border-radius:10px;overflow:hidden;cursor:pointer;color:#fff;text-align:left;background:#1a2230;box-shadow:none}
+#selz.v2 .g button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+#selz.v2 .g button:hover img,#selz.v2 .g button:focus-visible img{transform:scale(1.05)}
+#selz.v2 .g button::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,11,18,.92) 0,rgba(8,11,18,.55) 34%,transparent 66%)}
+#selz.v2 .g button span{position:absolute;z-index:1;left:16px;right:14px;bottom:12px}
+#selz.v2 .g button b{display:block;font:400 clamp(17px,1.6vw,23px)/1.2 var(--disp)}
+#selz.v2 .g button small{display:block;font:500 13.5px/1.35 var(--body);color:rgba(255,255,255,.85);margin-top:3px}
+#selz.v2 .aj{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:15px 0;border-top:1px solid rgba(255,255,255,.18)}
+#selz.v2 .aj .n b{display:block;font:600 17px var(--body)}#selz.v2 .aj .n small{font:400 14px var(--body);color:rgba(255,255,255,.75)}
+#selz.v2 .op{display:flex;flex-wrap:wrap;gap:6px}
+#selz.v2 #ajDib{width:100%}#selz.v2 #ajDib svg{display:block;width:100%;max-width:640px;margin:8px auto 0;height:auto}
+#selz.v2 #ajDib ul{columns:2;margin:14px auto 0;padding:0;max-width:640px;list-style:none;font:400 14.5px/1.9 var(--body)}#selz.v2 #ajDib li b{display:inline-block;min-width:92px}
+/* mapa con nombres */
+html body #selz.v2 #iMapa{background:rgba(8,11,18,.86);-webkit-backdrop-filter:none;backdrop-filter:none}
+#selz.v2 #iMapa .m{position:relative;line-height:0}
+html body #selz.v2 #selzMap{width:min(94vw,80vh,780px);border-radius:12px;box-shadow:none;border:0}
+#selz.v2 #iMapa .s{font-size:15px;color:rgba(255,255,255,.85)}
+html body #selz.v2 #iMapa .pin{position:absolute;width:0;height:0;padding:0;border:0;background:none;cursor:pointer;color:#fff;overflow:visible;box-shadow:none}
+#selz.v2 #iMapa .pin::before{content:"";position:absolute;left:-7px;top:-7px;width:10px;height:10px;border-radius:50%;background:#ff5a36;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+#selz.v2 #iMapa .pin span{position:absolute;left:11px;top:-11px;font:600 13px/22px var(--body);white-space:nowrap;padding:0 7px;border-radius:5px;background:rgba(8,11,18,.82)}
+#selz.v2 #iMapa .pin.iz span{left:auto;right:11px}
+#selz.v2 #iMapa .pin:hover span,#selz.v2 #iMapa .pin:focus-visible span{background:#ff5a36;color:#160a06}
+#selz.v2 #iMapa .pin:hover,#selz.v2 #iMapa .pin:focus-visible{z-index:3;outline:none}
+#selz.v2 #iSnd{background:rgba(8,11,18,.5)}
+@media (max-height:640px) and (min-width:901px){#selz.v2 #iNav small{display:none}#selz.v2 #iNav .pri small{display:block}}
+@media (orientation:portrait) and (max-width:900px){
+ html body #selz.v2{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(150px,1fr) auto;grid-template-areas:"cab" "veh" "nav"}
+ #selz.v2 .iBg .vig{background:linear-gradient(0deg,rgba(8,11,18,.95) 0,rgba(8,11,18,.78) 45%,rgba(8,11,18,.15) 75%,rgba(8,11,18,.5))}
+ #selz.v2 .iHead{padding:18px 20px 0}#selz.v2 .iT{font-size:clamp(48px,15.5vw,110px)}
+ #selz.v2 #iNav{padding:6px 20px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;align-items:stretch}
+ html body #selz.v2 #iNav button{width:100%;margin:0;padding:8px 10px}
+ #selz.v2 #iNav b{font-size:19px;white-space:nowrap}
+ html body #selz.v2 #iNav button.pri{grid-column:1/-1;margin:0 0 4px}#selz.v2 #iPct{grid-column:1/-1;padding:0 10px}
+ #selz.v2 .g{grid-template-columns:1fr}html body #selz.v2 .g button{aspect-ratio:16/7}
+ 
+ #selz.v2 #iMapa .pin span{font-size:11px;line-height:17px;top:-9px;padding:0 4px}#selz.v2 #ajDib ul{columns:1}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #selz.v2 .iHead{padding:10px 0 0 24px}#selz.v2 .iT{font-size:clamp(34px,13vh,60px)}#selz.v2 #iNav small,#selz.v2 #iVis{display:none!important}
+ #selz.v2 #iNav{padding:4px 0 10px 24px;gap:0}#selz.v2 #iNav b{font-size:clamp(14px,4.8vh,20px)}html body #selz.v2 #iNav button{padding:3px 16px}html body #selz.v2 #iNav button.pri{padding:5px 16px;margin-bottom:2px}
+ #selz.v2 .g{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+<script id="menuNuevoJs">
+// ===== Menú principal nuevo (interfaz): Continuar, Jugar, Minijuegos, Carrera, Navidad y Ajustes =====
+// La partida empieza siempre en el chalet; el coche se elige solo en Carrera, y el mapa con nombres sale con el botón «🗺️ Mapa» del juego.
+// Va detrás de inicio.js. La parte que entra en el juego (minijuegos directos y partida guardada) está en menujuego.js.
+(function(){
+const SZ=document.getElementById('selz'),INI=window.GTV_INICIO;if(!SZ||!INI||window.SOLO_CARRERA)return;
+const $=id=>document.getElementById(id),lee=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},pon=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const visible=()=>!SZ.hidden&&SZ.getClientRects().length>0,mapa=$('iMapa');
+// ---- minijuegos: para añadir otro, una línea aquí (foto en img/menu) y su entrada en MJ de menujuego.js
+const MJ=[
+ ['surf','Surf','Playa de Patos, Nigrán'],['basket','Basket','Canchas de Samil · 1x1, 3x3 y 5x5'],['motos','Motos de agua','Carreras en la ría, frente a Samil'],
+ ['golf','Golf','Campo de Peinador'],['galeones','Galeones hundidos','Busca el tesoro en el fondo de la ría'],
+ ['taxi','Taxi','Lleva clientes por la ciudad'],['autoescuela','Autoescuela','Rotondas y aparcamientos'],['navidad','Reparto de Navidad','Papá Noel o los Reyes Magos']];
+const hoy=new Date(),navid=hoy<new Date(2027,0,7);   // hasta Reyes, la Navidad tiene su sitio en el menú
+if(navid){MJ.pop();$('iNadB').hidden=false}
+$('iMinT').textContent=MJ.length+' juegos en sitios reales de la ría';
+$('iMin').querySelector('.g').innerHTML=MJ.map(m=>`<button data-mj="${m[0]}"><img src="img/menu/${m[0]}.jpg" alt="" loading="lazy"><span><b>${m[1]}</b><small>${m[2]}</small></span></button>`).join('');
+const juega=id=>{if($('selzJugar').disabled)return;panel(null);
+ if(id==='carrera'){$('selzCarrera').click();return}if(id==='navidad'){$('selzNavidad').click();return}
+ window.GTV_JUEGO&&window.GTV_JUEGO.minijuego(id)};
+$('iMin').addEventListener('click',e=>{const b=e.target.closest('[data-mj]');if(b)juega(b.dataset.mj)});
+$('iNadB').onclick=()=>juega('navidad');$('iCarB').onclick=()=>juega('carrera');
+// ---- paneles
+const PAN=['iMin','iAj'];let vuelve=null;
+function panel(id){const a=PAN.some(p=>!$(p).hidden);if(id&&!a)vuelve=document.activeElement;
+ PAN.forEach(p=>$(p).hidden=p!==id);SZ.classList.toggle('pan',!!id||!mapa.hidden);window.__MENU_TAPA=!!id;
+ if(id){if(id==='iAj')ajustes();const f=$(id).querySelector('.g button,.op button.on,.menu');f&&f.focus({preventScroll:true})}else if(a&&vuelve&&vuelve.isConnected)vuelve.focus({preventScroll:true})}
+PAN.forEach(p=>{$(p).querySelector('.menu').onclick=()=>panel(null);$(p).addEventListener('click',e=>{if(e.target===$(p))panel(null)})});
+$('iMinB').onclick=()=>panel('iMin');$('iAjB').onclick=()=>panel('iAj');
+new MutationObserver(()=>{SZ.classList.toggle('pan',!mapa.hidden||PAN.some(p=>!$(p).hidden));if(!mapa.hidden)pines()}).observe(mapa,{attributes:true,attributeFilter:['hidden']});
+// ---- el coche del menú es el tuyo (el que espera en el garaje del chalet): solo se enseña
+[...SZ.querySelectorAll('.iCard')].forEach(c=>c.tabIndex=-1);
+const enCoche=()=>{let v=null;try{v=sessionStorage.getItem('gtvigo_volver')}catch(e){}if(!v&&INI.vehiculo!=='coche')INI.sel(0,true)};enCoche();
+// ---- continuar
+function partida(){let p=null;try{p=JSON.parse(lee('gtvigo_partida','null'))}catch(e){}return p&&isFinite(p.x)&&isFinite(p.y)?p:null}
+function continuar(){const p=partida(),b=$('iCont');b.hidden=!p;$('selzJugar').classList.toggle('pri',!p);
+ if(p)$('iContT').textContent=[p.lugar,{coche:'en coche',moto:'en moto',heli:'en helicóptero'}[p.veh]].filter(Boolean).join(' · ')}
+$('iCont').onclick=()=>{const p=partida();if(p&&window.GTV_JUEGO&&!$('selzJugar').disabled)window.GTV_JUEGO.continuar(p)};
+const listo=()=>{const d=$('selzJugar').disabled;['iCont','iMinB','iNadB','iCarB'].forEach(i=>$(i).disabled=d);if(d)$('iPct').textContent=$('iPct').textContent||'Cargando Vigo…';else if(/…$/.test($('iPct').textContent))$('iPct').textContent=''};
+new MutationObserver(listo).observe($('selzJugar'),{attributes:true,attributeFilter:['disabled']});listo();continuar();
+// ---- mapa con nombres
+const PINES=[['Cangas',18.56,-9],['Moaña',74.4,-28.6],['Rande',145.7,-37.5,1],['Teis',130,-12],['Centro',90.9,17],['O Castro',86,28.5,1],['Bouzas',47.8,40,1],['Samil',28.5,63.3,1],['Balaídos',69.12,58.45],['Toralla',-2,77.5,1],['Illas Cíes',-76.94,40.92],['Praia de Patos',-25,128,1],['Baiona',-43.95,175.05],['Vincios',111.15,99.56],['Tui',104.68,186.17,1],['Aeropuerto y golf',176,-2.3,1]];
+function pines(){const c=$('selzMap'),t=c._t;if(!t||mapa.hidden){if(!mapa.hidden)setTimeout(pines,300);return}
+ const o=window.GTV_JUEGO&&window.GTV_JUEGO.mapa();if(!o)return;let m=c.parentElement;
+ if(!m.classList.contains('m')){m=document.createElement('div');m.className='m';c.before(m);m.appendChild(c);
+  for(const p of PINES){const b=document.createElement('button');b.className='pin'+(p[3]?' iz':'');b.innerHTML='<span>'+p[0]+'</span>';b.setAttribute('aria-label','Empezar en '+p[0]);
+   b.style.left=Math.min(99,(((p[1]-o.ox)*t[2]+t[0])/c.width*100))+'%';b.style.top=((p[2]-o.oy)*t[2]+t[1])/c.height*100+'%';
+   b.onclick=e=>{e.stopPropagation();const ev=new MouseEvent('click',{bubbles:false});ev.__p=[p[1],p[2]];c.dispatchEvent(ev)};m.appendChild(b)}}}
+// ---- ajustes
+const CAL=[['auto','Auto','El juego elige según tu aparato'],['baja','Baja','Para móviles antiguos'],['media','Media','Versión móvil normal'],['alta','Alta','Gráficos completos'],['maxima','Máxima','Todos los efectos; necesita un equipo potente']];
+$('ajCal').innerHTML=CAL.map(c=>`<button data-v="${c[0]}">${c[1]}</button>`).join('');
+const marca=(id,v)=>$(id).querySelectorAll('button').forEach(b=>{const s=b.dataset.v===String(v);b.classList.toggle('on',s);b.setAttribute('aria-pressed',s)});
+const clic=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){f(b.dataset.v);ajustes()}});
+let ctl='teclado';
+function ajustes(){marca('ajCal',window.CALIDAD||'auto');$('ajCalT').textContent=(CAL.find(c=>c[0]===window.CALIDAD)||CAL[0])[2]+'. Al cambiarla se recarga el juego';
+ marca('ajFps',window.FPSLIM?(FPSLIM.on?30:60):lee('gtvigo_fps','60'));marca('ajSon',lee('gtvigo_sonido','1'));marca('ajMus',musOn?1:0);$('ajMusT').textContent=MUS.nom;marca('ajCt',ctl);
+ const D=window.GTV_DIB;$('ajDib').innerHTML=(D&&D[ctl]?D[ctl]():'')+(ctl==='teclado'?'<ul><li><b>Flechas / WASD</b> conducir y andar</li><li><b>E</b> subir y bajar</li><li><b>C</b> cámara</li><li><b>H</b> claxon</li><li><b>M · N</b> radio</li><li><b>G</b> efectos gráficos</li><li><b>L</b> límite de velocidad</li><li><b>P</b> 30 / 60 fps</li></ul>':'')}
+clic('ajCal',v=>{if(v===(window.CALIDAD||'auto'))return;pon('gtvigo_calidad',v);try{sessionStorage.removeItem('gtvigo_saltos')}catch(e){}
+ const pg=location.pathname.split('/').pop()||'index.html',q=location.search.replace(/([?&])(gama=\w+|pc=1)(?=&|$)/g,'$1').replace(/[?&]{2,}/g,'&').replace(/[?&]+$/,'').replace(/^&/,'?');
+ location.replace((v==='auto'?'index.html':pg)+q+location.hash)});
+clic('ajFps',v=>{if(window.FPSLIM&&(FPSLIM.on?'30':'60')!==v)$('bFps').click()});
+clic('ajSon',v=>{pon('gtvigo_sonido',v);window.GTV_JUEGO&&window.GTV_JUEGO.sonido(v==='1')});
+clic('ajMus',v=>musica(v==='1'));clic('ajCt',v=>{ctl=v});
+// ---- música del menú: en Navidad, uno de los temas de Vigo; el resto del año, el mar (cambia aquí el archivo cuando haya otro tema)
+const MUS=navid?{f:'musica/vigo-lights.mp3',nom:'Vigo Lights',v:.38}:{f:'sonidos/olas.mp3',nom:'El mar de Samil',v:.5};
+let musOn=lee('gtvigo_menumus','1')==='1',au=null,fT=0;
+function musica(on){musOn=on;pon('gtvigo_menumus',on?'1':'0');$('iSnd').textContent=on?'🔊':'🔈';$('iSnd').setAttribute('aria-pressed',on);$('iSnd').setAttribute('aria-label','Música del menú');$('iSnd').title='Música del menú';suena()}
+function suena(){const q=musOn&&visible()&&!document.hidden&&(!$('selCar')||$('selCar').hidden);clearInterval(fT);
+ if(q){if(!au){au=new Audio(MUS.f);au.loop=true;au.volume=0}const p=au.play();p&&p.catch(()=>{})}else if(!au||au.paused)return;
+ fT=setInterval(()=>{const m=q?MUS.v:0,d=m-au.volume;au.volume=Math.max(0,Math.min(1,Math.abs(d)<.03?m:au.volume+Math.sign(d)*.025));if(au.volume===m){clearInterval(fT);if(!q)au.pause()}},50)}
+$('iSnd').onclick=()=>musica(!musOn);musica(musOn);
+// el navegador no deja sonar nada hasta el primer toque o tecla
+const uno=e=>{if(visible()&&!(e.target&&e.target.closest&&e.target.closest('#iSnd'))&&(!au||au.paused))suena()};addEventListener('pointerdown',uno,true);addEventListener('keydown',uno,true);
+document.addEventListener('visibilitychange',suena);if($('selCar'))new MutationObserver(suena).observe($('selCar'),{attributes:true,attributeFilter:['hidden']});
+// ---- fondo: Vigo de verdad (fotos sacadas del propio juego), una detrás de otra
+const F=[...SZ.querySelectorAll('.iBg i')];let f=0;
+const foto=i=>{const e=F[i%F.length];if(!e.style.backgroundImage)e.style.backgroundImage='url('+e.dataset.f+')'};
+foto(0);F[0]&&F[0].classList.add('on');addEventListener('load',()=>setTimeout(()=>foto(1),3000));
+const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(!quieto)setInterval(()=>{if(!visible()||document.hidden)return;F[f].classList.remove('on');f=(f+1)%F.length;foto(f);foto(f+1);F[f].classList.add('on');SZ.classList.toggle('sincoche',f>0)},18000);   // el coche solo se ve en la foto a pie de calle; en las aéreas flotaría
+// ---- al entrar y salir del menú
+new MutationObserver(()=>{suena();if(visible()){enCoche();continuar();listo()}else panel(null)}).observe(SZ,{attributes:true,attributeFilter:['hidden']});
+// ---- teclado: ▲ ▼ por el menú, Enter elige, Esc vuelve
+const enfoca=()=>[...(PAN.map($).find(p=>!p.hidden)||(!mapa.hidden?mapa:$('iNav'))).querySelectorAll('button')].filter(b=>!b.disabled&&b.getClientRects().length);
+window.GTV_MENU=true;
+addEventListener('keydown',e=>{if(!visible())return;const sc=$('selCar');if(sc&&!sc.hidden)return;
+ const k=e.key,tapa=SZ.classList.contains('pan');let d=0;
+ if(k==='Escape'){if(!mapa.hidden)mapa.hidden=true;else if(tapa)panel(null);else return}
+ else if(/^Arrow/.test(k)){const L=enfoca();let i=L.indexOf(document.activeElement);d=/Down|Right/.test(k)?1:-1;
+  if(!$('iMin').hidden&&/Up|Down/.test(k)&&i>=0){const c=getComputedStyle(L[1].parentElement).gridTemplateColumns.split(' ').length;d*=i===0?1:c}
+  i=i<0?(d>0?0:L.length-1):Math.max(0,Math.min(L.length-1,i+d));if(!tapa&&i<0)i=0;L[i]&&L[i].focus()}
+ else if(k==='Enter'&&document.activeElement===document.body){const b=enfoca().find(b=>b.classList.contains('pri'));if(b)b.click();else return}
+ else return;
+ e.preventDefault();e.stopImmediatePropagation()},true);
+})();
+</script>
+<!-- fin menunuevo js -->
 <script>/* gama baja: móviles antiguos o con poca memoria (solo se usa en la versión móvil LITE). ?gama=baja / ?gama=alta lo fuerzan */
 (()=>{let b=false;const q=/[?&]gama=(baja|alta)/.exec(location.search);let cal='auto';try{cal=localStorage.getItem('gtvigo_calidad')||'auto'}catch(e){}
  if(!/^(auto|baja|media|alta|maxima)$/.test(cal))cal='auto';if(cal==='auto'&&!q&&navigator.gpu&&/^(index\.html)?$/.test(location.pathname.split('/').pop()))try{if(!matchMedia('(pointer:coarse)').matches)cal='maxima'}catch(e){}window.CALIDAD=cal;   // 🎨 calidad elegida (edit_calidad.py)
@@ -5308,7 +5512,7 @@ function crear(){
   const gm=new THREE.Mesh(new THREE.PlaneGeometry(7,7),new THREE.MeshBasicMaterial({map:glowTex(C[k]),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));gm.rotation.x=-Math.PI/2;gm.position.y=.01;sc.add(gm);
   const ring=new THREE.Mesh(new THREE.RingGeometry(2.75,2.82,96),new THREE.MeshBasicMaterial({color:C[k],transparent:true,opacity:.6,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;sc.add(ring);
   const sh=new THREE.Mesh(new THREE.CircleGeometry(2.2,48),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.45,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.scale.set(1,.55,1);sh.position.y=.015;sc.add(sh);
-  return{card,stage:card.querySelector('.stage'),sc,cam:new THREE.PerspectiveCamera(30,1,.1,100),piv,model,ring,gm,s:.85,a:Math.random()*6}});
+  return{card,stage:card.querySelector('.stage'),sc,cam:new THREE.PerspectiveCamera(30,1,.1,100),piv,model,ring,gm,s:.85,a:-.75}});
  return true}
 function frame(now){
  if(!visible()){parado=true;if(window.LITE&&rd){try{for(const v of views||[])v.sc.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m)for(const x of (Array.isArray(m)?m:[m])){if(x.map)x.map.dispose();x.dispose()}});if(env)env.dispose();rd.setSize(1,1,false);rd.dispose()}catch(e){}rd=null;views=null;env=null}return}
@@ -5317,15 +5521,15 @@ function frame(now){
  const R=SZ.getBoundingClientRect(),W=Math.round(R.width),H=Math.round(R.height);
  const sz=rd.getSize(new THREE.Vector2());if(sz.x!==W||sz.y!==H)rd.setSize(W,H,false);
  rd.setScissorTest(false);rd.clear();rd.setScissorTest(true);
- const mapaAbierto=!document.getElementById('iMapa').hidden;
+ const mapaAbierto=!document.getElementById('iMapa').hidden||window.__MENU_TAPA;
  for(const v of views){
   const r=v.stage.getBoundingClientRect();if(mapaAbierto||r.width<4||r.height<4)continue;
   const on=v.card.classList.contains('on');
   v.s+=((on?1:.82)-v.s)*Math.min(1,dt*6);v.piv.scale.setScalar(v.s);
-  v.a+=dt*(on?.7:.25);v.piv.rotation.y=v.a;v.model.userData.tick(t,dt,on);
-  v.ring.material.opacity=on?.55+Math.sin(t*4)*.3:.18;v.ring.scale.setScalar(on?1+Math.sin(t*2)*.03:1);v.gm.material.opacity=on?1:.45;
-  const asp=r.width/r.height,d=10.5*Math.max(1,1.55/asp);
-  v.cam.aspect=asp;v.cam.position.set(0,d*.32,d);v.cam.lookAt(0,1.05,0);v.cam.updateProjectionMatrix();
+  v.a+=dt*.16;v.piv.rotation.y=v.a;v.model.userData.tick(t,dt,on);
+  v.ring.visible=false;v.ring.scale.setScalar(on?1+Math.sin(t*2)*.03:1);v.gm.material.opacity=.35;
+  const asp=r.width/r.height,gar=SZ.classList.contains('gar'),d=({coche:13,moto:12.2,heli:16.4}[v.card.dataset.v]||13)*(innerWidth<innerHeight?.74:1)*Math.max(1,1/asp);
+  v.cam.aspect=asp;v.cam.position.set(0,d*.32,d);v.cam.lookAt(0,innerWidth<innerHeight?.95:2.05,0);v.cam.updateProjectionMatrix();
   const x=r.left-R.left,y=R.bottom-r.bottom;rd.setViewport(x,y,r.width,r.height);rd.setScissor(x,y,r.width,r.height);rd.render(v.sc,v.cam);
  }
 }
@@ -22867,6 +23071,45 @@ function pesCrea(){const t0=performance.now(),LT=!!window.LITE,M=pesMats(),G=new
  let puesto=false;G.traverse(o=>{if(!puesto&&o.isMesh&&o.visible){o.onBeforeRender=pesNoche;puesto=true}});
  scene.add(G);G.updateMatrixWorld(true);PES.n=PARTS.size;PES.tri=0;G.traverse(o=>{if(o.isMesh)PES.tri+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3});PES.ms=Math.round(performance.now()-t0)}
 // ---------- fin de plazaespana.js
+// ---------- Menú: entrada directa y partida guardada (menujuego.js) ----------
+// GTV_JUEGO.minijuego(id): carga la zona del minijuego, te deja allí y abre su ficha (sin pasar por el GPS).
+// GTV_JUEGO.continuar(p): vuelve al último sitio. La partida se guarda sola cada 4 s en localStorage gtvigo_partida {x,y,a,veh,lugar,t}.
+const MJD={
+ surf:{p:()=>[-25,128],ya:()=>!!sgSpot(),abre:()=>{SG.cerca=true;sgFicha('intro')}},
+ basket:{p:()=>[27.25,64.2],ya:()=>!!BKC.G,abre:()=>{BK.cerca=true;bkFicha('intro')}},
+ golf:{p:()=>gjDestino(),ya:()=>!!(PEI.golf&&PEI.root&&PEI.root.parent),abre:()=>{GJ.cerca=true;gjFicha('intro')}},
+ motos:{p:()=>MR_ENT.slice(),ya:()=>true,abre:()=>{MR.cerca=true;mrFicha('intro')}},
+ galeones:{p:()=>[89.5,10.83],ya:()=>true,abre:()=>galIr()},
+ taxi:{p:()=>[93.72,30.15],ya:()=>true,abre:()=>taxiEmpezar()},
+ autoescuela:{p:()=>[93.72,30.15],ya:()=>!!aeSede(),abre:()=>aeElegir()}};
+const MJE={n:0,id:null,t:0};window.__MJE=MJE;
+const mjSelz=()=>!document.getElementById('selz').hidden;
+// arranca por el mismo camino que JUGAR, pero en el sitio pedido
+function mjArranca(x,y,a,veh){const j=document.getElementById('selzJugar'),I=window.GTV_INICIO,K=['coche','moto','heli'];if(j.disabled||!I)return false;
+ const antes=I.vehiculo;if(veh!==antes)I.sel(K.indexOf(veh),true);
+ window.__VOLVER={x,y,a};const o=j.onclick;j.onclick=()=>window.__volverEmpezar(x,y);try{j.click()}finally{j.onclick=o}
+ if(veh!==antes)setTimeout(()=>I.sel(K.indexOf(antes),true),60);return true}
+function mjEntra(id){const m=MJD[id];if(!m)return;const n=++MJE.n;MJE.id=id;MJE.abierto=false;const[x,y]=m.p();window.__SIN_TUT=true;
+ if(!mjArranca(x,y,null,'coche')){window.__SIN_TUT=false;return}
+ let t0=0,av=0;const paso=()=>{if(n!==MJE.n)return;
+  if(mjSelz()||RACE.on||REP.on){if(performance.now()-tI>1500){MJE.id=null;window.__SIN_TUT=false;return}setTimeout(paso,200);return}
+  if(!driving||PCA.on||document.body.classList.contains('cine')){setTimeout(paso,200);return}
+  t0=t0||performance.now();const dt=performance.now()-t0;let ok=false;try{ok=dt>600&&m.ya()}catch(e){}
+  if(ok){MJE.abierto=true;MJE.id=null;P.v=0;try{m.abre()}catch(e){console.warn('minijuego',id,e);const q=MISIONES.find(q=>q.id===id);q&&q.ir()}return}
+  if(dt>60000){MJE.id=null;window.__SIN_TUT=false;const q=MISIONES.find(q=>q.id===id);q&&q.ir();return}
+  if(dt>av){av=dt+2500;mostrar('⏳ Preparando el minijuego…')}setTimeout(paso,200)};const tI=performance.now();setTimeout(paso,300)}
+function mjLugar(x,y){let b=null,bd=1e9;for(const d of DESTINOS){const q=Math.hypot(d[1]-x,d[2]-y);if(q<bd){bd=q;b=d}}
+ if(b&&bd<7)return b[0].replace(/^[^\p{L}]+/u,'').replace(/\s*\(.*\)/,'');let z=null;bd=1e9;for(const q of ZMETA.zonas){const d=zonaDist(q,x,y);if(d<bd){bd=d;z=q}}return z?(z.nombre||z.n||''):''}
+setInterval(()=>{try{if(!driving||mjSelz()||RACE.on||REP.on||PCA.on||MJE.id||SG.on||BK.on||GJ.on||MR.on||GAL.on||CASM.on||BUC.on||CHA.S||P.tun||P.ferry||NVMIS.on)return;
+  if(MODO!=='coche'&&MODO!=='heli'&&MODO!=='pie')return;
+  localStorage.setItem('gtvigo_partida',JSON.stringify({x:+P.x.toFixed(3),y:+P.y.toFixed(3),a:+P.a.toFixed(3),veh:MODO==='heli'?'heli':P.vestidoMoto?'moto':'coche',lugar:mjLugar(P.x,P.y),t:Date.now()}))}catch(e){}},4000);
+// sonido del juego apagado desde Ajustes: el juego lo enciende solo al empezar, así que se apaga justo después
+{const quiere=()=>{try{return localStorage.getItem('gtvigo_sonido')!=='0'}catch(e){return true}};let antes=false;
+ setInterval(()=>{if(driving&&!antes&&!quiere()&&soundOn)setSnd(false);antes=driving},400);
+ setTimeout(()=>document.getElementById('bSnd').addEventListener('click',()=>{try{localStorage.setItem('gtvigo_sonido',soundOn?'1':'0')}catch(e){}}),0)}
+document.getElementById('selzJugar').addEventListener('click',()=>{if(!MJE.id)window.__SIN_TUT=false});   // el tutorial espera a que se juegue en el mundo
+window.GTV_JUEGO={minijuego:mjEntra,continuar:p=>mjArranca(p.x,p.y,p.a,['coche','moto','heli'].includes(p.veh)?p.veh:'coche'),mapa:()=>MAPA&&{ox:MAPA.ox,oy:MAPA.oy},sonido:on=>{if(AC)setSnd(on)}};
+// ---------- fin de menujuego.js
 function subePaso(){const tA=performance.now(),bud=window.__PCA?.on?40:driving&&!window.LITE?5:12;while(SUBE.cola.length&&performance.now()-tA<bud)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,30)}
 function subeUno(){
  // primero el edificio más cercano a donde estás
@@ -23943,7 +24186,7 @@ function dibujarSelector(pin){const cv2=document.getElementById('selzMap');const
  g.drawImage(MINI,MAPA.ox,MAPA.oy,MAPA.w/MAPA.res,MAPA.h/MAPA.res);
  if(pin){const r=9/k;g.fillStyle='#e0553a';g.strokeStyle='#fff';g.lineWidth=3/k;g.beginPath();g.arc(pin[0],pin[1]-r*1.6,r,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(pin[0]-r*.6,pin[1]-r);g.lineTo(pin[0],pin[1]);g.lineTo(pin[0]+r*.6,pin[1]-r);g.fill()}
  g.restore();cv2._t=[(W2-MAPA.w/MAPA.res*k)/2,(W2-MAPA.h/MAPA.res*k)/2,k]}
-function zonaEnCanvas(ev){const cv2=document.getElementById('selzMap'),r=cv2.getBoundingClientRect(),[tx,ty,k]=cv2._t||[0,0,1];
+function zonaEnCanvas(ev){if(ev.__p){const p=ev.__p;let b=null,d0=1e9;for(const z of ZMETA.zonas){const d=zonaDist(z,...p);if(d<d0){d0=d;b=z}}return{z:b,p:p.slice()}}const cv2=document.getElementById('selzMap'),r=cv2.getBoundingClientRect(),[tx,ty,k]=cv2._t||[0,0,1];
  const px=(ev.clientX-r.left)*cv2.width/r.width,py=(ev.clientY-r.top)*cv2.height/r.height;const x=(px-tx)/k+MAPA.ox,y=(py-ty)/k+MAPA.oy;
  let best=null,bd=10;for(const z of ZMETA.zonas){const d=zonaDist(z,x,y);if(d<bd){bd=d;best=z}}return best?{z:best,p:[x,y]}:null}
 (async()=>{try{
@@ -26373,7 +26616,7 @@ function padTick(){requestAnimationFrame(padTick);let gs;try{gs=navigator.getGam
   if(Math.abs(d)===2&&ov.id==='selCar'){padK(d<0?'ArrowLeft':'ArrowRight');d=0}else if(d)d=Math.sign(d);
   if(d&&bs.length){let i=bs.indexOf(document.activeElement);i=i<0?(d>0?0:bs.length-1):(i+d+bs.length)%bs.length;bs[i].focus({preventScroll:false})}
   if(dn(0)){const a=document.activeElement;if(a&&bs.includes(a)&&a.tagName==='BUTTON')a.click();else if(ov.id==='selCar')padK('Enter');else{const x=bs.find(x=>x.tagName==='BUTTON');x&&x.click()}}
-  if(dn(1)&&ov.id==='gpsMenu'){ov.hidden=true}else if(dn(1)&&ov.id!=='selCar'){const m=ov.querySelector('.menu');m&&m.click()}
+  if(dn(1)&&ov.id==='gpsMenu'){ov.hidden=true}else if(dn(1)&&ov.id!=='selCar'){const m=[...ov.querySelectorAll('.menu')].find(x=>x.getClientRects().length);m&&m.click()}
   return}
  // conducción
  if(MR.on){mrPad(b,ax,dn);return}
@@ -30140,6 +30383,7 @@ const COCHES=[
  {t:'taxi',n:'Taxi',vmax:1.5,acc:1.6,giro:2.9,masa:1,col:[0xf7f7f4]},
  {t:'pickup',n:'Pickup',vmax:1.56,acc:1.32,giro:2.55,masa:1.45,col:[0xf4f4f2,0x2f4f3a,0x1f2d4a,0x9b2e22,0x7b7f86,0xf5c518]},
  {t:'furgoneta',n:'Furgoneta',vmax:1.46,acc:1.25,giro:2.5,masa:1.7,col:[0xf4f4f2,0x2f5f9f,0xdfe3e6,0xe0553a,0x2fa84f,0x15171c]}];
+if(window.GTV_OF_INFO)COCHES.unshift(...GTV_OF_INFO.coche.map((d,i)=>({t:'of'+i,of:i,n:d.n,vmax:1.43+.19*Math.max(0,Math.min(1,(d.s[0]-46)/48)),acc:1.25+.6*Math.max(0,Math.min(1,(d.s[1]-46)/50)),giro:2.5+.8*Math.max(0,Math.min(1,(d.s[2]-60)/32)),masa:[1,1.45,.9,1.1,.8,.9,1.2,1.35,.85,.7][i]||1,col:[[0xff4a26,0xd9902f,0x2fb5a8,0x3f8f4a,0xb9bec6,0x1f3f8f,0xf0f0f0,0x3a6ea5,0xc0392b,0xf4f1ea][i]||0xffffff]})));
 const RIVNOM=['Brais','Uxía','Iago','Antía','Xurxo','Noa','Breixo','Sabela'];
 const RACE={on:false,fase:'',J:null,sel:{c:0,col:0,vueltas:1,dif:1,hora:1,traz:1,veh:0,modo:0},rivales:[],objs:[]};window.RACE=RACE;
 let CIR=null;
@@ -30325,7 +30569,7 @@ function quitarDecorado(){navQuitar();if(RACE.pistaQuitar){RACE.pistaQuitar();RA
 function etiqueta(txt,col){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.fillStyle='rgba(20,20,40,.7)';g.beginPath();g.roundRect(4,8,248,48,24);g.fill();
  g.fillStyle='#'+col.toString(16).padStart(6,'0');g.beginPath();g.arc(36,32,12,0,7);g.fill();g.fillStyle='#fff';g.font='700 30px system-ui';g.textBaseline='middle';g.fillText(txt,58,33);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,transparent:true,fog:false}));s.scale.set(.1,.025,1);s.renderOrder=5;return s}
-function crearRivales(){const dif=[.9,.97,1.04][RACE.sel.dif];const tipos=LISTA().map(c=>c.t).filter(t=>t!=='clasico'&&t!==LISTA()[RACE.sel.c].t);
+function crearRivales(){const dif=[.9,.97,1.04][RACE.sel.dif];const tipos=LISTA().filter(c=>c.of==null).map(c=>c.t).filter(t=>t!=='clasico'&&t!==LISTA()[RACE.sel.c].t);
  const nombres=RACE.nav?tipos.map(t=>NAVC.find(c=>c.t===t).corto):RIVNOM.slice().sort(()=>Math.random()-.5);
  for(let k=0;k<(RACE.nav?3:5);k++){const t=tipos[k%tipos.length],spec=LISTA().find(c=>c.t===t);const col=RACE.nav?spec.col[0]:spec.col[(k*2+1)%spec.col.length];const g=mkVehiculo(t,col);g.traverse(o=>{if(o.isMesh)o.castShadow=!o.userData.sinSombra});scene.add(g);
   const tag=etiqueta(nombres[k],col);scene.add(tag);
@@ -30361,7 +30605,7 @@ START=[CIR.X[0],CIR.Y[0]];START_A=null;
  if(!AC)setSnd(true);else if(soundOn)AC.resume();
  setDrive(true,'coche');gpsParar();
  // coche elegido
- const col=spec.col[sel.col%spec.col.length];if(spec.t==='clasico'){vestirCoche(CAR0,'clasico');car.userData.body.color.set(col)}else vestirCoche(mkVehiculo(spec.t,col),spec.t);P.vestidoMoto=spec.t==='moto';
+ const col=spec.col[sel.col%spec.col.length];if(spec.t==='clasico'){vestirCoche(CAR0,'clasico');car.userData.body.color.set(col)}else if(spec.of!=null){window.GTV_ponModelo('coche',spec.of);window.GTV_MODELO3D&&window.GTV_MODELO3D('coche',spec.of);try{const v=JSON.parse(localStorage.getItem('gtvigo_modelos')||'{}');v.coche=spec.of;localStorage.setItem('gtvigo_modelos',JSON.stringify(v))}catch(e){}vestirCoche(CAR_OF,'oficial')}else vestirCoche(mkVehiculo(spec.t,col),spec.t);P.vestidoMoto=spec.t==='moto';
  RACE.spec=spec;for(const c of TRAF)c.g.visible=false;if(PEA_G)PEA_G.vis(false);for(const v of APARC)v.g.visible=false;
  quitarDecorado();decorado();crearRivales();parrilla();
  RACE.fase='cuenta';RACE.cuenta=4.2;setTimeout(()=>{if(RACE.fase==='cuenta')aviso('Preparados…',1,'peq')},150);RACE.pulsado=null;camInit=false;window.CD=undefined;
@@ -30911,7 +31155,7 @@ let PREVPAUSA=0,PREVSH=null;
 function cerrarPrevia(){if(!PREV)return;cancelAnimationFrame(PREV.raf);PREV.r.dispose();PREV.r.forceContextLoss?.();PREV=null}
 function previa(){if(!PREV)return;const s=RACE.sel,spec=LISTA()[s.c],col=spec.col[s.col%spec.col.length];if(PREV.obj)PREV.sc.remove(PREV.obj);
  let g;if(spec.t==='clasico'){g=CAR0.clone(true);g.children=g.children.filter(c=>c.isMesh&&c.name!=='sombra');const pm=new THREE.MeshStandardMaterial({color:col,roughness:.35,metalness:.15});g.children.forEach(c=>{if(c.name==='carroceria')c.material=pm});g.visible=true}
- else{g=mkVehiculo(spec.t,col);g.children=g.children.filter(c=>c.name!=='sombra')}
+ else{g=spec.of!=null?OFJ.coche(spec.of):mkVehiculo(spec.t,col);g.children=g.children.filter(c=>c.name!=='sombra'&&(spec.of==null||c.name!=='haz'))}
  const b=new THREE.Box3().setFromObject(g),sz=b.getSize(new THREE.Vector3());const k=.17/Math.max(sz.x,sz.z);g.scale.multiplyScalar(k);g.position.y=0;PREV.sc.add(g);PREV.obj=g;g.rotation.y=-.6;mvDeco(spec)}
 function mvDeco(spec){const el=document.getElementById('selCar'),car=el.querySelector('.car');if(!car)return;const q=(c,t)=>{let e=car.querySelector('.'+c);if(!e){e=document.createElement(t||'div');e.className=c;car.insertBefore(e,car.firstChild)}return e};
  const nv=!!RACE.nav,carrera=!nv||RACE.sel.modo===1;q('mvBig').textContent=nv?'NAVIDAD':'GT VIGO';q('mvMarca').innerHTML='GT <span>VIGO</span>';q('mvNieve');
@@ -34676,11 +34920,11 @@ function fuera(){return !B.classList.contains('drive')||B.classList.contains('ca
 // la primera vez: cuando ya se está jugando (llegada terminada, sin pantallas de carga ni menús encima)
 let listoT=0;
 setInterval(()=>{if(abierto){if(fuera()){abierto=false;window.__TUT=false;T.hidden=true}return}
- if(visto||fuera()){listoT=0;return}
+ if(visto||window.__SIN_TUT||fuera()){listoT=0;return}
  const tapa=['load','selz','gpsMenu','radioPanel','nFin','rFin','selCar','iGo'].some(id=>{const e=$(id);return e&&!e.hidden&&e.getClientRects().length})||(()=>{const s=$('bSaltar');return s&&!s.hidden})();
  if(tapa){listoT=0;return}
  if(!listoT)listoT=performance.now();else if(performance.now()-listoT>1500){listoT=0;abrir()}},400);
-window.tutorialGT=abrir;
+window.tutorialGT=abrir;window.GTV_DIB={teclado:dibTeclado,mando:dibMando};
 })();</script>
 <script>/* edit_cochesseguro.py: el coche nunca se queda invisible conduciendo */
 setInterval(()=>{try{const G=window.__G;if(!G||!G.car||!G.P)return;const c=G.car,P=G.P,CB=window.__CAB;if(!c.visible||P.tun||(CB&&CB.on))return;if(!isFinite(c.position.x)||!isFinite(c.position.y)||!isFinite(c.position.z)){if(isFinite(P.x)&&isFinite(P.y))c.position.set(P.x,isFinite(P.gy)?P.gy:c.position.y||0,P.y)}c.traverse(o=>{if(o===c||o.name==='haz'||o.name==='sombra')return;if((o.isMesh||o.isGroup)&&!o.visible)o.visible=true})}catch(e){}},500);
