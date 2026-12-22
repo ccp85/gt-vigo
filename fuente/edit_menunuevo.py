@@ -52,6 +52,10 @@ for f in FILES:
     # --- tutorial: espera si se entra directo a un minijuego; los dibujos de los controles sirven para Ajustes
     r(" if(visto||fuera()){listoT=0;return}"," if(visto||window.__SIN_TUT||fuera()){listoT=0;return}")
     r("window.tutorialGT=abrir;","window.tutorialGT=abrir;window.GTV_DIB={teclado:dibTeclado,mando:dibMando};")
+    # --- «✕ Salir» del mundo abierto: al menú principal (antes, a la maqueta), sin volver a poner la pantalla completa
+    r("if(RACE.on){escCarrera();return}setDrive(!driving)};","if(RACE.on){escCarrera();return}const iba=driving;setDrive(!driving);if(iba&&!driving&&!window.SOLO_CARRERA){todoMapa=false;document.getElementById('selz').hidden=false;dibujarSelector(null)}};")
+    r("e&&e.addEventListener('click',auto)}}","e&&e.addEventListener('click',()=>{if(q!=='#bCoche'||driving)auto()})}}")
+    r("Sales a la maqueta de Vigo. Desde allí, con <b>🗺️ Mapa</b>, eliges otro sitio de la ría o cambias de vehículo.","Vuelves al menú principal. Con <b>Continuar</b> sigues donde lo dejaste.")
     # --- juego
     J='\n'+L('menujuego.js')+'\n'
     if '// ---------- Menú: entrada directa y partida guardada (menujuego.js)' in s:

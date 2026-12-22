@@ -52,10 +52,10 @@ $('ajCal').innerHTML=CAL.map(c=>`<button data-v="${c[0]}">${c[1]}</button>`).joi
 const marca=(id,v)=>$(id).querySelectorAll('button').forEach(b=>{const s=b.dataset.v===String(v);b.classList.toggle('on',s);b.setAttribute('aria-pressed',s)});
 const clic=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){f(b.dataset.v);ajustes()}});
 let ctl='teclado';
-function ajustes(){marca('ajCal',window.CALIDAD||'auto');$('ajCalT').textContent=(CAL.find(c=>c[0]===window.CALIDAD)||CAL[0])[2]+'. Al cambiarla se recarga el juego';
+function ajustes(){marca('ajCal',window.CALIDAD||'auto');$('ajCalT').textContent=(CAL.find(c=>c[0]===window.CALIDAD)||CAL[0])[2]+'.';
  marca('ajFps',window.FPSLIM?(FPSLIM.on?30:60):lee('gtvigo_fps','60'));marca('ajSon',lee('gtvigo_sonido','1'));marca('ajMus',musOn?1:0);$('ajMusT').textContent=MUS.nom;marca('ajCt',ctl);
  const D=window.GTV_DIB;$('ajDib').innerHTML=(D&&D[ctl]?D[ctl]():'')+(ctl==='teclado'?'<ul><li><b>Flechas / WASD</b> conducir y andar</li><li><b>E</b> subir y bajar</li><li><b>C</b> cámara</li><li><b>H</b> claxon</li><li><b>M · N</b> radio</li><li><b>G</b> efectos gráficos</li><li><b>L</b> límite de velocidad</li><li><b>P</b> 30 / 60 fps</li></ul>':'')}
-clic('ajCal',v=>{if(v===(window.CALIDAD||'auto'))return;pon('gtvigo_calidad',v);try{sessionStorage.removeItem('gtvigo_saltos')}catch(e){}
+clic('ajCal',v=>{if(v===(window.CALIDAD||'auto'))return;if(window.__calidad&&!matchMedia('(pointer:coarse)').matches){window.__calidad(v);return}pon('gtvigo_calidad',v);try{sessionStorage.removeItem('gtvigo_saltos')}catch(e){}
  const pg=location.pathname.split('/').pop()||'index.html',q=location.search.replace(/([?&])(gama=\w+|pc=1)(?=&|$)/g,'$1').replace(/[?&]{2,}/g,'&').replace(/[?&]+$/,'').replace(/^&/,'?');
  location.replace((v==='auto'?'index.html':pg)+q+location.hash)});
 clic('ajFps',v=>{if(window.FPSLIM&&(FPSLIM.on?'30':'60')!==v)$('bFps').click()});
@@ -72,6 +72,10 @@ $('iSnd').onclick=()=>musica(!musOn);musica(musOn);
 // el navegador no deja sonar nada hasta el primer toque o tecla
 const uno=e=>{if(visible()&&!(e.target&&e.target.closest&&e.target.closest('#iSnd'))&&(!au||au.paused))suena()};addEventListener('pointerdown',uno,true);addEventListener('keydown',uno,true);
 document.addEventListener('visibilitychange',suena);if($('selCar'))new MutationObserver(suena).observe($('selCar'),{attributes:true,attributeFilter:['hidden']});
+// ---- pantalla completa: el mismo botón entra y sale (usa el ⛶ del juego, que recuerda lo elegido); no sale donde el navegador no deja
+{const b=$('iFull'),D=document,on=()=>!!(D.fullscreenElement||D.webkitFullscreenElement);
+ const pinta=()=>{const o=on(),t=o?'Salir de pantalla completa':'Pantalla completa';b.hidden=!o&&!(D.fullscreenEnabled||D.webkitFullscreenEnabled);b.querySelector('i').textContent=o?'🗗':'⛶';b.querySelector('span').textContent=t;b.title=t;b.setAttribute('aria-label',t)};
+ b.onclick=()=>$('bFull').click();D.addEventListener('fullscreenchange',pinta);D.addEventListener('webkitfullscreenchange',pinta);pinta()}
 // ---- fondo: Vigo de verdad (fotos sacadas del propio juego), una detrás de otra
 const F=[...SZ.querySelectorAll('.iBg i')];let f=0;
 const foto=i=>{const e=F[i%F.length];if(!e.style.backgroundImage)e.style.backgroundImage='url('+e.dataset.f+')'};

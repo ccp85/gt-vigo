@@ -41,6 +41,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # lo viejo de dentro del recuadro se esconde. Datos: herramientas/baiona_nucleo_hornear.py (al final de la cadena de Baiona)
 # y, para Sabarís y Puente Romano, herramientas/sabaris_nucleo_hornear.py (después; también mueve el club de sabaris_detalle.json).
 # python3 /home/claude/work/carrera/nav/edit_baionanucleo.py
+# (la avenida del paseo, la PO-552: python3 herramientas/baiona_avenida_hornear.py RAIZ, lo último de los datos de Baiona, sobre baiona_nucleo.json, baiona2_detalle.json y baiona_detalle.json recién horneados)
 # Baiona, barcos (baionabarcos.js + baiona_barcos.json), justo después de edit_baiona2.py: veleros y yates amarrados en los pantalanes
 # y barcas de pescadores, planeadoras, yates y veleros fondeados frente al paseo (datos con herramientas/baiona_barcos_hornear.py):
 # python3 /home/claude/work/carrera/nav/edit_baionabarcos.py
@@ -150,6 +151,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas, después de edit_lineasrectas.py: python3 fuente/edit_lineasposa.py (marcas viales justo encima del asfalto; lee lineasposa.js; se puede repetir)
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_coruxo.py (Coruxo: polígono, VG-20, xunqueira, depuradora, suelo y muros; lee coruxo.js y bouzas.js; datos con herramientas/coruxo_hornear.py; se puede repetir; ?coruxo=0 compara)
+# después de edit_calzoa.py y edit_coruxo.py, en las siete páginas: python3 fuente/edit_calzoario.py (puente y desembocadura del Lagares, arena de A Calzoa; lee calzoario.js; datos con herramientas/calzoario_hornear.py, después de coruxo_hornear.py; ?calzoario=0 compara)
 # y al final de todo, en las siete páginas: python3 fuente/edit_pantallacarga.py (pantalla de carga con frases; lee pantallacarga.js; fondo img/carga.jpg; se puede repetir; ?pantallacarga=0 la quita)
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_samilnuevo.py (Samil rehecho: arena sin coches ni árboles, paseo detrás, césped y servicios; lee samilnuevo.js; se puede repetir; ?samilnuevo=0 compara)
@@ -161,7 +163,17 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y después, en las siete páginas: python3 fuente/edit_granviaeste.py (Gran Vía, acera sureste; lee granviaeste.js; se puede repetir)
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_carreraarcade.py (carrera arcade: conducción, rivales, marcador, pausa y final; lee carreraarcade.js; se puede repetir)
+# y después de edit_baionanucleo.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_panxon.py (Panxón y Playa América: lee panxon.js; datos con herramientas/panxon_hornear.py)
 
 # y al final de todo, en las siete páginas, después de edit_granviafach.py: python3 fuente/edit_teis2.py (Teis: suelo, colores, fachadas, ermita, iglesia y Punta Lagoa; lee teis.js y bouzas.js; datos con herramientas/teis_hornear.py; se puede repetir; ?teis=0 compara)
 # después de edit_samilnuevo.py, en las siete páginas: python3 fuente/edit_samilavenida.py (edificios de la avenida de Samil y coches de los aparcamientos; se puede repetir; ?samilavenida=0 compara)
 # y al final de todo, en las siete páginas: python3 fuente/edit_coiabarrio.py (barrio de Coia: suelo, fachadas, tejados, árboles y singulares; lee coiabarrio.js y herramientas/coiabarrio_color.json; datos con herramientas/coiabarrio_hornear.py; se puede repetir; ?coiabarrio=0 compara)
+
+# después de edit_samilavenida.py, en las siete páginas: python3 fuente/edit_samildetras.py (casas, cierres y jardines de las calles de detrás de Samil; lee samildetras.js y, en el juego, samil_detras.json; se puede repetir; ?samildetras=0 compara)
+# Cangas rehecha: python3 fuente/herramientas/cangas_nucleo_hornear.py tris.json . (datos), y después edit_baionanucleo.py y edit_morrazo.py en las siete páginas
+
+# y al final de todo, en index, webgl, indexm y gpu: python3 fuente/edit_calidadviva.py (calidad 🎨 al momento, sin recargar; lee calidadviva.js; se puede repetir)
+
+# y al final de todo, en las siete páginas: python3 fuente/edit_pantallacarga.py y python3 fuente/edit_rapido.py (carga completa antes de entrar y búsquedas de suelo rápidas; se pueden repetir)
+
+# y al final de todo, en las siete páginas: python3 fuente/edit_arredor.py (arredores do Monte do Castro: suelo, casas, Soidade, IES y Avenida das Camelias; lee arredor.js y bouzas.js; datos con herramientas/arredor_hornear.py; se puede repetir; ?arredor=0 compara)
