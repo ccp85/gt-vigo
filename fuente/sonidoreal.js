@@ -19,25 +19,27 @@ SR.ruido=d=>{const s=AC.createBufferSource();s.buffer=NB;s.loop=true;s.connect(d
 SR.panea=(d,ref=.16)=>{const p=AC.createPanner();p.panningModel='equalpower';p.distanceModel='inverse';p.refDistance=ref;p.rolloffFactor=1.5;p.maxDistance=20;p.connect(d);return p};
 SR.sitio=(p,x,y,z)=>{if(p.positionX){SR.a(p.positionX,x,.03);SR.a(p.positionY,y,.03);SR.a(p.positionZ,z,.03)}else p.setPosition(x,y,z)};
 // un golpe de sonido suelto; con sitio [x,y,z] suena desde allí
-SR.uno=(n,vol=1,tono=1,sitio=null,eco=0)=>{const b=SR.B[n];if(!SR.ok||!b||!soundOn)return false;const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=tono;let d=master;
- if(sitio){d=SR.panea(master);if(d.positionX){d.positionX.value=sitio[0];d.positionY.value=sitio[1];d.positionZ.value=sitio[2]}else d.setPosition(...sitio)}
- const g=SR.gan(vol,d);if(eco)g.connect(SR.eco);s.connect(g);s.start();s.onended=()=>{g.disconnect();if(d!==master)d.disconnect()};return true};
+SR.uno=(n,vol=1,tono=1,sitio=null,eco=0)=>{const b=SR.B[n];if(!SR.ok||!b||!soundOn)return false;const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=tono;let d=SR.bus;
+ if(sitio){d=SR.panea(SR.bus);if(d.positionX){d.positionX.value=sitio[0];d.positionY.value=sitio[1];d.positionZ.value=sitio[2]}else d.setPosition(...sitio)}
+ const g=SR.gan(vol,d);if(eco)g.connect(SR.eco);s.connect(g);s.start();s.onended=()=>{g.disconnect();if(d!==SR.bus)d.disconnect()};return true};
 function srMonta(){
+ // todos los efectos pasan por aquí: con la radio sonando bajan a la mitad para que la música quede por encima
+ SR.bus=SR.gan(1,master);
  // eco: respuesta de un túnel hecha con ruido que se apaga (1,9 s, más grave cada vez)
  const n=Math.floor(AC.sampleRate*1.9),ir=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const t=i/n,k=.55-.47*t;lp+=((Math.random()*2-1)-lp)*k;d[i]=lp*Math.pow(1-t,3.2)*(i<400?i/400:1)}}
- const cv=AC.createConvolver();cv.buffer=ir;cv.connect(master);SR.eco=SR.gan(0,cv);
+ const cv=AC.createConvolver();cv.buffer=ir;cv.connect(SR.bus);SR.eco=SR.gan(0,cv);
  // motor propio
- const M=SR.M={};M.sal=SR.gan(0,master);M.sal.connect(SR.eco);M.tapa=SR.fil('lowpass',9000,.5,M.sal);M.f=SR.fil('lowpass',1500,.6,M.tapa);
+ const M=SR.M={};M.sal=SR.gan(0,SR.bus);M.sal.connect(SR.eco);M.tapa=SR.fil('lowpass',9000,.5,M.sal);M.f=SR.fil('lowpass',1500,.6,M.tapa);
  M.gB=SR.gan(1,M.f);M.gA=SR.gan(0,M.f);M.b=SR.bucle('motor_bajo',M.gB);M.a=SR.bucle('motor_alto',M.gA);
  M.gE=SR.gan(0,M.tapa);M.e=[1,2.02,5.1].map((k,i)=>{const o=AC.createOscillator();o.type='sine';o.connect(SR.gan([1,.45,.16][i],M.gE));o.start();return[o,k]});
  // ruedas, agua y chirrido
  M.gR=SR.gan(0,M.tapa);M.fR=SR.fil('bandpass',500,.5,M.gR);SR.ruido(M.fR);M.gL=SR.gan(0,M.tapa);M.fL=SR.fil('lowpass',150,.7,M.gL);SR.ruido(M.fL);
  M.gH=SR.gan(0,M.tapa);SR.ruido(SR.fil('highpass',2600,.4,M.gH));M.gS=SR.gan(0,M.tapa);M.s=SR.bucle('ruedas_chirrian',M.gS);
  // voces del tráfico
- for(let i=0;i<(window.LITE?2:6);i++){const v={c:null,p:SR.panea(master)};v.g=SR.gan(0,v.p);v.f=SR.fil('lowpass',900,.5,v.g);v.m=SR.gan(.8,v.f);v.r=SR.gan(0,v.g);v.b=SR.bucle('motor_bajo',v.m);SR.ruido(SR.fil('bandpass',750,.45,v.r));SR.V.push(v)}
+ for(let i=0;i<(window.LITE?2:6);i++){const v={c:null,p:SR.panea(SR.bus)};v.g=SR.gan(0,v.p);v.f=SR.fil('lowpass',900,.5,v.g);v.m=SR.gan(.8,v.f);v.r=SR.gan(0,v.g);v.b=SR.bucle('motor_bajo',v.m);SR.ruido(SR.fil('bandpass',750,.45,v.r));SR.V.push(v)}
  SR.ok=true}
 // ambiente: cada bucle entra cuando su archivo llega
-const srAmb=(n,vol,k=.8)=>{if(!SR.B[n])return;let q=SR.L[n];if(!q){if(vol<.003)return;q=SR.L[n]={g:SR.gan(0,master)};q.s=SR.bucle(n,q.g)}SR.a(q.g.gain,vol,k)};
+const srAmb=(n,vol,k=.8)=>{if(!SR.B[n])return;let q=SR.L[n];if(!q){if(vol<.003)return;q=SR.L[n]={g:SR.gan(0,SR.bus)};q.s=SR.bucle(n,q.g)}SR.a(q.g.gain,vol,k)};
 // marchas: el motor sube de vueltas, cambia (con su corte) y reduce al frenar
 const SR_TOP=[26,46,70,98,150];
 function srMotor(dt,sp,gas,moto){const kmh=sp*125,top=SR_TOP.map(x=>moto?x*1.05:x),mx=moto?9200:6300;SR.cT-=dt;let r=kmh/top[SR.g]*mx;
@@ -60,6 +62,7 @@ function srTick(t,dt){if(!SR.on)return;
  if(!SR.ini){SR.ini=true;Promise.all(['motor_bajo','motor_alto','ruedas_chirrian'].map(SR.carga)).then(()=>{if(SR.B.motor_bajo&&SR.B.motor_alto&&SR.B.ruedas_chirrian)try{srMonta()}catch(e){SR.ok=false;console.warn('sonido real',e)}
    return Promise.all(SR.unos.map(SR.carga))}).then(async()=>{for(const n of['ciudad','trafico','olas','murmullo','viento','pajaros','lluvia','grillos'])await SR.carga(n)});return}
  if(!SR.ok)return;
+ {const Q=window.__RADIO;SR.a(SR.bus.gain,Q&&Q.run&&Q.au&&!Q.au.paused?.5:1,.3)}
  const M=SR.M,enC=(MODO==='coche'||MODO==='motoc')&&!window.MR_ON,agua=MODO==='moto'&&!window.MR_ON,moto=agua||MODO==='motoc'||car.userData.tipo==='moto',sp=Math.min(1.7,Math.abs(P.v)),gas=!!keys.up,cab=enC&&CAMC===3?1:0,W=TIEMPO.W,llu=W.rain||0,moj=UMO.uWet.value;
  if(MODO!==SR.mPrev){if(enC){SR.elec=!moto&&srElectrico();SR.rpm=900;SR.g=0;if(SR.mPrev&&!moto)SR.uno('puerta',.5);if(SR.mPrev&&!SR.elec)SR.uno('arranque',.42)}else if(SR.mPrev==='coche'&&MODO==='pie')SR.uno('puerta',.55);SR.mPrev=MODO}
  const con=enC||agua,q=.05;
