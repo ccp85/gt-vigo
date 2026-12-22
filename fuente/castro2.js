@@ -40,7 +40,7 @@ function c2Crea(){const t0=performance.now(),LT=!!window.LITE,D=C2D,G=new THREE.
   AGU=new THREE.MeshStandardMaterial(PO({color:0x9ab0aa,map:tAGU,roughness:.06,metalness:.25,emissive:0x0b2420,emissiveIntensity:.25},-3)),
   GRA=M(0xb3ac9f,{roughness:.92}),GRAO=M(0x8a8376,{roughness:.95}),GRAC=M(0xc9c3b6,{roughness:.88}),
   HIE=M(0x2b2a29,{metalness:.55,roughness:.55}),OXI=M(0x4a3626,{metalness:.45,roughness:.7}),BRO=M(0x6b5338,{metalness:.65,roughness:.45}),
-  MAD=M(0x8a6040,{roughness:.9}),NEG=M(0x24272b,{metalness:.5,roughness:.5}),PAN=M(0x2d4a63,{roughness:.6}),SETO=M(0x2c5f2a,{roughness:1}),
+  MAD=M(0x8a6040,{roughness:.9}),NEG=M(0x24272b,{metalness:.5,roughness:.5}),PAN=M(0x2d4a63,{roughness:.6}),SETO=arbSeto(M(0x2c5f2a,{roughness:1})),
   LUZ=M(0xfff4d6,{emissive:0xffd890,emissiveIntensity:.05}),CESP=M(0x5b8f3e,PO({roughness:1}));
  const PARTS=new Map(),SOLID=new Map();
  const prep=g=>{g=g.index?g.toNonIndexed():g.clone();if(g.attributes.uv)g.deleteAttribute('uv');if(g.attributes.uv1)g.deleteAttribute('uv1');if(!g.attributes.normal)g.computeVertexNormals();return g};

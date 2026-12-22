@@ -16,7 +16,7 @@ function ecuCrea(){const G=new THREE.Group();G.name='ruaEcuador';const SOMB=!win
  const PARTS=new Map(),add=(geo,mat,x,y,z,ry=0,rx=0)=>{const g=geo.index?geo.toNonIndexed():geo.clone();if(g.attributes.uv)g.deleteAttribute('uv');if(rx)g.rotateX(rx);g.rotateY(ry);g.translate(x,y,z);if(!PARTS.has(mat))PARTS.set(mat,[]);PARTS.get(mat).push(g)};
  const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
  const HIE=M(0x22262b,{roughness:.45,metalness:.6}),FAR=M(0xfff1c8,{emissive:0xffcf7a,emissiveIntensity:.9,roughness:.3}),TRON=M(0x6b5a48),
-  HOJ=M(0x4f8a3c),HOJ2=M(0x3f7a33),GRA=M(0xa9a69e,{roughness:.9}),MAD=M(0x6b4a2f),SETO=M(0x2f6a2e),
+  HOJ=M(0x4f8a3c),HOJ2=M(0x3f7a33),GRA=M(0xa9a69e,{roughness:.9}),MAD=M(0x6b4a2f),SETO=arbSeto(M(0x2f6a2e)),
   ROJ=M(0xc8372d,{roughness:.6}),AMA=M(0xf2c443,{roughness:.6}),AZU=M(0x2f6fd0,{roughness:.6}),CAU=M(0x3f8a5a,{roughness:.95}),CAU2=M(0x2f6fa0,{roughness:.95}),
   PIS=M(0x7f9187,{roughness:.95}),LIN=M(0xf4f4ef,{roughness:.7}),VALLA=M(0x8a949b,{roughness:.5,metalness:.4});
  const cil=(r1,r2,h,s=8)=>new THREE.CylinderGeometry(r1,r2,h,s),cub=(a,b,c)=>new THREE.BoxGeometry(a,b,c);

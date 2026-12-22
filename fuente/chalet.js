@@ -48,7 +48,7 @@ function chaCrea(){if(CHA.hecho||CHA.off)return;CHA.hecho=1;const t0=performance
  const I=(c,o={},e=.3)=>{e*=eK;const q=M(c,o);q.emissive=new THREE.Color(c);if(o.map)q.emissiveMap=o.map;q.emissiveIntensity=e;q.userData.int=e;C.MATS.push(q);return q};
  const L=(c,d,n,o={})=>{const q=M(c,Object.assign({emissive:c,emissiveIntensity:d},o));q.userData.lz=[d,n];C.MATS.push(q);return q};
  const mt={bl:M(0xf3f1ec,{roughness:.85}),gr:M(0xffffff,{map:T.gran}),lam:M(0xffffff,{map:T.lama,roughness:.7}),neg:M(0x23262b,{roughness:.45,metalness:.5}),hor:M(0xcfccc5,{roughness:.9}),losa:M(0xffffff,{map:T.losa}),ado:M(0xffffff,{map:T.adoq}),
-  deck:M(0xffffff,{map:T.deck}),ces:M(0xffffff,{map:T.cesp,roughness:1}),seto:M(0xffffff,{map:T.seto,roughness:1}),gres:I(0xffffff,{map:T.gres,roughness:.3},.16),grava:M(0xa7a39a,{roughness:1}),
+  deck:M(0xffffff,{map:T.deck}),ces:M(0xffffff,{map:T.cesp,roughness:1}),seto:arbSeto(M(0xffffff,{map:T.seto,roughness:1})),gres:I(0xffffff,{map:T.gres,roughness:.3},.16),grava:M(0xa7a39a,{roughness:1}),
   vid:new THREE.MeshStandardMaterial({color:0xa9cddb,roughness:.06,metalness:.25,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide}),
   tela:M(0xf0ece2,{roughness:.95}),tel2:M(0x3f7f9c,{roughness:.95}),mad:M(0x9a6a40,{roughness:.8}),tro:M(0x7a5f45,{roughness:1}),pal:M(0x4f8f3c,{roughness:.9,side:THREE.DoubleSide}),oli:M(0x7d9470,{roughness:1,flatShading:true}),cam:M(0x3d7038,{roughness:1,flatShading:true}),flo:M(0xd8456e,{roughness:.9}),
   luz:L(0xffe2ac,.5,2.4),

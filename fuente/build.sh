@@ -85,6 +85,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y justo después de edit_padredonrua.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_camelias.py (camelios en la Avenida das Camelias: lee camelias.js; datos con herramientas/camelias_hornear.py)
 # y justo después de edit_camelias.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_sansebastian.py (Casa do Concello, Praza do Rei y Castelo de San Sebastián: lee sansebastian.js)
 # y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_panificadora.py (A Panificadora: silos, molienda, edificio principal en ruina y Falperra; lee panificadora.js; se puede repetir; ?panificadora=0 lo quita)
+# y después de edit_panificadora.py, en las siete páginas: python3 fuente/edit_concatedral.py (Concatedral de Santa María; lee concatedral.js; se puede repetir; ?concatedral=0 la quita)
 # y al final de todo, en las siete páginas, después de edit_mercedes.py: python3 /home/claude/work/carrera/nav/edit_cochescalle.py (Toyota Yaris, BMW Z3, Tesla Model 3, BYD Atto 3, SEAT Ibiza y Fiat 500 como coches oficiales y motos Castrelos 1800, Galiñeiro 1250 y Atlántica 1800: lee coches_calle.js)
 # y al final de todo, en las siete páginas, después de edit_cochescalle.py: python3 /home/claude/work/carrera/nav/edit_cabestilo.py (interior propio de cada coche oficial en la vista interior: lee cabestilo.js)
 # y justo después de edit_vilaboa.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_areal.py (muelles del Areal y del Transversal: lee areal.js; datos con herramientas/areal_hornear.py)
@@ -129,6 +130,9 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 fuente/edit_arbolreal.py (árboles realistas: lee arbolreal.js; se puede repetir; ?arboles=0 compara)
 # y después de edit_arbolreal.py, en las siete páginas: python3 fuente/edit_arbolbarrios.py (palmeras y árboles de cada barrio; se puede repetir)
 # y al final de todo, en index y gpu: python3 fuente/edit_imagenfinal.py (TAA, nubes con volumen y color menos saturado; lee imagenfinal.js; se puede repetir; ?taa=0, ?nubes=0 y ?color=antes comparan)
+# y después de edit_cochesmejor.py y edit_arbolreal.py, en las siete páginas: python3 fuente/edit_aparcados.py (coches aparcados de Samil; lee aparcados.js)
+
+# y al final de todo, en index, webgl, gpu e indexm: python3 fuente/edit_sonidoconduc.py (sonido grabado y conducción con peso; lee sonidoreal.js, conducreal.js y choques.js; se puede repetir)
 # y al final de todo, en index y gpu, después de edit_realistapbr.py: python3 fuente/edit_suelos.py (calzada, peatonales, aceras y bordillos realistas; lee suelos.js; se puede repetir; ?suelos=0 compara)
 
 # y al final de todo, en las siete páginas, después de edit_buceocalma.py: python3 fuente/edit_fondoreal.py (fondo del mar realista; lee fondoreal.js; texturas con herramientas/fondoreal_hornear.py; se puede repetir; ?fondoreal=0 compara)

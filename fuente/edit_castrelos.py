@@ -20,7 +20,7 @@ function casCrea(){const G=new THREE.Group();G.name='castrelos';const t=(x,y)=>c
  let rs=7;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
  const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
  const PIE=M(0xcfc6b4,{roughness:.9}),PIE2=M(0xb8ae9a,{roughness:.95}),CES=M(0x6fae4a,{roughness:1}),BLA=M(0xf5f3ee,{roughness:.5,side:THREE.DoubleSide}),HIE=M(0x2a2d33,{metalness:.5,roughness:.45}),
-  LUZ=M(0xfff2cc,{emissive:0xffd88a,emissiveIntensity:.9}),MAD=M(0x8a5a36),SETO=M(0x2f6b2c,{roughness:1}),ROS=M(0xe0567a),ROS2=M(0xf2a2b8),AGUA=new THREE.MeshStandardMaterial({color:0x5cc9e0,roughness:.15,metalness:.1,emissive:0x0a4d66,emissiveIntensity:.3}),
+  LUZ=M(0xfff2cc,{emissive:0xffd88a,emissiveIntensity:.9}),MAD=M(0x8a5a36),SETO=arbSeto(M(0x2f6b2c,{roughness:1})),ROS=M(0xe0567a),ROS2=M(0xf2a2b8),AGUA=new THREE.MeshStandardMaterial({color:0x5cc9e0,roughness:.15,metalness:.1,emissive:0x0a4d66,emissiveIntensity:.3}),
   ROJ=M(0xd8402e),AMA=M(0xf2c230),AZU=M(0x2f7fd6),TIE=new THREE.MeshStandardMaterial({color:0xcbb084,roughness:1,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
  const PARTS=new Map(),add=(geo,mat,x,y,z,ry=0)=>{const g=geo.index?geo.toNonIndexed():geo.clone();g.deleteAttribute('uv');g.rotateY(ry);g.translate(x,y,z);if(!PARTS.has(mat))PARTS.set(mat,[]);PARTS.get(mat).push(g)};
  const cil=(a,b,h,s=8)=>new THREE.CylinderGeometry(a,b,h,s),cub=(a,b,c)=>new THREE.BoxGeometry(a,b,c);

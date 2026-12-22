@@ -18,7 +18,7 @@ for f in FILES:
     # Samil: sitio de la cancha en la franja tras el paseo; esa parte pasa a ser una explanada y se quitan los árboles
     r(" const enF=(x,y)=>{const i=Math.round((y-C[0][1])/.08);"," try{SAM.bk=bkSitio(F)}catch(e){SAM.bk=null}\n const enF=(x,y)=>{const i=Math.round((y-C[0][1])/.08);")
     r("const aclarar=()=>{const o0=SAM.oc;ocultar((x,y)=>enF(x,y)","const aclarar=()=>{const o0=SAM.oc;ocultar((x,y)=>SAM.bk&&bkDentroM(x,y,.03)||enF(x,y)")
-    r("SETO=M(0x2f6b2c);","SETO=M(0x2f6b2c),PLZ=M(0xcfc8ba,{roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});")
+    r("SETO=M(0x2f6b2c);","SETO=arbSeto(M(0x2f6b2c)),PLZ=M(0xcfc8ba,{roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});")
     r("   if(tipo==='ap'){quad(ASF,x0,x1,z0,z1);","   if(SAM.bk&&bkFilaToca(x0,x1,y)){quad(PLZ,x0,x1,z0,z1);continue}\n   if(tipo==='ap'){quad(ASF,x0,x1,z0,z1);")
     # mientras juegas, el minijuego lleva la cámara y los jugadores (el vehículo se queda aparcado)
     r("function updateCar(dt){if(SG.on){surfUpdate(dt);return}","function updateCar(dt){if(BK.on){bkUpdate(dt);return}if(SG.on){surfUpdate(dt);return}")
