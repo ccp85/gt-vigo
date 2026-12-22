@@ -5400,10 +5400,10 @@ $('ajCal').innerHTML=CAL.map(c=>`<button data-v="${c[0]}">${c[1]}</button>`).joi
 const marca=(id,v)=>$(id).querySelectorAll('button').forEach(b=>{const s=b.dataset.v===String(v);b.classList.toggle('on',s);b.setAttribute('aria-pressed',s)});
 const clic=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){f(b.dataset.v);ajustes()}});
 let ctl='teclado';
-function ajustes(){marca('ajCal',window.CALIDAD||'auto');$('ajCalT').textContent=(CAL.find(c=>c[0]===window.CALIDAD)||CAL[0])[2]+'. Al cambiarla se recarga el juego';
+function ajustes(){marca('ajCal',window.CALIDAD||'auto');$('ajCalT').textContent=(CAL.find(c=>c[0]===window.CALIDAD)||CAL[0])[2]+'.';
  marca('ajFps',window.FPSLIM?(FPSLIM.on?30:60):lee('gtvigo_fps','60'));marca('ajSon',lee('gtvigo_sonido','1'));marca('ajMus',musOn?1:0);$('ajMusT').textContent=MUS.nom;marca('ajCt',ctl);
  const D=window.GTV_DIB;$('ajDib').innerHTML=(D&&D[ctl]?D[ctl]():'')+(ctl==='teclado'?'<ul><li><b>Flechas / WASD</b> conducir y andar</li><li><b>E</b> subir y bajar</li><li><b>C</b> cámara</li><li><b>H</b> claxon</li><li><b>M · N</b> radio</li><li><b>G</b> efectos gráficos</li><li><b>L</b> límite de velocidad</li><li><b>P</b> 30 / 60 fps</li></ul>':'')}
-clic('ajCal',v=>{if(v===(window.CALIDAD||'auto'))return;pon('gtvigo_calidad',v);try{sessionStorage.removeItem('gtvigo_saltos')}catch(e){}
+clic('ajCal',v=>{if(v===(window.CALIDAD||'auto'))return;if(window.__calidad&&!matchMedia('(pointer:coarse)').matches){window.__calidad(v);return}pon('gtvigo_calidad',v);try{sessionStorage.removeItem('gtvigo_saltos')}catch(e){}
  const pg=location.pathname.split('/').pop()||'index.html',q=location.search.replace(/([?&])(gama=\w+|pc=1)(?=&|$)/g,'$1').replace(/[?&]{2,}/g,'&').replace(/[?&]+$/,'').replace(/^&/,'?');
  location.replace((v==='auto'?'index.html':pg)+q+location.hash)});
 clic('ajFps',v=>{if(window.FPSLIM&&(FPSLIM.on?'30':'60')!==v)$('bFps').click()});
@@ -5460,8 +5460,8 @@ addEventListener('keydown',e=>{if(!visible())return;const sc=$('selCar');if(sc&&
  window.GAMA_BAJA=b})();
 /* 🎨 calidad: salta a la versión del mundo abierto que toca (como mucho 2 saltos cada 15 s, para no entrar en bucle) */
 (()=>{const cal=window.CALIDAD;if(!cal||cal==='auto')return;const pg=location.pathname.split('/').pop()||'index.html';if(!/^(index|indexm|webgl)\.html$/.test(pg))return;
- const dest=(cal==='baja'||cal==='media')?'indexm.html':cal==='alta'?'webgl.html':(navigator.gpu?'index.html':'webgl.html');if(dest===pg)return;
- if(cal==='maxima'&&pg==='webgl.html'&&/\/(index\.html)?$/.test((document.referrer||'').split(/[?#]/)[0]))return;   // index.html saltó aquí porque no arrancó WebGPU
+ let PC_=false;try{PC_=!matchMedia('(pointer:coarse)').matches}catch(e){}const dest=PC_?(navigator.gpu?'index.html':'webgl.html'):(cal==='baja'||cal==='media')?'indexm.html':cal==='alta'?'webgl.html':(navigator.gpu?'index.html':'webgl.html');if(dest===pg)return;
+ if((PC_||cal==='maxima')&&pg==='webgl.html'&&/\/(index\.html)?$/.test((document.referrer||'').split(/[?#]/)[0]))return;   // index.html saltó aquí porque no arrancó WebGPU
  try{const n=JSON.parse(sessionStorage.getItem('gtvigo_saltos')||'[]').filter(t=>Date.now()-t<15000);if(n.length>=2)return;n.push(Date.now());sessionStorage.setItem('gtvigo_saltos',JSON.stringify(n))}catch(e){}
  let q=location.search.replace(/([?&])pc=1(&|$)/,'$1').replace(/[?&]+$/,'');if(dest!=='indexm.html')q+=(q?'&':'?')+'pc=1';
  window.__SALTO=1;location.replace(dest+q+location.hash)})();
@@ -5477,8 +5477,9 @@ addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('bCal')
  const cierra=()=>{const m=document.getElementById('calMenu');if(m)m.remove()};
  b.addEventListener('click',e=>{e.stopPropagation();b.blur();if(document.getElementById('calMenu')){cierra();return}
   const m=document.createElement('div');m.id='calMenu';m.setAttribute('role','dialog');m.setAttribute('aria-label','Calidad gráfica');
-  m.innerHTML='<b>🎨 Calidad gráfica</b>'+OP.map(o=>'<button data-c="'+o[0]+'"'+(o[0]===window.CALIDAD?' class="on" aria-pressed="true"':'')+'><span>'+o[1]+'</span><small>'+o[2]+'</small></button>').join('')+'<i>Al cambiarla se recarga el juego</i>';
+  m.innerHTML='<b>🎨 Calidad gráfica</b>'+OP.map(o=>'<button data-c="'+o[0]+'"'+(o[0]===window.CALIDAD?' class="on" aria-pressed="true"':'')+'><span>'+o[1]+'</span><small>'+o[2]+'</small></button>').join('')+'<i>El cambio se nota al momento, sin salir de la partida</i>';
   m.addEventListener('click',ev=>{ev.stopPropagation();const c=ev.target.closest('[data-c]');if(!c)return;const v=c.dataset.c;if(v===window.CALIDAD){cierra();return}
+   if(window.__calidad){cierra();window.__calidad(v);return}   // al momento, sin recargar (calidadviva.js)
    try{localStorage.setItem('gtvigo_calidad',v);sessionStorage.removeItem('gtvigo_saltos')}catch(e){}
    try{const g=window.__estadoJuego&&window.__estadoJuego();if(g&&g.driving&&isFinite(g.x)&&isFinite(g.y)){sessionStorage.setItem('gtvigo_volver',JSON.stringify({x:g.x,y:g.y,a:g.a,t:Date.now()}));if(/^(coche|moto|heli)$/.test(g.modo))localStorage.setItem('gtvigo_veh',g.modo)}}catch(e){}   // volver al mismo sitio
    const pg=location.pathname.split('/').pop()||'index.html';const q=location.search.replace(/([?&])(gama=\w+|pc=1)(?=&|$)/g,'$1').replace(/[?&]{2,}/g,'&').replace(/[?&]+$/,'').replace(/^&/,'?');
@@ -26423,7 +26424,7 @@ const TRAF=[];window.TRAF=TRAF;let RUTAS=null;
 const DENS={t:1,p:1};window.DENS=DENS;
 const DTAB_T=[[0,.5],[2,.3],[6,.3],[8,1],[21,1],[24,.5]],DTAB_P=[[0,.35],[2,.12],[6.5,.12],[9,1],[21,1],[24,.35]];
 const dInterp=(T,h)=>{for(let k=1;k<T.length;k++)if(h<=T[k][0]){const[a,va]=T[k-1],[b,vb]=T[k];return va+(vb-va)*(h-a)/(b-a)}return T[T.length-1][1]};
-function densHora(){const h=((CIELO.h%24)+24)%24;DENS.t=dInterp(DTAB_T,h);DENS.p=dInterp(DTAB_P,h);if(window.LITE&&window.GAMA_BAJA){DENS.t*=.5;DENS.p*=.4}   // calidad Baja: menos tráfico y gente (edit_bajamenos.py)
+function densHora(){const h=((CIELO.h%24)+24)%24;DENS.t=dInterp(DTAB_T,h);DENS.p=dInterp(DTAB_P,h);if(window.LITE&&window.GAMA_BAJA){DENS.t*=.5;DENS.p*=.4}else if(CVN&&CVN.d){DENS.t*=CVN.d;DENS.p*=CVN.d}   // calidad Baja: menos tráfico y gente (edit_bajamenos.py)
  if(SKC.on&&SKC.fase!=='ir'){DENS.t=0;DENS.p=0}if(window.AE_TRAF){DENS.t=1;DENS.p=Math.max(DENS.p,.8)}}
 const azar=a=>a[Math.floor(Math.random()*a.length)];
 const TXT={
@@ -31064,11 +31065,38 @@ function riaTick(dt,t){if(!RIA.ok)return;const vis=!driving||true;
  for(const g of RIA.gav){let cx,cy,cz;if(g.sig&&g.sig.g.visible){cx=g.sig.x;cy=g.sig.y;cz=-.03}else{if(!g.c||Math.random()<.0005){const b=RIA.barcos[Math.floor(Math.random()*RIA.barcos.length)];if(!b)continue;const[x,y]=posLinea(b,Math.random()*b.tot*.9);g.c=[x,y]}[cx,cy]=g.c;cz=0}
   const an=t*g.w*.6+g.ph;const x=cx+Math.cos(an)*g.r,y=cy+Math.sin(an)*g.r;g.m.position.set(x,cz+g.h+Math.sin(t*.7+g.ph)*.05,y);g.m.rotation.set(0,-an-(g.w>0?0:Math.PI)+Math.PI/2*Math.sign(g.w),Math.sin(t*9+g.ph)*.5);
   g.m.scale.set(2.6,2.6,2.6);g.m.visible=enZona(x,y)&&(driving||cam.zoom>2.5)}}
-const PRmax=window.LITE?Math.min(window.GAMA_BAJA?1:1.5,devicePixelRatio):matchMedia('(pointer:coarse)').matches?Math.min(1.5,devicePixelRatio):Math.min(1.5,devicePixelRatio);let prAct=window.LITE?Math.min(window.GAMA_BAJA?.75:1,PRmax):Math.min(1.5,PRmax),ftAcc=0,ftN=0;
+let PRmax=window.LITE?Math.min(window.GAMA_BAJA?1:1.5,devicePixelRatio):matchMedia('(pointer:coarse)').matches?Math.min(1.5,devicePixelRatio):Math.min(1.5,devicePixelRatio);let prAct=window.LITE?Math.min(window.GAMA_BAJA?.75:1,PRmax):Math.min(1.5,PRmax),ftAcc=0,ftN=0;
 let QF=window.LITE?(window.GAMA_BAJA?.3:.5):1;window.QF=()=>QF;   // calidad 1 (máx.) … .5: recorta distancia de dibujado, árboles y gente
-function resolucionAdaptativa(dt){if(window.__TRAILER)return;ftAcc+=dt;ftN++;if(ftAcc<1.2)return;const ft=ftAcc/ftN;ftAcc=0;ftN=0;let nv=prAct;const PRmin=window.LITE?Math.min(window.GAMA_BAJA?.65:.75,devicePixelRatio):matchMedia('(pointer:coarse)').matches?.6:.7,QMAX=window.LITE?(window.GAMA_BAJA?.5:.8):1,a30=!window.FPSLIM||FPSLIM.on;
+// ---------- calidad en vivo (calidadviva.js): cambiar 🎨 sin salir de la partida ----------
+// Antes cada calidad era otra página y había que recargar. Ahora cada nivel ajusta el motor que ya está en marcha:
+// resolución (pr), distancia de dibujado, árboles y gente (q, con mínimo qm), tráfico y peatones (d), hierba y efectos de
+// imagen con sombras (post, lo mismo que la tecla G). La calidad automática sigue dentro de los topes de cada nivel.
+const CVIVA={baja:{pr:.75,pm:.55,q:.5,qm:.35,d:.6,hierba:0,post:0},media:{pr:1,pm:.6,q:.75,qm:.45,d:.85,hierba:0,post:0},
+ alta:{pr:1,pm:.7,q:.9,qm:.5,d:1,hierba:0,post:1},maxima:{pr:1.5,pm:.7,q:1,qm:.5,d:1,hierba:1,post:1}};
+const CVIVA_M={baja:{pr:1,p0:.75,pm:.65,q:.5,q0:.3,qm:.25},media:{pr:1.5,p0:1,pm:.75,q:.8,q0:.5,qm:.35},
+ alta:{pr:1.5,p0:1.25,pm:.75,q:.9,q0:.8,qm:.4},maxima:{pr:1.5,p0:1.5,pm:.75,q:1,q0:1,qm:.5}};
+let CVN=null;
+function calidadNivel(c){const T=window.LITE?CVIVA_M:CVIVA;return T[c]||(window.LITE?T[window.GAMA_BAJA?'baja':'media']:T.maxima)}
+function calidadPon(c,inicio){
+ if(window.LITE&&!inicio)window.GAMA_BAJA=c==='baja';
+ CVN=calidadNivel(c);const dpr=devicePixelRatio;PRmax=Math.min(CVN.pr,dpr);
+ if(!window.LITE){
+  if(!CVN.hierba){if(!window.__HIERBA_OFF){window.__HIERBA_OFF=true;CVIVA.quite=1}}else if(CVIVA.quite){window.__HIERBA_OFF=false;CVIVA.quite=0}
+  if(!CVN.post)POST.on=false;
+  else if(!inicio&&!POST.fallo){POST.on=true;POST.fijo=false;try{localStorage.removeItem('gtvigo_post')}catch(e){}}}
+ prAct=Math.min(CVN.p0||CVN.pr,PRmax);QF=CVN.q0||CVN.q;ftAcc=ftN=0;
+ if(!inicio){if(window.__RA){window.__RA.t=performance.now();window.__RA.bloq=0;window.__RA.ok=0}   // unos segundos sin tocar nada tras el cambio
+  R.setPixelRatio(prAct);frame();if(typeof densHora==='function')densHora()}
+ else if(R.getPixelRatio()>prAct)R.setPixelRatio(prAct)}
+calidadPon(window.CALIDAD,true);
+window.__calidad=c=>{calidadPon(c,false);window.CALIDAD=c;try{localStorage.setItem('gtvigo_calidad',c)}catch(e){}
+ const n={auto:'Auto',baja:'Baja',media:'Media',alta:'Alta',maxima:'Máxima'}[c],b=document.getElementById('bCal');if(b)b.textContent='🎨 '+n;
+ if(driving)mostrar('🎨 Calidad: '+n)};
+window.__CVN=()=>({nivel:window.CALIDAD,pr:R.getPixelRatio(),prMax:PRmax,qf:QF,post:POST.on,hierba:!window.__HIERBA_OFF,dens:DENS.t});
+// ---------- fin de calidadviva.js
+function resolucionAdaptativa(dt){if(window.__TRAILER)return;ftAcc+=dt;ftN++;if(ftAcc<1.2)return;const ft=ftAcc/ftN;ftAcc=0;ftN=0;let nv=prAct;const PRmin=Math.min(CVN.pm,PRmax),QMAX=CVN.q,a30=!window.FPSLIM||FPSLIM.on;
  const ah_=performance.now(),RA=window.__RA||(window.__RA={t:0,bloq:0,ok:0}),q0_=QF,baja_=()=>{RA.t=ah_;RA.bloq=ah_+45000;RA.ok=0},sube_=()=>ah_>RA.bloq&&++RA.ok>=3;   // sin vaivén: ver edit_sinvaiven.py
- if(window.NOADAPT||ah_-RA.t<4000){}else if(window.LITE){if(ft>(a30?1/27:1/45)){baja_();if(QF>(window.GAMA_BAJA?.25:.35))QF=Math.max(window.GAMA_BAJA?.25:.35,QF-.1);else if(prAct>PRmin)nv=Math.max(PRmin,prAct-.125)}else if(ft<(a30?1/28.5:1/55)){if(sube_()){RA.ok=0;if(prAct<PRmax)nv=Math.min(PRmax,prAct+.125);else if(QF<QMAX)QF=Math.min(QMAX,QF+.05)}}else RA.ok=0}else if(ft>(a30?1/27:1/34)){baja_();if(prAct>PRmin)nv=Math.max(PRmin,prAct-.2);else QF=Math.max(.5,QF-.15)}else if(ft<(a30?1/28.5:1/52)){if(sube_()){RA.ok=0;if(QF<1)QF=Math.min(1,QF+.1);else if(prAct<PRmax)nv=Math.min(PRmax,prAct+.2)}}else RA.ok=0
+ if(window.NOADAPT||ah_-RA.t<4000){}else if(window.LITE){if(ft>(a30?1/27:1/45)){baja_();if(QF>CVN.qm)QF=Math.max(CVN.qm,QF-.1);else if(prAct>PRmin)nv=Math.max(PRmin,prAct-.125)}else if(ft<(a30?1/28.5:1/55)){if(sube_()){RA.ok=0;if(prAct<PRmax)nv=Math.min(PRmax,prAct+.125);else if(QF<QMAX)QF=Math.min(QMAX,QF+.05)}}else RA.ok=0}else if(ft>(a30?1/27:1/34)){baja_();if(prAct>PRmin)nv=Math.max(PRmin,prAct-.2);else QF=Math.max(CVN.qm,QF-.15)}else if(ft<(a30?1/28.5:1/52)){if(sube_()){RA.ok=0;if(QF<QMAX)QF=Math.min(QMAX,QF+.1);else if(prAct<PRmax)nv=Math.min(PRmax,prAct+.2)}}else RA.ok=0
  if(nv!==prAct||QF!==q0_)RA.t=ah_;
  if(nv!==prAct){prAct=nv;R.setPixelRatio(nv);frame()}}
 // ---------- CARRERA: minijuego arcade en circuito cerrado (Gran Vía → Coia → Avenida de Europa → Samil → Bouzas → Beiramar → Gran Vía)
@@ -35745,7 +35773,7 @@ const PASOS=[
  {sel:['#bCam'],t:'🎥 Cámara',x:'Cambia la vista: detrás del coche, más lejos, desde dentro…'+(TACTIL?'':' Teclado: <b>C</b>.')},
  {sel:['#bSnd'],t:'🔊 Sonido',x:'Enciende o apaga el sonido del juego.'},
  {sel:['#bFps'],t:'⏱ 30 / 60 fps',x:'Imágenes por segundo. Si el juego va a tirones, prueba con 30.'+(TACTIL?'':' Teclado: <b>P</b>.')},
- {sel:['#bCal'],t:'🎨 Calidad gráfica',x:'Elige cómo se ven los gráficos: <b>Auto</b> (el juego decide según tu aparato), <b>Baja</b> para móviles antiguos, <b>Media</b>, <b>Alta</b> o <b>Máxima</b> (hierba, árboles con viento y reflejos; necesita un equipo potente). Al cambiarla, el juego se recarga.'},
+ {sel:['#bCal'],t:'🎨 Calidad gráfica',x:'Elige cómo se ven los gráficos: <b>Auto</b> (el juego decide según tu aparato), <b>Baja</b> para móviles antiguos, <b>Media</b>, <b>Alta</b> o <b>Máxima</b> (hierba, árboles con viento y reflejos; necesita un equipo potente). Cambia al momento, sin salir de la partida.'},
  {sel:['#bClima'],t:'⛅ Tiempo y clima',x:'<b>Variable</b>: la hora pasa y el tiempo cambia solo. <b>Fijo</b>: eliges la hora (amanecer, mediodía, noche…) y el clima (sol, nubes, lluvia, niebla…) y se queda siempre así, aunque recargues.'},
 {sel:['#bFull'],t:'⛶ Pantalla completa',x:'Juega a pantalla completa, sin las barras del navegador.'},
  {sel:['#bCoche'],t:'✕ Salir',x:'Vuelves al menú principal. Con <b>Continuar</b> sigues donde lo dejaste.'},
