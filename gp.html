@@ -6189,8 +6189,9 @@ function eucaPlantar(L,trozos,cols){const mt=new THREE.MeshStandardMaterial({rou
 // habitáculo sencillos; lejos, una silueta de unas 80 caras.
 // Los ~2.600 coches nuevos de las campas del puerto (apcCampa) van tan juntos que el detalle se reparte coche a coche: los más cercanos
 // enteros, los siguientes con el modelo de pocas caras y el resto en silueta. Cada bloque es de un solo modelo, como en la campa real.
+// Los ~3.700 de la terminal de Bouzas venían como cajas dentro del modelo de la zona: apcZona los localiza y los cambia igual.
 // No actúa en el móvil (LITE): allí siguen las cajas. Se quita con ?aparcados=0. Estado en window.__APC.
-const APC={on:!window.LITE&&!/[?&]aparcados=0/.test(location.search),L:[],n0:0,T:[],mod:{},k:.72,n:0};window.__APC=APC;
+const APC={on:!window.LITE&&!/[?&]aparcados=0/.test(location.search),L:[],n0:0,T:[],mod:{},cp:[],AS:[],zo:new WeakSet(),nCampa:0,k:.72,n:0};window.__APC=APC;
 function apcPon(x,y,z,a,col){if(!APC.on)return false;APC.L.push([x,y,z,a,col]);return true}
 // junta las piezas de un coche del tráfico en tres mallas: chapa, piezas opacas (color en los vértices) y cristales
 function apcModelo(tipo){if(APC.mod[tipo])return APC.mod[tipo];const g=mkVehiculo(tipo,0xffffff);if(!g.userData.cm3)throw new Error('sin modelo');g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),M=new THREE.Matrix4(),v=new THREE.Vector3(),NM=new THREE.Matrix3(),q=new THREE.Color(),B={P:null,O:null};
@@ -6223,21 +6224,35 @@ function apcJunta(){const Ls=APC.L;APC.L=[];APC.n0=0;apcMats();
    l.forEach(([x,y,z,a,col,u],i)=>{const e=APC.k*(tp==='furgoneta'?.9:1);q.setFromAxisAngle(Y,a+(u-.5)*.05);M.compose(V.set(x+(u*7%1-.5)*.006,y,z),q,S.set(e,e,e));im.setMatrixAt(i,M);if(k==='P'||k==='F')im.setColorAt(i,C.setHex(col))});
    if(k==='V')im.renderOrder=1;im.castShadow=k==='P'||k==='F';im.receiveShadow=true;im.computeBoundingSphere();im.visible=false;scene.add(im);ms[k]=im}
   for(const e of l){sx+=e[0];sz+=e[2]}APC.T.push({ms,x:sx/l.length,y:sz/l.length});APC.n+=l.length}}
-// campas del puerto: lista de [x, z, suelo]
-function apcCampa(L){if(!APC.on)return false;APC.cp=L.slice();return true}
-function apcCampaCrea(){const TP=['turismo','familiar','turismo','furgoneta','familiar','deportivo'].filter(t=>CM2S[t]),CC=[0xf4f4f2,0xf4f4f2,0xc9ccd0,0x2a2c30,0x8c939c,0xb8322c,0x2f5fa8,0xd9d6cf],H=(a,b,c)=>Math.abs(Math.sin(a*91.7+b*47.3+c*13.1)*1e4)%1,q=new THREE.Quaternion(),V=new THREE.Vector3(),S=new THREE.Vector3(),M=new THREE.Matrix4(),C=new THREE.Color(),K=new Map(),A={c:[],F:[],p:{},x:null,y:0,q:null};
- apcMats();for(const[x,z,y]of APC.cp){const tp=TP[(H(Math.floor(x/.5),Math.floor(z/.32),1)*TP.length)|0],e=Math.min(.6,.0625/CM2S[tp].L);M.compose(V.set(x+(H(x,z,2)-.5)*.003,y+.001,z),q,S.set(e,e,e));const o={x,z,tp,M:M.elements.slice(),col:CC[(H(x,z,3)*CC.length)|0],n:0};A.c.push(o);const k=tp+Math.floor(x/1.5)+','+Math.floor(z/1.5);if(!K.has(k))K.set(k,[]);K.get(k).push(o)}
+// campas: lista de [x, z, suelo] (puerto, todos mirando al este) o [x, z, suelo, giro, largo, color] (coches del modelo de cada zona)
+function apcCampa(L,root){if(!APC.on)return false;APC.cp.push({L:L.slice(),root:root||null});return true}
+// los coches que vienen en el modelo 3D de la zona (terminal de Bouzas y calles de alrededor: ~3.700 cajas en «coches_N»): se separa cada caja
+// por sus triángulos, se mide su planta para saber largo, ancho y giro, y se cambia por un coche; las cajas se esconden
+function apcZona(root){const ms=[];root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&/^coches(_|$)/.test(o.name))ms.push(o)});if(!ms.length)return;const L=[],V=new THREE.Vector3();
+ for(const o of ms){o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position,ix=o.geometry.index,n=p.count,Q=[],id=new Int32Array(n),K=new Map(),pa=[],f=a=>{while(pa[a]!==a)a=pa[a]=pa[pa[a]];return a};
+  for(let i=0;i<n;i++){V.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);const k=Math.round(V.x*2e3)+','+Math.round(V.y*2e3)+','+Math.round(V.z*2e3);let j=K.get(k);if(j===undefined){j=Q.length;K.set(k,j);Q.push([V.x,V.y,V.z]);pa.push(j)}id[i]=j}
+  const N=ix?ix.count:n;for(let i=0;i+2<N;i+=3){const a=f(id[ix?ix.getX(i):i]);for(const k of[1,2]){const b=f(id[ix?ix.getX(i+k):i+k]);if(b!==a)pa[b]=a}}
+  const C=new Map();Q.forEach((q,i)=>{const k=f(i);if(!C.has(k))C.set(k,[]);C.get(k).push(q)});const col=o.material.color?o.material.color.getHex():0x9aa3b0;
+  for(const c of C.values()){let y=1e9,b=null;for(const q of c)y=Math.min(y,q[1]);
+   for(let g=0;g<90;g+=3){const t=g*Math.PI/180,cs=Math.cos(t),sn=Math.sin(t);let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const q of c){const u=q[0]*cs+q[2]*sn,w=q[2]*cs-q[0]*sn;a0=Math.min(a0,u);a1=Math.max(a1,u);b0=Math.min(b0,w);b1=Math.max(b1,w)}const A=(a1-a0)*(b1-b0);if(!b||A<b.A-1e-7)b={A,t,a0,a1,b0,b1}}
+   let{t,a0,a1,b0,b1}=b,la=a1-a0,lb=b1-b0;if(Math.max(la,lb)<.05||Math.min(la,lb)<.03)continue;   // recortes sueltos
+   const na=Math.max(1,Math.round(la/(la>=lb?.09:.0665))),nb=Math.max(1,Math.round(lb/(la>=lb?.0665:.09)));   // dos o más cajas pegadas
+   const lar=na*nb===1?la>=lb:la/na>=lb/nb;for(let i=0;i<na;i++)for(let j=0;j<nb;j++){const u=a0+la*(i+.5)/na,w=b0+lb*(j+.5)/nb,x=u*Math.cos(t)-w*Math.sin(t),z=u*Math.sin(t)+w*Math.cos(t);L.push([x,z,y,-(lar?t:t+Math.PI/2),lar?la/na:lb/nb,col])}}}
+ if(L.length&&apcCampa(L,root))APC.cp[APC.cp.length-1].ms=ms}
+function apcCampaCrea(J){const TP=['turismo','familiar','turismo','furgoneta','familiar','deportivo'].filter(t=>CM2S[t]),CC=[0xf4f4f2,0xf4f4f2,0xc9ccd0,0x2a2c30,0x8c939c,0xb8322c,0x2f5fa8,0xd9d6cf],H=(a,b,c)=>Math.abs(Math.sin(a*91.7+b*47.3+c*13.1)*1e4)%1,q=new THREE.Quaternion(),V=new THREE.Vector3(),S=new THREE.Vector3(),M=new THREE.Matrix4(),C=new THREE.Color(),K=new Map(),A={c:[],F:[],p:{},x:null,y:0,q:null,root:J.root};
+ apcMats();for(const[x,z,y,gi,lar,co]of J.L){const tp=TP[(H(Math.floor(x/.5),Math.floor(z/.32),1)*TP.length)|0],e=gi===undefined?Math.min(.6,.0625/CM2S[tp].L):Math.max(.6,Math.min(.88,lar*.98/CM2S[tp].L));q.setFromAxisAngle(S.set(0,1,0),gi===undefined?0:gi+(H(Math.floor(x/.5),Math.floor(z/.32),4)<.5?Math.PI:0));M.compose(V.set(x+(H(x,z,2)-.5)*.003,y+.001,z),q,S.set(e,e,e));const o={x,z,tp,M:M.elements.slice(),col:co===undefined?CC[(H(x,z,3)*CC.length)|0]:co,n:0};A.c.push(o);const k=tp+Math.floor(x/1.5)+','+Math.floor(z/1.5);if(!K.has(k))K.set(k,[]);K.get(k).push(o)}
  const mk=(g,m,n,nom)=>{const im=new THREE.InstancedMesh(g,m,n);im.name=nom;Object.assign(im.userData,{noLote:true,cha:1,arrB:1});im.receiveShadow=true;scene.add(im);return im};
  for(const l of K.values()){const im=mk(apcModelo(l[0].tp).F,APC.mt.F,l.length,'campa_silueta');im.castShadow=true;let sx=0,sz=0;l.forEach((o,i)=>{o.im=im;o.i=i;im.setMatrixAt(i,M.fromArray(o.M));im.setColorAt(i,C.setHex(o.col));sx+=o.x;sz+=o.z});im.computeBoundingSphere();A.F.push({im,x:sx/l.length,y:sz/l.length})}
  for(const tp of new Set(A.c.map(o=>o.tp))){const mo=apcModelo(tp),li=apcLigero(tp),D={};for(const[k,g,m,n]of[['P',mo.P,APC.mt.P,60],['O',mo.O,APC.mt.O,60],['V',mo.V,CM2.vid,60],['L',li,APC.mt.F,170]]){if(!g)continue;const im=mk(g,m,n,'campa_'+k);im.frustumCulled=false;im.castShadow=k==='P'||k==='L';if(k==='V')im.renderOrder=1;if(k==='P'||k==='L')im.setColorAt(0,C.setHex(0xffffff));im.count=0;im.visible=false;D[k]=im}A.p[tp]=D}
- APC.A=A;APC.cp=null;APC.nCampa=A.c.length}
-function apcCampaTick(){const A=APC.A;for(const f of A.F)f.im.visible=!driving||Math.hypot(f.x-P.x,f.y-P.y)<16;
- const px=driving?P.x:1e6,py=driving?P.y:1e6,Q=APC.quita||null;if(A.x!==null&&A.q===Q&&Math.hypot(px-A.x,py-A.y)<.03)return;A.x=px;A.y=py;A.q=Q;
+ for(const o of J.ms||[]){o.visible=false;o.userData.noLote=true}
+ A.x0=Math.min(...A.F.map(f=>f.x))-3;A.x1=Math.max(...A.F.map(f=>f.x))+3;A.y0=Math.min(...A.F.map(f=>f.y))-3;A.y1=Math.max(...A.F.map(f=>f.y))+3;APC.AS.push(A);APC.nCampa+=A.c.length}
+function apcCampaTick(A){const vz=!A.root||(A.root.visible&&!!A.root.parent);for(const f of A.F)f.im.visible=vz&&(!driving||Math.hypot(f.x-P.x,f.y-P.y)<16);
+ const den=vz&&driving&&P.x>A.x0&&P.x<A.x1&&P.y>A.y0&&P.y<A.y1,px=den?P.x:1e6,py=den?P.y:1e6,Q=APC.quita||null;if(A.x!==null&&A.q===Q&&Math.hypot(px-A.x,py-A.y)<.03)return;A.x=px;A.y=py;A.q=Q;
  const k=window.QF?Math.max(.4,window.QF()):1,L=[],T=new Set(),M=new THREE.Matrix4(),C=new THREE.Color(),cero=new THREE.Matrix4().makeScale(0,0,0);for(const o of A.c){o.d=Math.hypot(o.x-px,o.z-py);o.m=0;if(Q&&o.x>Q[0]&&o.x<Q[1]&&o.z>Q[2]&&o.z<Q[3])o.m=9;else if(o.d<1.7)L.push(o)}
  L.sort((a,b)=>a.d-b.d);const n1=Math.round(36*k),n2=Math.round(170*k);L.forEach((o,i)=>{o.m=i<n1&&o.d<.8?1:i<n2?2:0});const N={};
  for(const o of A.c){if(o.m!==0||o.n!==0){const h=o.m?1:0;if(h!==(o.h||0)){o.h=h;o.im.setMatrixAt(o.i,h?cero:M.fromArray(o.M));T.add(o.im)}}o.n=o.m;if(o.m!==1&&o.m!==2)continue;const D=A.p[o.tp],c=N[o.tp]||(N[o.tp]=[0,0]),j=c[o.m-1]++;for(const q of o.m===1?['P','O','V']:['L']){const im=D[q];if(!im)continue;im.setMatrixAt(j,M.fromArray(o.M));if(im.instanceColor)im.setColorAt(j,C.setHex(o.col))}}
  for(const im of T)im.instanceMatrix.needsUpdate=true;for(const tp in A.p){const D=A.p[tp],c=N[tp]||[0,0];for(const q in D){const im=D[q];im.count=q==='L'?c[1]:c[0];im.visible=im.count>0;if(im.visible){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}}}}
-function apcTick(){if(!APC.on)return;try{if(APC.cp)apcCampaCrea();if(APC.A)apcCampaTick()}catch(e){console.warn('campa',e);APC.err=String(e);APC.cp=null;APC.A=null}
+function apcTick(){if(!APC.on)return;try{for(const z of ZROOTS)if(!APC.zo.has(z.root)){APC.zo.add(z.root);apcZona(z.root)}if(APC.cp.length)apcCampaCrea(APC.cp.shift());for(const A of APC.AS)apcCampaTick(A)}catch(e){console.warn('campa',e);APC.err=String(e)+' '+String(e.stack).slice(0,300)}
  if(APC.L.length){if(APC.L.length!==APC.n0)APC.n0=APC.L.length;else try{apcJunta()}catch(e){console.warn('aparcados',e);APC.err=String(e);APC.L=[]}}
  for(const t of APC.T){const d=driving?Math.hypot(t.x-P.x,t.y-P.y):9,c=d<.95,m=d<3,l=!m&&d<16;for(const k in t.ms)t.ms[k].visible=k==='F'?l:k==='O'?c:k==='J'?m&&!c:m}}
 // ---------- fin de aparcados.js
