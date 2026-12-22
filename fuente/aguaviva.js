@@ -23,7 +23,7 @@ function aguaPiscMide(me,libre){me.updateMatrix();const g=me.geometry.index?me.g
  g.setAttribute('aPr',new THREE.BufferAttribute(A,4));g.setAttribute('aPg',new THREE.BufferAttribute(B,4));return g}
 function aguaPisc(me,o={}){const AV=window.__AGV;if(AV.off||!me||me.userData.avi)return me;
  try{const g=aguaPiscMide(me,!!o.libre),m=AV.mat||(AV.mat=(typeof TSL!=='undefined'&&typeof GT!=='undefined')?aguaPiscTSL():aguaPiscGLSL());
-  me.geometry=g;me.material=m;me.userData.avi=1;me.userData.noLote=1;me.castShadow=false;me.receiveShadow=true;AV.n++}catch(e){AV.err=String(e);console.warn('aguaviva',e)}
+  me.geometry=g;me.material=m;me.userData.avi=1;me.userData.noLote=1;me.castShadow=false;me.receiveShadow=true;AV.n++;try{npReg(me)}catch(e){console.warn('nadopro',e)}}catch(e){AV.err=String(e);console.warn('aguaviva',e)}
  return me}
 // ---- motor clásico (GLSL)
 function aguaPiscGLSL(){const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});m.name='agua_piscina';m.userData.noMate=true;

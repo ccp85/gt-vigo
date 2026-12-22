@@ -242,7 +242,7 @@ function calCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='calzoa';
  // ---- coches aparcados en batería sobre el malecón, entre el muro y la carretera
  {const COLC=[0xf4f4f2,0x2b2f3a,0x9aa3b0,0xb8423a,0x3a4a6a,0x5d7fb0,0xd8d4ca,0x7a1f1f],CM=COLC.map(c=>M(c,{roughness:.4,metalness:.25}));
   for(let u=U0+.1;u<PARQ[0]-.05;u+=.03){if(rdv(u)<.09||rn()<.2)continue;const[x,z]=W(u,.06),y=gy(x,z),cm=CM[(rn()*CM.length)|0],ry=ANG+Math.PI/2;
-   add(cub(.042,.012,.018),cm,x,y+.009,z,ry);add(cub(.022,.009,.016),VID,x,y+.019,z,ry);add(cub(.021,.002,.017),cm,x,y+.024,z,ry)}}
+   if(apcPon(x,y,z,ry,cm.color.getHex(),.5))continue;add(cub(.042,.012,.018),cm,x,y+.009,z,ry);add(cub(.022,.009,.016),VID,x,y+.019,z,ry);add(cub(.021,.002,.017),cm,x,y+.024,z,ry)}}
  for(const[mat,gs]of PARTS){const m=new THREE.Mesh(mergeGeometries(gs),mat);m.castShadow=!LT&&![CES,OCR,TIE,ARM,MOJ].includes(mat);m.receiveShadow=true;G.add(m)}
  scene.add(G);CALZ.G=G}
 // ---------- fin de calzoa.js
