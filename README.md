@@ -263,3 +263,6 @@ Las imágenes de `realista/` salen de `fuente/herramientas/realista_hornear.py`;
 - Se monta por cuadrados de ~180 m a unos 300 m alrededor, por tandas de 4 ms al conducir, y sustituye a los detalles de `centroFachadas` y `vigo_fachadas.json`. En Policarpo Sanz son ~130 dibujos por imagen en total.
 - De paso, en el motor nuevo sin modo realista cada edificio recupera su color (todos salían con el del primero).
 - Pendiente: las piezas sueltas de la maqueta (galerías azules, bandas de escaparates) siguen con su dibujo de antes.
+
+## Pantalla de carga
+`edit_pantallacarga.py` + `pantallacarga.js` (las siete páginas, al final de todo; se puede repetir). Desde JUGAR (o al elegir sitio en el mapa) hasta que el muñeco se puede mover: «GT VIGO», frases de carga alternadas con consejos y curiosidades, porcentaje real y, al acabar, «Bienvenido a casa. Vigo te espera.» (fuera del chalet, «Vigo te espera.»). Se abre cuando la zona está montada, no quedan piezas en cola cerca y la imagen va seguida, con un tope de 25 s desde que la zona está montada. Mientras tapa, las colas trabajan 40 ms por paso y las teclas no llegan al juego. Las frases están al principio de `pantallacarga.js`; el fondo es `img/carga.jpg`. `?pantallacarga=0` la quita; estado en `__PCA`.
