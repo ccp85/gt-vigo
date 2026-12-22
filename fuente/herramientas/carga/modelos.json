@@ -1,0 +1,10 @@
+{
+ "c1": "OFJ.coche(1,true)",
+ "c2": "OFJ.coche(2,true)",
+ "c3": "OFJ.coche(3,true)",
+ "m1": "OFJ.moto(1,true)",
+ "m4": "OFJ.moto(4,true)",
+ "h1": "OFJ.heli(1)",
+ "p0": "(()=>{const g=mkPersonaR({});animPersona(g,.095,.85);g.userData.cabeza.rotation.y=.2;return g})()",
+ "p1": "(()=>{const g=mkPersonaR({mujer:1,peinado:'coleta',c:{ROPA:0xe2583e,ROPA2:0xc4452f,PANT:0x23262f,PANT2:0x343846,PELO:0x3a2318,PELO2:0x4a2d1e}});animPersona(g,.32,.75);g.userData.cabeza.rotation.y=-.25;return g})()"
+}
