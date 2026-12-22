@@ -14,10 +14,13 @@
 // donde el juego tenía la ría metida y de verdad hay tierra, la pradera central con sus árboles, y el club social en su sitio.
 // Fachadas del casco y del frente marítimo (galerías blancas corridas, granito con balcones, encalado con galería arriba) en
 // las paredes que dan a la calle, y farolas fernandinas de tres brazos en las aceras y junto a las fachadas del casco.
+// Y en Panxón y Playa América (panxon_nucleo.json, herramientas/panxon_hornear.py): allí las calles del juego ya son las
+// reales y se quedan (D.calles==='juego'); casas del IGN y de OSM con el tejado que se ve en la ortofoto (teja, pizarra, azotea),
+// terrazas corridas en los bloques de la playa, y lo demás (paseo, dunas, piscinas, pistas) en panxon.js.
 // Las casas nuevas chocan (celdas del mapa y OBST) y las calles son suelo (GROUND). Con ?nucleo=0 se ve como antes.
 window.__BNU_ON=!/[?&]nucleo=0/.test(location.search);window.__BNU_CAJA=[-52.0,172.3,-36.3,184.0];   // recuadro del núcleo (el mismo que baiona_nucleo.json)
 const BNU={};window.__BNU=BNU;
-const BNU_F=['baiona_nucleo.json','sabaris_nucleo.json'];BNU.z={};
+const BNU_F=['baiona_nucleo.json','sabaris_nucleo.json','panxon_nucleo.json'];BNU.z={};
 function bnuChk(){if(!window.__BNU_ON||!MAPA||!MI)return;const z=ZROOTS.find(q=>q.root&&q.root.name==='baiona'&&q.root.parent);if(!z||BNU.root===z.root)return;
  const r=z.root;BNU.root=r;
  for(const fn of BNU_F){const E=BNU.z[fn]||(BNU.z[fn]={});
@@ -25,6 +28,8 @@ function bnuChk(){if(!window.__BNU_ON||!MAPA||!MI)return;const z=ZROOTS.find(q=>
    const t1=performance.now();const va=()=>{if(!r.parent||BNU.root!==r)return;const B2=window.__BYN2;
     // después de baiona2 (su grupo y el aplanado del paseo, que ya va horneado en estas alturas)
     if((!B2||!B2.G||B2.G.parent!==r||(B2.plano===undefined&&!B2.err&&!/[?&]plano=0/.test(location.search)))&&performance.now()-t1<25000){setTimeout(va,500);return}
+    // y después de las parcelas (bouzas.js): si llegan más tarde, sus muros viejos se quedarían dentro de las casas nuevas
+    const PB=typeof PARC!=='undefined'&&PARC.baiona;if(PB&&!PB.err&&!(PB.G&&PB.G.parent===r)&&performance.now()-t1<25000){setTimeout(va,300);return}
     try{bnuCrea(r,d,fn,E)}catch(e){console.warn('baionanucleo',fn,e);E.err=BNU.err=String(e)+' '+String(e.stack).slice(0,600)}};setTimeout(va,600)})
    .catch(e=>{E.carga=null;console.warn('baionanucleo json',fn,e)})}}
 function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.name=fn.replace('.json','');G.userData.plano=1;G.userData.nucleo=1;
@@ -37,6 +42,7 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
  // llega hasta el borde y sube a su altura: empalme horneado), y las que no, se esconden: ni hueco, ni escalón, ni retales
  const dentroC=D.zona==='mascara'?(x,z)=>{const k=cod(x,z);return k>=1&&k!==5&&k!==7}:(x,z)=>(x>X0+.2&&x<X1-.2&&z>Z0+.2&&z<Z1-.2)||(dentro(x,z)&&cod(x,z)!==1),CALLE=/^(calzada|aceras|labio|lineas)/;   // en el borde solo se queda la vieja que hay debajo de una calle nueva
  // ---------- 1. esconder lo viejo de dentro del recuadro ----------
+ const JU=D.calles==='juego',PXN=D.paleta==='panxon',enCasa=(x,z)=>cod(x,z)===2;   // JU: las calles, farolas y árboles del juego se quedan; solo se cambian las casas
  const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),M4=new THREE.Matrix4(),Z4=new THREE.Matrix4().makeScale(0,0,0),V=new THREE.Vector3();
  const TODO=/^(edificios|piezas|zocalo|calzada|aceras|labio|lineas|muros_bouzas|postes|parras|losas_casco)/,ENCIMA=/^(arboles|arbustos)/,FUERA=/^(farolas|charcos)/;
  const B2G=window.__BYN2&&window.__BYN2.G;const ocu={tri:0,ins:0};root.updateMatrixWorld(true);
@@ -45,12 +51,21 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
   for(let i=0;i+2<cnt;i+=3){a.fromBufferAttribute(pos,I(i)).applyMatrix4(mw);b.fromBufferAttribute(pos,I(i+1)).applyMatrix4(mw);c.fromBufferAttribute(pos,I(i+2)).applyMatrix4(mw);
    const mx=(a.x+b.x+c.x)/3,mz=(a.z+b.z+c.z)/3;if(cond(mx,mz)){if(ix){const i0=ix.getX(i);ix.setX(i+1,i0);ix.setX(i+2,i0)}else for(const j of[i+1,i+2])pos.setXYZ(j,pos.getX(i),pos.getY(i),pos.getZ(i));ch++}}
   if(ch){if(ix)ix.needsUpdate=true;else pos.needsUpdate=true;ocu.tri+=ch;delete o.userData.bbw;if(g.boundsTree&&g.computeBoundsTree)try{g.computeBoundsTree()}catch(e){}}};
- root.traverse(o=>{if(o.isLineSegments&&/^cables/.test(o.name||'')){const p=o.geometry.attributes.position;let ch=0;o.updateMatrixWorld(true);for(let i=0;i+1<p.count;i+=2){a.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);if(dentro(a.x,a.z)){p.setXYZ(i+1,p.getX(i),p.getY(i),p.getZ(i));ch++}}if(ch)p.needsUpdate=true;return}
+ // aceras que flotaban en las cuestas (iban a la cota de la casa vieja): sus vértices, al suelo; los pegados a la calzada se quedan
+ const BJ=new Map();if(D.baja)for(let i=0;i<D.baja.length;i+=3)BJ.set(Math.round(D.baja[i]*500)+','+Math.round(D.baja[i+1]*500),D.baja[i+2]);
+ const bajaAcera=o=>{if(!BJ.size)return;const p=o.geometry.attributes.position;if(!p)return;const mi=o.matrixWorld.clone().invert();let ch=0;
+  for(let i=0;i<p.count;i++){a.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);if(a.x<X0||a.x>X1||a.z<Z0||a.z>Z1)continue;const u=Math.round(a.x*500),v=Math.round(a.z*500);let y;
+   for(let k=0;k<9&&y===undefined;k++)y=BJ.get((u+[0,1,-1][k%3])+','+(v+[0,1,-1][k/3|0]));
+   if(y===undefined||a.y<y+.006)continue;a.y=y;a.applyMatrix4(mi);p.setXYZ(i,a.x,a.y,a.z);ch++}
+  if(ch){p.needsUpdate=true;ocu.ace=(ocu.ace||0)+ch;const g=o.geometry;if(g.boundsTree&&g.computeBoundsTree)try{g.computeBoundsTree()}catch(e){}}};
+ root.traverse(o=>{if(o.isLineSegments&&/^cables/.test(o.name||'')){const p=o.geometry.attributes.position;let ch=0;o.updateMatrixWorld(true);for(let i=0;i+1<p.count;i+=2){a.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);if((JU?enCasa:dentro)(a.x,a.z)){p.setXYZ(i+1,p.getX(i),p.getY(i),p.getZ(i));ch++}}if(ch)p.needsUpdate=true;return}
   if(!o.isMesh||!o.geometry)return;let p=o.parent;while(p&&p!==root){if(p===G||p.userData.nucleo||p===B2G||p.name==='baiona_barcos'||p.name==='nigran_detalle'||p.name==='sabaris_detalle'||p.name==='iglesia_saians')return;p=p.parent}
   const n=o.name||'';
-  if(o.isInstancedMesh){const mw=o.matrixWorld;let ch=0;const q=FUERA.test(n)?1:ENCIMA.test(n)?2:0;if(!q)return;
-   for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);V.setFromMatrixPosition(M4).applyMatrix4(mw);if(!dentro(V.x,V.z))continue;if(q===2&&cod(V.x,V.z)<1)continue;o.setMatrixAt(i,Z4);ch++}
+  if(o.isInstancedMesh){const mw=o.matrixWorld;let ch=0;const q=FUERA.test(n)?(JU?2:1):ENCIMA.test(n)?2:0;if(!q)return;
+   for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);V.setFromMatrixPosition(M4).applyMatrix4(mw);if(!dentro(V.x,V.z))continue;if(q===2&&(JU?!enCasa(V.x,V.z):cod(V.x,V.z)<1))continue;o.setMatrixAt(i,Z4);ch++}
    if(ch){o.instanceMatrix.needsUpdate=true;ocu.ins+=ch}return}
+  if(JU){if(/^(aceras|labio|faldon)/.test(n)){bajaAcera(o);return}
+   if(CALLE.test(n)||/^(postes|parras|losas_casco)/.test(n))return;if(/^muros_bouzas/.test(n)){quitaTri(o,enCasa);return}}
   if(TODO.test(n)||(n===''&&o.parent===root)||(n===''&&o.parent&&o.parent.parent===root&&o.parent.name===''))quitaTri(o,CALLE.test(n)?dentroC:dentro);
   // puentes viejos del glb que ahora caen sobre tierra (en Sabarís el juego tenía la ría donde hay tierra): fuera; sobre el río se quedan
   else if(D.zona==='mascara'&&/^(puentes|baranda_puente)/.test(n))quitaTri(o,(x,z)=>{const k=cod(x,z);return(k>=1&&k<=4)||k===8});
@@ -98,6 +113,9 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
   [[.97,.97,.95],[.98,.94,.84],[.9,.9,.89],[.96,.9,.8],[.99,.95,.78],[.97,.97,.95],[.95,.88,.82],[.92,.93,.92]]];
  // Sabarís (Puente Romano y alrededores): enlucido blanco, salmón, melocotón, crema, rojo teja y gris claro
  const PAL_SAB=[[.97,.96,.93],[.96,.82,.71],[.97,.87,.76],[.98,.94,.84],[.97,.96,.93],[.78,.42,.33],[.9,.9,.89],[.96,.9,.8]];
+ // Panxón y Playa América: blanco, crema, ocre claro, granito, salmón y gris claro
+ const PAL_PXN=[[.97,.96,.93],[.98,.94,.84],[.95,.95,.94],[.97,.9,.74],[.97,.96,.93],[.96,.84,.74],[.86,.82,.74],[.9,.91,.92]];
+ const MPIZ=new THREE.MeshStandardMaterial({color:0x4a4f57,roughness:.75}),MCHR=new THREE.MeshStandardMaterial({color:0xb5382c,roughness:.6}),MCRI=new THREE.MeshStandardMaterial({color:0xa9c3cf,roughness:.12,metalness:.25});
  // cubos de geometría por material
  const CUB=new Map();const cubo=m=>{let q=CUB.get(m);if(!q){q={p:[],u:[],c:[],n:[]};CUB.set(m,q)}return q};
  const tri=(q,A,B,C_,uA,uB,uC,col,nrm)=>{// orienta el triángulo para que su cara mire hacia nrm
@@ -116,7 +134,15 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
   quad(MGAL,[ax+ox,ya,az+oz],[bx+ox,ya,bz+oz],[bx+ox,yb,bz+oz],[ax+ox,yb,az+oz],[0,0],[nu,0],[nu,nv],[0,nv],BLANCO,nrm);
   quad(MGAL,[ax,ya,az],[ax+ox,ya,az+oz],[ax+ox,yb,az+oz],[ax,yb,az],[0,0],[.3,0],[.3,nv],[0,nv],BLANCO,[-tx,0,-tz]);quad(MGAL,[bx+ox,ya,bz+oz],[bx,ya,bz],[bx,yb,bz],[bx+ox,yb,bz+oz],[0,0],[.3,0],[.3,nv],[0,nv],BLANCO,[tx,0,tz]);
   quad(MGBL,[ax,ya,az],[bx,ya,bz],[bx+ox,ya,bz+oz],[ax+ox,ya,az+oz],[0,0],[1,0],[1,1],[0,1],BLANCO,[0,-1,0]);quad(MGBL,[ax,yb,az],[ax+ox,yb,az+oz],[bx+ox,yb,bz+oz],[bx,yb,bz],[0,0],[1,0],[1,1],[0,1],BLANCO,[0,1,0])};
+ // 4: terrazas corridas con antepecho de cristal en los bloques de la playa y de la avenida (losa volada de un metro por planta)
+ const terraza=(x0,z0,x1,z1,y0,nf,nrm,L)=>{const tx=(x1-x0)/L,tz=(z1-z0)/L,m=Math.min(.012,L*.12),ax=x0+tx*m,az=z0+tz*m,bx=x1-tx*m,bz=z1-tz*m,o=.0125,ox=nrm[0]*o,oz=nrm[2]*o,U=[[0,0],[1,0],[1,1],[0,1]];
+  for(let k=1;k<nf;k++){const y=y0+k*FH,e=.005,h=.026;
+   quad(MGBL,[ax+ox,y-e,az+oz],[bx+ox,y-e,bz+oz],[bx+ox,y+e*.4,bz+oz],[ax+ox,y+e*.4,az+oz],...U,BLANCO,nrm);quad(MGBL,[ax,y-e,az],[bx,y-e,bz],[bx+ox,y-e,bz+oz],[ax+ox,y-e,az+oz],...U,BLANCO,[0,-1,0]);
+   quad(MGBL,[ax,y+e*.4,az],[bx,y+e*.4,bz],[bx+ox,y+e*.4,bz+oz],[ax+ox,y+e*.4,az+oz],...U,BLANCO,[0,1,0]);
+   quad(MCRI,[ax+ox,y+e*.4,az+oz],[bx+ox,y+e*.4,bz+oz],[bx+ox,y+h,bz+oz],[ax+ox,y+h,az+oz],...U,BLANCO,nrm);
+   for(const[px,pz,s]of[[ax,az,-1],[bx,bz,1]]){quad(MGBL,[px,y-e,pz],[px+ox,y-e,pz+oz],[px+ox,y+h,pz+oz],[px,y+h,pz],...U,BLANCO,[tx*s,0,tz*s]);quad(MGBL,[px,y-e,pz],[px+ox,y-e,pz+oz],[px+ox,y+h,pz+oz],[px,y+h,pz],...U,BLANCO,[-tx*s,0,-tz*s])}}};
  const bnuPiel=(fa,x0,z0,x1,z1,y0,nf,col,nrm,L,nb)=>{if(!aCalle(x0,z0,x1,z1,nrm)||L<.02)return false;const yt=y0+nf*FH,G1=[1,1,1];
+  if(fa===4){quad(MAT[2][2],[x0,y0,z0],[x1,y0,z1],[x1,y0+FH,z1],[x0,y0+FH,z0],[0,0],[nb,0],[nb,1],[0,1],col,nrm);quad(MAT[2][0],[x0,y0+FH,z0],[x1,y0+FH,z1],[x1,yt,z1],[x0,yt,z0],[0,0],[nb,0],[nb,nf-1],[0,nf-1],col,nrm);if(L>.07)terraza(x0,z0,x1,z1,y0,nf,nrm,L);return true}
   quad(MAT[1][2],[x0,y0,z0],[x1,y0,z1],[x1,y0+FH,z1],[x0,y0+FH,z0],[0,0],[nb,0],[nb,1],[0,1],G1,nrm);            // bajo de granito
   if(fa===1){quad(MAT[1][0],[x0,y0+FH,z0],[x1,y0+FH,z1],[x1,yt,z1],[x0,yt,z0],[0,0],[nb,0],[nb,nf-1],[0,nf-1],G1,nrm);galeria(x0,z0,x1,z1,y0+FH+.004,yt-.006,nrm,L)}
   else if(fa===2)quad(MAT[1][1],[x0,y0+FH,z0],[x1,y0+FH,z1],[x1,yt,z1],[x0,yt,z0],[0,0],[nb,0],[nb,nf-1],[0,nf-1],G1,nrm);
@@ -124,30 +150,32 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
   return true};
  // ---------- 4. casas ----------
  let ne=0;const OBSN=[];
- for(const[tipo,pal,nf,ymin,ysu,H,TJ,wi,fa]of D.ed){const n=H.length/2,P=[];for(let i=0;i<n;i++)P.push([H[2*i],H[2*i+1]]);
+ for(const[tipo,pal,nf,ymin,ysu,H,TJ,wi,fa,tj]of D.ed){const n=H.length/2,P=[];for(let i=0;i<n;i++)P.push([H[2*i],H[2*i+1]]);
   let A2=0;for(let i=0;i<n;i++){const[x0,z0]=P[i],[x1,z1]=P[(i+1)%n];A2+=x0*z1-x1*z0}const sg=A2>0?1:-1;
-  const gran=tipo===0&&pal<2,fam=tipo===0?(gran?1:0):2,col=tipo===2?[.93,.92,.9]:(tipo===1&&D.paleta==='sabaris'?PAL_SAB[pal]:PAL[fam===1?1:(tipo===0?0:2)][pal]);
+  const gran=(tipo===0&&pal<2)||(PXN&&tipo===1&&pal===6&&nf<4),fam=gran?1:tipo===0?0:2,col=tipo===2?[.93,.92,.9]:PXN&&tipo===1?PAL_PXN[pal]:(tipo===1&&D.paleta==='sabaris'?PAL_SAB[pal]:PAL[fam===1?1:(tipo===0?0:2)][pal]);
   const conBal=tipo!==2&&rn()<(tipo===0?.45:.55),y0=Math.min(ysu,ymin+.018)+.003,ytop=y0+Math.max(1,nf)*FH;   // en cuesta, la parte alta del bajo queda bajo tierra (zócalo de medio metro como mucho)
   for(let i=0;i<n;i++){const[x0,z0]=P[i],[x1,z1]=P[(i+1)%n],dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz);if(L<1e-5)continue;
    const nrm=[sg*dz/L,0,-sg*dx/L],nb=L<BW*.6?L/BW:Math.max(1,Math.round(L/BW));
    // zócalo hasta la cota más alta del suelo
    if(y0-ymin>.002){const v=(y0-ymin)/.03;quad(MZOC,[x0,ymin,z0],[x1,ymin,z1],[x1,y0,z1],[x0,y0,z0],[0,0],[L/.03,0],[L/.03,v],[0,v],BLANCO,nrm)}
    // en Puente Romano, la piel de su tipo de fachada (sabPiel, sabaris.js); si no, bajo y plantas genéricos
+   if(!fa&&PXN&&nf>3&&L>.09&&!enCasa((x0+x1)/2+nrm[0]*.04,(z0+z1)/2+nrm[2]*.04))terraza(x0,z0,x1,z1,y0,nf,nrm,L);
    if(!(fa&&(D.paleta==='sabaris'?(typeof sabPiel==='function'&&sabPiel(fa,quad,x0,z0,x1,z1,y0,nf,FH,col,nrm,L,MTEJ)):bnuPiel(fa,x0,z0,x1,z1,y0,nf,col,nrm,L,nb)))){
    // bajo
-   quad(D.paleta==='sabaris'&&tipo===1&&nf<=3?MAT[2][0]:MAT[fam][2],[x0,y0,z0],[x1,y0,z1],[x1,y0+FH,z1],[x0,y0+FH,z0],[0,0],[nb,0],[nb,1],[0,1],col,nrm);   // en las casas de Sabarís, bajo de vivienda (no de tiendas)
+   quad((D.paleta==='sabaris'||PXN)&&tipo!==0&&nf<=3?MAT[gran?1:2][0]:MAT[fam][2],[x0,y0,z0],[x1,y0,z1],[x1,y0+FH,z1],[x0,y0+FH,z0],[0,0],[nb,0],[nb,1],[0,1],col,nrm);   // en las casas de Sabarís, bajo de vivienda (no de tiendas)
    // plantas
    if(nf>1){const nv=nf-1;quad(MAT[fam][conBal&&(i%2===0)?1:0],[x0,y0+FH,z0],[x1,y0+FH,z1],[x1,ytop,z1],[x0,ytop,z0],[0,0],[nb,0],[nb,nv],[0,nv],col,nrm)}}
    // alero / cornisa
    const ox=nrm[0]*.0035,oz=nrm[2]*.0035;quad(MCOR,[x0,ytop-.004,z0],[x1,ytop-.004,z1],[x1+ox,ytop,z1+oz],[x0+ox,ytop,z0+oz],[0,0],[1,0],[1,1],[0,1],BLANCO,[nrm[0]*.6,.8,nrm[2]*.6])}
   // tejado
+  const MT_=tj===2?MPIZ:tj===3?MCHR:MTEJ;
   if(TJ.length===H.length){const hr=Math.min(.06,wi*1.3+.006);const Q=[];for(let i=0;i<n;i++)Q.push([TJ[2*i],TJ[2*i+1]]);
    for(let i=0;i<n;i++){const A=[P[i][0],ytop,P[i][1]],B=[P[(i+1)%n][0],ytop,P[(i+1)%n][1]],C_=[Q[(i+1)%n][0],ytop+hr,Q[(i+1)%n][1]],D_=[Q[i][0],ytop+hr,Q[i][1]];
     const ex=B[0]-A[0],ez=B[2]-A[2],L=Math.hypot(ex,ez)||1,nx=sg*ez/L,nz=-sg*ex/L,nrm=[nx*.5,.86,nz*.5];
-    quad(MTEJ,A,B,C_,D_,[A[0]/.03,A[2]/.03],[B[0]/.03,B[2]/.03],[C_[0]/.03,C_[2]/.03],[D_[0]/.03,D_[2]/.03],BLANCO,nrm)}
-   const sh=THREE.ShapeUtils.triangulateShape(Q.map(p=>new THREE.Vector2(p[0],p[1])),[]);const q=cubo(MTEJ);
+    quad(MT_,A,B,C_,D_,[A[0]/.03,A[2]/.03],[B[0]/.03,B[2]/.03],[C_[0]/.03,C_[2]/.03],[D_[0]/.03,D_[2]/.03],BLANCO,nrm)}
+   const sh=THREE.ShapeUtils.triangulateShape(Q.map(p=>new THREE.Vector2(p[0],p[1])),[]);const q=cubo(MT_);
    for(const[i,j,k]of sh)tri(q,[Q[i][0],ytop+hr,Q[i][1]],[Q[j][0],ytop+hr,Q[j][1]],[Q[k][0],ytop+hr,Q[k][1]],[Q[i][0]/.03,Q[i][1]/.03],[Q[j][0]/.03,Q[j][1]/.03],[Q[k][0]/.03,Q[k][1]/.03],BLANCO,[0,1,0])}
-  else{const sh=THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(p[0],p[1])),[]);const m=tipo===1?MAZO:MTEJ,q=cubo(m),yt=ytop+(tipo===1?.001:.004);
+  else{const sh=THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(p[0],p[1])),[]);const m=tj!==undefined?(tj?MT_:MAZO):tipo===1?MAZO:MTEJ,q=cubo(m),yt=ytop+(tipo===1?.001:.004);
    for(const[i,j,k]of sh)tri(q,[P[i][0],yt,P[i][1]],[P[j][0],yt,P[j][1]],[P[k][0],yt,P[k][1]],[P[i][0]/.03,P[i][1]/.03],[P[j][0]/.03,P[j][1]/.03],[P[k][0]/.03,P[k][1]/.03],BLANCO,[0,1,0])}
   ne++}
  // ---------- 5. calles, aceras, rúas peatonales, escaleiras y prazas ----------
@@ -203,12 +231,16 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
     M4.compose(v.set(x+dx,y+.057,z+dz),q,s1);l.setMatrixAt(i,M4);M4.compose(v.set(x+dx,y+.0618,z+dz),q,s1);c.setMatrixAt(i,M4)})})}
  // ---------- 6. mallas ----------
  const SUELO=new Set([MASF,MACE,MGRA,MESC,...SUELO_EXTRA]);const PARED=new Set([...MAT.flat(),MZOC,...PARED_EXTRA,...(typeof sabPielMats==='function'?sabPielMats():[])]);
- for(const[m,q]of CUB){if(!q.p.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(q.u,2));
+ const LCUB=[];for(const[m,q]of CUB){if(!q.p.length)continue;if(!JU){LCUB.push([m,q]);continue}   // Panxón es largo: cada material, en celdas de 8 u, para que no se dibuje lo que queda fuera de la vista
+  const T_=new Map();for(let t=0;t<q.p.length/9;t++){const k=Math.floor(q.p[t*9]/8)+','+Math.floor(q.p[t*9+2]/8);let d=T_.get(k);if(!d)T_.set(k,d={p:[],u:[],c:[],n:[]});for(let i=0;i<9;i++){d.p.push(q.p[t*9+i]);d.c.push(q.c[t*9+i]);d.n.push(q.n[t*9+i])}for(let i=0;i<6;i++)d.u.push(q.u[t*6+i])}
+  for(const d of T_.values())LCUB.push([m,d])}
+ for(const[m,q]of LCUB){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(q.u,2));
   g.setAttribute('normal',new THREE.Float32BufferAttribute(q.n,3));if(m.vertexColors)g.setAttribute('color',new THREE.Float32BufferAttribute(q.c,3));g.computeBoundingBox();g.computeBoundingSphere();
-  const mm=new THREE.Mesh(g,m);mm.userData.plano=1;mm.receiveShadow=true;mm.castShadow=PARED.has(m);mm.name=m===MTIE?'tierra_nueva_nucleo':m===MRIB?'ribazo_nucleo':SUELO.has(m)?'calles_nucleo_baiona':(m===MTEJ||m===MAZO?'tejados_nucleo_baiona':'casas_nucleo_baiona');G.add(mm);
+  const mm=new THREE.Mesh(g,m);mm.userData.plano=1;mm.receiveShadow=true;mm.castShadow=PARED.has(m);mm.name=m===MTIE?'tierra_nueva_nucleo':m===MRIB?'ribazo_nucleo':SUELO.has(m)?'calles_nucleo_baiona':(m===MTEJ||m===MAZO||m===MPIZ||m===MCHR?'tejados_nucleo_baiona':'casas_nucleo_baiona');G.add(mm);
   if(SUELO.has(m)||PARED.has(m)){try{g.computeBoundsTree&&g.computeBoundsTree()}catch(e){}}
   if(SUELO.has(m)&&typeof GROUND!=='undefined')GROUND.push(mm);if(PARED.has(m))OBSN.push(mm)}
+ if(PXN&&typeof pnxCrea==='function')try{pnxCrea(G,D)}catch(e){console.warn('panxon',e);E.errP=String(e)+' '+String(e.stack).slice(0,500)}
  root.add(G);G.updateMatrixWorld(true);
  if(window.OBST)for(const o of OBSN)window.OBST.push(o);try{EDR.clear()}catch(e){}
- E.G=G;E.n=[ne,D.nca||D.ca.length,D.pz.length,ocu.tri,ocu.ins,E.celdas,(D.arb||[]).length];E.ms=Math.round(performance.now()-t0);if(fn==='baiona_nucleo.json'){BNU.G=G;BNU.n=E.n;BNU.ms=E.ms}}
+ E.G=G;E.ace=ocu.ace;E.n=[ne,D.nca||D.ca.length,D.pz.length,ocu.tri,ocu.ins,E.celdas,(D.arb||[]).length];E.ms=Math.round(performance.now()-t0);if(fn==='baiona_nucleo.json'){BNU.G=G;BNU.n=E.n;BNU.ms=E.ms}}
 // ---------- fin de baionanucleo.js
