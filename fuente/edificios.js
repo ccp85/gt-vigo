@@ -131,6 +131,7 @@ if(EDF.on){const C=2.5,RV=4.2,RC=1.7,BAY=.05,IDX=new Map(),GR=new Map(),CH=new M
   if(t-tS>2500){tS=t;mallas()}UEDF.uEdDia.value=1-.94*CIELO.nf;if(MT)MT.rot.emissiveIntensity=.62*THREE.MathUtils.smoothstep(CIELO.nf,.3,.75);
   const di=k=>{const[a,b]=k.split(',').map(Number);return Math.hypot(Math.max(a*C-fx,0,fx-a*C-C),Math.max(b*C-fz,0,fz-b*C-C))};
   for(const[k,c]of CH){const d=di(k);if(d>RV+1.2){suelta(c);CH.delete(k);continue}if(c.g){c.g.visible=d<RV;c.ce.visible=d<RC;c.le.visible=d>=RC}}
+  {let r=GR.size&&!COLA.length?3.6:0;if(r)for(const k of GR.keys())if(!CH.has(k)){const d=di(k);if(d<r)r=d}UEDF.uEdMon.value+=(r-UEDF.uEdMon.value)*.2}
   if(!gen){if(COLA.length){gen={it:COLA.shift()(),t:'p'}}
    else if((!SUBE.cola.length?(tP=0,true):t-(tP=tP||t)>12000)&&!BVHQ.some(o=>o.userData.suelo)){let m=null,md=RV;for(const k of GR.keys()){const c=CH.get(k),d=di(k);let v=c&&(c.n!==GR.get(k).length||c.sn!==cuantas(k));if(c&&!v&&c.src)for(const[ix,ve]of c.src)if(ix.version!==ve){v=true;break}if((!c||(v&&t-c.t>9000))&&d<md){md=d;m=k}}if(m)gen={it:viste(m),t:'v',k:m,n:GR.get(m).length,sn:cuantas(m)}}}
   if(gen){const r=paso(gen.it,fin);if(r){if(gen.t==='v'){suelta(CH.get(gen.k));CH.set(gen.k,Object.assign(r.v,{n:gen.n,sn:gen.sn,t:performance.now()}));const d=di(gen.k);r.v.ce.visible=d<RC;r.v.le.visible=d>=RC}gen=null}}}catch(e){gen=null;if(!EDF.err){EDF.err=String(e&&e.stack||e);console.warn('edificios',e)}}}

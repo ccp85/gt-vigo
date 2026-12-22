@@ -27,6 +27,7 @@ for f in FILES:
     if 'function gpuFx(tipo,m,k){try{' in s:
         for a, b in G: s = pon(s, a, b, f)
     if F[0] in s and F[1] not in s: s = s.replace(F[0], F[0] + F[1])
+    if '// ---------- Modo realista (realista.js)' in s: s = bloque(s, lee('realista.js'), '')   # la habitación detrás del cristal realista va en realista.js
     s = bloque(s, BASE, "const UF={uLuz:{value:0}};\n"); s = bloque(s, JS, "function subePaso(){")
     if s != s0: open(f, 'w', encoding='utf8').write(s)
     print('edificios', f, 'ok' if s != s0 else 'ya estaba')

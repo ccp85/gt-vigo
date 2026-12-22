@@ -5666,7 +5666,7 @@ const cv=document.getElementById('c');
 `+orig+`
 #endif`;
   CH.lights_fragment_begin=o.slice(0,i0)+nuevo+o.slice(i2+6)}else console.warn('cascadas: no encontré el bloque de luces')}
-const R=new THREE.WebGPURenderer({canvas:cv,antialias:!window.LITE,alpha:true,reversedDepthBuffer:!window.LITE&&!/[?&]logz=1/.test(location.search),logarithmicDepthBuffer:!window.LITE&&/[?&]logz=1/.test(location.search),powerPreference:'high-performance',forceWebGL:/[?&]webgl=1/.test(location.search)});await R.init().catch(e=>{console.warn('WebGPU',e);window.gpuClasica&&gpuClasica();throw e});window.__PROF_VZ=(d,n,f)=>R.reversedDepthBuffer?THREE.TSL.perspectiveDepthToViewZ(THREE.TSL.float(1).sub(d),n,f):THREE.TSL.logarithmicDepthToViewZ(d,n,f);{const r0=R.render.bind(R);R.render=(sc,c)=>{const O=window.__CAMV;if(O&&c===window.pcam){c.up.set(0,1,0);c.position.set(...O.p);c.lookAt(...O.l);c.fov=O.f||55;c.updateProjectionMatrix();c.updateMatrixWorld()}return r0(sc,c)}}window.__dbg={rm:(x,y)=>repMallas(x,y),ra:(x,y,m)=>repAltura(x,y,m),cell:(x,y)=>cell(x,y),g:(x,y)=>groundMap(x,y),s:(x,z)=>sueloRap(x,z),top:(x,z)=>{const rc=new THREE.Raycaster(new THREE.Vector3(x,4,z),new THREE.Vector3(0,-1,0),0,8);const h=rc.intersectObjects(scene.children,true).filter(i=>i.object.isMesh&&!i.object.isInstancedMesh&&i.object.visible&&!(window.__PSOL&&__PSOL.G&&__PSOL.G.children.includes(i.object))&&!(window.__ECU&&__ECU.G&&__ECU.G.children.includes(i.object)));return h.length?[h[0].point.y,h[0].object.name||h[0].object.parent&&h[0].object.parent.name]:null}};
+const R=new THREE.WebGPURenderer({canvas:cv,antialias:!window.LITE,alpha:true,reversedDepthBuffer:!window.LITE&&!/[?&]logz=1/.test(location.search),logarithmicDepthBuffer:!window.LITE&&/[?&]logz=1/.test(location.search),powerPreference:'high-performance',forceWebGL:/[?&]webgl=1/.test(location.search)});await R.init().catch(e=>{console.warn('WebGPU',e);window.gpuClasica&&gpuClasica();throw e});window.__PROF_VZ=(d,n,f)=>R.reversedDepthBuffer?THREE.TSL.perspectiveDepthToViewZ(d,n,f):THREE.TSL.logarithmicDepthToViewZ(d,n,f);{const r0=R.render.bind(R);R.render=(sc,c)=>{const O=window.__CAMV;if(O&&c===window.pcam){c.up.set(0,1,0);c.position.set(...O.p);c.lookAt(...O.l);c.fov=O.f||55;c.updateProjectionMatrix();c.updateMatrixWorld()}return r0(sc,c)}}window.__dbg={rm:(x,y)=>repMallas(x,y),ra:(x,y,m)=>repAltura(x,y,m),cell:(x,y)=>cell(x,y),g:(x,y)=>groundMap(x,y),s:(x,z)=>sueloRap(x,z),top:(x,z)=>{const rc=new THREE.Raycaster(new THREE.Vector3(x,4,z),new THREE.Vector3(0,-1,0),0,8);const h=rc.intersectObjects(scene.children,true).filter(i=>i.object.isMesh&&!i.object.isInstancedMesh&&i.object.visible&&!(window.__PSOL&&__PSOL.G&&__PSOL.G.children.includes(i.object))&&!(window.__ECU&&__ECU.G&&__ECU.G.children.includes(i.object)));return h.length?[h[0].point.y,h[0].object.name||h[0].object.parent&&h[0].object.parent.name]:null}};
 R.setPixelRatio(window.LITE?Math.min(window.GAMA_BAJA?.75:1,devicePixelRatio):Math.min(1.5,devicePixelRatio));R.shadowMap.enabled=!window.LITE;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const scene=new THREE.Scene();window.__scene=scene;setTimeout(()=>{window.__R=R},0);
@@ -5774,7 +5774,7 @@ vec3 edCuarto(vec2 p,vec3 d,float tile,float sem,vec2 gx,vec2 gy,vec3 lam){vec3 
  vec3 l=(h-vec3(.5,.96,.5))*vec3(1.,.8,1.);return c*(mix(1.,.2,h.z)*(1.15-.55*h.y)*.72*uEdDia+lam/(1.+3.*dot(l,l)));}
 vec3 edCielo(vec3 Rr,vec3 hor,vec3 zen,float s){float a=smoothstep(.12,.3,Rr.y+.12*s);return mix(hor*vec3(.36,.35,.34),mix(hor,zen,clamp(Rr.y*1.2,0.,1.)),a);}
 `;
-const UEDF={uEdDia:{value:1}};
+const UEDF={uEdDia:{value:1},uEdMon:{value:0}};   // uEdMon: hasta dónde está todo montado alrededor
 EDF.uni=()=>{const T=EDF.tex();return Object.assign(UEDF,{uEdF:{value:T.fondo},uEdM:{value:T.mueble},uEdA:{value:T.frente}})};
 // lo mismo en TSL (motor nuevo)
 EDF.tsl=()=>{if(EDF.N)return EDF.N;const{vec2,vec3,float,floor,fract,mix,smoothstep,step,max,min,clamp,abs,dot,select,texture,Fn,If}=TSL,T=EDF.tex(),dia=GT.U(UEDF.uEdDia);
@@ -5889,7 +5889,7 @@ EDF.gpuRl=(m,k,uvF)=>{const{vec2,vec3,vec4,float,floor,fract,select,max,clamp,at
  const es=n=>var_.greaterThan(n-.5).and(var_.lessThan(n+.5)),Rw=(b?select(es(1),vec4(.276,.085,.724,.818),vec4(.262,.318,.738,.788)):select(es(1),vec4(.347,.085,.653,.818),vec4(.347,.3,.653,.808))).toVar(),hun=pb.not().and(b?es(3).not():fl.greaterThan(-1));
  const den=hun.and(cu0.x.greaterThan(Rw.x)).and(cu0.x.lessThan(Rw.z)).and(cu0.y.greaterThan(Rw.y)).and(cu0.y.lessThan(Rw.w)),c2=select(den,cu0.add(dv.mul(.0032)),cu0).toVar(),rev=den.and(c2.x.lessThan(Rw.x).or(c2.x.greaterThan(Rw.z)).or(c2.y.greaterThan(Rw.w)).or(c2.y.lessThan(Rw.y)));
  // de cerca ya está el balcón de verdad: se borra el pintado (de lejos se queda)
- const cu1=select(den,clamp(c2,Rw.xy,Rw.zw),c2),bor=pb.not().and(es(1)).and(cu1.y.lessThan(.43)).and(TSL.length(W.sub(TSL.cameraPosition)).lessThan(3.6)),cu=select(bor,select(den,vec2(cu1.x,.43),vec2(.06,cu1.y.max(.1))),cu1).toVar(),at=vec2(var_.add(cu.x).div(4),fila.add(cu.y).div(2)),dx=vec2(e1.x.mul(.25),e1.y.mul(.5)),dy=vec2(e2.x.mul(.25),e2.y.mul(.5)),sd=vec3(sq.x.mul(1.7),0,sq.y.mul(2.3)),cel=vec3(bay,fl,0).add(vec3(sq.x,sq.y,sq.x));
+ const cu1=select(den,clamp(c2,Rw.xy,Rw.zw),c2),bor=pb.not().and(es(1)).and(cu1.y.lessThan(.43)).and(TSL.length(W.sub(TSL.cameraPosition)).lessThan(GT.U(UEDF.uEdMon))),cu=select(bor,select(den,vec2(cu1.x,.43),vec2(.06,cu1.y.max(.1))),cu1).toVar(),at=vec2(var_.add(cu.x).div(4),fila.add(cu.y).div(2)),dx=vec2(e1.x.mul(.25),e1.y.mul(.5)),dy=vec2(e2.x.mul(.25),e2.y.mul(.5)),sd=vec3(sq.x.mul(1.7),0,sq.y.mul(2.3)),cel=vec3(bay,fl,0).add(vec3(sq.x,sq.y,sq.x));
  const tie=b?pb.and(es(2).not()):pb.and(fl.lessThan(-1)),X=vec4(select(hun,Rw.x,float(.04)),0,select(hun,Rw.z,float(.96)),1);
  rlVivienda(m,k,{u:uvF.x,pl,fcol,bay,fl,sd,var_,fila,cu,at,dx,dy,uLuz,edf:{M,c2:cu1,dv,C,Rw:X,rev,tie,lam:select(tie,vec3(1,.85,.64).mul(dia.mul(.5).add(uLuz.mul(1.2))),GT.ventanaCol(cel).mul(GT.ventanaOn(cel)).mul(uLuz).mul(1.1))}})};
 EDF.gpuFv=(m,uvF,sm)=>{const gal=/galeria/.test(m.name||'');if(!gal&&!/granito/.test(m.name||''))return false;const{vec2,vec3,float,floor,fract,mix,smoothstep,step,max,dot,positionWorld:W}=TSL,N=EDF.tsl(),uLuz=GT.U(UF.uLuz);
@@ -6252,6 +6252,171 @@ GT.cieloCol=(d,base)=>{cfisU();const T=TSL,{vec3,float,max,min,pow,exp,dot,clamp
  const k=max(max(smoothstep(.55,.95,uN),uCov.mul(.85)),uFis.oneMinus());
  return base.mul(mix(r,vec3(1),k))};
 // el cielo de fondo: como gpuCielo (luna, estrellas y nubes), pero con la luz de la atmósfera y nubes teñidas por el sol
+// ---------- Imagen final (imagenfinal.js)
+// Tres cosas del acabado de la imagen, solo con WebGPU (index.html y gpu.html):
+//  1) TAA: cada imagen se dibuja con la cámara movida menos de un píxel y se acumula con las anteriores (reproyectadas con la
+//     cámara y con el movimiento de tu vehículo). Sustituye al multimuestreo x4 y al SMAA en la calidad alta. ?taa=0 lo quita.
+//  2) Nubes con volumen: se recorren por dentro (ruido 3D, luz del sol a través de la nube) y se guardan en un mapa del cielo
+//     que se rehace por tiras, unas pocas por imagen; el cielo, los reflejos del mar y de los coches leen ese mapa. ?nubes=0 las quita.
+//  3) Color menos saturado: va en el tono final, y baja más lo que más chilla. ?color=antes vuelve al de antes; window.__IMF.uDes lo regula.
+const IMF=(()=>{const q=(n,v)=>new RegExp('[?&]'+n+'='+v+'(&|$)').test(location.search);
+ const gpu=!window.LITE&&!!(R.backend&&R.backend.isWebGPUBackend);   // con el motor de reserva (?webgl=1), el suavizado y las nubes de antes
+ return{taa:gpu&&!q('taa',0),nub:gpu&&!q('nubes',0),col:!window.LITE&&!q('color','antes'),uDes:null,k:0,err:0}})();window.__IMF=IMF;
+// ---- 3) color: el tono ACES de siempre y, encima, menos saturación
+if(IMF.col)try{const T=TSL;IMF.uDes=T.uniform(1);
+ R.library.addToneMapping(T.Fn(([c,e])=>{const x=T.acesFilmicToneMapping(c,e).toVar(),l=T.luminance(x),mx=T.max(x.r,T.max(x.g,x.b)),mn=T.min(x.r,T.min(x.g,x.b)),s=mx.sub(mn).div(T.max(mx,1e-4));
+  return T.mix(T.vec3(l),x,T.mix(T.float(1),T.mix(.9,.7,T.smoothstep(.25,.9,s)),IMF.uDes))}),THREE.CustomToneMapping);
+ R.toneMapping=THREE.CustomToneMapping}catch(e){IMF.col=false;console.warn('color final',e)}
+// ---- 2) nubes con volumen
+// Espacio de las nubes en km. El mapa es rumbo (x) por altura sobre el horizonte (y, con más filas cerca del horizonte).
+const NVB={W:2560,H:640,N:52,B:1.15,G:1.9,R:6371,L:1.75,km:.0719,rt:null,i:0,n:0,t0:0,tC:1,o:null,ruido:null,z:0,O:null,V:null};window.__NVB=NVB;
+// ruido 3D que se repite (64³): R nube grande (Perlin roto con Worley), G y B Worley fino para los bordes, A cobertura suave. Se calcula por rodajas
+function nvbRuido(){const S=64;if(!NVB.ruido){const h=(x,y,z,s)=>{let n=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,2147483647)^Math.imul(s,1274126177);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296};
+   const celdas=(c,s)=>{const a=new Float32Array(c*c*c*3);let k=0;for(let z=0;z<c;z++)for(let y=0;y<c;y++)for(let x=0;x<c;x++)for(let j=0;j<3;j++)a[k++]=h(x,y,z,s+j);return{c,a}};
+   NVB.ruido={d:new Uint8Array(S*S*S*4),w:[4,8,16,24].map((c,i)=>celdas(c,11+i*7)),v:[3,6,12].map((c,i)=>{const a=new Float32Array(c*c*c);let k=0;for(let z=0;z<c;z++)for(let y=0;y<c;y++)for(let x=0;x<c;x++)a[k++]=h(x,y,z,71+i);return{c,a}})}}
+ const D=NVB.ruido,m=(a,c)=>a<0?a+c:a>=c?a-c:a,
+  wor=(g,x,y,z)=>{const c=g.c,X=x*c,Y=y*c,Z=z*c,ix=Math.floor(X),iy=Math.floor(Y),iz=Math.floor(Z);let b=9;
+   for(let k=-1;k<2;k++)for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const o=((m(iz+k,c)*c+m(iy+j,c))*c+m(ix+i,c))*3,dx=ix+i+g.a[o]-X,dy=iy+j+g.a[o+1]-Y,dz=iz+k+g.a[o+2]-Z,d=dx*dx+dy*dy+dz*dz;if(d<b)b=d}
+   return 1-Math.min(1,Math.sqrt(b))},
+  val=(g,x,y,z)=>{const c=g.c,X=x*c,Y=y*c,Z=z*c,ix=Math.floor(X),iy=Math.floor(Y),iz=Math.floor(Z),s=t=>t*t*(3-2*t),fx=s(X-ix),fy=s(Y-iy),fz=s(Z-iz),
+   A=(i,j,k)=>g.a[(m(iz+k,c)*c+m(iy+j,c))*c+m(ix+i,c)],l=(a,b,t)=>a+(b-a)*t;
+   return l(l(l(A(0,0,0),A(1,0,0),fx),l(A(0,1,0),A(1,1,0),fx),fy),l(l(A(0,0,1),A(1,0,1),fx),l(A(0,1,1),A(1,1,1),fx),fy),fz)};
+ const u8=v=>Math.max(0,Math.min(255,Math.round(v*255)));
+ for(const fin=Math.min(S,NVB.z+3);NVB.z<fin;NVB.z++){const z=NVB.z/S;let k=NVB.z*S*S*4;
+  for(let j=0;j<S;j++)for(let i=0;i<S;i++){const x=i/S,y=j/S,w0=wor(D.w[0],x,y,z),w1=wor(D.w[1],x,y,z),w2=wor(D.w[2],x,y,z),w3=wor(D.w[3],x,y,z),
+    p=val(D.v[0],x,y,z)*.55+val(D.v[1],x,y,z)*.3+val(D.v[2],x,y,z)*.15,wf=w0*.625+w1*.25+w2*.125;
+   D.d[k++]=u8((p-(wf-1)*.62)/(1-(wf-1)*.62)*.95);D.d[k++]=u8(w1*.625+w2*.25+w3*.125);D.d[k++]=u8(w2*.65+w3*.35);D.d[k++]=u8((p-.2)/.6)}}
+ if(NVB.z<S)return false;
+ const t=new THREE.Data3DTexture(D.d,S,S,S);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.minFilter=t.magFilter=THREE.LinearFilter;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.unpackAlignment=1;t.needsUpdate=true;NVB.tex=t;NVB.ruido=null;return true}
+// uniformes del mapa: se crean al montar el cielo (las tres texturas rotan: anterior, actual y la que se está haciendo)
+function nvbU(){if(NVB.rt)return;const mk=()=>{const r=new THREE.RenderTarget(NVB.W,NVB.H,{type:THREE.HalfFloatType,depthBuffer:false});r.texture.wrapS=THREE.RepeatWrapping;r.texture.generateMipmaps=false;r.scissorTest=true;return r};
+ const T=TSL,v=()=>T.uniform(new THREE.Vector2());NVB.rt=[mk(),mk(),mk()];NVB.of=[new THREE.Vector2(),new THREE.Vector2(),new THREE.Vector2()];
+ NVB.O=new THREE.Vector2();NVB.V=new THREE.Vector2();
+ Object.assign(NVB,{uA:v(),uB:v(),uO:v(),uMz:T.uniform(1),uOn:T.uniform(0),uCob:T.uniform(.4),uLl:T.uniform(0),uJ:T.uniform(0),uL:T.uniform(new THREE.Vector3(0,1,0)),
+  nA:T.texture(NVB.rt[0].texture),nB:T.texture(NVB.rt[1].texture)})}
+// el material que hornea: (luz del sol, luz del cielo, distancia, opacidad), las tres primeras ya multiplicadas por la opacidad
+function nvbMat(){const T=TSL,{float,vec2,vec3,vec4,Fn,If,Loop,Break,texture3D,exp,max,min,mix,clamp,smoothstep,sqrt,sin,cos}=T,N3=texture3D(NVB.tex),n3=p=>N3.sample(p).level(0);
+ const re=(v,a,b)=>clamp(v.sub(a).div(max(b.sub?b.sub(a):float(b).sub(a),1e-4)),0,1);
+ // densidad en un punto (km sobre el mar, h 0..1 dentro de la capa); fino: recorta los bordes con el ruido pequeño
+ const den=(p,h,fino)=>{const cz=n3(vec3(p.x.div(38),.37,p.z.div(38))).a,c2=n3(vec3(p.x.div(13),.71,p.z.div(13))).a,cob=clamp(NVB.uCob.add(cz.sub(.5).mul(.62)).add(c2.sub(.5).mul(.34)),0,1);
+  const techo=mix(float(.42),float(1),smoothstep(.3,.8,cz)),forma=smoothstep(0,.09,h).mul(smoothstep(techo.mul(.45),techo,h).oneMinus());
+  const b=n3(vec3(p.x.div(5.6),p.y.div(4.4),p.z.div(5.6))).r.mul(forma);let d=re(b,cob.oneMinus(),float(1)).mul(cob).toVar();
+  const w1=n3(p.div(vec3(2.3,1.9,2.3)).add(.31)).g;d.assign(clamp(d.sub(w1.oneMinus().mul(.3).mul(d.mul(1.25).oneMinus().max(0))).mul(1.35),0,1));   // bultos de coliflor
+  if(fino){const w=n3(p.div(.83)).g,e=mix(w,w.oneMinus(),clamp(h.mul(5),0,1));d.assign(clamp(d.sub(e.mul(.3).mul(d.mul(1.6).oneMinus().max(0))).mul(1.15),0,1))}
+  return d.mul(mix(float(.55),float(1.25),h))};
+ const m=new THREE.NodeMaterial();m.depthTest=m.depthWrite=false;
+ m.fragmentNode=Fn(()=>{const uv=T.uv(),az=uv.x.mul(6.2831853),el=uv.y.mul(uv.y).mul(1.5707963),ce=cos(el),se=sin(el),d=vec3(cos(az).mul(ce),se,sin(az).mul(ce));
+  const E=float(NVB.R),b=E.mul(se),dist=a=>sqrt(b.mul(b).add(E.mul(2*a)).add(a*a)).sub(b),t0=dist(NVB.B),t1=min(dist(NVB.B+NVB.G),t0.add(16)),N=NVB.N;
+  const dt=t1.sub(t0).div(N),tr=float(1).toVar(),sol=float(0).toVar(),amb=float(0).toVar(),dm=float(0).toVar(),wt=float(0).toVar(),t=t0.add(dt.mul(T.interleavedGradientNoise(uv.mul(vec2(NVB.W,NVB.H)).add(NVB.uJ)).mul(.45))).toVar(),L=NVB.uL,sig=mix(float(9),float(13),NVB.uLl);
+  // altura sobre el mar con la curva de la Tierra: y + (x²+z²)/2R
+  const alt=p=>p.y.add(p.x.mul(p.x).add(p.z.mul(p.z)).div(2*NVB.R)),sitio=p=>vec3(p.x.add(NVB.uO.x),p.y,p.z.add(NVB.uO.y));
+  Loop(N,()=>{const p=d.mul(t),h=alt(p).sub(NVB.B).div(NVB.G).toVar(),de=den(sitio(p),h,true).toVar();
+   If(de.greaterThan(.004),()=>{
+    const od=float(0).toVar();                                           // cuánta nube hay hacia el sol (5 pasos cada vez más largos)
+    for(const[a,g]of[[.05,.1],[.16,.13],[.34,.24],[.66,.4],[1.25,.75]]){const q=p.add(L.mul(a));od.addAssign(den(sitio(q),alt(q).sub(NVB.B).div(NVB.G),a<.3).mul(g))}
+    const x=od.mul(sig),luz=exp(x.negate()).mul(.74).add(exp(x.mul(-.25)).mul(.22)).add(exp(x.mul(-.06)).mul(.04)),polvo=exp(de.mul(-7)).oneMinus().mul(.45).add(.55);
+    const pa=exp(de.mul(sig).mul(dt).negate()),w=tr.mul(pa.oneMinus());
+    sol.addAssign(w.mul(luz).mul(polvo));const q2=p.add(vec3(0,.32,0)),enc=den(sitio(q2),h.add(.32/NVB.G),false);                            // nube que hay encima: panza más oscura
+    amb.addAssign(w.mul(mix(float(.42),float(1),smoothstep(0,.8,h))).mul(exp(enc.mul(-1.5)).mul(.75).add(.25)));dm.addAssign(w.mul(t));wt.addAssign(w);tr.mulAssign(pa);
+    If(tr.lessThan(.015),()=>{Break()})});
+   t.addAssign(dt)});
+  const a=tr.oneMinus();return vec4(sol,amb,dm.div(max(wt,1e-4)).mul(.02).mul(a),a)})();return m}
+// una pasada: unas pocas tiras del mapa que se está haciendo; al terminar rotan y se funde el anterior con el nuevo
+function nubesVolTick(dt){if(!IMF.nub||!NVB.rt||!driving)return;
+ if(!NVB.tex){if(!nvbRuido())return}
+ if(!NVB.q){NVB.q=new THREE.QuadMesh(nvbMat())}
+ const W=TIEMPO.W,ll=Math.max(W.rain,W.cov*.35);
+ NVB.V.x+=dt*(.011+.02*W.rain);NVB.V.y+=dt*(.004+.006*W.rain);                                     // viento de mar (las nubes van hacia el este)
+  NVB.O.set(pcam.position.x*NVB.km+NVB.V.x,pcam.position.z*NVB.km+NVB.V.y);
+ const K=40,j=(NVB.i+2)%3;                                                                          // 40 tiras: el mapa entero en 40 imágenes
+ if(NVB.n===0){NVB.uCob.value=Math.min(.93,.46+.42*W.cov+.05*W.oro+.12*W.fog);NVB.uLl.value=ll;NVB.uJ.value=(NVB.k||0)%7*3.7;NVB.of[j].copy(NVB.O);NVB.uO.value.copy(NVB.O);const s=SKYU.uSun.value,g=s.y<-.06?-1:1;NVB.uL.value.set(s.x*g,Math.max(s.y*g,.07),s.z*g).normalize();NVB.tI=performance.now()}
+ const nt=NVB.uOn.value===0?8:1,rt=NVB.rt[j],w=NVB.W/K,prev=R.getRenderTarget(),ac=R.autoClear,x0=NVB.n*w;
+ rt.scissor.set(x0,0,w*nt,NVB.H);R.autoClear=false;R.setRenderTarget(rt);try{NVB.q.render(R)}finally{R.setRenderTarget(prev);R.autoClear=ac}
+ NVB.n+=nt;
+ if(NVB.n>=K){NVB.n=0;NVB.i=(NVB.i+1)%3;NVB.k=(NVB.k||0)+1;const a=NVB.i,b=(NVB.i+1)%3;NVB.nA.value=NVB.rt[a].texture;NVB.nB.value=NVB.rt[b].texture;NVB.a=a;NVB.b=b;if(NVB.k>=2)NVB.uOn.value=Math.max(NVB.uOn.value,.01)}
+ if(NVB.k>=2){NVB.uMz.value=NVB.n/K;NVB.uOn.value=Math.min(1,NVB.uOn.value+dt*1.2);
+  // cuánto se ha movido el cielo desde que se hizo cada mapa (viento y viaje); un salto grande (teletransporte) no se corrige
+  for(const[u,k]of[[NVB.uA,NVB.a],[NVB.uB,NVB.b]]){u.value.copy(NVB.O).sub(NVB.of[k]);if(u.value.length()>.6)u.value.set(0,0)}}}
+// en el cielo: mezcla las nubes sobre col (d: dirección; cs: coseno con el sol; uSunC: color del sol)
+function nvbCielo(d,col,cs,U){nvbU();const T=TSL,{float,vec2,vec3,max,min,mix,pow,exp,smoothstep,normalize,atan,asin,sqrt,clamp}=T;
+ const lee=(n,o)=>{const s=float(NVB.L).div(d.y.add(.03)),q=normalize(vec3(d.x.mul(s).add(o.x),d.y.mul(s),d.z.mul(s).add(o.y)));
+  return n.sample(vec2(atan(q.z,q.x).div(6.2831853),sqrt(asin(clamp(q.y,0,1)).div(1.5707963)))).level(0)};
+ const m=mix(lee(NVB.nA,NVB.uA),lee(NVB.nB,NVB.uB),NVB.uMz).mul(NVB.uOn),a=min(m.a.mul(1.04),1),dia=U.uNight.oneMinus(),km=m.b.div(max(a,1e-3)).mul(50);
+ // brillo al mirar hacia el sol (borde de plata) y algo al lado contrario
+ const hg=(c,g)=>float(1-g*g).div(pow(max(float(1+g*g).sub(c.mul(2*g)),1e-3),1.5)),c0=T.dot(d,normalize(U.uSun)),fase=hg(c0,.72).mul(.12).add(hg(c0,.25).mul(.42)).add(hg(c0,-.2).mul(.46)).min(3.2);
+ const cub=U.uCov,sc=mix(vec3(1,.97,.93),U.uSunC,.8).mul(mix(1.8,1.2,cub)).mul(smoothstep(-.1,.16,normalize(U.uSun).y)).mul(mix(vec3(1),vec3(1.05,.78,.66),U.uDusk.mul(.6)));
+ const cielo=mix(U.uHor,U.uZen,.45),lc=T.luminance(cielo),ac=mix(vec3(lc),cielo,.55).mul(mix(.92,1.05,cub));
+ const luna=vec3(.055,.065,.1).mul(U.uNight);
+ const nube=sc.mul(fase).mul(m.r).mul(dia).add(ac.mul(m.g)).add(luna.mul(m.r));
+ const aire=exp(km.div(-46)),v=aire.mul(smoothstep(.004,.05,d.y));                                    // lo lejano se funde con el aire del horizonte
+ return col.mul(a.mul(v).oneMinus()).add(nube.mul(v))}
+// ---- 1) TAA
+const _hal=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r},IMFJ=Array.from({length:16},(_,i)=>[_hal(i+1,2)-.5,_hal(i+1,3)-.5]);
+// entra: imagen de la escena (HDR) y su profundidad; sale: nodo de textura con la imagen acumulada
+function imfTAA(ent,dep,vz){const T=TSL,{float,vec2,vec3,vec4,Fn,If,max,min,mix,clamp,abs,texture,uniform,step,smoothstep}=T;
+ const U={rep:uniform(new THREE.Matrix4()),veh:uniform(new THREE.Matrix4()),aVeh:uniform(new THREE.Matrix4()),p00:uniform(1),p11:uniform(1),px:uniform(new THREE.Vector2(1,1)),r:uniform(.06),on:uniform(0),off:uniform(new THREE.Vector2())};
+ const op={type:THREE.HalfFloatType,depthBuffer:false},hist=new THREE.RenderTarget(1,1,op),sal=new THREE.RenderTarget(1,1,op),H=texture(hist.texture);
+ let vp=null,va=null,pa=null,da=null,ma='',ji=0,sig=null;const n_={n:0,a:0};   // sig: lo de esta imagen, que solo pasa a «anterior» cuando de verdad se ha acumulado
+ const mat=new THREE.NodeMaterial();mat.depthTest=mat.depthWrite=false;const q=new THREE.QuadMesh(mat);
+ class Nodo extends THREE.Node{static get type(){return'GtvTAA'}constructor(){super('vec4');this.updateBeforeType=THREE.NodeUpdateType.FRAME;this.texS=T.passTexture(this,sal.texture)}
+  getTextureNode(){return this.texS}
+  updateBefore({renderer:r}){const s=r.getDrawingBufferSize(new THREE.Vector2()),w=s.x|0,h=s.y|0;
+   if(sal.width!==w||sal.height!==h){sal.setSize(w,h);hist.setSize(w,h);U.on.value=0}U.px.value.set(1/w,1/h);
+   this.guarda=THREE.RendererUtils.resetRendererState(r,this.guarda);r.setRenderTarget(sal);q.render(r);r.setRenderTarget(null);r.copyTextureToTexture(sal.texture,hist.texture);THREE.RendererUtils.restoreRendererState(r,this.guarda);if(sig){[vp,va,pa,da,ma]=sig;sig=null}n_.n++}
+  setup(b){ent.build(b);dep.build(b);
+   mat.contextNode=T.context(b.getSharedContext());
+   // los colores se comparan comprimidos (sin que un brillo aislado mande) y en YCoCg
+   const luz=c=>max(c.r,max(c.g,c.b)),com=c=>c.div(luz(c).add(1)),des=c=>c.div(max(luz(c).oneMinus(),1e-3)),
+    ycc=c=>vec3(c.r.mul(.25).add(c.g.mul(.5)).add(c.b.mul(.25)),c.r.sub(c.b).mul(.5),c.g.mul(.5).sub(c.r.mul(.25)).sub(c.b.mul(.25))),
+    rgb=c=>vec3(c.x.add(c.y).sub(c.z),c.x.add(c.z),c.x.sub(c.y).sub(c.z));
+   const lee=u=>{const c=ent.sample(u);return vec4(ycc(com(clamp(c.rgb,0,200))),c.a)};
+   mat.fragmentNode=Fn(()=>{const s0=T.uv(),px=U.px,c0=lee(s0).toVar(),m1=c0.xyz.toVar(),m2=c0.xyz.mul(c0.xyz).toVar(),mn=c0.xyz.toVar(),mx=c0.xyz.toVar(),cerca=float(1e6).toVar(),uc=s0.toVar();
+    for(let y=-1;y<2;y++)for(let x=-1;x<2;x++){const u=s0.add(px.mul(vec2(x,y)));if(x||y){const c=lee(u).xyz.toVar();m1.addAssign(c);m2.addAssign(c.mul(c));mn.assign(min(mn,c));mx.assign(max(mx,c))}
+     const z=vz(dep.sample(u).r).toVar();If(z.lessThan(cerca),()=>{cerca.assign(z);uc.assign(u)})}
+    // dónde estaba este punto en la imagen anterior: con la cámara, o con tu vehículo si pertenece a él
+    const z=cerca,ndc=vec2(uc.x.mul(2).sub(1),float(1).sub(uc.y.mul(2))),pv=vec4(ndc.x.mul(z).div(U.p00),ndc.y.mul(z).div(U.p11),z.negate(),1),
+     lv=U.aVeh.mul(pv).xyz,esVeh=step(lv.xz.length(),U.r).mul(step(-.004,lv.y)).mul(step(lv.y,U.r.mul(1.6))),pc=mix(U.rep.mul(pv),U.veh.mul(pv),esVeh).toVar(),
+     ua=vec2(pc.x.div(pc.w).mul(.5).add(.5),float(.5).sub(pc.y.div(pc.w).mul(.5))),mov=ua.sub(uc),hu=s0.add(mov).toVar();
+    // historia con filtro Catmull-Rom (5 lecturas): no se emborrona al moverse
+    const sz=vec2(1).div(px),sp=hu.mul(sz),t1=T.floor(sp.sub(.5)).add(.5),f=sp.sub(t1),w0=f.mul(f.mul(f.mul(-.5).add(1)).sub(.5)),w1=f.mul(f).mul(f.mul(1.5).sub(2.5)).add(1),w2=f.mul(f.mul(f.mul(-1.5).add(2)).add(.5)),w3=f.mul(f).mul(f.mul(.5).sub(.5)),
+     w12=w1.add(w2),a0=t1.sub(1).mul(px),a3=t1.add(2).mul(px),a12=t1.add(w2.div(w12)).mul(px);
+    const k=[[a12.x,a0.y,w12.x.mul(w0.y)],[a0.x,a12.y,w0.x.mul(w12.y)],[a12.x,a12.y,w12.x.mul(w12.y)],[a3.x,a12.y,w3.x.mul(w12.y)],[a12.x,a3.y,w12.x.mul(w3.y)]];
+    let hs=vec4(0),ws=float(0);for(const[x,y,w]of k){hs=hs.add(H.sample(vec2(x,y)).mul(w));ws=ws.add(w)}const h0=max(hs.div(ws),0).toVar();
+    const hc=ycc(com(h0.rgb)).toVar();
+    // la historia se recorta a los colores de alrededor (así no quedan fantasmas de coches y peatones)
+    const pix=mov.mul(sz).length(),me=m1.div(9),de=max(m2.div(9).sub(me.mul(me)),0).sqrt().mul(mix(1.25,.9,smoothstep(0,12,pix))),lo=max(mn,me.sub(de)),hi=min(mx,me.add(de)),ce=lo.add(hi).mul(.5),ex=hi.sub(lo).mul(.5).add(1e-4),
+     v=hc.sub(ce),r=abs(v.div(ex)),mr=max(r.x,max(r.y,r.z)),// lo muy fino (farolas, cables, barandillas) a veces cae entre dos píxeles: si en la historia es una raya (a sus dos lados ya
+     // se ve el fondo de ahora) casi no se recorta y no parpadea; algo ancho que se mueve (un coche) sí se recorta y no deja estela
+     fuera=(x,y)=>{const w=ycc(com(max(H.sample(hu.add(px.mul(vec2(x,y)))).rgb,0))),e=abs(w.sub(ce)).sub(ex);return smoothstep(.015,.06,max(e.x,max(e.y,e.z)))},
+     fino=max(max(fuera(-2,0),fuera(2,0)).oneMinus(),max(fuera(0,-2),fuera(0,2)).oneMinus()),
+     hr=mix(ce.add(v.div(max(mr,1))),hc,fino.mul(mix(float(.7),float(.25),smoothstep(0,5,pix))));
+    const den=step(0,hu.x).mul(step(hu.x,1)).mul(step(0,hu.y)).mul(step(hu.y,1)).mul(step(1e-6,pc.w)).mul(U.on);
+    const pe=mix(float(1),mix(float(.07),float(.2),smoothstep(3,50,pix)),den);
+    const o=mix(hr,c0.xyz,pe),res=des(clamp(rgb(o),0,.996));
+    return vec4(res,mix(h0.a,c0.a,pe))})();
+   return this.texS}}
+ const n=new Nodo();
+ const _a=new THREE.Matrix4(),_b=new THREE.Matrix4(),_c=new THREE.Matrix4(),_v=new THREE.Vector3(),_d=new THREE.Vector3();
+ return{node:n,tex:n.getTextureNode(),U,hist,sal,n_,
+  // antes de dibujar: matrices de la imagen anterior y el pequeño desplazamiento de la cámara
+  antes(foc){pcam.clearViewOffset();pcam.updateProjectionMatrix();pcam.updateMatrixWorld();const e=pcam.projectionMatrix.elements;U.p00.value=e[0];U.p11.value=e[5];
+   pcam.getWorldDirection(_d);const vpA=_a.multiplyMatrices(pcam.projectionMatrix,pcam.matrixWorldInverse).clone(),y=UCUT.uCar.value.y-.03,yv=MODO==='heli'?(P.z||0):y;
+   const M=new THREE.Matrix4().makeRotationY(P.a||0).setPosition(P.x,yv,P.y),cab=typeof CAB!=='undefined'&&CAB.on;
+   const corte=!vp||pcam.position.distanceTo(pa)>Math.max(.4,foc*3)||_d.dot(da)<.8||ma!==MODO+cab;U.on.value=corte?0:1;
+   if(!corte){U.rep.value.multiplyMatrices(vp,pcam.matrixWorld);U.veh.value.multiplyMatrices(vp,_b.multiplyMatrices(va,_c.copy(M).invert())).multiply(pcam.matrixWorld)}
+   U.aVeh.value.makeTranslation(-P.x,-yv,-P.y).multiply(pcam.matrixWorld);U.r.value=cab?0:MODO==='pie'?.012:MODO==='heli'?.13:MODO==='coche'?.045:.03;
+   sig=[vpA,M,pcam.position.clone(),_d.clone(),MODO+cab];n_.a++;
+   const s=R.getDrawingBufferSize(new THREE.Vector2()),j=IMFJ[ji=(ji+1)%IMFJ.length];pcam.setViewOffset(s.x,s.y,j[0],j[1],s.x,s.y)},
+  despues(){pcam.clearViewOffset()}}}
+// imagen acumulada con un toque de nitidez (el TAA ablanda un poco); no se pasa de los colores vecinos, así que no deja halos
+function imfNitida(tx){const T=TSL,px=T.vec2(1).div(T.vec2(T.textureSize(tx))),s0=T.screenUV,c=tx.sample(s0).rgb,l=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>tx.sample(s0.add(px.mul(T.vec2(x,y)))).rgb);
+ const mn=T.min(c,T.min(T.min(l[0],l[1]),T.min(l[2],l[3]))),mx=T.max(c,T.max(T.max(l[0],l[1]),T.max(l[2],l[3])));
+ return T.clamp(c.add(c.sub(l[0].add(l[1]).add(l[2]).add(l[3]).mul(.25)).mul(.55)),mn,mx)}
+// calidad alta de entrada (antes había que pulsar G en cada partida); si el equipo no llega, se quita sola y avisa
+function imfVigila(dt){if(!POST.on||!driving||RACE.on||document.hidden||window.__TRAILER||POST.fijo)return;IMF.t=(IMF.t||0)+dt;if(IMF.t<25)return;IMF.ft=(IMF.ft||dt)+(dt-(IMF.ft||dt))*.03;
+ IMF.k=IMF.ft>1/(FPSLIM.on?22:27)&&prAct<=.75?IMF.k+dt:Math.max(0,IMF.k-dt*2);
+ if(IMF.k>8){POST.on=false;IMF.k=0;mostrar('⚡ Gráficos en modo rendimiento (G para volver a calidad alta)')}}
+// ---------- fin de imagenfinal.js
 function gpuCieloFis(){GT.ini();cfisU();const{vec2,vec3,float,normalize,max,mix,pow,dot,smoothstep,step,sin,floor,select,positionLocal}=TSL;
  const uSun=GT.U(SKYU.uSun),uZen=GT.U(SKYU.uZen),uHor=GT.U(SKYU.uHor),uT=GT.U(SKYU.uT),uNight=GT.U(SKYU.uNight),uDusk=GT.U(SKYU.uDusk),uCov=GT.U(SKYU.uCov),uSunC=GT.U(SKYU.uSunC),uFis=GT.U(SKYU.uFis);
  const d=normalize(positionLocal),y=max(d.y,0),sd=normalize(uSun),dia=uNight.oneMinus();
@@ -6262,13 +6427,14 @@ function gpuCieloFis(){GT.ini();cfisU();const{vec2,vec3,float,normalize,max,mix,
  const cm=max(dot(d,sd.negate()),0);col=col.add(vec3(.85,.88,1).mul(smoothstep(.9993,.9997,cm)).mul(uNight));   // luna
  const sp=floor(d.xz.div(d.y.add(.25)).mul(70));const st=step(.9965,GT.h21(sp)).mul(sin(uT.mul(2).add(GT.h21(sp.add(3)).mul(40))).mul(.5).add(.5));
  col=col.add(vec3(st).mul(uNight).mul(smoothstep(.02,.25,y)));                                                // estrellas
- const cp=d.xz.div(d.y.add(.12)).mul(1.4).add(vec2(uT.mul(.01),uT.mul(.004)));
+ if(IMF.nub)try{col=nvbCielo(d,col,cs,{uSun,uZen,uHor,uNight,uDusk,uCov,uSunC})}catch(e){IMF.nub=false;console.warn('nubes con volumen',e)}
+ if(!IMF.nub){ const cp=d.xz.div(d.y.add(.12)).mul(1.4).add(vec2(uT.mul(.01),uT.mul(.004)));
  const c=smoothstep(float(.5).sub(uCov.mul(.42)),float(.8).sub(uCov.mul(.3)),GT.fbm(cp)).mul(smoothstep(0,.1,y));
  let cl=mix(vec3(1,.99,.97),vec3(1,.66,.52),uDusk);cl=mix(cl,vec3(.16,.18,.28),uNight);
  cl=cl.mul(mix(vec3(1),uSunC.mul(.55).add(.45),dia.mul(uFis)));                                              // nubes teñidas por el sol
  cl=cl.mul(pow(cs,8).mul(.35).mul(dia).mul(uFis).add(1));                                                     // y más claras cerca de él
  cl=cl.mul(GT.fbm(cp.mul(2.3).add(3)).mul(.3).add(.78));cl=mix(cl,cl.mul(vec3(.62,.64,.70)),uCov.mul(.8));
- col=mix(col,cl,c.mul(.92));
+ col=mix(col,cl,c.mul(.92));}
  const m=new THREE.MeshBasicNodeMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false});
  m.colorNode=select(d.y.lessThan(0),uHor,col);return m}
 // ---------- fin de gpu_cielofis.js
@@ -7402,7 +7568,7 @@ function gpuArbol(m){try{if(!m||m.userData.g_arbol)return;m.userData.g_arbol=1;G
   wd.x.mul(sway).add(wp.x.mul(lado)).mul(amp).add(dirP.x.mul(empuje)).add(fl),
   sway.mul(amp).mul(-.18).sub(empuje.mul(.25)).add(fl.mul(.6)),
   wd.y.mul(sway).add(wp.y.mul(lado)).mul(amp).add(dirP.y.mul(empuje)).add(fl.mul(-.8)));
- m.positionNode=p.add(off.mul(uOn));
+ m.positionNode=p.add(off.mul(uOn));if(m.userData.arr){AV.n++;return}   // los realistas (arbolreal.js) llevan su propio color
  // color (lo que hacía hojas() en GLSL): ruido de hojas a dos escalas en coordenadas de mundo y tronco pardo
  const W=positionWorld,fw=length(fwidth(W)),n1=GT.vn3(W.mul(160)),n2=GT.vn3(W.mul(48).add(7));
  const leaf=mix(.5,n1,smoothstep(.002,.01,fw).oneMinus());
@@ -7870,7 +8036,7 @@ const TREE_R_MID=(()=>{const t=new THREE.CylinderGeometry(.07,.12,.5,5);t.transl
  for(const[cx,cy,cz,rx,ry,rz] of B){const g=_racimo(0,cx,cy,cz,rx,ry,rz,.12);parts.push(_tinte(g,(x,y,z)=>{const up=Math.min(1,Math.max(0,(y-.45)/.75)),out=Math.min(1,Math.hypot(x,z)/.8);const s=.55+.32*up+.28*out;return[s*.97,s,s*.94]}))}
  const g=mergeGeometries(parts.map(q=>{q.deleteAttribute('uv');q.deleteAttribute('normal');return q.index?q.toNonIndexed():q}));g.computeVertexNormals();return g})();
 const LOD_MID=new Map([[TREE_R,TREE_R_MID],[TREE_GEO,TREE_GEO_LO]]);
-function lodArb(t){const m=t.m;const hi=m.userData.hi??(m.userData.hi=m.geometry);const lo=LOD_ARB.get(hi);if(lo){const d=driving?Math.hypot(t.x-P.x,t.y-P.y):1e9;const bos=m.name==='bosque';const g=(!bos&&d<3)?hi:d<(bos?4:7)?LOD_MID.get(hi):lo;if(m.geometry!==g)m.geometry=g;if(m.isInstancedMesh){const n0=m.userData.n0??(m.userData.n0=m.count);m.count=driving&&bos?Math.max(1,Math.round(n0*(d<2.5?1:d<5?.6:.35))):n0}if(RACE.on)m.castShadow=!bos&&d<3}}
+function lodArb(t){const m=t.m;const hi=m.userData.hi??(m.userData.hi=m.geometry);if(ARR.ok&&arrLod(t))return;const lo=LOD_ARB.get(hi);if(lo){const d=driving?Math.hypot(t.x-P.x,t.y-P.y):1e9;const bos=m.name==='bosque';const g=(!bos&&d<3)?hi:d<(bos?4:7)?LOD_MID.get(hi):lo;if(m.geometry!==g)m.geometry=g;if(m.isInstancedMesh){const n0=m.userData.n0??(m.userData.n0=m.count);m.count=driving&&bos?Math.max(1,Math.round(n0*(d<2.5?1:d<5?.6:.35))):n0}if(RACE.on)m.castShadow=!bos&&d<3}}
 // textura de hojas en las copas (ruido a dos escalas en coordenadas de mundo) y sombra de contacto en la base
 function hojas(m){if(m.userData.hj)return;m.userData.hj=1;const prev=m.onBeforeCompile;const pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;
  m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);
@@ -7943,6 +8109,118 @@ function eucaPlantar(L,trozos,cols){const mt=new THREE.MeshStandardMaterial({rou
  EUCA_GEOS().forEach((g,k)=>{const sub=L.filter((a,i)=>i%3===k);if(sub.length)trozos(sub,g,mt,'arboles',pon)});
  const E=window.__EUCA||(window.__EUCA={n:0,geos:_EUCA});E.n+=L.length}   // en la consola, __EUCA.n = eucaliptos plantados
 // ---------- fin de eucalipto.js
+// ---------- árboles realistas (arbolreal.js)
+// Frondosas, pinos, eucaliptos y abetos con ramas, corteza y ramitas de hojas recortadas (arbol_color.jpg + arbol_alfa.png, dibujadas con
+// herramientas/arboles_atlas.py), en lugar de las copas de bolas y conos. Sustituye a TREE_R, TREE_GEO y al eucalipto en los
+// árboles de *_inst.json y vigo_mobiliario.json y en los bosques del Castro, Castrelos, Coia y los plátanos del centro.
+//  · Tres niveles: los ~180 más cercanos de cada especie con todo el detalle (copas_cerca), los trozos cercanos con copa ligera
+//    y los lejanos con una silueta fotografiada del propio modelo (arboles_impostor.py), más barata que la copa de antes.
+//  · Las hojas dejan pasar la luz al mirarlas a contraluz y la copa se sombrea como un volumen, no como láminas.
+//  · Mientras no carga la textura (o si falla) se ven los de siempre. No actúa en el móvil (LITE). Se quita con ?arboles=0.
+// Unidad: radio de copa 1 y la misma altura que los modelos de antes (la instancia escala r,h,r).
+const ARR={on:!window.LITE&&!/[?&]arboles=0/.test(location.search),ok:false,mat:null,esp:{},cola:[],cerca:{},t:0,RC:.95,NC:180,n:0,K:{}};window.__ARR=ARR;
+function arrGeo(tipo,niv){let s_={fr:4243,pi:9091,eu:15013,ab:6151}[tipo];const R=()=>{s_=(s_*16807)%2147483647;return s_/2147483647},V=(x,y,z)=>new THREE.Vector3(x,y,z);
+ const H={fr:3.1,pi:3.1,eu:8.4,ab:4}[tipo],TOP=tipo==='fr'?1.38:1,pos=[],nor=[],uv=[],col=[],hoj=[];
+ const v=(p,n,u,w,c,h)=>{pos.push(p.x,p.y/H*TOP,p.z);const k=Math.hypot(n.x,n.y*H/TOP,n.z)||1;nor.push(n.x/k,n.y*H/TOP/k,n.z/k);uv.push(u,1-w);col.push(c,c,c);hoj.push(h)};
+ // tubo con corteza (tira vertical del atlas)
+ const cort={fr:0,pi:1,eu:2,ab:0}[tipo]*.125,tubo=(pts,rs,ld)=>{let L=0;const A=pts.map((p,i)=>{const d=(i<pts.length-1?pts[i+1].clone().sub(p):p.clone().sub(pts[i-1])).normalize(),a=Math.abs(d.y)>.95?V(1,0,0):V(0,1,0),x=a.clone().cross(d).normalize(),y=d.clone().cross(x);if(i)L+=p.distanceTo(pts[i-1]);
+   return{l:L,k:[...Array(ld+1)].map((_,j)=>{const t=j/ld*Math.PI*2,n=x.clone().multiplyScalar(Math.cos(t)).addScaledVector(y,Math.sin(t));return[p.clone().addScaledVector(n,rs[i]),n,cort+.004+j/ld*.117]})}});
+  const vv=l=>.504+.49*Math.min(1,l/Math.max(L,2.2));
+  for(let i=0;i<A.length-1;i++)for(let j=0;j<ld;j++){const a=A[i].k[j],b=A[i].k[j+1],c=A[i+1].k[j],d=A[i+1].k[j+1],va=vv(A[i].l),vb=vv(A[i+1].l);
+   for(const[q,w]of[[a,va],[b,va],[c,vb],[b,va],[d,vb],[c,vb]])v(q[0],q[1],q[2],w,tipo==='eu'?.95:.8,0)}};
+ // ramita: lámina doblada por el nervio que nace en p y crece hacia d; la normal es la de la copa (volumen)
+ const lam=(p,d,t,w,tile,c,n0)=>{d=d.clone().normalize();const x=d.clone().cross(V(Math.cos(t),Math.sin(t*1.7)*.6,Math.sin(t))).normalize(),f=x.clone().cross(d),u0=(tile%4)*.25,v0=(tile>>2)*.25,b=p.clone().addScaledVector(d,-w*.12),tp=b.clone().addScaledVector(d,w);
+  const P=(a,k)=>(k?tp:b).clone().addScaledVector(x,a*w*.5).addScaledVector(f,-Math.abs(a)*w*.17),N=a=>n0.clone().addScaledVector(x,a*.35).normalize(),Q=(a,k)=>v(P(a,k),N(a),u0+.003+(a*.5+.5)*.244,v0+(k?.003:.247),c*(k?1:.72),1);
+  for(const[a,e]of(niv===0?[[-1,0],[0,1]]:[[-1,1]])){Q(a,0);Q(e,0);Q(a,1);Q(e,0);Q(e,1);Q(a,1)}};
+ const curva=(a,b,k)=>{const m=a.clone().lerp(b,.5);m.y-=k;return[a,m,b]};
+ if(niv===2){const T={fr:[.375,.5,.25,.25,.375,.75,.1875],pi:[.625,.5,.25,.25,.5625,.75,.1875],eu:[.875,.5,.125,.25,.75,.75,.1875]}[tipo],e=.004,W=1.08,hh=H*1.02;
+  for(let k=0;k<3;k++){const t=k*Math.PI/3+.3,c=Math.cos(t),s=Math.sin(t),q=(a,b)=>v(V(c*a*W,b*hh,s*a*W),V(c*a*.8,b*.9-.1,s*a*.8).normalize(),T[0]+e+(a*.5+.5)*(T[2]-2*e),T[1]+e+(1-b)*(T[3]-2*e),1,1);
+   q(-1,0);q(1,0);q(-1,1);q(1,0);q(1,1);q(-1,1)}
+  const yy=H*{fr:.66,pi:.7,eu:.74}[tipo],q=(a,b)=>v(V(a*W,yy,b*W),V(a*.4,1,b*.4).normalize(),T[4]+e+(a*.5+.5)*(T[6]-2*e),T[5]+e+(b*.5+.5)*(T[6]-2*e),1,1);
+  q(-1,-1);q(-1,1);q(1,-1);q(-1,1);q(1,1);q(1,-1)}
+ else if(tipo==='fr'){const Y0=1.02,C=V(0,2.05,0);tubo([V(0,-.05,0),V(.02,.18,.01),V(.05,.62,-.02),V(.02,Y0,.03)],[.17,.115,.09,.08],niv?5:9);
+  const lob=[[0,2.25,0,.7,.66],[.5,1.85,.2,.5,.5],[-.45,1.95,-.3,.52,.5],[-.16,1.75,.52,.48,.46],[.2,1.8,-.52,.46,.45],[.1,2.72,-.06,.44,.42],[.34,2.4,.3,.4,.4],[-.38,2.42,.16,.4,.4]];
+  lob.forEach(([x,y,z,r,h],i)=>{const c=V(x,y,z),o=V(.02,Y0-.12*(i%3),.03);if(i!==5&&(!niv||i<5))tubo(curva(o,c.clone().lerp(o,.12),-.1),[.05,.034,.014],niv?3:5);
+   const n=niv?Math.round(5+7*r):Math.round(20+46*r*r*1.7),ph=R()*6.28;
+   for(let k=0;k<n;k++){const a=ph+k*2.39996,yy=1-(k+.5)/n*1.82,q=Math.sqrt(Math.max(0,1-yy*yy)),d=V(Math.cos(a)*q,yy,Math.sin(a)*q),f=niv?.3:.38+.3*R(),p=V(c.x+d.x*r*f,c.y+d.y*h*f,c.z+d.z*r*f),e=V(c.x+d.x*r,c.y+d.y*h,c.z+d.z*r),
+     nn=e.clone().sub(C).setY((e.y-C.y)*1.1+.22).normalize().multiplyScalar(.8).addScaledVector(d,.45).normalize(),ao=Math.min(1,.42+.34*Math.max(0,(e.y-1.25)/1.8)+.36*Math.min(1,Math.hypot(e.x,(e.y-C.y)*.8,e.z)/.98)-(d.y<-.3?.12:0));
+    d.x+=(R()-.5)*.7;d.z+=(R()-.5)*.7;d.y+=(R()-.5)*.6+.1;lam(p,d,R()*6.28,(niv?.98:.5+.16*R())*(.72+.5*r),(k+i)%3,ao*(.9+.16*R()),nn)}})}
+ else if(tipo==='pi'){const tr=[V(0,-.05,0),V(.03,.5,.02),V(.09,1.2,-.03),V(.06,1.95,-.07),V(.1,2.6,-.02),V(.08,2.86,0)],en=y=>{for(let i=1;i<tr.length;i++)if(y<=tr[i].y)return tr[i-1].clone().lerp(tr[i],(y-tr[i-1].y)/(tr[i].y-tr[i-1].y));return tr[5].clone()};
+  tubo(tr,[.115,.075,.062,.05,.028,.012],niv?4:8);const pis=niv?[[1.5,4,.8],[2.05,4,.74],[2.55,3,.5]]:[[1.32,4,.72],[1.6,5,.84],[1.9,5,.82],[2.18,5,.7],[2.44,5,.54],[2.68,4,.34]];let g=R()*6;
+  // un par de ramas secas bajo la copa
+  if(!niv)for(const y of[.86,1.08]){const o=en(y),a=R()*6.28;tubo([o,o.clone().add(V(Math.cos(a)*.26,.03,Math.sin(a)*.26))],[.013,.004],3)}
+  pis.forEach(([y,n,L],i)=>{for(let k=0;k<n;k++){g+=6.283/n+(R()-.5)*.5;const o=en(y+(R()-.5)*.12),l=L*(.78+.3*R()),d=V(Math.cos(g),.16+.3*R()+i*.05,Math.sin(g)),e=o.clone().addScaledVector(d,l*.72);tubo(niv?[o,e]:curva(o,e,.04),niv?[.02,.008]:[.028,.018,.007],niv?3:4);
+    const m=niv?2:4;for(let q=0;q<m;q++){const f=m===1?1:.42+.6*q/(m-1),p=o.clone().lerp(e,f*.9),dd=V(d.x+(R()-.5)*1.3,.35+.5*R(),d.z+(R()-.5)*1.3),nn=V(p.x*.9,(p.y-1.75)*.55+.5,p.z*.9).normalize(),ao=Math.min(1,.5+.4*Math.min(1,Math.hypot(p.x,p.z)/.7)+.2*(p.y-1.3)/1.5);
+     lam(p,dd,R()*6.28,(niv?.92:.5+.14*R())*(.8+.3*L),3+(k+q+i)%3,ao*(.9+.2*R()),nn)}}});
+  for(let k=0;k<(niv?2:6);k++)lam(tr[5].clone().add(V(0,-.12,0)),V((R()-.5)*1.4,.9,(R()-.5)*1.4),R()*6.28,niv?.7:.42,3+k%3,1,V(R()-.5,1,R()-.5).normalize())}
+ else if(tipo==='ab'){tubo([V(0,-.05,0),V(.02,1.6,.01),V(0,3.85,0)],[.09,.06,.012],niv?4:7);const N=niv?6:13;let g=R()*6;   // abeto y ciprés: pisos de ramas que caen, cada vez más cortas
+  for(let i=0;i<N;i++){const t=i/(N-1),y=.42+3.2*Math.pow(t,.92),l=.95*Math.pow(1-t,.85)+.1,n=niv?(i<4?5:3):Math.round(11-6*t);g+=.7;for(let k=0;k<n;k++){const a=g+k/n*6.283+(R()-.5)*.35,L=l*(.82+.3*R()),d=V(Math.cos(a),-.22+.35*t,Math.sin(a)),o=V(0,y+(R()-.5)*.1,0),nn=V(Math.cos(a),.45,Math.sin(a)).normalize(),ao=.6+.3*t+.12*R();
+    lam(o.clone().addScaledVector(d,L*(niv?.2:.42)),d,R()*6.28,L*(niv?.95:.72),3+(i+k)%3,ao,nn);if(!niv&&L>.3)lam(o.clone().addScaledVector(d,L*.1),V(d.x,.1,d.z),R()*6.28,L*.7,3+(i+k+1)%3,ao*.62,nn)}}
+  lam(V(0,3.5,0),V(.05,1,.03),0,.5,3,1,V(0,1,0));lam(V(0,3.5,0),V(.05,1,.03),1.6,.5,4,1,V(0,1,0))}
+ else{const tr=[V(0,-.05,0),V(.03,1.2,.02),V(.1,3,-.04),V(.06,5,-.1),V(.12,6.8,-.02),V(.1,7.75,.02)],en=y=>{for(let i=1;i<tr.length;i++)if(y<=tr[i].y)return tr[i-1].clone().lerp(tr[i],(y-tr[i-1].y)/(tr[i].y-tr[i-1].y));return tr[5].clone()};
+  tubo(tr,[.15,.1,.085,.065,.035,.014],niv?4:8);let g=R()*6;const N=niv?8:14;
+  for(let i=0;i<N;i++){const t=i/(N-1),o=en(3.3+t*4.1);g+=2.4+(R()-.5)*.6;const l=(1.05-.45*t)*(.75+.4*R()),d=V(Math.cos(g)*.62,.75+.3*R(),Math.sin(g)*.62),e=o.clone().addScaledVector(d,l);tubo(niv?[o,e]:curva(o,e,.06),niv?[.035,.012]:[.045,.028,.01],niv?3:4);
+   const m=niv?3:9;for(let q=0;q<m;q++){const p=o.clone().lerp(e,.55+.5*R()).add(V((R()-.5)*.45,(R()-.35)*.5,(R()-.5)*.45)),dd=V((R()-.5)*1.8+d.x*.6,-.35+.9*R(),(R()-.5)*1.8+d.z*.6),nn=V(p.x*.9,.35+(p.y-e.y)*.4,p.z*.9).normalize(),ao=Math.min(1,.55+.4*Math.min(1,Math.hypot(p.x,p.z)/.8)+.12*t);
+    lam(p,dd,R()*6.28,niv?1.05:.56+.18*R(),6+(q+i)%2,ao*(.92+.16*R()),nn)}}
+  for(let k=0;k<(niv?2:7);k++)lam(tr[5],V((R()-.5)*1.6,.7,(R()-.5)*1.6),R()*6.28,niv?.95:.6,6+k%2,1,V(R()-.5,1,R()-.5).normalize())}
+ // misma medida que los de antes: la copa cabe en radio .98 y acaba en TOP (los tres niveles con la escala del completo)
+ if(niv===0){let r=0,t=0;for(let i=0;i<pos.length;i+=3){r=Math.max(r,Math.hypot(pos[i],pos[i+2]));t=Math.max(t,pos[i+1])}ARR.K[tipo]=[1/r,TOP/t]}
+ if(niv<2){const[a,b]=ARR.K[tipo];for(let i=0;i<pos.length;i+=3){pos[i]*=a;pos[i+2]*=a;pos[i+1]*=b}}
+ const g=new THREE.BufferGeometry(),A=(n,a,k)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,k));A('position',pos,3);A('normal',nor,3);A('uv',uv,2);A('color',col,3);A('hoja',hoj,1);return g}
+// material común: color y recorte del atlas, sin voltear la normal por detrás y con luz a través de las hojas
+ARR.U={dir:{value:new THREE.Vector3(0,1,0)},col:{value:new THREE.Color(0,0,0)}};
+function arrMat(tc,ta){const m=new THREE.MeshStandardMaterial({map:tc,alphaMap:ta,alphaTest:.42,roughness:.92,metalness:0,vertexColors:true,side:THREE.DoubleSide});m.alphaToCoverage=true;m.envMapIntensity=.5;m.userData.arr=1;m.name='arbolreal';recorteVista(m);
+ if(typeof gpuArbol==='function'){gpuArbol(m);const{attribute,uniform,uv,texture,vec3,float,fwidth,length,log2,max,dot,normalize,positionWorld,cameraPosition,vertexColor,pow,clamp,normalViewGeometry}=TSL;
+  const U=ARR.U,uD=U.dir.nodo=uniform(U.dir.value),uC=U.col.nodo=uniform(U.col.value),h=attribute('hoja','float');
+  const mip=max(log2(max(length(fwidth(uv())).mul(2048),float(1))),float(0));
+  m.opacityNode=texture(ta,uv()).g.mul(mip.mul(.11).add(1));{const nv=normalViewGeometry,vv=TSL.positionViewDirection;m.normalNode=normalize(nv.add(vv.mul(max(float(.3).sub(dot(nv,vv)),0))))}   // nunca de canto ni de espaldas: sin brillos blancos
+  const vd=normalize(positionWorld.sub(cameraPosition)),k=pow(clamp(dot(vd,uD),0,1),float(3)).mul(.75).add(.1),ao=vertexColor().r;
+  m.emissiveNode=texture(tc,uv()).rgb.mul(vec3(1.15,1.2,.5)).mul(uC).mul(k).mul(ao.mul(ao)).mul(h)}
+ else{const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);sh.uniforms.aDir=ARR.U.dir;sh.uniforms.aCol=ARR.U.col;
+   sh.vertexShader='attribute float hoja;varying float vHoja;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vHoja=hoja;');
+   sh.fragmentShader='uniform vec3 aDir;uniform vec3 aCol;varying float vHoja;\n'+sh.fragmentShader
+    .replace('#include <alphamap_fragment>','diffuseColor.a*=texture2D(alphaMap,vAlphaMapUv).g*(1.+.11*max(0.,log2(max(1.,length(fwidth(vAlphaMapUv))*2048.))));')
+    .replace('#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize(vNormal);{vec3 vv=normalize(vViewPosition);normal=normalize(normal+vv*max(0.,.3-dot(normal,vv)));}vec3 nonPerturbedNormal=normal;')
+    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n {float k=.1+.75*pow(clamp(dot(normalize(vWc-cameraPosition),aDir),0.,1.),3.);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.15,1.2,.5)*aCol*k*vColor.r*vHoja;}')};
+  const pk=m.customProgramCacheKey.bind(m);m.customProgramCacheKey=()=>pk()+'|arr'}
+ return m}
+function arrIni(){if(!ARR.on||ARR.ini)return;ARR.ini=1;const L=new THREE.TextureLoader();
+ Promise.all([L.loadAsync('arbol_color.jpg'),L.loadAsync('arbol_alfa.png')]).then(([c,a])=>{for(const t of[c,a]){t.anisotropy=4;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping}c.colorSpace=THREE.SRGBColorSpace;
+  for(const e of['fr','pi','eu'])ARR.esp[e]=[0,1,2].map(n=>arrGeo(e,n));{const a0=arrGeo('ab',0),a1=arrGeo('ab',1);ARR.esp.ab=[a0,a1,a1]}ARR.mat=arrMat(c,a);ARR.ok=true;const q=ARR.cola;ARR.cola=[];for(const f of q)try{f()}catch(e){console.warn('árbol',e)}}).catch(e=>{ARR.on=false;ARR.cola=[];console.warn('árboles realistas: se quedan los de siempre',e)})}
+// el tinte de cada árbol pasa a ser un matiz suave sobre el color real de las hojas
+const _arC=new THREE.Color();
+function arrTinte(im,n){if(!im.instanceColor)return;const a=im.instanceColor.array;for(let i=0;i<n*3;i+=3){const l=(a[i]*.3+a[i+1]*.55+a[i+2]*.15)||1,b=Math.min(1.22,Math.max(.78,.72+l*1.9));for(let k=0;k<3;k++){const m=a[i+k]/l;a[i+k]=b*[1.05,.92,.98][k]*(1+(Math.min(1.5,Math.max(.5,m))-1)*.22)}}im.instanceColor.needsUpdate=true}
+function arrEsp(g){return g===TREE_R?'fr':g===TREE_GEO?'pi':_EUCA.includes(g)?'eu':null}
+function arrConv(m){if(m.userData.arr!==undefined)return m.userData.arr;if(!m.isInstancedMesh)return m.userData.arr=null;const e=m.userData.arrE||arrEsp(m.userData.hi||m.geometry);if(!e)return m.userData.arr=null;
+ m.geometry=ARR.esp[e][2];m.material=ARR.mat;m.receiveShadow=true;arrTinte(m,m.instanceMatrix.count);m.computeBoundingSphere();ARR.n+=m.count;m.userData.arr=e;return e}
+// nivel de detalle de cada trozo (lo llama lodArb)
+function arrLod(t){const m=t.m,e=arrConv(m);if(!e)return false;const d=driving?Math.hypot(t.x-P.x,t.y-P.y):1e9,bos=m.name==='bosque';
+ const g=ARR.esp[e][d<(bos?2.6:e==='pi'?3:3.8)?1:2];if(m.geometry!==g)m.geometry=g;
+ const n0=m.userData.n0??(m.userData.n0=m.count);m.count=driving&&bos?Math.max(1,Math.round(n0*(d<2.5?1:d<5?.6:.35))):n0;if(RACE.on)m.castShadow=!bos&&d<3;
+ if(d<ARR.RC+2.2&&m.visible)ARR.trz.push(t);return true}
+// los más cercanos, uno a uno, con el modelo completo: se esconden en su trozo y se dibujan en copas_cerca
+ARR.trz=[];const _arM=new THREE.Matrix4(),_arK=1e-5;
+function arrCerca(){if(!ARR.ok)return;const Tz=ARR.trz;ARR.trz=[];const S=ARR.U,dia=1-(typeof CIELO!=='undefined'&&CIELO.nf||0);S.dir.value.copy(sun.position).sub(sun.target.position).normalize();S.col.value.copy(sun.color).multiplyScalar(Math.min(3,sun.intensity)*.3*dia*dia*(1-.75*((window.TIEMPO&&TIEMPO.W&&TIEMPO.W.cov)||0)));
+ const L={fr:[],pi:[],eu:[],ab:[]},RC=ARR.RC;if(driving&&!window.__ARBOLES_CERCA_OFF)for(const t of Tz){const m=t.m,e=m.userData.arr,w=m.matrixWorld.elements,a=m.instanceMatrix.array,n=m.count;for(let i=0;i<n;i++){const o=i*16,x=a[o+12]*w[0]+a[o+14]*w[8]+w[12],z=a[o+12]*w[2]+a[o+14]*w[10]+w[14],dx=x-P.x,dz=z-P.y;if(dx<RC&&dx>-RC&&dz<RC&&dz>-RC){const d=dx*dx+dz*dz;if(d<RC*RC)L[e].push([d,m,i])}}}
+ for(const e in L){let C=ARR.cerca[e];const l=L[e];if(!C){if(!l.length)continue;const im=new THREE.InstancedMesh(ARR.esp[e][0],ARR.mat,ARR.NC);im.name='copas_cerca';im.frustumCulled=false;im.castShadow=im.receiveShadow=true;im.setColorAt(0,_arC.setRGB(1,1,1));im.count=0;scene.add(im);C=ARR.cerca[e]={im,S:new Map()}}
+  const NC=Math.round(ARR.NC*Math.max(.35,window.QF?window.QF():1));if(l.length>NC){l.sort((a,b)=>a[0]-b[0]);l.length=NC}
+  const N=new Map();for(const[,m,i]of l){const k=m.id+':'+i;N.set(k,C.S.get(k)||{m,i,M:null})}
+  let cam=false;const T=new Set();
+  for(const[k,q]of C.S)if(!N.has(k)){cam=true;const a=q.m.instanceMatrix.array,o=q.i*16;if(Math.abs(a[o+5])<=_arK*1.01&&a[o+5]>0){a.set(q.M,o);T.add(q.m)}}
+  for(const q of N.values())if(!q.M){const a=q.m.instanceMatrix.array,o=q.i*16;q.M=a.slice(o,o+16);cam=true;
+   if(q.M[5]>0)for(const j of[0,1,2,4,5,6,8,9,10])a[o+j]=j===0||j===5||j===10?_arK:0;T.add(q.m)}
+  if(!cam)continue;for(const m of T)m.instanceMatrix.needsUpdate=true;C.S=N;let n=0;const im=C.im,cd=im.instanceColor.array;
+  for(const q of N.values()){if(!(q.M[5]>0))continue;_arM.fromArray(q.M).premultiply(q.m.matrixWorld);im.setMatrixAt(n,_arM);const ic=q.m.instanceColor;for(let j=0;j<3;j++)cd[n*3+j]=ic?ic.array[q.i*3+j]:1;n++}
+  im.count=n;im.visible=n>0;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}}
+// bosques hechos con tronco + copa (Castro, Castrelos, Coia, plátanos del centro): cada pareja pasa a ser un árbol entero, en trozos de 3 u
+function arrPar(G,it,ic){if(!ARR.on)return;const f=()=>{const ico=ic.geometry.type==='IcosahedronGeometry';ic.geometry.computeBoundingBox();const bb=ic.geometry.boundingBox.max;const A=new THREE.Matrix4(),B=new THREE.Matrix4(),c=new THREE.Color(),K=new Map(),V=new THREE.Vector3(),q=new THREE.Quaternion(),S=new THREE.Vector3();let el=null;
+  for(let i=0;i<ic.count;i++){it.getMatrixAt(i,A);ic.getMatrixAt(i,B);const a=A.elements,b=B.elements,r=Math.hypot(b[0],b[2]),ry=b[5];if(!(r>0)||!(a[5]>0))continue;const h=b[13]+ry*bb.y-a[13];if(el===null)el=!ico?'ab':ry<r*.6?'pi':'fr';
+   const k=Math.floor(a[12]/3)+','+Math.floor(a[14]/3);if(!K.has(k))K.set(k,[]);K.get(k).push([a[12],a[13],a[14],r*(ico?1.12:bb.x),h,i])}
+  const g=el==='pi'?TREE_GEO:TREE_R,top=el==='fr'?1.38:1;
+  for(const L of K.values()){const im=new THREE.InstancedMesh(g,ARR.mat,L.length);im.name='arboles';Object.assign(im.userData,it.userData);im.userData.arrE=el;let sx=0,sz=0;L.forEach(([x,y,z,r,h,i],n)=>{q.setFromAxisAngle(V.set(0,1,0),(x*37.1+z*11.3)%6.283);A.compose(V.set(x,y,z),q,S.set(r,h/top,r));im.setMatrixAt(n,A);if(ic.instanceColor)ic.getColorAt(i,c);else c.copy(ic.material.color);im.setColorAt(n,c);sx+=x;sz+=z});
+   im.castShadow=ic.castShadow;im.receiveShadow=true;G.add(im);TROZOS.push({m:im,x:sx/L.length,y:sz/L.length});arrConv(im)}
+  G.remove(it,ic)};ARR.ok?f():ARR.cola.push(f)}
+// ---------- fin de arbolreal.js
 // isletas con monumento propio: ahí no se plantan los árboles genéricos
 const ISLETAS=[[77.99,46.10,.28],[64.6,50.83,.26]];const enIsleta=(x,y)=>ISLETAS.some(([a,b,r])=>(x-a)*(x-a)+(y-b)*(y-b)<r*r);
 const PREI={};async function instancias(id,root){let j;try{j=await (PREI[id]||fetch(id+'_inst.json').then(r=>r.ok?r.json():null));delete PREI[id];if(!j)return}catch(e){delete PREI[id];return}
@@ -8095,7 +8373,7 @@ function playaSolTick(dt){const W=(window.TIEMPO&&TIEMPO.W)||{rain:0,cov:0,fog:0
  for(const g of PASEO){const k=Math.round(g.L.length*f);if(g.k!==k){g.k=k;g.G.count(k)}}
  if(PLY.SAM)PLY.SAM.visible=f>.5}
 // en juego solo se dibuja lo cercano: zonas y trozos de árboles más allá de la niebla se ocultan
-let recorteT=0;function recortar(dt,forzar){recorteT-=dt;if(recorteT>0&&!forzar)return;recorteT=.25;
+let recorteT=0;function recortar(dt,forzar){recorteT-=dt;if(recorteT>0&&!forzar)return;recorteT=.25;arrIni();queueMicrotask(arrCerca);
  const R=driving?FOG.far+3:1e9;
  for(const z of ZROOTS){const b=z.b;const dx=Math.max(b.min.x-P.x,0,P.x-b.max.x),dy=Math.max(b.min.z-P.y,0,P.y-b.max.z);z.root.visible=Math.hypot(dx,dy)<R}
  if(!driving){for(const z of ZROOTS)z.root.visible=true;for(const t of TROZOS){t.m.visible=!t.ext||extraEnZona(t);lodArb(t)}return}
@@ -8922,7 +9200,7 @@ function casCrea(){const G=new THREE.Group();G.name='castrelos';const t=(x,y)=>c
    L.forEach(([x,y,n],i)=>{const h=E.h[0]+(E.h[1]-E.h[0])*rn()*(.6+.4*n),r=E.r[0]+(E.r[1]-E.r[0])*rn(),z=gy(x,y)-.003;e.set(0,rn()*6.28,0);q.setFromEuler(e);
     mm.compose(new THREE.Vector3(x,z,y),q,new THREE.Vector3(1,h,1));it.setMatrixAt(i,mm);
     mm.compose(new THREE.Vector3(x,z+h*E.cy,y),q,new THREE.Vector3(r,r*E.sy*(si===1?h/.1:1),r));ic.setMatrixAt(i,mm);co.setHex(E.col[(rn()*E.col.length)|0]).offsetHSL(0,0,(rn()-.5)*.06);ic.setColorAt(i,co)});
-   it.castShadow=ic.castShadow=!LT;ic.receiveShadow=true;G.add(it,ic)})}
+   it.castShadow=ic.castShadow=!LT;ic.receiveShadow=true;G.add(it,ic);arrPar(G,it,ic)})}
  CAS.oc=ocultar((x,y)=>enAud(x,y,1.12)||PLZ.some(([a,b])=>Math.hypot(a-x,b-y)<.12)||(enP(x,y)&&dCam(x,y)<.02));
  for(const[mat,gs]of PARTS){const m=new THREE.Mesh(mergeGeometries(gs),mat);m.castShadow=!LT&&mat!==LUZ&&mat!==TIE;m.receiveShadow=true;G.add(m)}
  scene.add(G);CAS.G=G}
@@ -9052,7 +9330,7 @@ function cstCrea(){const G=new THREE.Group();G.name='monteCastro';const t=(x,y)=
    L.forEach(([x,y],i)=>{const h=E.h[0]+(E.h[1]-E.h[0])*rn(),r=E.r[0]+(E.r[1]-E.r[0])*rn(),z=gy(x,y)-.003;e.set(0,rn()*6.28,0);q.setFromEuler(e);
     mm.compose(new THREE.Vector3(x,z,y),q,new THREE.Vector3(1,h,1));it.setMatrixAt(i,mm);
     mm.compose(new THREE.Vector3(x,z+h*E.cy,y),q,new THREE.Vector3(r,si===2?h*.95:r*E.sy,r));ic.setMatrixAt(i,mm);co.setHex(E.col[(rn()*E.col.length)|0]).offsetHSL(0,0,(rn()-.5)*.06);ic.setColorAt(i,co)});
-   it.castShadow=ic.castShadow=!LT;ic.receiveShadow=true;G.add(it,ic)})}
+   it.castShadow=ic.castShadow=!LT;ic.receiveShadow=true;G.add(it,ic);arrPar(G,it,ic)})}
  CST.oc=ocultar((x,y)=>(x>84.4&&x<88.2&&y>25.4&&y<29.8)&&(enFuerte(x,y)||dMuro(x,y)<.06||(CST.estanque&&Math.hypot(x-CST.estanque[0],y-CST.estanque[1])<.17)||(CST.poblado&&Math.hypot(x-CST.poblado[0],y-CST.poblado[1])<.19)));
  for(const[mat,L]of RAW){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UVS.get(mat),2));g.computeVertexNormals();const m=new THREE.Mesh(g,mat);mat.side=THREE.DoubleSide;m.castShadow=!LT;m.receiveShadow=true;G.add(m)}
  for(const[mat,gs]of PARTS){const m=new THREE.Mesh(mergeGeometries(gs),mat);m.castShadow=!LT&&mat!==LUZ;m.receiveShadow=true;G.add(m)}
@@ -9173,7 +9451,7 @@ function coiaCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='coia';con
    Ls.forEach(([x,y,,s_],i)=>{const z=(gy(x,y)??0)-.002,h=E.h*s_,r_=E.r*s_;e.set(0,rn()*6.28,0);q.setFromEuler(e);
     mm.compose(new THREE.Vector3(x,z,y),q,new THREE.Vector3(1,h,1));it.setMatrixAt(i,mm);
     mm.compose(new THREE.Vector3(x,z+h*E.cy,y),q,new THREE.Vector3(r_,si===2?h*.7:r_*E.sy,r_));ic.setMatrixAt(i,mm);co.setHex(E.col[(rn()*E.col.length)|0]).offsetHSL(0,0,(rn()-.5)*.06);ic.setColorAt(i,co)});
-   it.castShadow=ic.castShadow=!LT;ic.receiveShadow=true;G.add(it,ic)})}
+   it.castShadow=ic.castShadow=!LT;ic.receiveShadow=true;G.add(it,ic);arrPar(G,it,ic)})}
  COIA.arboles=TR.length;
  for(const[mat,gs]of PARTS){const m=new THREE.Mesh(mergeGeometries(gs),mat);m.castShadow=!LT&&mat!==LUZ;m.receiveShadow=true;G.add(m)}
  scene.add(G);COIA.G=G}
@@ -9498,7 +9776,7 @@ function ctrCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='centro_cal
    mm.compose(new THREE.Vector3(x,z,y),q,new THREE.Vector3(1,h,1));it.setMatrixAt(i,mm);
    mm.compose(new THREE.Vector3(x,z+h*.98,y),q,new THREE.Vector3(r_,r_*1.15,r_));ic.setMatrixAt(i,mm);co.setHex(cols[(rn()*cols.length)|0]).offsetHSL(0,0,(rn()-.5)*.05);ic.setColorAt(i,co);
    add(GEO.alc,ALC,x,z+.0016,y)});
-  it.castShadow=ic.castShadow=!LT;ic.receiveShadow=true;it.name=ic.name='platanos_centro';G.add(it,ic);CTR.arboles=TR.length});
+  it.castShadow=ic.castShadow=!LT;ic.receiveShadow=true;it.name=ic.name='platanos_centro';G.add(it,ic);arrPar(G,it,ic);CTR.arboles=TR.length});
  tareas.push(()=>{for(const[mat,gs]of PARTS){const m=new THREE.Mesh(mergeGeometries(gs),mat);m.castShadow=!LT&&mat!==LUZ&&mat!==ALC;m.receiveShadow=true;G.add(m)}
   scene.add(G);CTR.G=G;CTR.lista=1});
  // se reparte en pasos para no congelar la imagen
@@ -14605,7 +14883,7 @@ function c4Crea(){const t0=performance.now(),LT=!!window.LITE,D=C4D,G=new THREE.
   vars.forEach((vg,vi)=>{const L=CEDS.filter((_,i)=>i%3===vi);if(!L.length)return;const it=new THREE.InstancedMesh(trG,TRO,L.length),ic=new THREE.InstancedMesh(vg,CED,L.length);it.userData.c4=ic.userData.c4=1;
    L.forEach(([x,y],i)=>{const H=m(13)+rn()*m(6),Rr=H*(.36+rn()*.08),z=gy(x,y)-.003;e.set(0,rn()*6.28,0);q.setFromEuler(e);mm.compose(new THREE.Vector3(x,z,y),q,new THREE.Vector3(.13,H*.32,.13));it.setMatrixAt(i,mm);
     mm.compose(new THREE.Vector3(x,z,y),q,new THREE.Vector3(Rr,H,Rr));ic.setMatrixAt(i,mm);co.setHex([0x4f6e62,0x5a7a6c,0x46665a,0x62807a][(rn()*4)|0]).offsetHSL(0,0,(rn()-.5)*.05);ic.setColorAt(i,co)});
-   it.castShadow=ic.castShadow=!LT;ic.receiveShadow=true;G.add(it,ic)})}
+   it.castShadow=ic.castShadow=!LT;ic.receiveShadow=true;G.add(it,ic);arrPar(G,it,ic)})}
  C4.cedros=CEDS.length;
  // ===================== 6) mobiliario =====================
  // farolas de parque a lo largo de las sendas y del circuito, bancos y papeleras
@@ -14885,7 +15163,7 @@ function c2Crea(){const t0=performance.now(),LT=!!window.LITE,D=C2D,G=new THREE.
    L.forEach(([x,y],i)=>{const h=E.h[0]+(E.h[1]-E.h[0])*rn(),r=E.r[0]+(E.r[1]-E.r[0])*rn(),z=gy(x,y)-.003;e.set(0,rn()*6.28,0);q.setFromEuler(e);
     mm.compose(new THREE.Vector3(x,z,y),q,new THREE.Vector3(1,h*E.cy,1));it.setMatrixAt(i,mm);mm.compose(new THREE.Vector3(x,z+h*E.cy,y),q,new THREE.Vector3(r,r*E.sy,r));ic.setMatrixAt(i,mm);
     co.setHex(E.col[(rn()*E.col.length)|0]).offsetHSL(0,0,(rn()-.5)*.06);ic.setColorAt(i,co)});
-   it.castShadow=ic.castShadow=!LT;ic.receiveShadow=true;G.add(it,ic)})}
+   it.castShadow=ic.castShadow=!LT;ic.receiveShadow=true;G.add(it,ic);arrPar(G,it,ic)})}
  // ===== juntar =====
  for(const[mat,R]of RAW){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(R.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(R.u,2));g.computeVertexNormals();const mm=new THREE.Mesh(g,mat);mm.receiveShadow=true;G.add(mm)}
  for(const[P_,sol]of[[PARTS,false],[SOLID,true]])for(const[mat,gs]of P_){if(!gs.length)continue;const mm=new THREE.Mesh(mergeGeometries(gs),mat);mm.name='castro2';mm.castShadow=!LT;mm.receiveShadow=true;G.add(mm);if(sol)try{colaBVH(mm)}catch(e){}
@@ -15022,7 +15300,7 @@ function c3Crea(){const t0=performance.now(),LT=!!window.LITE,D=C3D,G=new THREE.
    L.forEach(([x,y],i)=>{const h=E.h[0]+(E.h[1]-E.h[0])*rn(),r=E.r[0]+(E.r[1]-E.r[0])*rn(),z=gy(x,y)-.003;e.set(0,rn()*6.28,0);q.setFromEuler(e);
     mm.compose(new THREE.Vector3(x,z,y),q,new THREE.Vector3(1,h*E.cy,1));it.setMatrixAt(i,mm);mm.compose(new THREE.Vector3(x,z+h*E.cy,y),q,new THREE.Vector3(r,r*E.sy,r));ic.setMatrixAt(i,mm);
     co.setHex(E.col[(rn()*E.col.length)|0]).offsetHSL(0,0,(rn()-.5)*.06);ic.setColorAt(i,co)});
-   it.castShadow=ic.castShadow=!LT;ic.receiveShadow=true;G.add(it,ic)})}
+   it.castShadow=ic.castShadow=!LT;ic.receiveShadow=true;G.add(it,ic);arrPar(G,it,ic)})}
  // ===== juntar =====
  for(const[mat,R]of RAW){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(R.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(R.u,2));g.computeVertexNormals();const mm=new THREE.Mesh(g,mat);mm.receiveShadow=true;G.add(mm)}
  for(const[P_,sol]of[[PARTS,false],[SOLID,true]])for(const[mat,gs]of P_){if(!gs.length)continue;const mm=new THREE.Mesh(mergeGeometries(gs),mat);mm.name='castro3';mm.castShadow=!LT;mm.receiveShadow=true;G.add(mm);if(sol)try{colaBVH(mm)}catch(e){}
@@ -20922,6 +21200,7 @@ if(EDF.on){const C=2.5,RV=4.2,RC=1.7,BAY=.05,IDX=new Map(),GR=new Map(),CH=new M
   if(t-tS>2500){tS=t;mallas()}UEDF.uEdDia.value=1-.94*CIELO.nf;if(MT)MT.rot.emissiveIntensity=.62*THREE.MathUtils.smoothstep(CIELO.nf,.3,.75);
   const di=k=>{const[a,b]=k.split(',').map(Number);return Math.hypot(Math.max(a*C-fx,0,fx-a*C-C),Math.max(b*C-fz,0,fz-b*C-C))};
   for(const[k,c]of CH){const d=di(k);if(d>RV+1.2){suelta(c);CH.delete(k);continue}if(c.g){c.g.visible=d<RV;c.ce.visible=d<RC;c.le.visible=d>=RC}}
+  {let r=GR.size&&!COLA.length?3.6:0;if(r)for(const k of GR.keys())if(!CH.has(k)){const d=di(k);if(d<r)r=d}UEDF.uEdMon.value+=(r-UEDF.uEdMon.value)*.2}
   if(!gen){if(COLA.length){gen={it:COLA.shift()(),t:'p'}}
    else if((!SUBE.cola.length?(tP=0,true):t-(tP=tP||t)>12000)&&!BVHQ.some(o=>o.userData.suelo)){let m=null,md=RV;for(const k of GR.keys()){const c=CH.get(k),d=di(k);let v=c&&(c.n!==GR.get(k).length||c.sn!==cuantas(k));if(c&&!v&&c.src)for(const[ix,ve]of c.src)if(ix.version!==ve){v=true;break}if((!c||(v&&t-c.t>9000))&&d<md){md=d;m=k}}if(m)gen={it:viste(m),t:'v',k:m,n:GR.get(m).length,sn:cuantas(m)}}}
   if(gen){const r=paso(gen.it,fin);if(r){if(gen.t==='v'){suelta(CH.get(gen.k));CH.set(gen.k,Object.assign(r.v,{n:gen.n,sn:gen.sn,t:performance.now()}));const d=di(gen.k);r.v.ce.visible=d<RC;r.v.le.visible=d>=RC}gen=null}}}catch(e){gen=null;if(!EDF.err){EDF.err=String(e&&e.stack||e);console.warn('edificios',e)}}}
@@ -26962,7 +27241,7 @@ addEventListener('resize',frame);
 // ---------- imagen de cine (al conducir): brillo en luces y faros, color según la hora y antialias en el posprocesado
 // calidad alta por defecto en ordenador; en móvil empieza apagado. Tecla G para cambiar.
 const POST={on:!matchMedia('(pointer:coarse)').matches,comp:null,bloom:null,grade:null,w:0,h:0,pr:0};
-try{const v=localStorage.getItem('gtvigo_post');if(v!==null)POST.on=v==='1'}catch(e){}POST.on=false;
+try{const v=localStorage.getItem('gtvigo_post');if(v!==null){POST.on=v==='1';POST.fijo=v==='1'}}catch(e){}if(window.LITE||/[?&]post=0/.test(location.search))POST.on=false;
 // ---------- oclusión ambiental (rincones, juntas y bajos más oscuros) con la profundidad del propio dibujo
 function aoPass(){const fq=new THREE.Mesh(new THREE.PlaneGeometry(2,2));fq.frustumCulled=false;const qs=new THREE.Scene();qs.add(fq);const qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
  const art=new THREE.WebGLRenderTarget(2,2,{depthBuffer:false});
@@ -27006,8 +27285,7 @@ function postFallo(e){console.error('posprocesado WebGPU',e);POST.fallo=true;POS
  try{localStorage.setItem('gtvigo_post','0')}catch(_){}const t_='⚡ Calidad alta no disponible en este equipo';try{if(RACE.on)aviso(t_,2,'peq');else mostrar(t_)}catch(_){}}
 function postInit(){if(POST.comp||POST.cargando||POST.fallo)return;POST.cargando=true;
  Promise.all([import('three/addons/tsl/display/BloomNode.js'),import('three/addons/tsl/display/SMAANode.js').catch(()=>null),import('three/addons/tsl/display/GTAONode.js').catch(()=>null),import('three/addons/tsl/display/DepthOfFieldNode.js').catch(()=>null)]).then(([{bloom},sm,gt,df])=>{const T=TSL;
-  const sp=T.pass(scene,pcam,{samples:4});const col=sp.getTextureNode('output'),dep=sp.getTextureNode('depth');
-  const b=bloom(col,.32,.55,.92);
+  const sp=T.pass(scene,pcam,{samples:IMF.taa?0:4});const col=sp.getTextureNode('output'),dep=sp.getTextureNode('depth');
   const U={uWarm:T.uniform(new THREE.Vector3(1,1,1)),uCool:T.uniform(new THREE.Vector3(1,1,1)),uSat:T.uniform(1.08),uCon:T.uniform(1.06),uLift:T.uniform(0),uLiftC:T.uniform(new THREE.Vector3(1,1,1)),
    uAO:T.uniform(0),uFn:T.uniform(5),uFf:T.uniform(20),uGR:T.uniform(0),uSunUV:T.uniform(new THREE.Vector2(.5,.5)),uSunC:T.uniform(new THREE.Vector3(1,.8,.5)),uAsp:T.uniform(1),
    uFoc:T.uniform(.3),uFl:T.uniform(1.5),uBk:T.uniform(0),uMB:T.uniform(0),uMn:T.uniform(.05),uP00:T.uniform(1),uP11:T.uniform(1),uRep:T.uniform(new THREE.Matrix4())};
@@ -27021,10 +27299,12 @@ function postInit(){if(POST.comp||POST.cargando||POST.fallo)return;POST.cargando
    const ao=at.sample(s0).r.mul(2).add(at.sample(s0.add(px)).r).add(at.sample(s0.sub(px)).r).add(at.sample(s0.add(T.vec2(px.x,px.y.negate()))).r).add(at.sample(s0.add(T.vec2(px.x.negate(),px.y))).r).div(6);
    const d=vz(dep.sample(s0).r),lejos=T.smoothstep(U.uFn,U.uFf,d);
    base=base.mul(T.mix(T.float(1),ao,U.uAO.mul(lejos.oneMinus()).mul(T.smoothstep(.12,.5,d))));POST.ao=A}   // ni pegado a la cámara (suelo rasante)
+  let lim=col;if(IMF.taa){const A=imfTAA(T.convertToTexture(T.vec4(base,col.a)),dep,vz);POST.taa=A;lim=A.tex;base=imfNitida(A.tex)}   // TAA (imagenfinal.js)
+  const b=bloom(lim,.32,.55,.92);
   // 2) profundidad de campo solo en el fondo: todo lo que está más cerca de uFoc (unas 8 veces la distancia al vehículo:
   //    el vehículo, la calle y las casas de alrededor) queda nítido, y desde ahí lo lejano se va desenfocando poco a poco
   //    con bokeh (uFl: cuánto más lejos ya está del todo desenfocado; uBk: tamaño del bokeh, 0 = apagada)
-  if(df&&df.dof){const D=df.dof(T.vec4(base,1),T.min(window.__PROF_VZ(dep.sample(T.uv()).r,T.reference('near','float',pcam),T.reference('far','float',pcam)),U.uFoc.negate()),U.uFoc,U.uFl,U.uBk);
+  if(df&&df.dof&&/[?&]dof=1/.test(location.search)){const D=df.dof(T.vec4(base,1),T.min(window.__PROF_VZ(dep.sample(T.uv()).r,T.reference('near','float',pcam),T.reference('far','float',pcam)),U.uFoc.negate()),U.uFoc,U.uFl,U.uBk);
    const img=D.rgb;POST.dof=D;
    // 3) sin desenfoque de movimiento (quitado: la imagen queda nítida al moverse)
    base=img}
@@ -27033,7 +27313,7 @@ function postInit(){if(POST.comp||POST.cargando||POST.fallo)return;POST.cargando
   const rayos=T.Fn(()=>{const r=T.float(0).toVar();T.If(U.uGR.greaterThan(.002),()=>{
     const uv0=T.screenUV,dl=U.uSunUV.sub(uv0).div(28),p=uv0.add(dl.mul(T.interleavedGradientNoise(T.screenCoordinate))).toVar(),w=T.float(1).toVar();
     T.Loop(28,()=>{p.addAssign(dl);const q=p.sub(U.uSunUV).mul(T.vec2(U.uAsp,1));
-     const cielo=T.step(.99995,dep.sample(p).r),cerca=T.smoothstep(.42,0,T.length(q));
+     const cielo=R.reversedDepthBuffer?T.step(dep.sample(p).r,.0000005):T.step(.99995,dep.sample(p).r),cerca=T.smoothstep(.42,0,T.length(q));
      r.addAssign(cielo.mul(cerca).mul(w));w.mulAssign(.955)});r.mulAssign(U.uGR.div(28))});return r})();
   const sol=U.uSunC.mul(rayos).mul(1.6);
   const grade=T.Fn(([c])=>{let x=c.rgb;const l=T.luminance(x);
@@ -27042,7 +27322,7 @@ function postInit(){if(POST.comp||POST.cargando||POST.fallo)return;POST.cargando
    x=x.mul(T.mix(U.uCool,U.uWarm,T.smoothstep(.15,.75,T.luminance(x))));   // sombras frías, luces cálidas
    x=T.mix(x,U.uLiftC,U.uLift.mul(T.float(1).sub(T.luminance(x))));         // negros levantados (aire húmedo, niebla)
    return T.vec4(x,c.a)});
-  const pp=new THREE.RenderPipeline(R);pp.outputColorTransform=false;const _tt=typeof toonTintaNodo==='function'?toonTintaNodo(T,dep,vz):null;const gr=grade(T.renderOutput(T.vec4(_tt?base.add(b.rgb).add(sol).mul(_tt):base.add(b.rgb).add(sol),col.a)));pp.outputNode=sm&&sm.smaa?sm.smaa(gr):gr;   // suavizado de bordes SMAA al final (como edit_suavizado.py)
+  const pp=new THREE.RenderPipeline(R);pp.outputColorTransform=false;const _tt=typeof toonTintaNodo==='function'?toonTintaNodo(T,dep,vz):null;const gr=grade(T.renderOutput(T.vec4(_tt?base.add(b.rgb).add(sol).mul(_tt):base.add(b.rgb).add(sol),col.a)));pp.outputNode=sm&&sm.smaa&&!IMF.taa?sm.smaa(gr):gr;   // suavizado de bordes SMAA al final (como edit_suavizado.py)
   POST.comp=pp;POST.bloom=b;POST.U=U;POST.cargando=false;window.POST=POST}).catch(postFallo)}
 const _poV=new THREE.Vector3(),_poD=new THREE.Vector3();
 function postRender(){postInit();if(!POST.comp){R.render(scene,pcam);return}
@@ -27071,7 +27351,8 @@ function postRender(){postInit();if(!POST.comp){R.render(scene,pcam);return}
   U.uMn.value=cab?.06:POST.foc*1.15;
   const e=pcam.projectionMatrix.elements;U.uP00.value=e[0];U.uP11.value=e[5];pcam.updateMatrixWorld();pcam.getWorldDirection(_poD);
   U.uMB.value=0;}
- try{POST.comp.render()}catch(e){postFallo(e);R.render(scene,pcam)}}
+ if(IMF.col)U.uSat.value*=.95;
+ try{if(POST.taa)POST.taa.antes(POST.foc);POST.comp.render();if(POST.taa)POST.taa.despues()}catch(e){pcam.clearViewOffset();postFallo(e);R.render(scene,pcam)}}
 
 // ---------- estilo cómic: contorno negro (bordes por profundidad y por pliegues) y paleta luminosa tipo animación japonesa
 const COMIC={on:false,rt:null,q:null,mat:null,w:0,h:0};
@@ -27378,7 +27659,7 @@ for(const id of['bNoche','bTiempo']){const b=document.getElementById(id);if(b)b.
 
 function nubesTick(dt,t){if((CIELO.sz!==size||CIELO.nz!==ZROOTS.length)&&NUBES.length)hacerNubes();const B_=CIELO.bx||(CIELO.bx=cajaZonas()),wx=.35,wz=.13;
  const zf=driving?1:THREE.MathUtils.clamp(1.5-cam.zoom*.25,0,1);NUBE_MAT.opacity=.45*zf*(1-.75*CIELO.nf);
- for(const n of NUBES){n.m.visible=zf>.02&&!(RL.on&&driving);n.m.position.x+=wx*n.v*dt;n.m.position.z+=wz*n.v*dt;
+ for(const n of NUBES){n.m.visible=zf>.02&&!(driving&&(RL.on||IMF.nub));n.m.position.x+=wx*n.v*dt;n.m.position.z+=wz*n.v*dt;
   if(n.m.position.x>B_.max.x){n.m.position.x=B_.min.x;n.m.position.z=B_.min.z+Math.random()*(B_.max.z-B_.min.z)}
   if(n.m.position.z>B_.max.z)n.m.position.z=B_.min.z}
  if(driving){sky.visible=true;sky.position.copy(pcam.position);sky.scale.setScalar(pcam.far*.9)}else sky.visible=false;SKYU.uT.value=t}
@@ -31373,7 +31654,7 @@ window.__G={get CIR(){return CIR},repRuta,gpsCalcular,updateCar,gpsTick,repTick,
 })();
 // ---------- fin de rendimiento.js
 R.setAnimationLoop(()=>{if(FPSLIM.on){const n_=performance.now();if(n_-FPSLIM.t<29)return;FPSLIM.t=n_}if(window.LITE&&FPSLIM.on){const n_=performance.now();if(n_-(window.__LT||0)<28)return;window.__LT=n_}let dt=Math.min(.25,clock.getDelta());try{hierbaTick(dt)}catch(e){if(!window.__hbE){window.__hbE=1;console.warn('hierba',e)}}try{arbolesTick(dt)}catch(e){if(!window.__avE){window.__avE=1;console.warn('árboles',e)}}try{granoTick(dt)}catch(e){if(!window.__grE){window.__grE=1;console.warn('granos',e)}}try{algasTick()}catch(e){if(!window.__alE){window.__alE=1;console.warn('algas',e)}}try{gppTick(dt)}catch(e){if(!window.__gpE){window.__gpE=1;console.warn('partículas',e)}}reflejosCoches();reflejosTick();zepelinTick(dt);fuentesTick(clock.elapsedTime);fachadasTick();gaviotasTick(dt);try{huellasTick(dt)}catch(e){if(!window.__huE){window.__huE=1;console.warn('huellas',e)}}try{nieveTick(dt)}catch(e){if(!window.__nvErr){window.__nvErr=1;console.error(e)}}try{delfinesTick(dt)}catch(e){if(!window.__delErr){window.__delErr=1;console.error(e)}}fondoTick();farosTick();resolucionAdaptativa(dt);if(MAPA&&UCO.uCos.value.image.width===1)texturaCosta();gestionarZonas(dt);const t=clock.elapsedTime;UW.uT.value=t;try{surfTick()}catch(e){if(!window.__surfErr){window.__surfErr=1;console.error(e)}}cielo(dt);nubesTick(dt,t);tiempoTick(dt,t);luzEntorno(dt);riaTick(dt,t);audioTick(t,dt);foco();semaforosTick(dt);paseoTick(t);try{playaSolTick(dt);if(!driving&&PAL.chica&&PAL.chica.visible)palasTick(0)}catch(e){}if(!driving&&F.vida)updateTraffic(Math.min(dt,.05));else if(!driving&&PEA_G){PEA_G.vis(false);for(const c of TRAF)c.g.visible=false}
- if(!driving)cabOff();if(driving){pcam.up.set(0,1,0);car.scale.setScalar(.6*(RACE.on?1:VSC));const d0=Math.min(dt,.05);if(RACE.on){carreraTick(d0);if(RACE.nav)navLuz()}else{updateTraffic(d0);const ns=d0>1/45?2:1;for(let i=0;i<ns;i++)updateCar(d0/ns);if(REP.on)repTick(d0)}try{palasTick(d0)}catch(e){console.error(e)}try{mundoNavTick(d0)}catch(e){console.error(e)}}for(const w of WATERS)w.emissive?.setRGB(.02+.02*Math.sin(t*1.3),.03+.02*Math.sin(t*1.3),.08+.03*Math.sin(t*1.1));if(window.__CAM)window.__CAM(dt,window.__G);if(driving){recortar(dt);nombreCalle(dt);gpsTick(dt);try{taxiTick(dt)}catch(e){console.error(e)}try{aeTick(dt)}catch(e){console.error(e)}try{surfgTick(dt)}catch(e){if(!window.__sgErr){window.__sgErr=1;console.error(e)}}try{basketTick(dt)}catch(e){if(!window.__bkErr){window.__bkErr=1;console.error(e)}}try{motosTick(dt)}catch(e){if(!window.__mrErr){window.__mrErr=1;console.error(e)}}try{golfTick(dt)}catch(e){if(!window.__gjErr){window.__gjErr=1;console.error(e)}}try{navmisTick(dt)}catch(e){if(!window.__nvmErr){window.__nvmErr=1;console.error(e)}}pcam.far=GJ.on?240:MR.on?260:BK.on?200:SG.on?230:/*fondoheli*/FONDO.m&&!window.LITE?260:FOG.far+4;UCUT.uCut.value=MODO==='heli'||window.__CAM||MR.on||BK.on||GJ.on?0:1;{const vh=MODO==='moto'?moto:MODO==='pie'?persona:MODO==='skate'&&(SKC.sk||SKT.sk)?(SKC.sk||SKT.sk):car;UCUT.uCar.value.set(P.x,vh.position.y+.03,P.y)}UCUT.uCamP.value.copy(pcam.position)}else UCUT.uCut.value=0;if(driving)drawMini();if(!driving){URF.uRfOn.value=0;ctl.update();R.render(scene,cam)}else{try{mvPon(dt)}catch(e){MAR3.off=true;mvQuita();if(MAR3.m)MAR3.m.visible=false;MAR3.err=String(e);console.warn('mar3d',e)}try{espTick(dt)}catch(e){ESPA.off=true;ESPA.err=String(e);console.warn('espuma',e)}pcam.aspect=cv.clientWidth/cv.clientHeight;pcam.updateProjectionMatrix();if(window.__CAMO){const o=window.__CAMO;pcam.position.set(o[0],o[1],o[2]);pcam.lookAt(o[3],o[4],o[5]);FONDO.U.uCam.value.copy(pcam.position)}espVer(false);try{aguaReflejo()}catch(e){ARF.mal=true;URF.uRfOn.value=0;console.warn('reflejo agua',e)}espVer(true);sombrasTick();try{csmTick()}catch(e){if(!window.__csmE){window.__csmE=1;console.warn('sombras en cascada',e)}}if(COMIC.on)comicRender();else if(POST.on)postRender();else R.render(scene,pcam);mvQuita()}});
+ if(!driving)cabOff();if(driving){pcam.up.set(0,1,0);car.scale.setScalar(.6*(RACE.on?1:VSC));const d0=Math.min(dt,.05);if(RACE.on){carreraTick(d0);if(RACE.nav)navLuz()}else{updateTraffic(d0);const ns=d0>1/45?2:1;for(let i=0;i<ns;i++)updateCar(d0/ns);if(REP.on)repTick(d0)}try{palasTick(d0)}catch(e){console.error(e)}try{mundoNavTick(d0)}catch(e){console.error(e)}}for(const w of WATERS)w.emissive?.setRGB(.02+.02*Math.sin(t*1.3),.03+.02*Math.sin(t*1.3),.08+.03*Math.sin(t*1.1));if(window.__CAM)window.__CAM(dt,window.__G);if(driving){recortar(dt);nombreCalle(dt);gpsTick(dt);try{taxiTick(dt)}catch(e){console.error(e)}try{aeTick(dt)}catch(e){console.error(e)}try{surfgTick(dt)}catch(e){if(!window.__sgErr){window.__sgErr=1;console.error(e)}}try{basketTick(dt)}catch(e){if(!window.__bkErr){window.__bkErr=1;console.error(e)}}try{motosTick(dt)}catch(e){if(!window.__mrErr){window.__mrErr=1;console.error(e)}}try{golfTick(dt)}catch(e){if(!window.__gjErr){window.__gjErr=1;console.error(e)}}try{navmisTick(dt)}catch(e){if(!window.__nvmErr){window.__nvmErr=1;console.error(e)}}pcam.far=GJ.on?240:MR.on?260:BK.on?200:SG.on?230:/*fondoheli*/FONDO.m&&!window.LITE?260:FOG.far+4;UCUT.uCut.value=MODO==='heli'||window.__CAM||MR.on||BK.on||GJ.on?0:1;{const vh=MODO==='moto'?moto:MODO==='pie'?persona:MODO==='skate'&&(SKC.sk||SKT.sk)?(SKC.sk||SKT.sk):car;UCUT.uCar.value.set(P.x,vh.position.y+.03,P.y)}UCUT.uCamP.value.copy(pcam.position)}else UCUT.uCut.value=0;if(driving)drawMini();if(!driving){URF.uRfOn.value=0;ctl.update();R.render(scene,cam)}else{try{mvPon(dt)}catch(e){MAR3.off=true;mvQuita();if(MAR3.m)MAR3.m.visible=false;MAR3.err=String(e);console.warn('mar3d',e)}try{espTick(dt)}catch(e){ESPA.off=true;ESPA.err=String(e);console.warn('espuma',e)}pcam.aspect=cv.clientWidth/cv.clientHeight;pcam.updateProjectionMatrix();if(window.__CAMO){const o=window.__CAMO;pcam.position.set(o[0],o[1],o[2]);pcam.lookAt(o[3],o[4],o[5]);FONDO.U.uCam.value.copy(pcam.position)}espVer(false);try{nubesVolTick(dt)}catch(e){IMF.nub=false;NVB.uOn&&(NVB.uOn.value=0);if(!IMF.err++)console.warn('nubes con volumen',e)}imfVigila(dt);try{aguaReflejo()}catch(e){ARF.mal=true;URF.uRfOn.value=0;console.warn('reflejo agua',e)}espVer(true);sombrasTick();try{csmTick()}catch(e){if(!window.__csmE){window.__csmE=1;console.warn('sombras en cascada',e)}}if(COMIC.on)comicRender();else if(POST.on)postRender();else R.render(scene,pcam);mvQuita()}});
 </script>
 <script>/* tutorial: al empezar a jugar por primera vez, recorrido por los botones con «Siguiente» y «Saltar tutorial» */
 (()=>{
