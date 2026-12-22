@@ -11,15 +11,17 @@
 //  · el cementerio de Coruxo con sus calles de nichos (la iglesia va en iglesias_so.js, ya en su sitio);
 //  · suelo de toda la parroquia (césped y huerta, prado, patios) con cxSuelo (lo genera edit_coruxo.py desde bzSuelo), muros,
 //    sebes, parras, postes y arbustos (coruxo_jardin.json, con las piezas de bouzas.js) y ~5.700 árboles donde los hay;
-//  · colores de fachada (corColor, gancho en subeMalla).
+//  · colores de fachada (corColor, gancho en subeMalla);
+//  · la costa, de O Vao a O Fechiño (coruxocosta.js).
 // Con ?coruxo=0 se ve como antes; estado en window.__COX.
 const COX={off:/[?&]coruxo=0/.test(location.search)||!!window.__COX_OFF,D:null,J:null,G:null,pas:null,ocu:new WeakSet(),mm:new WeakSet()};window.__COX=COX;
-const COX_CAJA=[8,77,41.5,99.6];
+const COX_CAJA=[-9,73.5,41.5,99.6];
 const COX_PAL=[[.40,.95,.94,.90,2],[.56,.95,.90,.79,2],[.70,.80,.77,.71,3],[.80,.94,.85,.66,2],[.88,.93,.78,.68,2],[.94,.84,.86,.86,2],[1.01,.80,.52,.40,2]];
 function corColor(gx,gz){if(COX.off||gx<COX_CAJA[0]||gx>COX_CAJA[2]||gz<COX_CAJA[1]||gz>COX_CAJA[3])return null;
  const h=Math.abs(Math.sin(gx*113.7+gz*271.9)*43758.5453)%1,r=COX_PAL.find(q=>h<q[0]),v=.96+.07*(Math.abs(Math.sin(gx*83.1+gz*41.7)*1e4)%1);COX.col=(COX.col||0)+1;
  return[0,Math.min(1,r[1]*v),Math.min(1,r[2]*v),Math.min(1,r[3]*v),r[4]]}
 /*__CXSUELO__*/
+/*__COSTA__*/
 function corxChk(){if(COX.off||!MAPA||!MI)return;const px=driving?P.x:ctl.target.x,pz=driving?P.y:ctl.target.z,dx=Math.max(COX_CAJA[0]-px,0,px-COX_CAJA[2]),dz=Math.max(COX_CAJA[1]-pz,0,pz-COX_CAJA[3]),d=Math.hypot(dx,dz);
  if(COX.G)COX.G.visible=d<22;
  if(d>9)return;
@@ -28,23 +30,23 @@ function corxChk(){if(COX.off||!MAPA||!MI)return;const px=driving?P.x:ctl.target
  COX.t=(COX.t||0)+1;if(!COX.G||COX.t%4===0)for(const q of ZROOTS){const r=q.root;if(!r||!r.parent)continue;r.traverse(o=>{if(!o.isMesh||o.userData.trozo||COX.mm.has(o)||!/^tierra/.test(o.name))return;COX.mm.add(o);
    if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);if(b.max.x<COX_CAJA[0]||b.min.x>COX_CAJA[2]||b.max.z<COX_CAJA[1]||b.min.z>COX_CAJA[3])return;
    const real=o.userData.__trozosListos&&o.userData.materialReal?o.userData.materialReal:o.material;for(const m of[].concat(real))try{cxSuelo(m,COX.D,'coruxo')}catch(e){console.warn('coruxo suelo',e)}});
-  if(!COX.ocu.has(r)&&/^(samil|baiona)$/.test(r.name)){let hay=false;r.traverse(o=>{if(/^edificios/.test(o.name))hay=true});if(hay){COX.ocu.add(r);corxOculta(r)}}}
+  if(!COX.ocu.has(r)&&/^(samil|baiona)$/.test(r.name)){let hay=false;r.traverse(o=>{if(/^edificios/.test(o.name))hay=true});if(hay){COX.ocu.add(r);corxOculta(r);if(r.name==='samil'&&COX.D.costa)corxCostaOculta(r,COX.D.costa)}}}
  // espera al terreno (como mucho 90 s) para que los paneles y rótulos tengan suelo
  if(!COX.G&&!COX.haz){COX.esp=COX.esp||performance.now();if(performance.now()-COX.esp<90000&&[[29.75,80.95],[28.94,83.42],[25.62,95.2]].some(p=>sueloRap(p[0],p[1])==null))return;COX.haz=1;setTimeout(()=>{try{corxCrea(COX.D,COX.J)}catch(e){COX.err=String(e)+' '+String(e.stack).slice(0,700);console.warn('coruxo',e)}},400)}}
 setInterval(()=>{try{corxChk()}catch(e){console.warn('coruxo',e)}},1300);
 // colisiones, minimapa y suelo transitable: las celdas del mapa
-function corxCeldas(D){const C=D.cel;let n=0;C.f.forEach((f,j)=>{let i=0;for(let k=0;k<f.length;k+=2){const v=f[k];if(v)for(let a=i;a<i+f[k+1];a++){const x=C.x+(a+.5)/C.r,z=C.z+(j+.5)/C.r,I=Math.round((x-MAPA.ox)*MAPA.res),J=Math.round((z-MAPA.oy)*MAPA.res);if(I<0||J<0||I>=MAPA.w||J>=MAPA.h)continue;MI[(J*MAPA.w+I)*4]=v===1?80:120;n++}i+=f[k+1]}});
+function corxCeldas(D){const C=D.cel;let n=0;C.f.forEach((f,j)=>{let i=0;for(let k=0;k<f.length;k+=2){const v=f[k];if(v)for(let a=i;a<i+f[k+1];a++){const x=C.x+(a+.5)/C.r,z=C.z+(j+.5)/C.r,I=Math.round((x-MAPA.ox)*MAPA.res),J=Math.round((z-MAPA.oy)*MAPA.res);if(I<0||J<0||I>=MAPA.w||J>=MAPA.h)continue;const o=(J*MAPA.w+I)*4;if(v===3){if(Math.round(MI[o]/40)===0){MI[o]=40;MI[o+1]=0}}else MI[o]=v===1?80:120;n++}i+=f[k+1]}});
  // el bloque del catastro del cementerio deja de chocar (se entra por la puerta)
  const q=D.cem;for(let x=23.4;x<24.8;x+=.05)for(let z=94.2;z<95.1;z+=.05)if(corxDen(q,x,z)){const I=Math.round((x-MAPA.ox)*MAPA.res),J=Math.round((z-MAPA.oy)*MAPA.res),o=(J*MAPA.w+I)*4;if(Math.round(MI[o]/40)===3)MI[o]=40}
  try{EDR.clear()}catch(e){}COX.celdas=n}
 function corxDen(P,x,z){let c=false;for(let i=0,n=P.length/2,j=n-1;i<n;j=i++){const xi=P[2*i],zi=P[2*i+1],xj=P[2*j],zj=P[2*j+1];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c}
 // fuera lo del catastro que cae en el cementerio y en el atrio de la iglesia, y la mancha de piezas sueltas que tapaba la xunqueira y los zócalos del
 // borde entre las dos zonas, que se veían como una raya oscura
-function corxOculta(root){const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();let k=0;root.updateMatrixWorld(true);const Q=COX.D.cem;
+function corxOculta(root){const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();let k=0;root.updateMatrixWorld(true);const Q=COX.D.cem,OC_=COX.D.costa?['cap','cruz','cam','fut','par'].map(n=>{const[x,z,ux,uz,L,W]=COX.D.costa[n],a=L/2+.02,b=W/2+.02;return[[-a,-b],[a,-b],[a,b],[-a,b]].flatMap(([u,v])=>[x+ux*u-uz*v,z+uz*u+ux*v])}):[];
  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!/^(edificios|piezas|zocalo)/.test(o.name))return;const g=o.geometry,ix=g.index,pos=g.attributes.position;if(!pos)return;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld),pz=/^piezas/.test(o.name);
-  const enC=!(bb.max.x<23.4||bb.min.x>25.4||bb.max.z<94.2||bb.min.z>95.1),enX=pz&&!(bb.max.x<24||bb.min.x>27||bb.max.z<77.7||bb.min.z>82);const enZ=/^zocalo/.test(o.name)&&!(bb.max.x<22.5||bb.min.x>36.2||bb.max.z<79.6||bb.min.z>89);if(!enC&&!enX&&!enZ)return;const I=j=>ix?ix.getX(j):j,cnt=ix?ix.count:pos.count;let ch=0;
+  const enC=!(bb.max.x<23.4||bb.min.x>25.4||bb.max.z<94.2||bb.min.z>95.1),enX=pz&&!(bb.max.x<24||bb.min.x>27||bb.max.z<77.7||bb.min.z>82);const enZ=/^zocalo/.test(o.name)&&!(bb.max.x<22.5||bb.min.x>36.2||bb.max.z<79.6||bb.min.z>89);const enK=OC_.length&&!(bb.max.x<4||bb.min.x>10||bb.max.z<83.5||bb.min.z>87.2);if(!enC&&!enX&&!enZ&&!enK)return;const I=j=>ix?ix.getX(j):j,cnt=ix?ix.count:pos.count;let ch=0;
   for(let i=0;i+2<cnt;i+=3){a.fromBufferAttribute(pos,I(i)).applyMatrix4(o.matrixWorld);b.fromBufferAttribute(pos,I(i+1)).applyMatrix4(o.matrixWorld);c.fromBufferAttribute(pos,I(i+2)).applyMatrix4(o.matrixWorld);const x=(a.x+b.x+c.x)/3,z=(a.z+b.z+c.z)/3;
-   if((enC&&(corxDen(Q,x,z)||(x>24.87&&x<25.36&&z>94.37&&z<94.66)))||(enX&&x>24.1&&x<26.95&&z>77.75&&z<81.95&&Math.max(a.y,b.y,c.y)<.1)||(enZ&&x>22.5&&x<36.2&&z>79.6&&z<89)){if(ix){const i0=ix.getX(i);ix.setX(i+1,i0);ix.setX(i+2,i0)}else for(const j of[i+1,i+2])pos.setXYZ(j,pos.getX(i),pos.getY(i),pos.getZ(i));ch++}}
+   if((enC&&(corxDen(Q,x,z)||(x>24.87&&x<25.36&&z>94.37&&z<94.66)))||(enK&&OC_.some(p=>corxDen(p,x,z)))||(enX&&x>24.1&&x<26.95&&z>77.75&&z<81.95&&Math.max(a.y,b.y,c.y)<.1)||(enZ&&x>22.5&&x<36.2&&z>79.6&&z<89)){if(ix){const i0=ix.getX(i);ix.setX(i+1,i0);ix.setX(i+2,i0)}else for(const j of[i+1,i+2])pos.setXYZ(j,pos.getX(i),pos.getY(i),pos.getZ(i));ch++}}
   if(ch){if(ix)ix.needsUpdate=true;else pos.needsUpdate=true;k+=ch;if(g.boundsTree)try{g.computeBoundsTree()}catch(e){}}});COX.quitados=(COX.quitados||0)+k}
 function corxCrea(D,JD){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group();G.name='coruxo_detalle';const K=.0139;
  let rs=77;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
@@ -67,10 +69,11 @@ function corxCrea(D,JD){const t0=performance.now(),LT=!!window.LITE,G=new THREE.
    if(rn()<.75){g.fillStyle=['#d6324a','#f0c419','#fff','#e86aa6','#7a3fb0'][rn()*5|0];for(let f=0;f<7;f++){g.beginPath();g.arc(x+32+(rn()-.5)*24,y+49+(rn()-.5)*6,3.5,0,7);g.fill()}}}});
  const tLod=tex(128,128,(g,W,H)=>{g.fillStyle='#6b5f4c';g.fillRect(0,0,W,H);mota(g,W,H,2600,.18,2)}),tTie=tex(128,128,(g,W,H)=>{g.fillStyle='#b39d78';g.fillRect(0,0,W,H);mota(g,W,H,2600,.14,2)});
  const tSil=tex(128,128,(g,W,H)=>{g.fillStyle='#8c867a';g.fillRect(0,0,W,H);for(let r=0;r<4;r++)for(let k=-1;k<3;k++){const v=(rn()-.5)*26;g.fillStyle=`rgb(${166+v},${160+v},${147+v})`;g.fillRect(k*52+(r%2)*26+1,r*32+1,50,30)}mota(g,W,H,1300,.14)});
- tNave.wrapT=tHor.wrapT=THREE.ClampToEdgeWrapping;   // en cuesta, por debajo del bajo sigue el zócalo
+ const tMod=tex(256,128,(g,W,H)=>{g.fillStyle='#f1efe9';g.fillRect(0,0,W,H);mota(g,W,H,900,.05,2);for(const y of[14,76]){g.fillStyle='#2b3b46';g.fillRect(12,y,150,40);g.fillStyle='rgba(190,215,230,.42)';for(let k=0;k<3;k++)g.fillRect(16+k*50,y+3,30,34);g.fillStyle='#e6e4dd';for(let k=1;k<3;k++)g.fillRect(12+k*50,y,4,40);g.fillStyle='#8c7a5e';g.fillRect(180,y-4,58,48)}g.fillStyle='rgba(0,0,0,.14)';g.fillRect(0,62,W,3)});
+ tMod.wrapT=tNave.wrapT=tHor.wrapT=THREE.ClampToEdgeWrapping;   // en cuesta, por debajo del bajo sigue el zócalo
  const VC={vertexColors:true};
  const mAsf=M({map:tAsf,roughness:.94,...PO(-1)}),mAce=M({map:tAce}),mBor=M({color:0xa6a196}),mBla=M({color:0xe9e9e4,roughness:.7,...PO(-4)}),mNav=M({map:tNave,roughness:.6,metalness:.15,...VC}),mCub=M({map:tCub,roughness:.55,metalness:.2,...VC,side:THREE.DoubleSide}),mLuc=M({map:tLuc,roughness:.25,metalness:.2}),
-  mTej=M({map:tTej,side:THREE.DoubleSide}),mCas=M({map:tCas,...VC}),mHor=M({map:tHor}),mLosa=M({color:0xb9b6ae}),mNic=M({map:tNic,roughness:.75}),mCal=M({color:0xece8dd}),mLod=M({map:tLod,...PO(-1)}),mTie=M({map:tTie,roughness:1,...PO(-1)}),mSil=M({map:tSil}),
+  mTej=M({map:tTej,side:THREE.DoubleSide}),mCas=M({map:tCas,...VC}),mHor=M({map:tHor}),mMod=M({map:tMod,roughness:.7}),mLosa=M({color:0xb9b6ae}),mNic=M({map:tNic,roughness:.75}),mCal=M({color:0xece8dd}),mLod=M({map:tLod,...PO(-1)}),mTie=M({map:tTie,roughness:1,...PO(-1)}),mSil=M({map:tSil}),
   mAgu=M({color:0x3d5a5c,roughness:.12,metalness:.25,...PO(-2)}),mRen=M({color:0x8b8a55,roughness:1}),mAci=M({color:0xb9bec2,roughness:.4,metalness:.7}),mGal=M({color:0x8b9196,roughness:.5,metalness:.6}),mVal=M({color:0x4c6b52,roughness:.6,metalness:.3}),mLuz=M({color:0xfff3d8,emissive:0xffe0a0,emissiveIntensity:.35}),mDep=M({color:0xe4e4df,roughness:.6});
  const B=new Map(),cub=m=>{let q=B.get(m);if(!q)B.set(m,q={p:[],u:[],c:[]});return q},BL=[1,1,1];
  const tri=(m,a,b,c,ua,ub,uc,col=BL)=>{const q=cub(m);q.p.push(...a,...b,...c);q.u.push(...ua,...ub,...uc);q.c.push(...col,...col,...col)};
@@ -106,9 +109,9 @@ function corxCrea(D,JD){const t0=performance.now(),LT=!!window.LITE,G=new THREE.
   let v0=1e9,v1=-1e9;for(const p of P_){v0=Math.min(v0,p[1]);v1=Math.max(v1,p[1])}
   const W=v1-v0,mund=(p,y)=>[p[0]*cs-p[1]*sn,y,p[0]*sn+p[1]*cs],yt=y1+h,BA=[];let alto,mr=mCub,cr=col(...c);
   if(tp===1){const k=Math.max(1,Math.round(W/.115)),pa=W/k;for(let i=0;i<k;i++)BA.push([v0+i*pa,v0+(i+1)*pa]);alto=(v,b)=>yt+.045*(1-(v-b[0])/pa)}
-  else if(tp===2||tp===4){BA.push([v0,v1]);alto=()=>yt;if(tp===4){mr=mLosa}}
+  else if(tp===2||tp===4||tp===5){BA.push([v0,v1]);alto=()=>yt;if(tp>=4)mr=mLosa}
   else{const vm=(v0+v1)/2,s=tp===3?Math.min(.06,W*.24):Math.min(.05,W*.09);BA.push([v0,vm],[vm,v1]);alto=v=>yt+s*(1-Math.abs(v-vm)/(W/2));if(tp===3)mr=mTej}
-  const mp=tp===3?mCas:tp===4?mHor:mNav,cp=tp===3?(q=>[q[1],q[2],q[3]])(COX_PAL[rn()*6|0]):tp===4?BL:(q=>col(...q))(Math.max(...c)-Math.min(...c)>45&&rn()<.5?c.map(v=>Math.min(255,v*.6+110)):PARED[rn()*5|0]);
+  const mp=tp===3?mCas:tp===4?mHor:tp===5?mMod:mNav,cp=tp===3?(q=>[q[1],q[2],q[3]])(COX_PAL[rn()*6|0]):tp>=4?BL:(q=>col(...q))(Math.max(...c)-Math.min(...c)>45&&rn()<.5?c.map(v=>Math.min(255,v*.6+110)):PARED[rn()*5|0]);
   for(const b of BA){const Q=banda(P_,b[0],b[1]);if(Q.length<3)continue;const m2=Q.length;
    for(const[i,j,k]of THREE.ShapeUtils.triangulateShape(Q.map(q=>new THREE.Vector2(q[0],q[1])),[])){const T3=[i,j,k].map(q=>mund(Q[q],alto(Q[q][1],b)+.001)),U=[i,j,k].map(q=>tp===3?[Q[q][0]*24,Q[q][1]*24]:[Q[q][0]*7,Q[q][1]*7]);const s=(T3[1][2]-T3[0][2])*(T3[2][0]-T3[0][0])-(T3[1][0]-T3[0][0])*(T3[2][2]-T3[0][2]);s>0?tri(mr,T3[0],T3[1],T3[2],U[0],U[1],U[2],cr):tri(mr,T3[0],T3[2],T3[1],U[0],U[2],U[1],cr)}
    for(let i=0;i<m2;i++){const a=Q[i],e=Q[(i+1)%m2],L=Math.hypot(e[0]-a[0],e[1]-a[1]);if(L<1e-4)continue;const int=BA.length>1&&Math.abs(a[1]-e[1])<1e-6&&((Math.abs(a[1]-b[0])<1e-6&&b[0]>v0+1e-6)||(Math.abs(a[1]-b[1])<1e-6&&b[1]<v1-1e-6));
@@ -152,9 +155,12 @@ function corxCrea(D,JD){const t0=performance.now(),LT=!!window.LITE,G=new THREE.
  {const ES=['eu','pi','fr','ma','ab'],sob=[];let n=0;for(const[x,z,y,e,r,h]of D.arb){if(LT&&(n++%3))continue;if(!arbPon(x,y-.004,z,r,h,ES[e]))sob.push([x,y-.004,z,x*37%6.28,r,h,e])}
   if(sob.length&&typeof TREE_GEO!=='undefined'){const mt=M({roughness:.9,vertexColors:true}),c=new Map();for(const q of sob){const k=Math.floor(q[0]/3)+','+Math.floor(q[2]/3)+(q[6]===2||q[6]===3?'r':'c');if(!c.has(k))c.set(k,[]);c.get(k).push(q)}const CO=['#5d7a5a','#3d6e48','#4a7a3c','#5d8a45','#3f6634'].map(k=>new THREE.Color(k));
    for(const[k,l]of c){const im=new THREE.InstancedMesh(k.endsWith('r')?TREE_R:TREE_GEO,mt,l.length);l.forEach(([x,y,z,a,r,h,e],i)=>{QQ.setFromAxisAngle(EJ,a);M4.compose(VV.set(x,y,z),QQ,S1.set(r,h,r));im.setMatrixAt(i,M4);im.setColorAt(i,CO[e])});im.name='arboles';im.computeBoundingSphere();G.add(im)}}COX.arb=[D.arb.length,sob.length]}
+ // ---------- la costa ----------
+ if(D.costa)try{M_ver=M({color:0x2f9a4a,roughness:.7});corxCosta({tri,quad,arriba,caja,malla,inst,tex,M,PO,panel,rn,cub,mSil,mBor,mCal,mTej,mTie,mAsf,mBla,mGal,mAci,mLuz,mAce,mVal,mLosa,mCas},D.costa,G,LT)}catch(e){COX.errC=String(e)+' '+String(e.stack).slice(0,500);console.warn('coruxo costa',e)}
  // ---------- mallas, por trozos de 7 u para que se descarten las que no se ven ----------
- const SUE=new Set([mAsf,mAce,mPas,mTie,mRen]),PAR=new Set([mNav,mCas,mHor,mCal,mSil,mNic,mDep,mLosa,mCub,mTej]);let tr=0;
- for(const[m,q]of B){const T_=new Map();for(let i=0;i<q.p.length;i+=9){const k=Math.floor(q.p[i]/7)+','+Math.floor(q.p[i+2]/7);let t=T_.get(k);if(!t)T_.set(k,t=[]);t.push(i/9)}
+ const SUE=new Set([mAsf,mAce,mPas,mTie,mRen]),PAR=new Set([mNav,mCas,mHor,mCal,mSil,mNic,mDep,mLosa,mCub,mTej,mMod]);let tr=0;
+ for(const[m,q]of B){if(m.map&&m.vertexColors&&q.p.length&&m!==mNav&&m!==mCub&&m!==mCas)SUE.add(m);if(m===COX.mAre)SUE.add(m);   // la roca y la arena de la costa es suelo
+  const T_=new Map();for(let i=0;i<q.p.length;i+=9){const k=Math.floor(q.p[i]/7)+','+Math.floor(q.p[i+2]/7);let t=T_.get(k);if(!t)T_.set(k,t=[]);t.push(i/9)}
   for(const t of T_.values()){const p=new Float32Array(t.length*9),u=new Float32Array(t.length*6),c=m.vertexColors?new Float32Array(t.length*9):null;t.forEach((k,j)=>{for(let e=0;e<9;e++){p[j*9+e]=q.p[k*9+e];if(c)c[j*9+e]=q.c[k*9+e]}for(let e=0;e<6;e++)u[j*6+e]=q.u[k*6+e]});tr+=t.length;
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));if(c)g.setAttribute('color',new THREE.BufferAttribute(c,3));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
    const o=new THREE.Mesh(g,m);o.name=m===mPas?'corx_paso':SUE.has(m)?'corx_calles':m===mCub||m===mTej?'corx_cubiertas':PAR.has(m)?'corx_paredes':'corx_piezas';o.receiveShadow=true;o.castShadow=PAR.has(m)&&!LT;G.add(o);
@@ -169,5 +175,5 @@ function corxCrea(D,JD){const t0=performance.now(),LT=!!window.LITE,G=new THREE.
 function corxDebajo(x,z,rc){if(rc.ray.direction.y>-.99)return false;let yt=null;for(const Q of COX.pasos||[])for(const q of Q)if(q.v&&Math.abs(q.x-x)<.14&&Math.abs(q.z-z)<.14){yt=q.y;break}if(yt==null)return false;
  if(driving&&P.gy!=null&&Math.hypot(P.x-x,P.y-z)<.09)return P.gy<yt-.06;
  for(const c of TRAF)if(c.z!=null&&Math.abs(c.x-x)<.06&&Math.abs(c.y-z)<.06)return c.z<yt-.06;return false}
-setTimeout(()=>{try{if(COX.off||typeof DESTINOS==='undefined')return;for(const d of[['⛪ Igrexa de San Salvador de Coruxo',25.3,94.5],['🏭 Polígono de Coruxo (Ricardo Mella)',30.1,82.0],['🌾 Xunqueira do Lagares',30.9,81.25]])if(!DESTINOS.some(q=>q[0]===d[0]))DESTINOS.push(d)}catch(e){}},0);
+setTimeout(()=>{try{if(COX.off||typeof DESTINOS==='undefined')return;for(const d of[['⛪ Igrexa de San Salvador de Coruxo',25.3,94.5],['🏭 Polígono de Coruxo (Ricardo Mella)',30.1,82.0],['🌾 Xunqueira do Lagares',30.9,81.25],['🏖️ Praia do Vao',8.3,85.0],['🪨 A Foz e O Fechiño (Coruxo)',14.6,80.9]])if(!DESTINOS.some(q=>q[0]===d[0]))DESTINOS.push(d)}catch(e){}},0);
 // ---------- fin de coruxo.js
