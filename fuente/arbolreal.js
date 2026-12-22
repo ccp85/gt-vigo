@@ -91,7 +91,9 @@ function arrIni(){if(!ARR.on||ARR.ini)return;ARR.ini=1;const L=new THREE.Texture
 const _arC=new THREE.Color();
 function arrTinte(im,n){if(!im.instanceColor)return;const a=im.instanceColor.array;for(let i=0;i<n*3;i+=3){const l=(a[i]*.3+a[i+1]*.55+a[i+2]*.15)||1,b=Math.min(1.22,Math.max(.78,.72+l*1.9));for(let k=0;k<3;k++){const m=a[i+k]/l;a[i+k]=b*[1.05,.92,.98][k]*(1+(Math.min(1.5,Math.max(.5,m))-1)*.22)}}im.instanceColor.needsUpdate=true}
 function arrEsp(g){return g===TREE_R?'fr':g===TREE_GEO?'pi':_EUCA.includes(g)?'eu':null}
-function arrConv(m){if(m.userData.arr!==undefined)return m.userData.arr;if(!m.isInstancedMesh)return m.userData.arr=null;const e=m.userData.arrE||arrEsp(m.userData.hi||m.geometry);if(!e)return m.userData.arr=null;
+function arrConv(m){if(m.userData.arr!==undefined)return m.userData.arr;if(!m.isInstancedMesh)return m.userData.arr=null;let e=m.userData.arrE||arrEsp(m.userData.hi||m.geometry);if(!e)return m.userData.arr=null;
+ // un trozo de monte con frondosas altísimas y estrechas es un eucaliptal
+ if(e==='fr'&&!m.userData.arrE){const A=m.instanceMatrix.array,n=m.instanceMatrix.count;let k=0;for(let i=0;i<n;i++){const o=i*16;if(A[o+5]>.16&&A[o+5]>4*Math.hypot(A[o],A[o+2]))k++}if(k>n*.6){e='eu';for(let i=0;i<n;i++){const o=i*16;for(const j of[4,5,6])A[o+j]*=1.38}m.instanceMatrix.needsUpdate=true}}
  m.geometry=ARR.esp[e][2];m.material=ARR.mat;m.receiveShadow=true;arrTinte(m,m.instanceMatrix.count);
  // frondosas muy altas para su copa: se ensancha hasta 1,6 veces para que ni la copa ni las hojas salgan estiradas
  if(e==='fr'){const A=m.instanceMatrix.array;for(let i=0;i<m.instanceMatrix.count;i++){const o=i*16,r=Math.hypot(A[o],A[o+2]),f=r>0?Math.min(1.6,A[o+5]/r/2.7):0;if(f>1)for(const j of[0,1,2,8,9,10])A[o+j]*=f}m.instanceMatrix.needsUpdate=true}
