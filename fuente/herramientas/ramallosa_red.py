@@ -69,6 +69,12 @@ cen = {r: EX[k].mean(0) for r, k in gr.items()}; nuevos = []
 for t, (i, q) in enumerate(trozos):
     A_, B_ = ra(2 * t), ra(2 * t + 1); q[0], q[-1] = list(cen[A_]), list(cen[B_]); L = sum(math.dist(a, b) for a, b in zip(q[:-1], q[1:]))
     if A_ == B_ and L < .15 or L < .042: continue
+    if V[i][0] == 'primary' and V[i][3] and D['PNc'] is not None and LineString(D['PNc']).distance(LineString(q)) < .06:   # en la Ponte Nova, por los carriles y no por el carril bici (el juego lleva los coches 0,03 a su derecha)
+        g = LineString(D['PNc']); P2 = []
+        for p in [np.array(LineString(q).interpolate(f, normalized=True).coords[0]) for f in np.linspace(0, 1, 25)]:
+            s_ = g.project(Point(p)); c = np.array(g.interpolate(s_).coords[0]); u_ = np.array(g.interpolate(min(g.length, s_ + .01)).coords[0]) - np.array(g.interpolate(max(0, s_ - .01)).coords[0]); u_ /= np.hypot(*u_); n_ = np.array([-u_[1], u_[0]]); o_ = float((p - c) @ n_); w = min(1, max(0, min(s_, g.length - s_) / .15)) if g.distance(Point(p)) < .09 else 0
+            P2.append(list(p + n_ * ((.027 if o_ > 0 else .015) - o_) * w))
+        q = [q[0]] + P2[1:-1] + [q[-1]]
     e = {'c': CL[V[i][0]], 'b': False, 'p': [[r3(x), r3(z)] for x, z in q]}
     if V[i][3]: e['u'] = int(V[i][3])
     nuevos.append(e)

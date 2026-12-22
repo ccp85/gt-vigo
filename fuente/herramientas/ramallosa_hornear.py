@@ -274,6 +274,7 @@ for c, h in zip(cs, hi[0]):
     LP.append(Polygon(suav(c), ho).buffer(0))
 TP = unary_union(LP).simplify(.004)
 TP = unary_union([TP, DOM.difference(DOM.buffer(-.02)).intersection(TP.buffer(.03))]).buffer(.0005).intersection(DOM)   # hasta el mismo borde
+TP = quita(TP, .03)          # sin charquitos ni islotes sueltos
 CUB = unary_union([A_, S_, G_])
 A_, S_, G_ = [quita(g.intersection(TP), 1e-4) for g in (A_, S_, G_)]
 # ---------------------------------------------------------------- alturas
@@ -312,7 +313,8 @@ print('desnivel de las salidas', [round(c[3] - float(alt(*c[1])), 3) for c in CR
 # ---------------------------------------------------------------- triangulación única
 gr = 5e-4
 def anillos(g): return [r for q in polys(g) for r in [q.exterior] + list(q.interiors)]
-lin = shapely.union_all([shapely.segmentize(LineString(r.coords), .1) for g in (TP, A_, S_, G_) for r in anillos(g)], grid_size=gr)   # todo cosido a la misma rejilla
+TABL = LineString(np.vstack([PNc[0] + (PNc[0] - PNc[1]) / np.hypot(*(PNc[0] - PNc[1])) * .155, PNc, PNc[-1] + (PNc[-1] - PNc[-2]) / np.hypot(*(PNc[-1] - PNc[-2])) * .155])).buffer(PNW / 2 - .004, cap_style=2) if PNc is not None else Polygon()
+lin = shapely.union_all([shapely.segmentize(LineString(r.coords), .1) for g in (TP, A_, S_, G_, TABL.intersection(TP)) for r in anillos(g)], grid_size=gr)   # todo cosido a la misma rejilla
 vid = {}; Vt = []; Sg = []
 def vi(p):
     k = (round(p[0] / gr), round(p[1] / gr))
@@ -324,7 +326,7 @@ Vt = np.array(Vt); Sg = np.array(list({tuple(sorted(s)) for s in Sg}))
 print('PSLG', len(Vt), len(Sg)); org = np.array([X0, Z0])
 np.savez('/tmp/pslg.npz', v=Vt - org, s=Sg)
 R = triangle.triangulate({'vertices': Vt - org, 'segments': Sg}, 'pq12a0.012')
-VV = R['vertices'] + org; TR = R['triangles']; cen = VV[TR].mean(1); PT_ = shapely.points(cen); TABL = LineString(np.vstack([PNc[0] + (PNc[0] - PNc[1]) / np.hypot(*(PNc[0] - PNc[1])) * .155, PNc, PNc[-1] + (PNc[-1] - PNc[-2]) / np.hypot(*(PNc[-1] - PNc[-2])) * .155])).buffer(PNW / 2 - .004, cap_style=2) if PNc is not None else Polygon()
+VV = R['vertices'] + org; TR = R['triangles']; cen = VV[TR].mean(1); PT_ = shapely.points(cen)
 dentro = lambda g: shapely.contains(g, PT_) if not g.is_empty else np.zeros(len(cen), bool)
 for g in (TP, A_, S_, G_): shapely.prepare(g)
 cl = np.where(dentro(A_), 0, np.where(dentro(S_), 1, np.where(dentro(G_), 2, np.where(dentro(TP), 3, -1)))); cl = np.where(dentro(TABL), -1, cl); TR = TR[cl >= 0]; cl = cl[cl >= 0]; o = np.argsort(cl, kind='stable'); TR = TR[o]; cl = cl[o]
@@ -555,4 +557,4 @@ for k, r in CL.items():
     if len(r) >= 6: y = max(float(alt(x, z)) for x in np.linspace(r[0], r[2], 4) for z in np.linspace(r[1], r[3], 4)); r[4], r[5] = r4(y - .02), r4(y + .001)
 SDet['ocultar'] = []; open(os.path.join(RAIZ, 'sabaris_detalle.json'), 'w').write(json.dumps(SDet, separators=(',', ':')))
 import pickle
-pickle.dump(dict(LV=LV, A=A_, S=S_, G=G_, TP=TP, PUP=PUP, CR=CR, H=H, ed=ed, URB=URB, PRO=PRO, DOM=DOM, RAS=RAS, dcasa=dcasa), open('/tmp/ramallosa.pkl', 'wb'))
+pickle.dump(dict(LV=LV, A=A_, S=S_, G=G_, TP=TP, PUP=PUP, CR=CR, H=H, ed=ed, URB=URB, PRO=PRO, DOM=DOM, RAS=RAS, dcasa=dcasa, PNc=PNc), open('/tmp/ramallosa.pkl', 'wb'))
