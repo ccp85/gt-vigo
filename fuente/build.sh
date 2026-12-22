@@ -85,6 +85,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y justo después de edit_padredonrua.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_camelias.py (camelios en la Avenida das Camelias: lee camelias.js; datos con herramientas/camelias_hornear.py)
 # y justo después de edit_camelias.py, en las siete páginas: python3 /home/claude/work/carrera/nav/edit_sansebastian.py (Casa do Concello, Praza do Rei y Castelo de San Sebastián: lee sansebastian.js)
 # y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_clubnautico.py (Real Club Náutico: sede, piscina y explanada de As Avenidas; lee clubnautico.js; se puede repetir; ?clubnautico=0 lo quita)
+# y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_xustiza.py (Cidade da Xustiza, antiguo Xeral: lee xustiza.js; se puede repetir; ?xustiza=0 lo quita)
 # y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_panificadora.py (A Panificadora: silos, molienda, edificio principal en ruina y Falperra; lee panificadora.js; se puede repetir; ?panificadora=0 lo quita)
 # y después de edit_panificadora.py, en las siete páginas: python3 fuente/edit_concatedral.py (Concatedral de Santa María; lee concatedral.js; se puede repetir; ?concatedral=0 la quita)
 # y después de edit_concatedral.py, en las siete páginas: python3 fuente/edit_cascopaso.py (Casco Vello paseable: rejilla fina de choques; lee cascopaso.js; se puede repetir; ?cascopaso=0 lo quita)
@@ -149,4 +150,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 fuente/edit_espana.py y python3 fuente/edit_plazaespana.py (Praza de España: monumento, isleta, plaza y bordes; leen espana.js y plazaespana.js; se pueden repetir)
 
 # y al final de todo, en index, webgl, indexm y gpu: python3 fuente/edit_menunuevo.py (menú principal nuevo; lee menunuevo.html, menunuevo.css, menunuevo.js y menujuego.js; fotos en img/menu con herramientas/menu_fotos.py; se puede repetir)
+# y justo después: python3 fuente/edit_gpsmapa.py (GPS con mapa de la ría, sitios y minijuegos; lee gpsmapa.js; usa los nombres de menunuevo.js; se puede repetir)
 # y al final de todo, en las siete páginas, después de edit_plazaespana.py: python3 fuente/edit_granviafach.py (Gran Vía entera: bulevar, fachadas y fuente de Hispanidade; lee granviafach.js; se puede repetir)
