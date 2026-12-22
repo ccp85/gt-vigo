@@ -63,11 +63,11 @@ function calCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='calzoa';
    add(cil(.0006,.0006,h,5),HIE,x1,y1+h/2,z1);const g=cub(dl,.0009,.0009);const p=g.attributes.position;for(let k=0;k<p.count;k++){const f=p.getX(k)/dl+.5;p.setY(k,p.getY(k)+(y2-y1)*f)}
    const g2=g.clone();add(g,HIE,(x1+x2)/2,y1+h,(z1+z2)/2,a);add(g2,HIE,(x1+x2)/2,y1+h*.5,(z1+z2)/2,a)}};
  const arbol=(x,z,s=1,tipo=0,yb=null)=>{const y=yb==null?gy(x,z):yb,h=(.045+rn()*.02)*s;add(cil(.0022*s,.0034*s,h,6),TRO,x,y+h/2,z);
-  if(tipo===1){for(let k=0;k<3;k++){const r=(.018-.004*k)*s;add(new THREE.ConeGeometry(r,.03*s,7),PIN,x,y+h+.01*s+k*.016*s,z)}return}
+  if(arbPon(x,y,z,(tipo===1?.02:.029)*s,h+(tipo===1?.055:.036)*s,tipo===1?'ab':'fr'))return;if(tipo===1){for(let k=0;k<3;k++){const r=(.018-.004*k)*s;add(new THREE.ConeGeometry(r,.03*s,7),PIN,x,y+h+.01*s+k*.016*s,z)}return}
   for(let k=0;k<6;k++){const r=(.016+rn()*.012)*s,a=rn()*6.28,d=rn()*.016*s,g=new THREE.DodecahedronGeometry(r,0);g.scale(1,.75,1);add(g,rn()<.5?HO1:HO2,x+Math.cos(a)*d,y+h+.006*s+rn()*.014*s,z+Math.sin(a)*d,rn()*6)}};
  // ---- ocultar lo genérico que había en la zona (árboles, rocas y piezas sueltas de la zona en instancias)
  const ocultar=dentro=>{const mm=new THREE.Matrix4(),pp=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();let n=0;
-  scene.traverse(o=>{if(!o.isInstancedMesh||o.parent===G||o.count>5000)return;let ch=false;for(let k=0;k<o.instanceMatrix.count;k++){o.getMatrixAt(k,mm);mm.decompose(pp,q,sc);if(sc.x<=0)continue;const w=pp.clone().applyMatrix4(o.matrixWorld);if(dentro(w.x,w.z)){sc.setScalar(0);mm.compose(pp,q,sc);o.setMatrixAt(k,mm);ch=true;n++}}if(ch)o.instanceMatrix.needsUpdate=true});CALZ.oc=(CALZ.oc||0)+n};
+  scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.parent===G||o.count>5000)return;let ch=false;for(let k=0;k<o.instanceMatrix.count;k++){o.getMatrixAt(k,mm);mm.decompose(pp,q,sc);if(sc.x<=0)continue;const w=pp.clone().applyMatrix4(o.matrixWorld);if(dentro(w.x,w.z)){sc.setScalar(0);mm.compose(pp,q,sc);o.setMatrixAt(k,mm);ch=true;n++}}if(ch)o.instanceMatrix.needsUpdate=true});CALZ.oc=(CALZ.oc||0)+n};
  // ---- piezas fijas de la zona que sobran: edificios del catastro donde va el conjunto escalonado y el verde pegado al agua
  const colapsar=(prueba)=>{const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();let k=0;CALZ.root.updateMatrixWorld(true);
   CALZ.root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||GROUND.includes(o)||o.userData.suelo||/^(verde|tierra|playa|playita|calzada|aceras|agua)/.test(o.name))return;const g=o.geometry,ix=g.index,pos=g.attributes.position;if(!pos)return;if(!g.boundingBox)g.computeBoundingBox();

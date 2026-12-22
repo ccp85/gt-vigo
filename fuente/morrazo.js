@@ -161,7 +161,7 @@ function morCrea(root,D,PZ){const LT=!!window.LITE,t0=performance.now(),G=new TH
    caja(.0055,.0012,.024,MAD,x,y+.0055,z,a);caja(.0012,.006,.024,MAD2,x-ca*.0028,y+.0067,z-sa*.0028,a)}
   // palmeras (Phoenix canariensis): tronco grueso con anillos y copa de hojas arqueadas
   for(const[x,z,y,s]of(LT?PS.palmeras.filter((p,i)=>i%2===0):PS.palmeras)){const h=.06+s*.03;
-   caja(.012,.0012,.012,GRA2,x,y,z,0);pon(new THREE.CylinderGeometry(.0035,.0045,h,7,3),TRO,x,y+h/2,z);pon(new THREE.SphereGeometry(.0055,7,5),TRO,x,y+h,z);
+   caja(.012,.0012,.012,GRA2,x,y,z,0);if(arbPon(x,y,z,.036,h*1.24,'pa'))continue;pon(new THREE.CylinderGeometry(.0035,.0045,h,7,3),TRO,x,y+h/2,z);pon(new THREE.SphereGeometry(.0055,7,5),TRO,x,y+h,z);
    const nh=LT?7:11;for(let k=0;k<nh;k++){const t=k/nh*6.283+s,cai=.6+(k%3)*.25,f=new THREE.PlaneGeometry(.034,.0055,4,1);f.translate(.017,0,0);const p=f.attributes.position;
     for(let i=0;i<p.count;i++){const u=p.getX(i);p.setY(i,p.getY(i)*(1-u/.04));p.setZ(i,-u*u*cai*28)}f.rotateX(-Math.PI/2);f.rotateZ(.4);f.rotateY(t);pon(f,PALH,x,y+h+.002,z)}}}
  // ================= 4) porto: norays y gamelas fondeadas que se mecen =================

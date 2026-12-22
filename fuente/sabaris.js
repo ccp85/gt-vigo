@@ -237,9 +237,9 @@ function sabCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
   SAB.club=[CL.casa[0],CL.casa[1]]}
  // ================= pradera central: tilos, plátanos, olivos y alguna palmera =================
  {const TRO=M(0x6b5a48,{roughness:1}),HO=[M(0x4f7d3a,{roughness:1,flatShading:true}),M(0x5c8a3f,{roughness:1,flatShading:true}),M(0x7b8a63,{roughness:1,flatShading:true})],PAL=M(0x5d7f3a,{roughness:.9,side:THREE.DoubleSide});
-  for(const[x,z,y,t,s]of(window.__BNU_ON?[]:D.arboles||[])){if(t===3){const h=.14*s;pon(new THREE.CylinderGeometry(.0025,.0035,h,6),PTR,x,y+h/2,z);
+  for(const[x,z,y,t,s]of(window.__BNU_ON?[]:D.arboles||[])){if(t===3){const h=.14*s;if(arbPon(x,y,z,.045,h*1.18,'pa'))continue;pon(new THREE.CylinderGeometry(.0025,.0035,h,6),PTR,x,y+h/2,z);
     for(let k=0;k<8;k++){const a=k*Math.PI/4+rn()*.3,g=new THREE.ConeGeometry(.007,.05,3);g.rotateZ(Math.PI/2+.5);g.translate(.025,0,0);pon(g,PAL,x,y+h,z,a)}continue}
-   const h=(t===2?.05:t===1?.11:.09)*s,r=(t===2?.025:t===1?.04:.034)*s,hm=HO[t===2?2:t===1?1:0];
+   const h=(t===2?.05:t===1?.11:.09)*s,r=(t===2?.025:t===1?.04:.034)*s,hm=HO[t===2?2:t===1?1:0];if(arbPon(x,y,z,r*1.2,h*.6+r*2,'fr',t===2?0x7b8a63:null))continue;
    pon(new THREE.CylinderGeometry(r*.1,r*.15,h*.6,6),TRO,x,y+h*.3,z);
    for(let k=0;k<(LT?1:3);k++){const g=new THREE.IcosahedronGeometry(r*(k?.7:1),LT?0:1);g.scale(1,t===2?.7:.9,1);pon(g,hm,x+(k?(rn()-.5)*r:0),y+h*.6+r*.6+(k?r*.35:0),z+(k?(rn()-.5)*r:0))}}}
  // ================= farolas de báculo fino con luminaria rectangular =================

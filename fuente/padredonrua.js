@@ -168,7 +168,7 @@ function pdrCrea(){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group
    if(i%2===0){// fotinia en alcorque con rejilla
     add(cub(m(1),m(.02),m(1)),FOR,p.x,y+m(.01),p.z,Math.atan2(p.rx,p.rz));const h=m(2.1+hs(p.x,p.z,1)*.4);add(cil(m(.07),m(.1),h,6),TRON,p.x,y+h/2,p.z,0,true);
     // copa redonda de fotinia: varias bolas de hoja verde clara con algún brote rojizo
-    const cl=LT?1:4;for(let k=0;k<cl;k++){const a=k*2.1+hs(p.x,p.z,3)*6,rr=k?m(.55):0,c=new THREE.IcosahedronGeometry(m(k?.7:.95),1);add(c,(k+i)%2?HOJA:HOJA2,p.x+Math.cos(a)*rr,y+h+m(.7)+(k?m(.15):0),p.z+Math.sin(a)*rr)}
+    const cl=LT?1:arbPon(p.x,y,p.z,m(1.25),h+m(1.7),'fr',0x6f9a3a)?0:4;for(let k=0;k<cl;k++){const a=k*2.1+hs(p.x,p.z,3)*6,rr=k?m(.55):0,c=new THREE.IcosahedronGeometry(m(k?.7:.95),1);add(c,(k+i)%2?HOJA:HOJA2,p.x+Math.cos(a)*rr,y+h+m(.7)+(k?m(.15):0),p.z+Math.sin(a)*rr)}
     if(!LT&&hs(p.x,p.z,4)<.25){const c2=new THREE.IcosahedronGeometry(m(.35),0);add(c2,ROJO,p.x+m(.5),y+h+m(1.3),p.z-m(.2))}nA++}
    if(i%7===(sd>0?3:6)){// farola alta de brazo con luminaria de disco
     const H=m(8.5),x=p.x+p.rx*sd*m(.3),z=p.z+p.rz*sd*m(.3);add(cil(m(.07),m(.11),H,8),GRIS,x,y+H/2,z,0,true);const ar=cub(m(1.6),m(.07),m(.07));const ang=Math.atan2(p.rz*-sd,p.rx*-sd);add(ar,GRIS,x-p.rx*sd*m(.75),y+H-m(.1),z-p.rz*sd*m(.75),-ang);

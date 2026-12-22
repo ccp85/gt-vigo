@@ -201,7 +201,7 @@ function vzfCrea(){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group
    if(ch){if(I)I.needsUpdate=true;else P.needsUpdate=true;g.computeBoundingSphere();if(g.boundsTree)try{g.computeBoundsTree()}catch(e){}}});
   // y las cajas en instancias pegadas a la fachada (galerías, aletas y balcones genéricos): a escala cero
   const M4=new THREE.Matrix4(),W4=new THREE.Matrix4(),Z4=new THREE.Matrix4().makeScale(0,0,0);
-  scene.traverse(o=>{if(!o.isInstancedMesh||o.parent===G||!o.count)return;let c=false;
+  scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.parent===G||!o.count)return;let c=false;
    for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);W4.multiplyMatrices(o.matrixWorld,M4);const q=W4.elements,cx=q[12],cy=q[13],cz=q[14];const L=CEL.get(ck(cx,cz));if(!L)continue;
     if(q[0]===0&&q[5]===0&&q[10]===0)continue;for(const B of L){const dx=cx-B.w.x,dz=cz-B.w.z,u=dx*B.w.nz-dz*B.w.nx,v=dx*B.w.nx+dz*B.w.nz;
      if(Math.abs(u)<B.A/2+m(.3)&&v>-m(2)&&v<m(2.6)&&cy>B.y0+HB*.75&&cy<B.top+.08){o.setMatrixAt(i,Z4);c=true;n++;break}}}
