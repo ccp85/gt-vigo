@@ -19067,6 +19067,9 @@ if(EDF.on){const C=2.5,RV=4.2,RC=1.7,BAY=.05,IDX=new Map(),GR=new Map(),CH=new M
 //   ruina con los huecos vacíos; almacén de fariñas de cubierta plana (la que se inundaba para enfriarla).
 // · Edificio de la rúa Falperra en sus cinco tramos, con ventanas industriales pareadas, locales cerrados y pintadas
 //   inventadas; corredor cubierto de fibrocemento, tendejón en diente de sierra, muro de placas de Cachamuíña y maleza.
+// · Ladera entre la Rúa de Santiago y la Praza do Rei: maleza sobre un muro de contención de granito, en lugar de los
+//   bloques genéricos y las explanadas blancas; barandilla roja en el borde de la plaza con sus bancos y papelera, la
+//   casita del final de la cuesta y restos de una casa. Su suelo es pisable (entra como suelo del juego).
 // Los contornos salen de la ortofoto, pasados al juego con el ajuste de castro_osm.json corregido (-0,20; -0,24) para esta manzana.
 // window.__PAN_OFF=true (o ?panificadora=0) lo deja como antes; estado en window.__PAN.
 const PAN={hecha:0,off:/[?&]panificadora=0/.test(location.search)};window.__PAN=PAN;
@@ -19179,14 +19182,17 @@ function panCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new THREE.G
   F=[[[83.5505,21.7901],[83.7008,21.8147],[83.6157,22.2404],[83.4699,22.242]],[[83.4699,22.242],[83.5966,22.2435],[83.5715,22.483],[83.4354,22.4798]],[[83.4354,22.4798],[83.5715,22.483],[83.5499,22.7092],[83.4001,22.7192]],[[83.4001,22.7192],[83.5499,22.7092],[83.4774,23.1734],[83.3325,23.1614]],[[83.3325,23.1614],[83.4497,23.1694],[83.4285,23.3128],[83.4568,23.3797],[83.341,23.4495],[83.3006,23.4211]]],
   CO=[[83.657,22.1096],[83.7204,22.1088],[83.6368,22.9049],[83.5355,22.8907]],TA=[[83.5303,23.1689],[83.947,22.9766],[83.9926,23.0535],[83.5749,23.284]],
   PA=[[83.9587,21.5899],[84.2846,21.6163],[84.2271,22.1118],[84.2929,22.2648],[84.2606,22.4768],[84.4556,22.7201],[84.3717,22.7815],[84.3954,22.8445],[83.9683,23.0734],[83.4568,23.3797],[83.341,23.4495],[83.28,23.4211],[83.31,23.16],[83.375,22.72],[83.41,22.48],[83.445,22.24],[83.535,21.79],[83.71,21.808],[83.86,21.83]];
+ // ladera de la Praza do Rei (LD: superficie; LQ: donde se quitan bloques)
+ const LD=[[84.502,21.45],[84.63,21.45],[84.64,21.02],[84.727,21.02],[84.727,22.24],[84.722,22.33],[84.655,22.35],[84.6,22.43],[84.545,22.42],[84.48,22.28],[84.458,22.15],[84.478,22.0],[84.492,21.85],[84.5,21.65]],
+  LQ=[[84.48,21.47],[84.74,21.47],[84.74,22.26],[84.66,22.3],[84.58,22.3],[84.47,22.28],[84.44,22.15]];
  // ---- fuera los bloques del catastro de la finca (por encima del suelo)
  {const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();let n=0;root.updateMatrixWorld(true);
-  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!/^(edificios|tejados|cubiertas)/.test(o.name))return;const g=o.geometry,ix=g.index,pos=g.attributes.position;if(!pos)return;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bb.max.x<83.2||bb.min.x>84.5||bb.max.z<21.5||bb.min.z>23.5)return;
+  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!/^(edificios|tejados|cubiertas)/.test(o.name))return;const g=o.geometry,ix=g.index,pos=g.attributes.position;if(!pos)return;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bb.max.x<83.2||bb.min.x>84.75||bb.max.z<21.5||bb.min.z>23.5)return;
    let ch=0;const I=j=>ix?ix.getX(j):j,cnt=ix?ix.count:pos.count;for(let i=0;i+2<cnt;i+=3){a.fromBufferAttribute(pos,I(i)).applyMatrix4(o.matrixWorld);b.fromBufferAttribute(pos,I(i+1)).applyMatrix4(o.matrixWorld);c.fromBufferAttribute(pos,I(i+2)).applyMatrix4(o.matrixWorld);const x=(a.x+b.x+c.x)/3,z=(a.z+b.z+c.z)/3;
-    if(dentroP(PA,x,z)&&Math.max(a.y,b.y,c.y)>gy(x,z)+.004){if(ix){const i0=ix.getX(i);ix.setX(i+1,i0);ix.setX(i+2,i0)}else for(const j of[i+1,i+2])pos.setXYZ(j,pos.getX(i),pos.getY(i),pos.getZ(i));ch++}}
+    if((dentroP(PA,x,z)||dentroP(LQ,x,z))&&Math.max(a.y,b.y,c.y)>gy(x,z)+.004){if(ix){const i0=ix.getX(i);ix.setX(i+1,i0);ix.setX(i+2,i0)}else for(const j of[i+1,i+2])pos.setXYZ(j,pos.getX(i),pos.getY(i),pos.getZ(i));ch++}}
    if(ch){if(ix)ix.needsUpdate=true;else pos.needsUpdate=true;n+=ch;if(g.boundsTree)try{g.computeBoundsTree()}catch(e){}}});PAN.oc=n;
   const mm=new THREE.Matrix4(),pp=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),wv=new THREE.Vector3();let k=0;
-  root.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.count>20000)return;let ch=false;for(let i=0;i<o.count;i++){o.getMatrixAt(i,mm);mm.decompose(pp,q,sc);if(sc.x<=0)continue;wv.copy(pp).applyMatrix4(o.matrixWorld);if(wv.x<83.42||wv.x>84.46||wv.z<21.5||wv.z>23.4||!dentroP(PA,wv.x,wv.z))continue;sc.setScalar(0);mm.compose(pp,q,sc);o.setMatrixAt(i,mm);ch=true;k++}if(ch)o.instanceMatrix.needsUpdate=true});PAN.inst=k}
+  root.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.count>20000)return;let ch=false;for(let i=0;i<o.count;i++){o.getMatrixAt(i,mm);mm.decompose(pp,q,sc);if(sc.x<=0)continue;wv.copy(pp).applyMatrix4(o.matrixWorld);if(wv.x<83.42||wv.x>84.73||wv.z<21.0||wv.z>23.4||!(dentroP(PA,wv.x,wv.z)||dentroP(LD,wv.x,wv.z)))continue;sc.setScalar(0);mm.compose(pp,q,sc);o.setMatrixAt(i,mm);ch=true;k++}if(ch)o.instanceMatrix.needsUpdate=true});PAN.inst=k}
 
  const S1=[84.0609,21.8622],S2=[84.1014,21.6393],AX=[.078,.997],AN=[.997,-.078],yS=gy(S1[0],S1[1]);PAN.y=yS;
  // ======================= silos de 1931: cuatro cilindros, sala octogonal y miradoiro =======================
@@ -19278,11 +19284,44 @@ function panCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new THREE.G
   for(const P of Z){const b=[Math.min(...P.map(p=>p[0])),Math.max(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[1]))];for(let i=0;i<(LT?14:30);i++){const x=b[0]+rn()*(b[1]-b[0]),z=b[2]+rn()*(b[3]-b[2]);if(!dentroP(P,x,z))continue;mata(x,z,m(.6+rn()*rn()*2));n++}}
   for(const[x,z,h]of[[84.2,21.98,5],[84.31,22.62,6],[84.35,22.75,5],[84.25,22.86,5.5],[83.83,21.93,5],[84.0,22.65,4.5]]){const y=gy(x,z);try{if(arbPon(x,y,z,m(2.2),m(h)*1.3,'fr'))continue}catch(e){}add(cil(m(.1),m(.16),m(h),5),MAD,x,y+m(h)/2,z);mata(x,z,m(2.2),y+m(h))}PAN.matas=n}
 
+
+ // ======================= ladera de maleza entre la Rúa de Santiago y la Praza do Rei =======================
+ {const paso=.0125,x0=84.44,z0=21.0,nx=24,nz=116,id=(i,j)=>j*(nx+1)+i,B=new Float32Array((nx+1)*(nz+1)),H=new Float32Array(B.length),D=new Uint8Array(B.length);
+  // superficie tensa por encima del terreno y de los escalones de las aceras viejas: se posa y no los deja asomar
+  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*paso,z=z0+j*paso;let b=-9;for(const[a,c]of[[0,0],[.006,0],[-.006,0],[0,.006],[0,-.006]])b=Math.max(b,gy(x+a,z+c));B[id(i,j)]=H[id(i,j)]=b+.003;D[id(i,j)]=dentroP(LD,x,z)?1:0}
+  for(let n=0;n<160;n++)for(let j=1;j<nz;j++)for(let i=1;i<nx;i++){const k=id(i,j);if(D[k])H[k]=Math.max(B[k],(H[k-1]+H[k+1]+H[k-nx-1]+H[k+nx+1])/4)}
+  const alt=(x,z)=>{const u=Math.min(nx-1e-3,Math.max(0,(x-x0)/paso)),v=Math.min(nz-1e-3,Math.max(0,(z-z0)/paso)),i=u|0,j=v|0,a=u-i,b=v-j;return(H[id(i,j)]*(1-a)+H[id(i+1,j)]*a)*(1-b)+(H[id(i,j+1)]*(1-a)+H[id(i+1,j+1)]*a)*b};PAN.ladera=alt;
+  const P=[],U=[],e=m(16);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*paso,z=z0+j*paso;if(!dentroP(LD,x+paso/2,z+paso/2))continue;const V=(a,b)=>[x+a*paso,H[id(i+a,j+b)],z+b*paso],t=(a,b)=>[(x+a*paso)/e,(z+b*paso)/e];
+   P.push(...V(0,0),...V(0,1),...V(1,1),...V(0,0),...V(1,1),...V(1,0));U.push(...t(0,0),...t(0,1),...t(1,1),...t(0,0),...t(1,1),...t(1,0))}
+  raw(MAL,P,U,false);{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();const o=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));o.name='suelo_ladeira';o.visible=false;G.add(o);PAN.suelo=o}
+  // las celdas de los bloques quitados dejan de ser edificio (menos la casita)
+  const CS=[84.528,22.155],enCasa=(x,z)=>Math.abs(x-CS[0])<.05&&Math.abs(z-CS[1])<.055;let nc=0;for(let z=21.0;z<22.45;z+=.5/MAPA.res)for(let x=84.44;x<84.74;x+=.5/MAPA.res){if(!dentroP(LD,x,z)||z<21.47)continue;const i=Math.round((x-MAPA.ox)*MAPA.res),j=Math.round((z-MAPA.oy)*MAPA.res),o=(j*MAPA.w+i)*4,t=Math.round(MI[o]/40);if(enCasa(x,z)){if(t!==3)MI[o]=120}else if(t===3){MI[o]=40;nc++}}try{EDR.clear()}catch(q){}PAN.celdas=nc;
+  // muro de contención de la Rúa de Santiago, y su remate
+  const MU=[[84.5,21.46],[84.498,21.65],[84.49,21.85],[84.476,22.0],[84.457,22.14],[84.478,22.28],[84.543,22.42],[84.6,22.432]];for(let i=1;i<MU.length;i++){const a=MU[i-1],b=MU[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/m(3.5))),ry=-Math.atan2(b[1]-a[1],b[0]-a[0]);
+   for(let k=0;k<n;k++){const p=[a[0]+(b[0]-a[0])*(k+.5)/n,a[1]+(b[1]-a[1])*(k+.5)/n];if(enCasa(p[0]+.03,p[1]))continue;const g0=gy(p[0]-.02,p[1])-.012,y1=Math.max(alt(p[0]+.012,p[1]),gy(p[0]-.02,p[1])+.03)+.014;add(caja(L/n+.002,y1-g0,m(.7),m(5)),SIL,p[0],(g0+y1)/2,p[1],ry,true);add(cub(L/n+.002,.005,m(.9)),GRA,p[0],y1+.002,p[1],ry);if(rn()<.4)mata(p[0]+.012,p[1],m(.8),y1-.01)}}
+  // barandilla roja en el borde de la plaza, sobre bordillo de granito, con bancos y papelera
+  const ROJ=M(0xb02a3a,{metalness:.25,roughness:.55}),xb=84.732,yp=z=>gy(xb+.012,z);
+  {const z1=21.03,z2=22.245,n=22,l=(z2-z1)/n;for(let i=0;i<n;i++){const a=z1+i*l,b=a+l,ya=yp(a),yb=yp(b),y=(ya+yb)/2;add(cub(m(.4),.016,l+.0005),GRA,xb,y+.001,a+l/2);barra([xb,ya+.05,a],[xb,yb+.05,b],m(.09),ROJ,6);barra([xb,ya+.014,a],[xb,yb+.014,b],m(.05),ROJ,5);add(cub(m(.16),.054,m(.16)),ROJ,xb,ya+.027,a);
+    for(let k=1;k<8;k++)add(cub(m(.05),.036,m(.05)),ROJ,xb,ya+(yb-ya)*k/8+.032,a+l*k/8)}
+   const g=new THREE.BoxGeometry(.004,.055,z2-z1);g.translate(xb,(yp(21.03)+yp(22.2))/2+.02,(z1+z2)/2);const o=new THREE.Mesh(g,new THREE.MeshBasicMaterial());o.name='barandilla_rei';o.visible=false;G.add(o);PAN.bar=o;
+   const banco=(z,pie)=>{const x=xb+m(1.9),y=gy(x,z);if(pie){add(cub(m(.75),.006,m(2.7)),GRA,x,y+.021,z,0,true);add(cub(m(.14),.022,m(2.7)),GRA,x-m(.34),y+.034,z,0,true);for(const s_ of[-1,1])add(cub(m(.85),.034,m(.2)),GRA,x,y+.017,z+s_*m(1.3))}
+     else{for(let k=0;k<3;k++)add(cub(m(.2),.0025,m(3)),MAD,x+m(.25*(k-1)),y+.021,z);for(let k=0;k<2;k++)add(cub(m(.07),.007,m(3)),MAD,x-m(.42),y+.03+k*.01,z);for(const s_ of[-1,1])add(cub(m(.75),.02,m(.12)),NEG,x,y+.01,z+s_*m(1.15),0,true)}};
+   for(const[z,p]of[[21.42,0],[21.62,0],[21.8,1],[21.93,1],[22.08,0]])banco(z,p);{const x=xb+m(1.2),z=21.52,y=gy(x,z);add(cil(m(.42),m(.36),.036,10),NEG,x,y+.018,z,0,true);add(cil(m(.46),m(.46),.004,10),GRA,x,y+.037,z)}}
+  // casita blanca de teja, medio metida en la cuesta
+  {const w=.044,d=.046,Q=[[CS[0]-w,CS[1]-d],[CS[0]-w,CS[1]+d],[CS[0]+w,CS[1]+d],[CS[0]+w,CS[1]-d]],BLA=M(0xd9d3c6),y0=gy(CS[0]-w-.02,CS[1]),yt=Math.max(y0+.115,alt(CS[0]+w,CS[1])+.06);paredes(Q,yt,[[BLA,0,4,.1]],true,y0-.02);corona(Q,yt-.002,.005,m(.6),BLA,false,m(.3));tejado(Q,yt+.003,.022,TEJ,m(4),0,m(.35));
+   for(const[z,h,b]of[[-.022,.06,.022],[.02,.026,.022]])for(const v of b===.022&&h===.06?[0]:[.03,.085])add(cub(m(.12),h,m(1.4)),v?OSC:MAD,CS[0]-w-.0005,y0+v+(v?0:h/2)+(v?.005:0),CS[1]+z);for(const z of[-.02,.02])add(cub(m(.12),.028,m(1.3)),OSC,CS[0]+w+.0005,yt-.028,CS[1]+z)}
+  // restos de una casa: muretes de granito
+  for(const[a,b]of[[[84.53,21.58],[84.62,21.575]],[[84.62,21.575],[84.622,21.68]],[[84.53,21.58],[84.532,21.69]]]){const n=5,l=Math.hypot(b[0]-a[0],b[1]-a[1])/n,ry=-Math.atan2(b[1]-a[1],b[0]-a[0]);for(let k=0;k<n;k++){const p=[a[0]+(b[0]-a[0])*(k+.5)/n,a[1]+(b[1]-a[1])*(k+.5)/n],h=.018+rn()*.026,y=alt(...p);add(caja(l+.0005,h+.01,m(.5),m(4)),SIL,p[0],y+h/2-.005,p[1],ry,true)}}
+  // zarzas, matas y cañas (bajas junto a la barandilla, para que se vean los silos) y unos pocos árboles
+  let n=0;for(let i=0;i<(LT?70:210);i++){const x=84.48+rn()*.24,z=21.04+rn()*1.36;if(!dentroP(LD,x-.012,z)||!dentroP(LD,x+.01,z)||enCasa(x+.01,z)||enCasa(x-.01,z))continue;const q=Math.max(.45,Math.min(1,(84.74-x)/.12));mata(x,z,m(.45+rn()*rn()*1.9)*q,alt(x,z)-.002);n++}
+  const CAN=M(0x8f9c56,{side:THREE.DoubleSide});for(let i=0;i<(LT?60:190);i++){const c=[[84.69,21.56],[84.67,21.86],[84.6,22.06],[84.64,21.75]][i%4],x=c[0]+(rn()-.5)*.045,z=c[1]+(rn()-.5)*.09,h=.026+rn()*.028,g=new THREE.PlaneGeometry(m(.16),h);g.translate(0,h/2,0);g.rotateZ((rn()-.5)*.5);if(dentroP(LD,x,z))add(g,CAN,x,alt(x,z)-.002,z,rn()*3)}
+  for(const[x,z,h]of[[84.67,21.2,5],[84.69,21.36,4.5],[84.65,22.2,5.5],[84.6,22.27,5],[84.66,22.3,4.5],[84.56,21.98,3.6]]){const y=alt(x,z);try{if(arbPon(x,y,z,m(h*.42),m(h)*1.3,'fr'))continue}catch(q){}add(cil(m(.1),m(.16),m(h),5),MAD,x,y+m(h)/2,z);mata(x,z,m(2),y+m(h))}PAN.zarzas=n}
+
  // ===================== juntar por material =====================
  const BV=[];let tr=0;const pon=(g,mat,sol)=>{const o=new THREE.Mesh(g,mat);o.name=sol?'piezas_panificadora_solidas':'piezas_panificadora';o.castShadow=!LT&&mat!==MAL&&mat!==CAS;o.receiveShadow=true;G.add(o);tr+=g.attributes.position.count/3;if(sol)BV.push(o)};
  for(const[Q,sol]of[[RAW,false],[RAWS,true]])for(const[mat,R]of Q){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(R.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(R.u,2));g.computeVertexNormals();pon(g,mat,sol)}
  for(const[Q,sol]of[[PARTS,false],[SOLID,true]])for(const[mat,gs]of Q)pon(mergeGeometries(gs),mat,sol);
- root.add(G);G.updateMatrixWorld(true);for(const o of BV)try{colaBVH(o)}catch(e){}PAN.G=G;PAN.tri=Math.round(tr);PAN.ms=Math.round(performance.now()-t0)}
+ root.add(G);G.updateMatrixWorld(true);for(const o of[...BV,PAN.bar])try{colaBVH(o)}catch(e){}try{colaBVH(PAN.suelo,true)}catch(e){}PAN.G=G;PAN.tri=Math.round(tr);PAN.ms=Math.round(performance.now()-t0)}
 // en el GPS, en «📍 Direcciones frecuentes»
 setTimeout(()=>{try{if(typeof DESTINOS!=='undefined'&&!DESTINOS.some(d=>/Panificadora/.test(d[0])))DESTINOS.push(["🥖 A Panificadora",83.41,22.35])}catch(e){}},0);
 // ---------- fin de panificadora.js
