@@ -31,12 +31,34 @@ body.carrera #vel{color:#fff;font-size:44px;text-shadow:0 2px 8px rgba(0,0,0,.65
  addEventListener('keydown',e=>{if(e.code==='KeyP'&&!e.repeat&&RACE.on&&(RACE.fase==='carrera'||RACE.fase==='cuenta'))pausaCarrera(!RACE.pausa)});
  addEventListener('blur',()=>{if(RACE.on)caSuelta()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&RACE.on&&!RACE.auto&&!window.__TRAILER&&(RACE.fase==='carrera'||RACE.fase==='cuenta'))pausaCarrera(true)})}
+// piso liso del circuito (CIR.pz: altura de los dos bordes en cada punto): tapa la mediana hundida de la doble calzada de Bouzas.
+// Lo consultan sueloOk2, sueloVeh y groundY antes de mirar el terreno; fuera de la pista, o sin carrera, devuelve null
+window.CAPISO=(x,y)=>{const z=RACE.on&&!RACE.nav&&CIR&&CIR.pz;if(!z)return null;const b=z.b;if(x<b[0]||x>b[1]||y<b[2]||y>b[3])return null;
+ let bi=-1,bd=.64;const n=z.H.length;for(let k=0;k<n;k++){const dx=CIR.X[z.a+k]-x,dy=CIR.Y[z.a+k]-y,d=dx*dx+dy*dy;if(d<bd){bd=d;bi=k}}if(bi<0)return null;
+ const q=cirProy(x,y,z.a+bi,2),f=q.s-z.a;if(f<0||f>n-1||q.lat>anchoI(q.s,1)+.03||q.lat<-anchoI(q.s,-1)-.03)return null;
+ const i=Math.min(n-2,Math.floor(f)),t=f-i,A=z.H[i],B=z.H[i+1],u=Math.max(0,Math.min(1,(q.lat+anchoI(q.s,-1))/(anchoI(q.s,1)+anchoI(q.s,-1))));
+ const hd=A[1]+(B[1]-A[1])*t,hi=A[0]+(B[0]-A[0])*t;return hd+(hi-hd)*u};
+// despejar la pista: árboles, farolas y demás piezas repetidas que caen dentro de las vallas se hunden mientras dura la carrera
+// (50 u hacia abajo) y vuelven a su sitio al salir. Se mira malla a malla, unos 3 ms por imagen, y otra vez cuando carga una zona
+const CAD={L:new Set(),cola:[],t:0,m:null,f:null};
+function caMascara(){const n=CIR.n,R=20;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<n;i++){x0=Math.min(x0,CIR.X[i]);x1=Math.max(x1,CIR.X[i]);y0=Math.min(y0,CIR.Y[i]);y1=Math.max(y1,CIR.Y[i])}x0--;y0--;x1++;y1++;
+ const w=Math.ceil((x1-x0)*R),h=Math.ceil((y1-y0)*R),B=new Uint8Array(w*h);for(let i=0;i<n;i+=.5){const a=anchoI(i,-1)-.01,b=anchoI(i,1)-.01;for(let l=-a;l<=b;l+=.035){const c=cirPos(i,l);B[((c[1]-y0)*R|0)*w+((c[0]-x0)*R|0)]=1}}CAD.m={x0,y0,w,h,R,B};CAD.f=CIR.f}
+function caDespeja(dt){if(RACE.nav||!CIR)return;if(CAD.f!==CIR.f)caMascara();CAD.t-=dt;
+ if(CAD.t<=0&&!CAD.cola.length){CAD.t=1;const no=new Set();for(const a of[...RACE.objs,RACE.monIM,RACE.vallas,...(RACE.pub?RACE.pub.ims:[]),...(RACE.ban?RACE.ban.ims:[]),...RACE.rivales.map(r=>r.g),car])if(a&&a.traverse)a.traverse(o=>no.add(o));   // lo de la carrera no se toca
+  scene.traverse(o=>{if(o.isInstancedMesh&&!CAD.L.has(o)&&!no.has(o)&&!/gente|peaton|playa|copas_cerca|coche|traf|apar/i.test(o.name))CAD.cola.push(o)})}
+ const t0=performance.now(),{x0,y0,w,h,R,B}=CAD.m;while(CAD.cola.length&&performance.now()-t0<3){const o=CAD.cola.pop();CAD.L.add(o);if(o.instanceMatrix.usage===THREE.DynamicDrawUsage)continue;let p=o,vivo=false;while(p){if(p===scene)vivo=true;p=p.parent}if(!vivo){CAD.L.delete(o);continue}
+  const a=o.instanceMatrix.array,e=o.matrixWorld.elements,q=[],n=o.userData.n0||o.count;for(let i=0;i<n;i++){const k=i*16,X=a[k+12],Y=a[k+13],Z=a[k+14],x=X*e[0]+Y*e[4]+Z*e[8]+e[12],z=X*e[2]+Y*e[6]+Z*e[10]+e[14],u=(x-x0)*R|0,v=(z-y0)*R|0;if(u<0||v<0||u>=w||v>=h||!B[v*w+u]||x<x0||z<y0)continue;
+   const y=X*e[1]+Y*e[5]+Z*e[9]+e[13];if(y<-5||Math.abs(y-groundMap(x,z))>.4)continue;a[k+13]-=50;q.push(i)}
+  if(q.length){o.instanceMatrix.needsUpdate=true;(CAD.q=CAD.q||new Map()).set(o,q);caCerca(o,q,-50)}}}
+// la copia detallada de los árboles próximos guarda su propia posición
+function caCerca(o,q,d){if(typeof ARR==='undefined'||!ARR.cerca)return;const s=new Set(q);for(const e in ARR.cerca)for(const c of ARR.cerca[e].S.values())if(c.m===o&&s.has(c.i)&&c.M)c.M[13]+=d}
+function caRepone(){if(CAD.q)for(const[o,q]of CAD.q){const a=o.instanceMatrix.array;for(const i of q)if(a[i*16+13]<-20)a[i*16+13]+=50;o.instanceMatrix.needsUpdate=true;caCerca(o,q,50)}CAD.q=null;CAD.L.clear();CAD.cola.length=0;CAD.t=0}
 function caSuelta(){for(const k in keys)keys[k]=false}
 // ---------- pausa, reinicio y salida
 function pausaCarrera(on){if(!RACE.on||!!RACE.pausa===on)return;RACE.pausa=on;caSuelta();const el=document.getElementById('rPausa');el.hidden=!on;if(on)el.querySelector('.seguir').focus({preventScroll:true});else if(document.activeElement)document.activeElement.blur();
  try{if(AC){if(on)AC.suspend();else if(soundOn)AC.resume()}}catch(e){}}
 function escCarrera(){const f=document.getElementById('rFin');if(!f.hidden){f.querySelector('.menu').click();return}if(RACE.fase==='fin'){salirCarrera(true);return}pausaCarrera(!RACE.pausa)}
-function alSalirCarrera(){clearTimeout(RACE.finT);pausaCarrera(false);document.getElementById('rPausa').hidden=true;document.getElementById('rFin').hidden=true;document.getElementById('rVelo').style.opacity=0;document.getElementById('rBar').className='';if(typeof CRL!=='undefined'){CRL.sk=0;CRL.r=null}}
+function alSalirCarrera(){try{caRepone()}catch(e){console.warn(e)}clearTimeout(RACE.finT);pausaCarrera(false);document.getElementById('rPausa').hidden=true;document.getElementById('rFin').hidden=true;document.getElementById('rVelo').style.opacity=0;document.getElementById('rBar').className='';if(typeof CRL!=='undefined'){CRL.sk=0;CRL.r=null}}
 // otra carrera con lo mismo: si la zona de salida sigue cargada, vuelve a la parrilla sin cargar nada
 function reiniciarCarrera(){clearTimeout(RACE.finT);document.getElementById('rFin').hidden=true;pausaCarrera(false);
  let zs=null,zd=1e9;for(const z of ZMETA.zonas){const d=zonaDist(z,CIR.X[0],CIR.Y[0]);if(d<zd){zd=d;zs=z}}
@@ -115,7 +137,7 @@ function cocheCarrera(dt){const sp=RACE.spec,boost=RACE.turboT>0,reb=(RACE.reb||
    const al=Math.cos(P.a)*nx-Math.sin(P.a)*ny,dv=P.v-r.v;if(al<-.3){if(dv>0){P.v-=dv*Math.min(1,dt*9)*wP;r.v=Math.min(r.v+dv*Math.min(1,dt*9)*(1-wP),r.vmax*1.2)}}else if(al>.3&&dv<0)r.v+=dv*Math.min(1,dt*9)*wP;if(Math.abs(dv)>.25){golpe();RACE.shk=Math.max(RACE.shk||0,.35)}}}
  // progreso y vueltas
  const prev=RACE.idx;RACE.idx=q.i;if(prev>n-200&&q.i<200)RACE.vuelta++;else if(prev<200&&q.i>n-200)RACE.vuelta--;
- RACE.prog=RACE.vuelta*n+q.s;RACE.latYo=q.lat;caRebufo(dt,q);
+ RACE.prog=RACE.vuelta*n+q.s;RACE.latYo=q.lat;caRebufo(dt,q);try{caDespeja(dt)}catch(e){if(!CA.eD){CA.eD=1;console.warn('despejar',e)}}
  // sentido contrario
  const fw=Math.cos(P.a)*tx-Math.sin(P.a)*ty;if(fw<-.3&&!enCuenta&&!acabado)RACE.contraT+=dt;else RACE.contraT=0;if(RACE.contraT>1.2&&RACE.fase==='carrera'&&RACE.sel.dif===0){RACE.endT=.8;RACE.contraT=0}document.getElementById('contra').hidden=RACE.contraT<.8;
  // atascado contra las vallas o fuera: reaparece en el centro de la calzada
@@ -181,7 +203,7 @@ function iaRivales(dt){const n=CIR.n,d=CIR.d,D=RACE.sel.dif,dif=[.94,1,1.06][D],
 // ---------- final: la tabla se hace al abrirla, con los tiempos reales de los que ya han llegado
 function terminar(){const yo=posicion(),V=RACE.sel.vueltas,nR=RACE.rivales.length+1;musPara(yo<=3);if(RACE.nav){sonMotor(0,false);sonCampana(3,.7);setTimeout(()=>sonPublico(1.3),400);setTimeout(sonJoJo,1800)}else setTimeout(()=>{try{sonPublico(1.2)}catch(e){}},200);
  RACE.derrape=0;RACE.derrDir=0;RACE.derrN=0;try{confeti()}catch(e){}aviso(yo===1?'🏆 ¡Ganaste!':'🏁 '+yo+'º',2.2,'cuenta');bip(1320,.5,.2);
- const suf=V+(RACE.nav?'_nav':RACE.sel.traz===1?'_f':''),lee=k=>{try{return +localStorage.getItem(k)||null}catch(e){return null}},pon=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ const suf=V+(RACE.nav?'_nav':RACE.sel.traz===1?'_av':''),lee=k=>{try{return +localStorage.getItem(k)||null}catch(e){return null}},pon=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
  const rec=lee('gtvigo_record_'+suf),nuevo=!rec||RACE.fin<rec;if(nuevo)pon('gtvigo_record_'+suf,RACE.fin);
  let mv=1e9;RACE.vueltaT.forEach((t,k)=>{mv=Math.min(mv,t-(k?RACE.vueltaT[k-1]:0))});
  clearTimeout(RACE.finT);RACE.finT=setTimeout(()=>{if(!RACE.on||RACE.fase!=='fin')return;const spec=LISTA()[RACE.sel.c],col=spec.col[RACE.sel.col%spec.col.length];
