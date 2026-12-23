@@ -6,6 +6,7 @@ const MJD={
  basket:{p:()=>[27.25,64.2],ya:()=>!!BKC.G,abre:()=>{BK.cerca=true;bkFicha('intro')}},
  golf:{p:()=>gjDestino(),ya:()=>!!(PEI.golf&&PEI.root&&PEI.root.parent),abre:()=>{GJ.cerca=true;gjFicha('intro')}},
  motos:{p:()=>MR_ENT.slice(),ya:()=>true,abre:()=>{MR.cerca=true;mrFicha('intro')}},
+ salvamento:{p:()=>[SV_BASE[0]+.25,SV_BASE[1]],ya:()=>GROUND.length>0,abre:()=>{SV.cerca=true;svAlPie();svFicha('intro')}},
  galeones:{p:()=>[89.5,10.83],ya:()=>true,abre:()=>galIr()},
  taxi:{p:()=>[93.72,30.15],ya:()=>true,abre:()=>taxiEmpezar()},
  autoescuela:{p:()=>[93.72,30.15],ya:()=>!!aeSede(),abre:()=>aeElegir()}};
@@ -27,7 +28,7 @@ function mjEntra(id){const m=MJD[id];if(!m)return;const n=++MJE.n;MJE.id=id;MJE.
   if(dt>av){av=dt+2500;mostrar('⏳ Preparando el minijuego…')}setTimeout(paso,200)};const tI=performance.now();setTimeout(paso,300)}
 function mjLugar(x,y){let b=null,bd=1e9;for(const d of DESTINOS){const q=Math.hypot(d[1]-x,d[2]-y);if(q<bd){bd=q;b=d}}
  if(b&&bd<7)return b[0].replace(/^[^\p{L}]+/u,'').replace(/\s*\(.*\)/,'');let z=null;bd=1e9;for(const q of ZMETA.zonas){const d=zonaDist(q,x,y);if(d<bd){bd=d;z=q}}return z?(z.nombre||z.n||''):''}
-setInterval(()=>{try{if(!driving||mjSelz()||RACE.on||REP.on||PCA.on||MJE.id||SG.on||BK.on||GJ.on||MR.on||GAL.on||CASM.on||BUC.on||CHA.S||P.tun||P.ferry||NVMIS.on)return;
+setInterval(()=>{try{if(!driving||mjSelz()||RACE.on||REP.on||PCA.on||MJE.id||SG.on||BK.on||GJ.on||MR.on||SV.on||GAL.on||CASM.on||BUC.on||CHA.S||P.tun||P.ferry||NVMIS.on)return;
   if(MODO!=='coche'&&MODO!=='heli'&&MODO!=='pie')return;
   localStorage.setItem('gtvigo_partida',JSON.stringify({x:+P.x.toFixed(3),y:+P.y.toFixed(3),a:+P.a.toFixed(3),veh:MODO==='heli'?'heli':P.vestidoMoto?'moto':'coche',lugar:mjLugar(P.x,P.y),t:Date.now()}))}catch(e){}},4000);
 // sonido del juego apagado desde Ajustes: el juego lo enciende solo al empezar, así que se apaga justo después
