@@ -14,7 +14,7 @@ import os
 #    abierta basta con añadir su punto (las coordenadas son las del mapa del juego).
 # Las cinco páginas.
 SURF_JS = r"""// edit_olas.py: rompientes en playas abiertas al océano (Patos). Sitios: [x, z, radio, fuerza]
-const SURF={spots:[[-25,127,12,1]],m:null,pt:null,yOk:false,t:0};
+const SURF={spots:[[-23.6,127.6,9.3,1]],m:null,pt:null,yOk:false,t:0};
 const USURF={uSurf:{value:[0,1,2].map(i=>{const s=SURF.spots[i];return s?new THREE.Vector4(s[0],s[1],s[2],s[3]):new THREE.Vector4(0,0,1,0)})},uSurfA:{value:.028}};
 const SURF_GLSL=`uniform vec4 uSurf[3];uniform float uSurfA;
 float sh21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}

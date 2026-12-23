@@ -27,6 +27,7 @@ function nigCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
  const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.9},o));
  const C3=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
  const MT=1/78;                                     // 1 unidad del mapa ≈ 78 m
+ const MFN=!!(window.__MFR&&window.__MFR.on);       // monteferro.js pone el suelo, los bolos y el monumento de Monteferro
  // ---------- piezas sueltas: se juntan por material al final ----------
  const PARTS=new Map(),SOLID=new Map(),SUELOS=[];
  const prep=g=>{g=g.index?g.toNonIndexed():g;if(g.attributes.uv)g.deleteAttribute('uv');if(g.attributes.uv1)g.deleteAttribute('uv1');if(!g.attributes.normal)g.computeVertexNormals();return g};
@@ -36,7 +37,7 @@ function nigCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
  // ---------- 1) suelo de Monteferro: se repintan los triángulos de la tierra y el verde de la zona (mismo plano) ----------
  // con pinocha, musgo, helecho y claros de tojo en el monte, granito en la costa (más oscuro y mojado junto al agua)
  // y la explanada del monumento; cada triángulo se subdivide para que el color tenga detalle
- {const S=D.suelo,W=S.w,H=S.h;const kv=(x,z)=>{const i=Math.round((x-S.x0)/S.s),j=Math.round((z-S.z0)/S.s);if(i<0||j<0||i>=W||j>=H)return 0;return S.k.charCodeAt(j*W+i)-48};
+ if(!MFN){const S=D.suelo,W=S.w,H=S.h;const kv=(x,z)=>{const i=Math.round((x-S.x0)/S.s),j=Math.round((z-S.z0)/S.s);if(i<0||j<0||i>=W||j>=H)return 0;return S.k.charCodeAt(j*W+i)-48};
   const X0=S.x0,X1=S.x0+W*S.s,Z0=S.z0,Z1=S.z0+H*S.s;
   const ns=(x,z)=>.5+.25*Math.sin(x*23.1+Math.sin(z*17.3)*1.7)+.25*Math.sin(z*19.7+Math.cos(x*13.9)*2.3);
   const MON=[C3('#4a4a2c'),C3('#5b4b33'),C3('#3e4a2a'),C3('#545230'),C3('#6e6b38'),C3('#6a5a3c')],ROC=[C3('#8f897d'),C3('#a19b8e'),C3('#7b766c'),C3('#9a9474'),C3('#6a665e')],EXP=[C3('#b5a57c'),C3('#a99a72'),C3('#c0b089')];
@@ -64,7 +65,7 @@ function nigCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
    const nn=g.attributes.normal;for(let i=0;i<nn.count;i++)if(nn.getY(i)<0){nn.setXYZ(i,-nn.getX(i),-nn.getY(i),-nn.getZ(i))}
    const m=new THREE.Mesh(g,M(0xffffff,{vertexColors:true,roughness:1,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));m.name='suelo_monteferro';m.receiveShadow=true;m.castShadow=false;G.add(m);NIG.suelo=pos.length/9}}
  // ---------- 2) bolos de granito en la costa ----------
- {const geo=new THREE.IcosahedronGeometry(1,LT?0:1),pos=[],col=[];const L=LT?D.bolos.filter((b,i)=>i%2===0):D.bolos;
+ {const geo=new THREE.IcosahedronGeometry(1,LT?0:1),pos=[],col=[];const L=D.bolos.filter((b,i)=>(!LT||i%2===0)&&(!MFN||b[0]>-31.2));
   for(const[x,z,y,r,s]of L){const g=geo.clone(),p=g.attributes.position;const a=s*12.3;
    for(let i=0;i<p.count;i++){const px=p.getX(i),py=p.getY(i),pz=p.getZ(i),n=1+.18*Math.sin(px*3.1+a)*Math.cos(pz*2.7-a)+.1*Math.sin(py*5+a*2);p.setXYZ(i,px*n,py*n,pz*n)}
    g.scale(r*(1+s*.5),r*(.55+s*.35),r*(1.1-s*.3));g.rotateY(s*6.28);g.translate(x,y,z);const q=(g.index?g.toNonIndexed():g).attributes.position.array;pos.push(...q);
@@ -78,7 +79,7 @@ function nigCrea(root,D){const LT=!!window.LITE,t0=performance.now(),G=new THREE
   BLA=M(0xeeebe4,{roughness:.8}),ROJ=M(0xc8352b,{roughness:.7}),AMA=M(0xe9c234,{roughness:.7}),MUR=M(0xd8d3c7,{roughness:.9}),VER=M(0x3f5f2c,{roughness:1}),
   GRF=['#e0418f','#2f7fd6','#f2c230','#3aa655','#151515','#ff7a1a','#9b5de5'].map(c=>M(c,{roughness:.8}));
  // ---------- 3) Monumento a la Marina Universal (cima de Monteferro) ----------
- {const[x0,z0,y0,ang]=D.monumento,m=MT,ca=Math.cos(ang),sa=Math.sin(ang);
+ if(!MFN){const[x0,z0,y0,ang]=D.monumento,m=MT,ca=Math.cos(ang),sa=Math.sin(ang);
   // local: +x es el frente (hacia el mar). L(u,v): u adelante, v a la derecha
   const L=(u,v)=>[x0+u*ca-v*sa,z0+u*sa+v*ca];
   const B=(w,h,l,mat,u,v,y,sol=true)=>{const[x,z]=L(u*m,v*m);caja(w*m,h*m,l*m,mat,x,y0+y*m,z,ang,sol)};
