@@ -23,10 +23,25 @@ def avenidas(s,f):
     r('data-t="0">🏁 Original<','data-t="0">🌊 Costa (largo)<')
     r('<p class="sub">Gran Vía · Coia · Avenida de Europa · Samil · Bouzas · Beiramar</p>','<p class="sub">Avenidas: Gran Vía · Castelao · Bouzas · Beiramar · Rúa da Coruña<br>Costa: también Avenida de Europa y Samil</p>')
     return s
+def selector(s,f):
+    # pantalla de elegir coche: el visor 3D se quedaba en blanco la segunda vez que se abría (se reutilizaba un lienzo ya cerrado)
+    if 'function prevLoop' in s:return s
+    def r(a,b):
+        nonlocal s
+        assert s.count(a)==1,(f,s.count(a),a[:90]);s=s.replace(a,b)
+    r("PREV.r.forceContextLoss?.();PREV=null}","PREV.r.forceContextLoss?.();PREV=null;const v=document.getElementById('carPrev'),n=v.cloneNode(false);n.width=360;n.height=220;v.replaceWith(n)}   // lienzo nuevo para la próxima vez")
+    # el motor WebGPU necesita arrancar antes de dibujar, y un fallo al dibujar no puede dejar la pantalla sin coche
+    r("const loop=()=>{PREV.raf=requestAnimationFrame(loop);","const yo=PREV;const loop=function prevLoop(){if(PREV!==yo)return;PREV.raf=requestAnimationFrame(loop);")
+    r("r.render(sc,cm)};loop();previa()}","try{r.render(sc,cm)}catch(e){if(!yo.err){yo.err=1;console.warn('visor de coches',e)}}};previa();if(r.init)r.init().then(loop,e=>{console.warn('visor de coches',e);loop()});else loop()}")
+    # el tamaño se mide solo con lo que se ve (los haces de los faros hacían pequeños a unos coches y otros salían cortados)
+    r("const b=new THREE.Box3().setFromObject(g),sz=b.getSize(new THREE.Vector3());const k=.17/Math.max(sz.x,sz.z);","g.updateMatrixWorld(true);const b=new THREE.Box3(),b1=new THREE.Box3();(function mide(o){if(!o.visible||/haz|sombra/.test(o.name))return;if(o.isMesh&&o.geometry){o.geometry.computeBoundingBox();b.union(b1.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld))}o.children.forEach(mide)})(g);const sz=b.getSize(new THREE.Vector3());const k=Math.min(.132/Math.max(sz.x,sz.z),.075/sz.y);")
+    r(";sw.appendChild(b)});",";sw.appendChild(b)});sw.style.display=spec.col.length<2?'none':'';")
+    r("'Gran Vía · Coia · Avenida de Europa · Samil · Bouzas · Beiramar'","s.traz===1?'Gran Vía · Castelao · Bouzas · Beiramar · Rúa da Coruña':'Gran Vía · Castelao · Avenida de Europa · Samil · Bouzas · Beiramar'")
+    return s
 for f in sys.argv[1:] or [p+'.html' for p in('index','webgl','gpu','indexm','gp','nav','navm')]:
     s=open(f,encoding='utf8').read()
     if INI in s:
-        i=s.index(INI);j=s.index(FIN,i)+len(FIN);s=s[:i]+JS+s[j:];s=avenidas(s,f);open(f,'w',encoding='utf8').write(s);print('actualizado',f);continue
+        i=s.index(INI);j=s.index(FIN,i)+len(FIN);s=s[:i]+JS+s[j:];s=selector(avenidas(s,f),f);open(f,'w',encoding='utf8').write(s);print('actualizado',f);continue
     def r(a,b,n=1):
         global s
         assert s.count(a)==n,(f,s.count(a),a[:90]);s=s.replace(a,b)
@@ -72,4 +87,4 @@ for f in sys.argv[1:] or [p+'.html' for p in('index','webgl','gpu','indexm','gp'
     # reflejos en webgl: esa versión de three.js solo tiene el nombre antiguo
     if 'three@0.160' in s:s=s.replace('new THREE.CubeRenderTarget(','new (THREE.CubeRenderTarget||THREE.WebGLCubeRenderTarget)(')
     r('//@@CARRERA@@\n',JS)
-    s=avenidas(s,f);open(f,'w',encoding='utf8').write(s);print('ok carrera arcade',f)
+    s=selector(avenidas(s,f),f);open(f,'w',encoding='utf8').write(s);print('ok carrera arcade',f)
