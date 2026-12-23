@@ -178,3 +178,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 fuente/edit_pantallacarga.py y python3 fuente/edit_rapido.py (carga completa antes de entrar y búsquedas de suelo rápidas; se pueden repetir)
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_arredor.py (arredores do Monte do Castro: suelo, casas, Soidade, IES y Avenida das Camelias; lee arredor.js y bouzas.js; datos con herramientas/arredor_hornear.py; se puede repetir; ?arredor=0 compara)
+
+# y al final de todo, en las siete páginas: python3 fuente/edit_helisonido.py (rotor del helicóptero más fuerte y radio más baja solo al volar; se puede repetir)

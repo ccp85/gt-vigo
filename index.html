@@ -33540,7 +33540,7 @@ function startAudio(){if(AC)return;AC=new(window.AudioContext||window.webkitAudi
  const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=160;bp.Q.value=.6;cityG=AC.createGain();cityG.gain.value=0;loop().connect(bp);bp.connect(cityG);cityG.connect(master);
  engO=AC.createOscillator();engO.type='sawtooth';engO2=AC.createOscillator();engO2.type='square';engF=AC.createBiquadFilter();engF.type='lowpass';engF.frequency.value=500;engG=AC.createGain();engG.gain.value=0;
  const g2=AC.createGain();g2.gain.value=.35;engO.connect(engF);engO2.connect(g2);g2.connect(engF);engF.connect(engG);engG.connect(master);engO.start();engO2.start();
- const rf=AC.createBiquadFilter();rf.type='lowpass';rf.frequency.value=320;rotG=AC.createGain();rotG.gain.value=0;const am=AC.createGain();am.gain.value=0;
+ const rf=AC.createBiquadFilter();rf.type='lowpass';rf.frequency.value=520;rotG=AC.createGain();rotG.gain.value=0;const am=AC.createGain();am.gain.value=0;
  rotLFO=AC.createOscillator();rotLFO.frequency.value=11;const lfoG=AC.createGain();lfoG.gain.value=1;rotLFO.connect(lfoG);lfoG.connect(am.gain);loop().connect(rf);rf.connect(am);am.connect(rotG);rotG.connect(master);rotLFO.start()}
 function env(g,t0,a,peak,d){g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(peak,t0+a);g.gain.exponentialRampToValueAtTime(.0001,t0+a+d)}
 function gull(vol=1){const n=2+Math.floor(Math.random()*3);for(let i=0;i<n;i++){const t0=AC.currentTime+i*.32+Math.random()*.08,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
@@ -33566,7 +33566,7 @@ function audioTick(t,dt){if(!AC)return;const ct=AC.currentTime;master.gain.setTa
  const sp=Math.min(1.6,Math.abs(P.v)),veh=MODO==='coche'||MODO==='moto';
  engG.gain.setTargetAtTime(!SR.ok&&veh&&!window.MR_ON?(MODO==='moto'?.07:.06)+.05*sp:0,ct,.08);
  const f0=MODO==='moto'?85+sp*230:42+sp*120;engO.frequency.setTargetAtTime(f0,ct,.06);engO2.frequency.setTargetAtTime(f0*.5,ct,.06);engF.frequency.setTargetAtTime(MODO==='moto'?900+sp*900:350+sp*500,ct,.1);
- const hel=MODO==='heli';rotG.gain.setTargetAtTime(hel?(HELI.posado&&!keys.alt_up?.06:.22):0,ct,.2);rotLFO.frequency.setTargetAtTime(HELI.posado&&!keys.alt_up?5:12+sp*2,ct,.3);
+ const hel=MODO==='heli';rotG.gain.setTargetAtTime(hel?(HELI.posado&&!keys.alt_up?.5:1.3):0,ct,.2);rotLFO.frequency.setTargetAtTime(HELI.posado&&!keys.alt_up?5:12+sp*2,ct,.3);
  if(MODO==='pie'&&Math.abs(P.v)>.05){stepT-=dt;if(stepT<=0){stepT=.36;if(!SR.paso())paso()}}
  if(t>nextGull){const cg=GAV.cerca??1e9;nextGull=t+(cg<2.5?1.5+Math.random()*3:5+Math.random()*9);if((mar>.15||cg<3)&&!night&&!SR.B.gaviota1)gull(cg<2.5?1.6:1)}
  if(t>(window._nextBarco||40)){window._nextBarco=t+45+Math.random()*50;if(mar>.25&&P.x>40&&P.y<45)bocinaBarco()}
@@ -34616,7 +34616,7 @@ function radioMp3(S,ct){const Q=RADIO;
  if(!Q.run){Q.run=true;Q.g.gain.cancelScheduledValues(ct);Q.g.gain.setTargetAtTime(.42,ct,.4);if(!Q.dicho){Q.dicho=1;setTimeout(radioAviso,2500)}}
  if(Q.au.ended)return;
  if(Q.au.paused&&!Q.au.dataset.pide){Q.au.dataset.pide=1;const p=Q.au.play();if(p&&p.then)p.then(()=>{delete Q.au.dataset.pide},()=>{delete Q.au.dataset.pide});else delete Q.au.dataset.pide}
- Q.g.gain.setTargetAtTime(MODO==='heli'?.3:.42,ct,.3)}
+ Q.g.gain.setTargetAtTime(MODO==='heli'?.12:.42,ct,.3)}
 function radioMp3Para(){const Q=RADIO;if(Q.au&&!Q.au.paused)Q.au.pause()}
 // los navegadores del móvil solo dejan arrancar un <audio> dentro de un toque o tecla
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{const Q=RADIO,S=CANCIONES[Q.i];if(Q.au&&Q.au.paused&&Q.run&&S&&S.mp3)Q.au.play().catch(()=>{})},{capture:true,passive:true}));
@@ -34645,7 +34645,7 @@ function radioTick(){if(!AC||!master)return;radNodos();if(!RADIO.g)return;const 
  if(!RADIO.run){RADIO.run=true;RADIO.k=0;RADIO.t=ct+.1;RADIO.dl.delayTime.setValueAtTime(60/S.bpm*.75,ct);RADIO.g.gain.cancelScheduledValues(ct);RADIO.g.gain.setTargetAtTime(.42,ct,.4);if(!RADIO.dicho){RADIO.dicho=1;setTimeout(radioAviso,2500)}}
  if(RADIO.t<ct-.2)RADIO.t=ct+.02;
  while(RADIO.t<ct+.22){S.paso(RADIO.k,RADIO.t);RADIO.k++;RADIO.t+=sm;if(RADIO.k>=16*S.bars){RADIO.i=(RADIO.i+1)%CANCIONES.length;RADIO.run=false;radioGuarda();radioAviso();return}}
- RADIO.g.gain.setTargetAtTime(MODO==='heli'?.3:.42,ct,.3)}
+ RADIO.g.gain.setTargetAtTime(MODO==='heli'?.12:.42,ct,.3)}
 setInterval(radioTick,40);
 // ---------- sonido del agua: nadar, bucear y el mundo submarino (sonagua.js, lo mete edit_sonagua.py; todo sintetizado)
 // bajo el agua todo el sonido del juego se apaga con un filtro (más cuanto más hondo), y suena el fondo de la ría:
