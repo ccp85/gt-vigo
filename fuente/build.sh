@@ -182,3 +182,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas: python3 fuente/edit_helisonido.py (rotor del helicóptero más fuerte y radio más baja solo al volar; se puede repetir)
 
 # y al final de todo, en index, indexm, webgl y gpu: python3 fuente/edit_helicolor.py (el helicóptero aparcado, el que pilotas y el que dejas son el mismo modelo y color; se puede repetir)
+
+# minijuego de salvamento marítimo y línea azul del GPS en vuelo: después de edit_motosria.py, en index, indexm, webgl y gpu: python3 fuente/edit_salvamento.py, y después edit_menunuevo.py y edit_gpsmapa.py (lee salvamento.js; se puede repetir)

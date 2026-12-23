@@ -7,6 +7,7 @@ const $=id=>document.getElementById(id),lee=(k,d)=>{try{return localStorage.getI
 const visible=()=>!SZ.hidden&&SZ.getClientRects().length>0,mapa=$('iMapa');
 // ---- minijuegos: para añadir otro, una línea aquí (foto en img/menu) y su entrada en MJ de menujuego.js
 const MJ=[
+ ['salvamento','Salvamento Marítimo','Rescates en helicóptero desde el Castro'],
  ['surf','Surf','Playa de Patos, Nigrán'],['basket','Basket','Canchas de Samil · 1x1, 3x3 y 5x5'],['motos','Motos de agua','Carreras en la ría, frente a Samil'],
  ['golf','Golf','Campo de Peinador'],['galeones','Galeones hundidos','Busca el tesoro en el fondo de la ría'],
  ['taxi','Taxi','Lleva clientes por la ciudad'],['autoescuela','Autoescuela','Rotondas y aparcamientos'],['navidad','Reparto de Navidad','Papá Noel o los Reyes Magos']];
