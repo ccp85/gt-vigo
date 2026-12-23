@@ -5202,7 +5202,7 @@ sel(ini,true);
 const SZ=document.getElementById('selz'),INFO=window.GTV_OF_INFO,INI=window.GTV_INICIO;
 if(!SZ||!SZ.classList.contains('v2')||!INFO||!INI||window.SOLO_CARRERA)return;
 const MS={coche:0,moto:0,heli:0};
-try{const v=JSON.parse(localStorage.getItem('gtvigo_modelos')||'{}');for(const k in MS)if((window.GTV_OF_INFO&&Number.isInteger(v[k])&&v[k]>=0&&v[k]<window.GTV_OF_INFO[k].length))MS[k]=v[k]}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('gtvigo_modelos')||'{}');for(const k in MS)if((window.GTV_OF_INFO&&Number.isInteger(v[k])&&v[k]>=0&&v[k]<window.GTV_OF_INFO[k].length))MS[k]=v[k]}catch(e){}MS.coche=0;
 const css=document.createElement('style');css.textContent=`
 #selz.v2 .iCard .mdl{position:absolute;left:50%;bottom:37%;transform:translateX(-50%);display:none;align-items:center;gap:10px;z-index:3}
 #selz.v2 .iCard.on .mdl{display:flex}
@@ -5276,8 +5276,7 @@ html body #selz.v2 #iNav button:disabled{opacity:.55;cursor:wait}
 html body #selz.v2 #iNav #iNadB b{color:#ffd35c}
 #selz.v2 #iPct{letter-spacing:0;text-transform:none;font:500 14px var(--body);color:rgba(255,255,255,.75);padding-top:8px}
 /* vehículo elegido, grande */
-#selz.v2 #iGl{transition:opacity 1.4s}#selz.v2.sincoche #iGl{opacity:0}
-#selz.v2 #iSel{grid-area:veh;display:block;padding:0;position:relative;min-height:0}
+#selz.v2 #iGl,#selz.v2 #iSel{display:none}/* sin vehículos en el menú: solo en la pantalla de Carrera */
 #selz.v2 .iCard{display:none;clip-path:none;animation:none}
 #selz.v2 .iCard.on{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #selz.v2 .iCard.on .stage{inset:0}
@@ -5375,7 +5374,7 @@ function panel(id){const a=PAN.some(p=>!$(p).hidden);if(id&&!a)vuelve=document.a
 PAN.forEach(p=>{$(p).querySelector('.menu').onclick=()=>panel(null);$(p).addEventListener('click',e=>{if(e.target===$(p))panel(null)})});
 $('iMinB').onclick=()=>panel('iMin');$('iAjB').onclick=()=>panel('iAj');
 new MutationObserver(()=>{SZ.classList.toggle('pan',!mapa.hidden||PAN.some(p=>!$(p).hidden));if(!mapa.hidden)pines()}).observe(mapa,{attributes:true,attributeFilter:['hidden']});
-// ---- el coche del menú es el tuyo (el que espera en el garaje del chalet): solo se enseña
+// ---- el menú no enseña vehículos; se deja siempre elegido el coche para que JUGAR empiece en el chalet
 [...SZ.querySelectorAll('.iCard')].forEach(c=>c.tabIndex=-1);
 const enCoche=()=>{let v=null;try{v=sessionStorage.getItem('gtvigo_volver')}catch(e){}if(!v&&INI.vehiculo!=='coche')INI.sel(0,true)};enCoche();
 // ---- continuar
@@ -5429,7 +5428,7 @@ const F=[...SZ.querySelectorAll('.iBg i')];let f=0;
 const foto=i=>{const e=F[i%F.length];if(!e.style.backgroundImage)e.style.backgroundImage='url('+e.dataset.f+')'};
 foto(0);F[0]&&F[0].classList.add('on');addEventListener('load',()=>setTimeout(()=>foto(1),3000));
 const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
-if(!quieto)setInterval(()=>{if(!visible()||document.hidden)return;F[f].classList.remove('on');f=(f+1)%F.length;foto(f);foto(f+1);F[f].classList.add('on');SZ.classList.toggle('sincoche',f>0)},18000);   // el coche solo se ve en la foto a pie de calle; en las aéreas flotaría
+if(!quieto)setInterval(()=>{if(!visible()||document.hidden)return;F[f].classList.remove('on');f=(f+1)%F.length;foto(f);foto(f+1);F[f].classList.add('on');},18000);
 // ---- al entrar y salir del menú
 new MutationObserver(()=>{suena();if(visible()){enCoche();continuar();listo()}else panel(null)}).observe(SZ,{attributes:true,attributeFilter:['hidden']});
 // ---- teclado: ▲ ▼ por el menú, Enter elige, Esc vuelve
@@ -5546,7 +5545,7 @@ function frame(now){
   const x=r.left-R.left,y=R.bottom-r.bottom;rd.setViewport(x,y,r.width,r.height);rd.setScissor(x,y,r.width,r.height);rd.render(v.sc,v.cam);
  }
 }
-function despierta(){if(!visible()||!parado)return;if(!rd&&!crear())return;parado=false;last=performance.now();requestAnimationFrame(frame)}
+function despierta(){if(window.GTV_MENU||!visible()||!parado)return;if(!rd&&!crear())return;parado=false;last=performance.now();requestAnimationFrame(frame)}
 new MutationObserver(despierta).observe(SZ,{attributes:true,attributeFilter:['hidden','class','style']});
 addEventListener('resize',despierta);setInterval(despierta,1000);despierta();
 }}})();
@@ -27929,7 +27928,7 @@ const OFJ=(()=>{
   g.userData={rotor:b.userData.rot,rcola:b.userData.tr,oficial:true};return g};
  return{coche,moto,heli,nHeli:0}})();
 const OF_SEL={coche:0,moto:0,heli:0};
-try{const v=JSON.parse(localStorage.getItem('gtvigo_modelos')||'{}');for(const k in OF_SEL)if((window.GTV_OF_INFO&&Number.isInteger(v[k])&&v[k]>=0&&v[k]<window.GTV_OF_INFO[k].length))OF_SEL[k]=v[k]}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('gtvigo_modelos')||'{}');for(const k in OF_SEL)if((window.GTV_OF_INFO&&Number.isInteger(v[k])&&v[k]>=0&&v[k]<window.GTV_OF_INFO[k].length))OF_SEL[k]=v[k]}catch(e){}OF_SEL.coche=0;
 let CAR_OF=OFJ.coche(OF_SEL.coche),MOTO_OF=OFJ.moto(OF_SEL.moto);
 // el menú cambia de modelo: el próximo coche/moto sale con él y el helicóptero se rehace ya (en el menú no se está volando)
 window.GTV_ponModelo=(k,i)=>{if(OF_SEL[k]===i)return;OF_SEL[k]=i;
@@ -34158,7 +34157,7 @@ START=[CIR.X[0],CIR.Y[0]];START_A=null;
  if(!AC)setSnd(true);else if(soundOn)AC.resume();
  setDrive(true,'coche');gpsParar();
  // coche elegido
- const col=spec.col[sel.col%spec.col.length];if(spec.t==='clasico'){vestirCoche(CAR0,'clasico');car.userData.body.color.set(col)}else if(spec.of!=null){window.GTV_ponModelo('coche',spec.of);window.GTV_MODELO3D&&window.GTV_MODELO3D('coche',spec.of);try{const v=JSON.parse(localStorage.getItem('gtvigo_modelos')||'{}');v.coche=spec.of;localStorage.setItem('gtvigo_modelos',JSON.stringify(v))}catch(e){}vestirCoche(CAR_OF,'oficial')}else vestirCoche(mkVehiculo(spec.t,col),spec.t);P.vestidoMoto=spec.t==='moto';
+ const col=spec.col[sel.col%spec.col.length];if(spec.t==='clasico'){vestirCoche(CAR0,'clasico');car.userData.body.color.set(col)}else if(spec.of!=null){vestirCoche(OFJ.coche(spec.of),'oficial')}else vestirCoche(mkVehiculo(spec.t,col),spec.t);P.vestidoMoto=spec.t==='moto';
  RACE.spec=spec;for(const c of TRAF)c.g.visible=false;if(PEA_G)PEA_G.vis(false);for(const v of APARC)v.g.visible=false;
  quitarDecorado();decorado();crearRivales();parrilla();
  RACE.fase='cuenta';RACE.cuenta=4.2;setTimeout(()=>{if(RACE.fase==='cuenta')aviso('Preparados…',1,'peq')},150);RACE.pulsado=null;camInit=false;window.CD=undefined;

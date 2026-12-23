@@ -27,7 +27,7 @@ function panel(id){const a=PAN.some(p=>!$(p).hidden);if(id&&!a)vuelve=document.a
 PAN.forEach(p=>{$(p).querySelector('.menu').onclick=()=>panel(null);$(p).addEventListener('click',e=>{if(e.target===$(p))panel(null)})});
 $('iMinB').onclick=()=>panel('iMin');$('iAjB').onclick=()=>panel('iAj');
 new MutationObserver(()=>{SZ.classList.toggle('pan',!mapa.hidden||PAN.some(p=>!$(p).hidden));if(!mapa.hidden)pines()}).observe(mapa,{attributes:true,attributeFilter:['hidden']});
-// ---- el coche del menú es el tuyo (el que espera en el garaje del chalet): solo se enseña
+// ---- el menú no enseña vehículos; se deja siempre elegido el coche para que JUGAR empiece en el chalet
 [...SZ.querySelectorAll('.iCard')].forEach(c=>c.tabIndex=-1);
 const enCoche=()=>{let v=null;try{v=sessionStorage.getItem('gtvigo_volver')}catch(e){}if(!v&&INI.vehiculo!=='coche')INI.sel(0,true)};enCoche();
 // ---- continuar
@@ -81,7 +81,7 @@ const F=[...SZ.querySelectorAll('.iBg i')];let f=0;
 const foto=i=>{const e=F[i%F.length];if(!e.style.backgroundImage)e.style.backgroundImage='url('+e.dataset.f+')'};
 foto(0);F[0]&&F[0].classList.add('on');addEventListener('load',()=>setTimeout(()=>foto(1),3000));
 const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
-if(!quieto)setInterval(()=>{if(!visible()||document.hidden)return;F[f].classList.remove('on');f=(f+1)%F.length;foto(f);foto(f+1);F[f].classList.add('on');SZ.classList.toggle('sincoche',f>0)},18000);   // el coche solo se ve en la foto a pie de calle; en las aéreas flotaría
+if(!quieto)setInterval(()=>{if(!visible()||document.hidden)return;F[f].classList.remove('on');f=(f+1)%F.length;foto(f);foto(f+1);F[f].classList.add('on');},18000);
 // ---- al entrar y salir del menú
 new MutationObserver(()=>{suena();if(visible()){enCoche();continuar();listo()}else panel(null)}).observe(SZ,{attributes:true,attributeFilter:['hidden']});
 // ---- teclado: ▲ ▼ por el menú, Enter elige, Esc vuelve
