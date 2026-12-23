@@ -1,6 +1,6 @@
 # Menú principal nuevo (va al final de todo; index, webgl, indexm y gpu; se puede repetir):
 # Continuar, Jugar, Minijuegos, Carrera, Navidad y Ajustes; el mapa (con nombres) queda en el botón «🗺️ Mapa» del juego, y el coche
-# se elige en Carrera (con los coches oficiales; el que eliges pasa a ser el del garaje del chalet). Con fotos de Vigo sacadas del juego de fondo.
+# se elige solo en Carrera (con los coches oficiales); en el garaje del chalet espera siempre el Ría GT. Con fotos de Vigo sacadas del juego de fondo.
 # Lee menunuevo.html, menunuevo.css, menunuevo.js y menujuego.js. Fotos en img/menu/ (herramientas/menu_fotos.py).
 import os,re,sys
 D=os.path.dirname(os.path.abspath(__file__))
@@ -42,9 +42,16 @@ for f in FILES:
     r("s:.85,a:Math.random()*6}","s:.85,a:-.75}")
     # --- mando: Ⓑ cierra el panel que se ve
     r("const m=ov.querySelector('.menu');m&&m.click()","const m=[...ov.querySelectorAll('.menu')].find(x=>x.getClientRects().length);m&&m.click()")
-    # --- carrera: también con los coches oficiales (el elegido se guarda como tu coche)
+    # --- carrera: también con los coches oficiales (solo para la carrera)
     r("const RIVNOM=[","if(window.GTV_OF_INFO)COCHES.unshift(...GTV_OF_INFO.coche.map((d,i)=>({t:'of'+i,of:i,n:d.n,vmax:1.43+.19*Math.max(0,Math.min(1,(d.s[0]-46)/48)),acc:1.25+.6*Math.max(0,Math.min(1,(d.s[1]-46)/50)),giro:2.5+.8*Math.max(0,Math.min(1,(d.s[2]-60)/32)),masa:[1,1.45,.9,1.1,.8,.9,1.2,1.35,.85,.7][i]||1,col:[[0xff4a26,0xd9902f,0x2fb5a8,0x3f8f4a,0xb9bec6,0x1f3f8f,0xf0f0f0,0x3a6ea5,0xc0392b,0xf4f1ea][i]||0xffffff]})));\nconst RIVNOM=[")
-    r("else vestirCoche(mkVehiculo(spec.t,col),spec.t);P.vestidoMoto=spec.t==='moto';\n RACE.spec=spec;","else if(spec.of!=null){window.GTV_ponModelo('coche',spec.of);window.GTV_MODELO3D&&window.GTV_MODELO3D('coche',spec.of);try{const v=JSON.parse(localStorage.getItem('gtvigo_modelos')||'{}');v.coche=spec.of;localStorage.setItem('gtvigo_modelos',JSON.stringify(v))}catch(e){}vestirCoche(CAR_OF,'oficial')}else vestirCoche(mkVehiculo(spec.t,col),spec.t);P.vestidoMoto=spec.t==='moto';\n RACE.spec=spec;")
+    VIE="window.GTV_ponModelo('coche',spec.of);window.GTV_MODELO3D&&window.GTV_MODELO3D('coche',spec.of);try{const v=JSON.parse(localStorage.getItem('gtvigo_modelos')||'{}');v.coche=spec.of;localStorage.setItem('gtvigo_modelos',JSON.stringify(v))}catch(e){}vestirCoche(CAR_OF,'oficial')"
+    s=s.replace(VIE,"vestirCoche(OFJ.coche(spec.of),'oficial')")
+    r("else vestirCoche(mkVehiculo(spec.t,col),spec.t);P.vestidoMoto=spec.t==='moto';\n RACE.spec=spec;","else if(spec.of!=null){vestirCoche(OFJ.coche(spec.of),'oficial')}else vestirCoche(mkVehiculo(spec.t,col),spec.t);P.vestidoMoto=spec.t==='moto';\n RACE.spec=spec;")
+    # el coche del mundo abierto (y del garaje del chalet) es siempre el Ría GT: no vale lo guardado de antes ni lo elegido en Carrera
+    r("OF_SEL[k]=v[k]}catch(e){}\nlet CAR_OF=","OF_SEL[k]=v[k]}catch(e){}OF_SEL.coche=0;\nlet CAR_OF=")
+    r("MS[k]=v[k]}catch(e){}\n","MS[k]=v[k]}catch(e){}MS.coche=0;\n")
+    # el menú ya no enseña vehículos: tampoco se montan ni se dibujan
+    r("function despierta(){if(!visible()||!parado)return;","function despierta(){if(window.GTV_MENU||!visible()||!parado)return;")
     r("const tipos=LISTA().map(c=>c.t).filter(t=>","const tipos=LISTA().filter(c=>c.of==null).map(c=>c.t).filter(t=>")
     r("else{g=mkVehiculo(spec.t,col);g.children=g.children.filter(c=>c.name!=='sombra')}","else{g=spec.of!=null?OFJ.coche(spec.of):mkVehiculo(spec.t,col);g.children=g.children.filter(c=>c.name!=='sombra'&&(spec.of==null||c.name!=='haz'))}")
     # --- mapa: los nombres mandan su punto exacto
