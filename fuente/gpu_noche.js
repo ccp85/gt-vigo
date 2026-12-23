@@ -74,7 +74,7 @@ function nocheFarolasReales(on){if(window.LITE)return;if(!NOCHE.pl.length){for(l
  const t=performance.now();if(on&&t-NOCHE.plT>250){NOCHE.plT=t;const px=P.x,py=P.y,c=[];
   for(const z of ZROOTS){const F=z.root&&z.root.userData.farolas;if(!F||!z.root.parent)continue;for(const f of F){const d=(f.x-px)**2+(f.y-py)**2;if(d<1.44)c.push([d,f])}}
   c.sort((a,b)=>a[0]-b[0]);NOCHE.cand=c.slice(0,4)}
- NOCHE.pl.forEach((l,i)=>{const e=on&&NOCHE.cand[i];if(!e){l.intensity=0;return}const f=e[1],d=Math.sqrt((f.x-P.x)**2+(f.y-P.y)**2);
+ NOCHE.pl.forEach((l,i)=>{if(typeof NP!=='undefined'&&l===NP.lz)return;const e=on&&NOCHE.cand[i];if(!e){l.intensity=0;return}const f=e[1],d=Math.sqrt((f.x-P.x)**2+(f.y-P.y)**2);
   l.position.set(f.x,f.z+.1,f.y);l.intensity=.017*NOCHE.lz*(1-THREE.MathUtils.smoothstep(d,.7,1.2))})}
 // cada imagen (desde cielo())
 function nocheTick(dt){const V=NOCHE.V,off=!!window.__NOCHE_OFF;V.uT.value+=dt;
