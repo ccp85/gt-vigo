@@ -78,12 +78,13 @@ function calCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='calzoa';
    if(ch){if(ix)ix.needsUpdate=true;else pos.needsUpdate=true;k+=ch;if(o.geometry.boundsTree)try{o.geometry.computeBoundsTree()}catch(e){}}});return k};
  // zonas (en u,v)
  const PARQ=[.35,.85],DORN=[.95,1.65],DUNA=[1.75,3.0],COMP=[3.05,5.3],FIN=L0;
- const enComp=(x,z)=>{const[u,v]=UV(x,z);return u>COMP[0]-.05&&u<COMP[1]+.12&&v>.28&&v<1.2};
+ // (el cauce, el puente, la arena, las dunas, las lajas y el conjunto escalonado los hace calzoario.js; aquí solo se despeja)
+ const PZON=[[17.9,77.94],[18.18,77.85],[18.33,77.74],[18.5,77.5],[18.75,76.9],[18.95,76.62],[19.2,76.4],[19.6,76.18],[20.75,75.44],[21.1,75.34],[21.3,75.42],[21.42,75.62],[21.86,75.87],[21.95,75.96],[21.94,76.05],[22.07,76.16],[22.16,76.3],[22.36,76.71],[22.36,76.84],[22.4,76.9],[22.4,77.2],[22.36,77.26],[22.41,77.26],[22.35,77.38],[22.23,77.51],[22.2,77.66],[22.3,77.9],[22.44,78.09],[22.72,78.3],[22.98,78.16],[22.97,77.7],[23.05,77.46],[22.92,75.8],[22.85,75.56],[22.72,75.39],[22.5,75.27],[22.3,75.22],[21.9,75.36],[21.85,75.15],[21.95,74.8],[22.3,74.0],[22.62,73.52],[21.2,73.5],[20.6,74.0],[20.0,74.6],[19.2,75.2],[18.4,75.75],[18.0,76.4],[17.85,77.2]],PCMP=[[19.8,76.75],[19.85,76.3],[20.1,76.05],[20.6,75.6],[21.0,75.4],[21.4,75.45],[21.65,75.7],[21.95,75.8],[22.05,76.0],[21.8,76.03],[21.4,75.9],[21.1,75.95],[20.75,76.12],[20.45,76.36],[20.1,76.7]],enPol=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[d,e]=P[j];if((b>z)!==(e>z)&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c};
+ const enComp=(x,z)=>enPol(PCMP,x,z);
  const enPlaya=(x,z)=>{const[u,v]=UV(x,z);return u>-.1&&u<FIN+.1&&v>-.35&&v<.78&&!(u>COMP[0]&&v>.5)};
  const enParque=(x,z)=>{const[u,v]=UV(x,z);return u>PARQ[0]-.05&&u<PARQ[1]+.05&&v>-.05&&v<.75};
  // ---- el Lagares: de debajo del puente hasta el mar, cortando la arena
- const RIO=[[22.66,77.05],[22.72,76.55],[22.7,76.0],[22.62,75.45],[22.5,74.95],[22.36,74.45],[22.18,73.95],[21.98,73.5]],AR=[.07,.08,.1,.12,.15,.19,.24,.3];
- const rioD=(x,z)=>{let m=1e9,w=.1;for(let i=1;i<RIO.length;i++){const p=RIO[i-1],q=RIO[i],dx=q[0]-p[0],dz=q[1]-p[1],l2=dx*dx+dz*dz,f=Math.max(0,Math.min(1,((x-p[0])*dx+(z-p[1])*dz)/l2)),d=Math.hypot(x-p[0]-f*dx,z-p[1]-f*dz);if(d<m){m=d;w=AR[i-1]*(1-f)+AR[i]*f}}return[m,w]};
+ const rioD=(x,z)=>enPol(PZON,x,z)||(x>19.05&&x<19.6&&z>76.55&&z<77.02)?[0,1]:[9,0];
  CALZ.rioD=rioD;
  ocultar((x,z)=>enComp(x,z)||enPlaya(x,z)&&!(UV(x,z)[0]<PARQ[1]&&UV(x,z)[1]>.6)||rioD(x,z)[0]<rioD(x,z)[1]+.04);
  const ARB=[0x5a4332,0x335f34,0x386b39,0x497935,0x54803d,0x4e7e37,0x5d8b43,0x6a9b4f];
@@ -95,23 +96,10 @@ function calCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='calzoa';
   const[d,w]=rioD(x,z);if(d<w&&y>gy(x,z)+.006&&!/^(edificios|tejado)/.test(nm))return true;return false});
  {let nT=TROZOS.length,veces=0;const iv=setInterval(()=>{if(TROZOS.length!==nT){nT=TROZOS.length;ocultar((x,z)=>enComp(x,z)||enPlaya(x,z)||rioD(x,z)[0]<rioD(x,z)[1]+.04)}if(++veces>90)clearInterval(iv)},2000)}
 
- // ---- cauce del río: lámina de agua turquesa, centro más hondo, orillas de arena mojada y banco de arena (tómbolo)
- {const ribbon=(wf,yo,mat)=>{const pos=[],idx=[];let n=0;for(let i=0;i<RIO.length-1;i++){const p=RIO[i],q=RIO[i+1];for(let s=0;s<6;s++){const f=s/6,x=p[0]+(q[0]-p[0])*f,z=p[1]+(q[1]-p[1])*f,dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz),w=(AR[i]*(1-f)+AR[i+1]*f)*wf,
-    wob=1+.12*Math.sin((i*6+s)*1.3),nx=-dz/l,nz=dx/l;for(const sg of[-1,1]){const xx=x+nx*w*wob*sg,zz=z+nz*w*wob*sg;pos.push(xx,Math.max(.002,gy(xx,zz))+yo,zz)}if(n){const k=(n-1)*2;idx.push(k,k+2,k+1,k+1,k+2,k+3)}n++}}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.renderOrder=2;G.add(m);return m};
-  ribbon(1.35,.0035,MOJ);ribbon(1,.005,AGUAF);ribbon(.45,.0058,AGUAH);
-  // banco de arena en la boca, del lado del conjunto (en bajamar se cruza a pie hacia Samil)
-  {const c=[22.05,74.35],g=new THREE.CircleGeometry(.2,28);g.rotateX(-Math.PI/2);g.scale(1.5,1,.55);g.rotateY(.75);const p=g.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k)+c[0],z=p.getZ(k)+c[1];p.setY(k,Math.max(.002,gy(x,z))+.0066)}g.translate(c[0],0,c[1]);add(g,ARM,0,0,0)}
-  CALZ.rio=1}
-
  // ---- malecón de la carretera hacia Canido (u<0): muro alto de hormigón y granito con grafitis, barandilla y rocas al pie
  {const pts=[];for(let u=U0;u<=PARQ[0]+.02;u+=.05)pts.push(W(u,.02));const top=(x,z)=>{const[u]=UV(x,z);return gy(...W(u,.06))+.009};muro(pts,0,.014,GRF1,GRA,0,(x,z)=>[-.02,top(x,z)]);
   baranda(pts,(x,z)=>top(x,z)+.003);
   for(let u=U0;u<PARQ[0];u+=.025){const[x,z]=W(u,-.02-rn()*.03),r=.008+rn()*.012,g=new THREE.DodecahedronGeometry(r,0);g.scale(1,.7,1);add(g,rn()<.3?ALG:ROC,x,-.004+r*.3,z,rn()*6)}}
- // ---- bolos de granito en el agua frente a la plaza (pardo-rojizos con algas) y alguna roca en la orilla
- for(let k=0;k<(LT?14:24);k++){const u=-1.0+rn()*3.2,v=-.25-rn()*1.1,[x,z]=W(u,v);if(t(x,z)!==0)continue;const r=.008+rn()*.016,g=new THREE.DodecahedronGeometry(r,0);g.scale(1.2+rn()*.5,.4,1+rn()*.4);add(g,rn()<.5?RMA:RG1,x,-.016+rn()*.01,z,rn()*6)}
- for(let k=0;k<10;k++){const u=PARQ[1]+rn()*1.2,v=-.04-rn()*.08,[x,z]=W(u,v),r=.006+rn()*.01,g=new THREE.DodecahedronGeometry(r,0);g.scale(1,.5,1);add(g,ROC,x,gy(x,z)-.001,z,rn()*6)}
-
  // ---- plaza de As Barcas (u -0.05..0.5): plataforma de hormigón sobre la arena con árboles, fuente, mesas y bancos
  {const H=.022,P=[],VB=u=>Math.max(.3,Math.min(.6,rdv(u)-.05));for(let u=PARQ[0];u<=PARQ[1]+.001;u+=.05)P.push([u,.12+.06*Math.sin((u-PARQ[0])/(PARQ[1]-PARQ[0])*Math.PI)]);
   // muro de contención curvo hacia la playa (con grafitis), y el muro de atrás que la separa de la carretera
@@ -142,103 +130,28 @@ function calCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='calzoa';
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();add(g.toNonIndexed(),HOR,0,0,0);
   const lado=s=>{const pts=[];for(let i=0;i<=N_;i+=2){const v=v0+(v1-v0)*i/N_,[x,z]=W(u,v);pts.push([x+TX*(w+.002)*s,z+TY*(w+.002)*s,pos[(i*2)*3+1]])}return pts};
   for(const s of[-1,1]){const pts=lado(s);baranda(pts.map(p=>[p[0],p[1]]),(x,z)=>{let b=pts[0];for(const p of pts)if(Math.hypot(p[0]-x,p[1]-z)<Math.hypot(b[0]-x,b[1]-z))b=p;return b[2]})}
-  // senda de tierra que sale del pie de la rampa y corre tras las dunas hasta el conjunto
-  const pos2=[],idx2=[];let n=0;for(let uu=u;uu<=COMP[0]+.15;uu+=.04){const v=.74+.05*Math.sin(uu*1.7)+(uu>COMP[0]-.3?-(uu-(COMP[0]-.3))*.5:0),[x,z]=W(uu,v),ww=.018;for(const s of[-1,1]){const xx=x+IN[0]*ww*s,zz=z+IN[1]*ww*s;pos2.push(xx,gy(xx,zz)+.0045,zz)}if(n){const k=(n-1)*2;idx2.push(k,k+2,k+1,k+1,k+2,k+3)}n++;
-   // postes de madera con cuerda al lado de tierra
-   if(n%2===0&&uu<COMP[0]-.2){const[px,pz]=W(uu,v+.028);add(cil(.0011,.0013,.012,5),MAD,px,gy(px,pz)+.006,pz)}}
-  const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(pos2,3));g2.setIndex(idx2);g2.computeVertexNormals();add(g2.toNonIndexed(),TIE,0,0,0)}
+ }
 
  // ---- hierba con dornas y chalanas varadas (las barcas que dan nombre a la playa)
- {const pos=[];const tri=(a,b,c)=>pos.push(...a,...b,...c);const q=(u,v)=>{const[x,z]=W(u,v);return[x,gy(x,z)+.004,z]};
-  for(let u=DORN[0];u<DORN[1];u+=.05){const va=.34+.05*Math.sin(u*9),vb=.34+.05*Math.sin((u+.05)*9);tri(q(u,va),q(u,.7),q(u+.05,vb));tri(q(u+.05,vb),q(u,.7),q(u+.05,.7))}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();add(g,OCR,0,0,0);
+ {
   const barca=(len,anch,alt)=>{const g=new THREE.BoxGeometry(len,alt,anch,6,1,2);const p=g.attributes.position;for(let k=0;k<p.count;k++){const f=Math.abs(p.getX(k))/(len/2),y=p.getY(k);p.setZ(k,p.getZ(k)*(1-Math.pow(f,2.2)*.85)*(y<0?.75:1));p.setY(k,y+(f>.6?(f-.6)*alt*.9:0))}g.computeVertexNormals();return g};
-  for(let k=0;k<(LT?9:15);k++){const u=DORN[0]+.05+rn()*(DORN[1]-DORN[0]-.1),v=.4+rn()*.25,[x,z]=W(u,v),len=.035+rn()*.02,ry=ANG+Math.PI/2+(rn()-.5)*.7,boca=rn()<.45;
+  for(let k=0;k<(LT?9:15);k++){const u=.9+rn()*.2,v=.2+rn()*.28,[x,z]=W(u,v),len=.035+rn()*.02,ry=ANG+Math.PI/2+(rn()-.5)*.7,boca=rn()<.45;
    const cm=BCOL[(rn()*BCOL.length)|0];const y=gy(x,z)+.006;const h=barca(len,.014+len*.12,.008);if(boca)h.rotateX(Math.PI);add(h,cm,x,y+(boca?.001:0),z,ry,0,(rn()-.5)*.12);
    if(!boca){add(cub(len*.8,.0012,.003),MADO,x,y+.003,z,ry);add(cub(.003,.0013,.013),MADO,x,y+.0035,z,ry)}else add(cub(len*.9,.0008,.0025),BCOL[2],x,y+.0045,z,ry)}
   // alguna barca también en la arena, junto a la orilla
   for(let k=0;k<3;k++){const[x,z]=W(DORN[0]+rn()*.6,.15+rn()*.1),ry=rn()*3;add(new THREE.BoxGeometry(.04,.006,.014),BCOL[k%BCOL.length],x,gy(x,z)+.004,z,ry)}}
 
- // ---- dunas con matorral pardo (dos lóbulos separados por un paso de arena)
- {const lob=[[DUNA[0],2.05],[2.15,DUNA[1]]];for(const[u0,u1]of lob){const nu=18,nv=7,pos=[],col=[],idx=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const fu=i/nu,fv=j/nv,ra=1+.18*Math.sin(fu*11+u0*3)+.1*Math.sin(fu*23),u=u0+(u1-u0)*fu,v=.44+.26*(fv-.5)*ra+.13+.02*Math.sin(u*13),e=Math.pow(Math.sin(fu*Math.PI)*Math.sin(fv*Math.PI),.6),[x,z]=W(u,v);
-    pos.push(x,gy(x,z)+.0025+e*.012+(rn()-.5)*.0015*e,z);const c=new THREE.Color(rn()<.5?0x9c8a63:0x8a7b57).lerp(new THREE.Color(0x9a9a62),rn()*.35).lerp(new THREE.Color(0xe6d7b4),Math.pow(1-e,3));col.push(c.r,c.g,c.b)}
-   for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j;idx.push(a,a+1,a+nv+1,a+1,a+nv+2,a+nv+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
-   const m=new THREE.Mesh(g,DUN);m.receiveShadow=true;G.add(m);
-   for(let k=0;k<(LT?40:90);k++){const u=u0+.03+rn()*(u1-u0-.06),fv=.15+rn()*.7,v=.42+.3*fv,[x,z]=W(u,v),e=Math.sin(((u-u0)/(u1-u0))*Math.PI)*Math.sin(fv*Math.PI),r=.004+rn()*.006,gg=new THREE.IcosahedronGeometry(r,0);gg.scale(1,.6,1);add(gg,rn()<.6?MAT:MAT2,x,gy(x,z)+.002+e*.012+r*.4,z,rn()*6)}
-   for(let k=0;k<(LT?14:30);k++){const u=u0+rn()*(u1-u0),v=.4+rn()*.04,[x,z]=W(u,v);add(new THREE.ConeGeometry(.0025,.01,4),BARR,x,gy(x,z)+.005,z,rn()*3)}}}
-
- // ---- conjunto de apartamentos escalonados frente a la playa (bloques en zigzag, terrazas, tejados oscuros),
- //      el edificio blanco grande de la punta, el césped, la piscina y el muro blanco con contrafuertes hacia la arena
- {const bloque=(u,v,fondo,pisos,tejado,dsh)=>{for(let p=0;p<pisos;p++){const re=p*.02,hh=.03,[x,z]=W(u,v+re+dsh),y=gy(...W(u,v))+.004+p*hh;const w=.07,d=fondo-re;
-    add(cub(w,hh*.18,d),BLA,x+IN[0]*d/2,y+hh*.91,z+IN[1]*d/2,ANG);                          // canto del forjado
-    add(cub(w*.96,hh*.74,d*.92),VID,x+IN[0]*(d/2+.008),y+hh*.45,z+IN[1]*(d/2+.008),ANG);       // cristaleras al fondo de la terraza
-    for(const s_ of[-1,1])add(cub(.004,hh*.82,d),BLA,x+TX*s_*w/2,y+hh*.41,z+TY*s_*w/2,ANG);   // muros laterales entre viviendas
-    add(cub(w,hh*.3,.003),BLA,x-IN[0]*.004,y+hh*.15,z-IN[1]*.004,ANG);                        // antepecho blanco
-    add(cub(w+.004,.0018,d+.012),BLA2,x+IN[0]*(d/2-.006),y+.0009,z+IN[1]*(d/2-.006),ANG);    // losa de terraza volada
-    add(cub(w*.9,.004,.005),JAR,x-IN[0]*.004,y+hh*.32,z-IN[1]*.004,ANG);for(let q=0;q<3;q++){const gq=new THREE.IcosahedronGeometry(.0035+rn()*.002,0);gq.scale(1.4,.8,1);add(gq,JAR,x-IN[0]*.006+TX*(q-1)*w*.3,y+hh*.36,z-IN[1]*.006+TY*(q-1)*w*.3,rn()*6)}}  // jardinera con plantas
-   const re=(pisos-1)*.02,[x,z]=W(u,v+re+dsh),d=fondo-re,y=gy(...W(u,v))+.004+pisos*.03;add(cub(.074,.003,d+.004),tejado,x+IN[0]*d/2,y+.0015,z+IN[1]*d/2,ANG)};
-  // fila de delante: tejados oscuros, 3 pisos; cada módulo se desplaza en diagonal (zigzag)
-  for(let i=0;i<22;i++){const u=COMP[0]+.08+i*.07;if(u>COMP[1]-.4)break;const z_=(i%4<2?i%2:1-i%2)*.03;bloque(u,.52+z_,.11,i%5===2?2:3,TEJ,0)}
-  // fila de atrás: más alta y de tejado claro
-  for(let i=0;i<20;i++){const u=COMP[0]+.2+i*.07;if(u>COMP[1]-.35)break;const z_=(i%3)*.025;bloque(u,.7+z_,.13,4,BLA2,0)}
-  // edificio blanco grande de la punta (junto al Lagares), con bandas de ventanas
-  {const u=COMP[1]-.18,v=.52,[x,z]=W(u,v),y=gy(x,z);const w=.32,d=.16,H=.16;add(cub(w,H,d),BLA,x+IN[0]*d/2,y+H/2,z+IN[1]*d/2,ANG);
-   for(let p=0;p<5;p++){add(cub(w+.003,.011,d+.003),VID,x+IN[0]*d/2,y+.018+p*.03,z+IN[1]*d/2,ANG);add(cub(w+.012,.002,.012),BLA2,x-IN[0]*.004,y+.011+p*.03,z-IN[1]*.004,ANG);for(let q=0;q<12;q++){const o_=(q/11-.5)*w*.96;add(cub(.002,.011,.002),BLA,x+TX*o_-IN[0]*.0015,y+.018+p*.03,z+TY*o_-IN[1]*.0015)}}add(cub(w+.006,.003,d+.006),BLA2,x+IN[0]*d/2,y+H+.0015,z+IN[1]*d/2,ANG);
-   for(let k=0;k<4;k++){const[cx,cz]=W(u-.12+k*.08,v+.05);add(cub(.03,.012,.03),BLA2,cx,y+H+.006,cz,ANG)}}
-  // césped del conjunto entre el muro y los bloques
-  {const pos=[];const q=(u,v)=>{const[x,z]=W(u,v);return[x,gy(x,z)+.0045,z]};for(let u=COMP[0];u<COMP[1]-.35;u+=.05){pos.push(...q(u,.42),...q(u,.53),...q(u+.05,.42),...q(u+.05,.42),...q(u,.53),...q(u+.05,.53))}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();add(g,CES,0,0,0)}
-  // piscina en forma de cruz escalonada (extremo oeste del conjunto)
-  {const u=COMP[0]+.12,v=.47,[x,z]=W(u,v),y=gy(x,z);const P1=[[0,0,.09,.035],[.03,.025,.04,.035],[-.035,-.02,.04,.03]];
-   for(const[du,dv,a,b]of P1){const[px,pz]=W(u+du,v+dv);add(cub(a+.012,.009,b+.012),BLA,px,y+.0045,pz,ANG);const m=new THREE.Mesh(new THREE.BoxGeometry(a,.002,b),PIS);m.position.set(px,y+.0095,pz);m.rotation.y=ANG;aguaPisc(m,{libre:1});G.add(m)}}
-  // muro blanco hacia la arena con contrafuertes en cuña
-  {const pts=[];for(let u=COMP[0]-.02;u<=COMP[1]-.3;u+=.05)pts.push(W(u,.41));muro(pts,.018,.008,BLA,BLA2,-.002);
-   for(let u=COMP[0];u<=COMP[1]-.32;u+=.09){const[x,z]=W(u,.395),y=gy(x,z);const g=new THREE.BoxGeometry(.012,.016,.018);const p=g.attributes.position;for(let k=0;k<p.count;k++)if(p.getY(k)>0&&p.getZ(k)<0)p.setZ(k,p.getZ(k)*.1);g.computeVertexNormals();add(g,BLA2,x,y+.008,z,ANG)}}
-  // muro de piedra del lado del río, bajo el edificio de la punta
-  {const pts=[];for(let u=COMP[1]-.35;u<=COMP[1]+.1;u+=.05)pts.push(W(u,.48));muro(pts,.02,.01,GRAO,GRA,-.006)}
-  CALZ.comp=1}
-
-
- // ---- (2ª pasada, fotos aéreas) grandes lajas de granito en el agua: plataformas planas y estratificadas, gris pardo,
- //      con la base oscura de algas; una frente al centro de la playa, otra más afuera al oeste y otra pequeña junto a la plaza
- {const RG=[M(0x7a5a42,{roughness:1}),M(0x6a4c37,{roughness:1}),M(0x86664a,{roughness:1})],RGB=M(0x3a2b20,{roughness:1}),GRI=M(0x4a3628,{roughness:1});
-  // cada laja es un montón de bloques facetados y aplastados que se solapan: superficie irregular, más alta en el centro,
-  // bordes rotos que se meten en el agua y la franja de abajo oscura de algas
-  const RF=[0x7a5a42,0x6a4c37,0x86664a,0x735440,0x5f4632].map(c=>M(c,{roughness:1,flatShading:true})),RAL=M(0x3a3424,{roughness:1,flatShading:true});
-  const bloqueR=(r)=>{const g=new THREE.IcosahedronGeometry(r,LT?0:1);const p=g.attributes.position,mp=new Map();for(let k=0;k<p.count;k++){const key=p.getX(k).toFixed(4)+p.getY(k).toFixed(4)+p.getZ(k).toFixed(4);let f=mp.get(key);if(f==null){f=.78+rn()*.4;mp.set(key,f)}p.setXYZ(k,p.getX(k)*f,p.getY(k)*f,p.getZ(k)*f)}g.computeVertexNormals();return g};
-  const laja=(u,v,R,el,ang,top)=>{const[cx,cz]=W(u,v),a0=rn()*6,ca=Math.cos(ang),sa=Math.sin(ang),n=Math.round(R*R*(LT?900:1700))+6;
-   for(let k=0;k<n;k++){const a=rn()*6.283,borde=.7+.3*Math.sin(a*3+a0)+.12*Math.sin(a*7+a0*2),d=Math.sqrt(rn())*borde,lx=Math.cos(a)*d*R*el,lz=Math.sin(a)*d*R,x=cx+lx*ca-lz*sa,z=cz+lx*sa+lz*ca;
-    const rr=(.012+rn()*.02)*(1.2-d*.5)*Math.min(1.6,R/.12+.4),g=bloqueR(rr);g.scale(1+rn()*.5,.3+rn()*.25,1+rn()*.4);
-    const y=top-d*d*.022-rn()*.005-rr*.25;add(g,d>.85&&rn()<.7?RAL:RF[(rn()*RF.length)|0],x,y,z,rn()*6)}
-   // piedras sueltas alrededor, medio hundidas
-   for(let k=0;k<Math.round(R*40);k++){const a=rn()*6.283,d=1.05+rn()*.5,lx=Math.cos(a)*d*R*el,lz=Math.sin(a)*d*R,x=cx+lx*ca-lz*sa,z=cz+lx*sa+lz*ca;if(t(x,z)!==0)continue;const g=bloqueR(.005+rn()*.01);g.scale(1.2,.45,1);add(g,rn()<.5?RAL:RF[1],x,-.014+rn()*.008,z,rn()*6)}};
-  const fuera=(u,v)=>{const[x,z]=W(u,v);return t(x,z)===0};const LJ=[];
-  for(const[u,v,R,el,an,top,cp]of[[1.4,-.78,.28,1.7,.5,.007,5],[.3,-1.2,.32,1.6,.3,.009,5],[-.45,-.8,.2,1.5,.9,.005,4],[2.15,-1.05,.14,1.4,.2,-.002,3],[.85,-.5,.1,1.5,.6,.003,3],[2.6,-.7,.06,1.3,1.1,-.006,2]])if(fuera(u,v)){laja(u,v,R,el,an,top);LJ.push([...W(u,v),R*el])}
+ // ---- barcas
+ {const fuera=(u,v)=>{const[x,z]=W(u,v);return t(x,z)===0};const LJ=[[17.52,75.62,.2],[17.68,75.78,.14],[17.98,75.28,.12],[18.23,75.85,.18],[18.33,76.5,.14],[18.29,77.08,.13]];   // las lajas las hace calzoario.js
   // barcas fondeadas entre las rocas (chalanas y dornas con su boya), y alguna varada en las rocas de la orilla
   {const casco=(len,anch,alt)=>{const g=new THREE.BoxGeometry(len,alt,anch,6,1,2);const p=g.attributes.position;for(let k=0;k<p.count;k++){const f=Math.abs(p.getX(k))/(len/2),y=p.getY(k);p.setZ(k,p.getZ(k)*(1-Math.pow(f,2.2)*.85)*(y<0?.75:1));p.setY(k,y+(f>.6?(f-.6)*alt*.9:0))}g.computeVertexNormals();return g};
    const BOYA=M(0xe8572e,{roughness:.6});let puestas=0;
    for(let k=0;k<120&&puestas<(LT?10:18);k++){const u=-1.1+rn()*3.3,v=-.18-rn()*1.15;if(!fuera(u,v))continue;const[x,z]=W(u,v);if(LJ.some(([lx,lz,R])=>Math.hypot(x-lx,z-lz)<R+.03))continue;
-    const len=.045+rn()*.02,ry=rn()*6.28,cm=BCOL[(rn()*BCOL.length)|0],Y=-.004;add(casco(len,.015+len*.12,.009),cm,x,Y,z,ry);add(cub(len*.8,.0012,.003),MADO,x,Y+.005,z,ry);add(cub(.003,.0013,.014),MADO,x,Y+.0055,z,ry);
+    const len=.045+rn()*.02,ry=rn()*6.28,cm=BCOL[(rn()*BCOL.length)|0],Y=-.022;add(casco(len,.015+len*.12,.009),cm,x,Y,z,ry);add(cub(len*.8,.0012,.003),MADO,x,Y+.005,z,ry);add(cub(.003,.0013,.014),MADO,x,Y+.0055,z,ry);
     if(rn()<.5)add(cub(.006,.005,.006),BLA2,x-Math.cos(ry)*len*.42,Y+.006,z+Math.sin(ry)*len*.42,ry);  // motor fueraborda
     add(new THREE.SphereGeometry(.0035,6,4),BOYA,x+Math.cos(ry)*len*.9,Y-.001,z-Math.sin(ry)*len*.9);puestas++}
-   for(let k=0;k<6;k++){const u=-.9+rn()*1.1,[x,z]=W(u,-.05-rn()*.05),ry=ANG+(rn()-.5)*.8,len=.035+rn()*.015;add(casco(len,.014,.008),BCOL[(rn()*BCOL.length)|0],x,Math.max(gy(x,z),-.012)+.006,z,ry,0,(rn()-.5)*.25)}
-   CALZ.barcas=puestas}
-  // hilera de rocas que sale de la playa hacia el agua (se ve en bajamar)
-  for(let k=0;k<26;k++){const f=k/25,u=1.05+f*.06+(rn()-.5)*.02,v=.06-f*.5,[x,z]=W(u,v),r=.004+rn()*.006,g=new THREE.DodecahedronGeometry(r,0);g.scale(1.3,.5,1);add(g,rn()<.5?RMA:ALG,x,Math.max(gy(x,z),-.012)+r*.15,z,rn()*6)}
-  // manchas oscuras de algas y roca bajo el agua clara
-  const MANCHA=new THREE.MeshStandardMaterial({color:0x1d3a35,roughness:1,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
-  for(let k=0;k<(LT?14:26);k++){const u=-.8+rn()*2.8,v=-.2-rn()*1.1;if(!fuera(u,v))continue;const[x,z]=W(u,v),g=new THREE.CircleGeometry(.02+rn()*.05,9);const p=g.attributes.position;for(let i=1;i<p.count;i++){const q=.6+rn()*.6;p.setXY(i,p.getX(i)*q*1.5,p.getY(i)*q)}g.rotateX(-Math.PI/2);g.rotateY(rn()*6);g.translate(x,-.018,z);const m=new THREE.Mesh(g,MANCHA);m.renderOrder=1;G.add(m)}}
- // ---- arena por encima de la franja verde pegada al agua (el suelo no se toca: se tapa)
- {const AR_=M(0xeadcbc,{roughness:1,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});const pos=[];const D=.03;
-  const h=(u,v)=>{const[x,z]=W(u,v);let y=null;try{y=sueloRap(x,z)}catch(e){}return y==null||y<-.005?null:[x,y+.0025,z]};
-  for(let u=U0;u<FIN-.3;u+=D)for(let v=-.75;v<.42;v+=D){if(u>PARQ[0]-.05&&u<PARQ[1]+.05&&v>.05)continue;if(u>DORN[0]-.05&&u<DORN[1]+.05&&v>.3)continue;const a=h(u,v),b=h(u+D,v),c=h(u+D,v+D),d=h(u,v+D);if(!a||!b||!c||!d)continue;
-   const mx=(a[0]+c[0])/2,mz=(a[2]+c[2])/2;if(rioD(mx,mz)[0]<rioD(mx,mz)[1]*1.4)continue;if(Math.max(a[1],b[1],c[1],d[1])<.009)continue; // solo donde el suelo está alto (la franja), no la arena baja
-   pos.push(...a,...c,...b,...a,...d,...c)}
-  if(pos.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();const m=new THREE.Mesh(g,AR_);m.receiveShadow=true;G.add(m)}}
- // ---- arena mojada de bajamar delante de la playa (más oscura y brillante)
- {const pos=[],idx=[];let n=0;for(let u=PARQ[0];u<=FIN-.25;u+=.05){for(const v of[-.32+.06*Math.sin(u*4),.05]){const[x,z]=W(u,v);pos.push(x,Math.max(gy(x,z),-.004)+.0025,z)}if(n){const k=(n-1)*2;idx.push(k,k+2,k+1,k+1,k+2,k+3)}n++}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
-  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x9a8c72,roughness:.35,transparent:true,opacity:.45,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.renderOrder=1;G.add(m)}
+   for(let k=0;k<6;k++){const u=-.9+rn()*1.1,[x,z]=W(u,-.05-rn()*.05),ry=ANG+(rn()-.5)*.8,len=.035+rn()*.015;add(casco(len,.014,.008),BCOL[(rn()*BCOL.length)|0],x,Math.max(gy(x,z),-.028)+.006,z,ry,0,(rn()-.5)*.25)}
+   CALZ.barcas=puestas}}
  // ---- coches aparcados en batería sobre el malecón, entre el muro y la carretera
  {const COLC=[0xf4f4f2,0x2b2f3a,0x9aa3b0,0xb8423a,0x3a4a6a,0x5d7fb0,0xd8d4ca,0x7a1f1f],CM=COLC.map(c=>M(c,{roughness:.4,metalness:.25}));
   for(let u=U0+.1;u<PARQ[0]-.05;u+=.03){if(rdv(u)<.09||rn()<.2)continue;const[x,z]=W(u,.06),y=gy(x,z),cm=CM[(rn()*CM.length)|0],ry=ANG+Math.PI/2;

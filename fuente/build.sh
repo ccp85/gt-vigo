@@ -90,6 +90,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_balaidos.py (Estadio de Balaídos: lee balaidos.js; se puede repetir; ?balaidos=0 lo quita)
 # y después: python3 fuente/edit_toralla.py (Torre de Toralla, visible desde la costa; lee toralla.js; se puede repetir)
 # y después: python3 fuente/edit_islatoralla.py (Isla de Toralla: chalés, centro marino, playa, escollera; lee islatoralla.js; se puede repetir)
+# y después: python3 fuente/edit_pazo.py (Pazo Quiñones de León y sus jardines, en Castrelos; lee pazo.js; se puede repetir)
 # y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_panificadora.py (A Panificadora: silos, molienda, edificio principal en ruina y Falperra; lee panificadora.js; se puede repetir; ?panificadora=0 lo quita)
 # y después de edit_panificadora.py, en las siete páginas: python3 fuente/edit_concatedral.py (Concatedral de Santa María; lee concatedral.js; se puede repetir; ?concatedral=0 la quita)
 # y después de edit_concatedral.py, en las siete páginas: python3 fuente/edit_cascopaso.py (Casco Vello paseable: rejilla fina de choques; lee cascopaso.js; se puede repetir; ?cascopaso=0 lo quita)
@@ -150,6 +151,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas, después de edit_lineasrectas.py: python3 fuente/edit_lineasposa.py (marcas viales justo encima del asfalto; lee lineasposa.js; se puede repetir)
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_coruxo.py (Coruxo: polígono, VG-20, xunqueira, depuradora, suelo y muros; lee coruxo.js y bouzas.js; datos con herramientas/coruxo_hornear.py; se puede repetir; ?coruxo=0 compara)
+# después de edit_calzoa.py y edit_coruxo.py, en las siete páginas: python3 fuente/edit_calzoario.py (puente y desembocadura del Lagares, arena de A Calzoa; lee calzoario.js; datos con herramientas/calzoario_hornear.py, después de coruxo_hornear.py; ?calzoario=0 compara)
 # y al final de todo, en las siete páginas: python3 fuente/edit_pantallacarga.py (pantalla de carga con frases; lee pantallacarga.js; fondo img/carga.jpg; se puede repetir; ?pantallacarga=0 la quita)
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_samilnuevo.py (Samil rehecho: arena sin coches ni árboles, paseo detrás, césped y servicios; lee samilnuevo.js; se puede repetir; ?samilnuevo=0 compara)
