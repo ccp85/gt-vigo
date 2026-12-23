@@ -173,6 +173,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Cangas rehecha: python3 fuente/herramientas/cangas_nucleo_hornear.py tris.json . (datos), y después edit_baionanucleo.py y edit_morrazo.py en las siete páginas
 
 # y al final de todo, en index, webgl, indexm y gpu: python3 fuente/edit_calidadviva.py (calidad 🎨 al momento, sin recargar; lee calidadviva.js; se puede repetir)
+# Sabarís y A Ramallosa (malla única): python3 fuente/herramientas/ramallosa_hornear.py tris.json . orto.npz; sabaris_fachadas_hornear.py tris.json .; ramallosa_red.py . 3c04c83 (la red de tráfico de antes de este cambio); y edit_baionanucleo.py en las siete páginas. Sustituye a sabaris_nucleo_hornear.py
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_pantallacarga.py y python3 fuente/edit_rapido.py (carga completa antes de entrar y búsquedas de suelo rápidas; se pueden repetir)
 
