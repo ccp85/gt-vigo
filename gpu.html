@@ -5406,7 +5406,7 @@ let ctl='teclado';
 function ajustes(){marca('ajCal',window.CALIDAD||'auto');$('ajCalT').textContent=(CAL.find(c=>c[0]===window.CALIDAD)||CAL[0])[2]+'.';
  marca('ajFps',window.FPSLIM?(FPSLIM.on?30:60):lee('gtvigo_fps','60'));marca('ajSon',lee('gtvigo_sonido','1'));marca('ajMus',musOn?1:0);$('ajMusT').textContent=MUS.nom;marca('ajCt',ctl);
  const D=window.GTV_DIB;$('ajDib').innerHTML=(D&&D[ctl]?D[ctl]():'')+(ctl==='teclado'?'<ul><li><b>Flechas / WASD</b> conducir y andar</li><li><b>E</b> subir y bajar</li><li><b>C</b> cámara</li><li><b>H</b> claxon</li><li><b>M · N</b> radio</li><li><b>G</b> efectos gráficos</li><li><b>L</b> límite de velocidad</li><li><b>P</b> 30 / 60 fps</li></ul>':'')}
-clic('ajCal',v=>{if(v===(window.CALIDAD||'auto'))return;if(window.__calidad&&!matchMedia('(pointer:coarse)').matches){window.__calidad(v);return}pon('gtvigo_calidad',v);try{sessionStorage.removeItem('gtvigo_saltos')}catch(e){}
+clic('ajCal',v=>{if(v===(window.CALIDAD||'auto')&&!window.__calidad)return;if(window.__calidad&&!matchMedia('(pointer:coarse)').matches){window.__calidad(v);return}pon('gtvigo_calidad',v);try{sessionStorage.removeItem('gtvigo_saltos')}catch(e){}
  const pg=location.pathname.split('/').pop()||'index.html',q=location.search.replace(/([?&])(gama=\w+|pc=1)(?=&|$)/g,'$1').replace(/[?&]{2,}/g,'&').replace(/[?&]+$/,'').replace(/^&/,'?');
  location.replace((v==='auto'?'index.html':pg)+q+location.hash)});
 clic('ajFps',v=>{if(window.FPSLIM&&(FPSLIM.on?'30':'60')!==v)$('bFps').click()});
@@ -5460,6 +5460,7 @@ addEventListener('keydown',e=>{if(!visible())return;const sc=$('selCar');if(sc&&
   if(!b){const c=document.createElement('canvas'),g=c.getContext('webgl');if(g){const e=g.getExtension('WEBGL_debug_renderer_info'),r=String(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER));
    if(/Adreno[^0-9]*[1-5]\d\d\b|Mali-(4\d|T\d)|Mali-G(31|51|52|57|71|72)\b|PowerVR|SGX/i.test(r))b=true;
    const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext()}}}}catch(e){}
+ window.__CALFIJA=()=>{let g=null;try{g=localStorage.getItem('gtvigo_calidad')}catch(e){}return g!=='auto'&&/^(alta|maxima)$/.test(window.CALIDAD||'')};   // calidad fijada por el jugador (edit_calfija.py)
  window.GAMA_BAJA=b})();
 /* 🎨 calidad: salta a la versión del mundo abierto que toca (como mucho 2 saltos cada 15 s, para no entrar en bucle) */
 (()=>{const cal=window.CALIDAD;if(!cal||cal==='auto')return;const pg=location.pathname.split('/').pop()||'index.html';if(!/^(index|indexm|webgl)\.html$/.test(pg))return;
@@ -5476,7 +5477,7 @@ addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('bCal')
  b.addEventListener('click',e=>{e.stopPropagation();b.blur();if(document.getElementById('calMenu')){cierra();return}
   const m=document.createElement('div');m.id='calMenu';m.setAttribute('role','dialog');m.setAttribute('aria-label','Calidad gráfica');
   m.innerHTML='<b>🎨 Calidad gráfica</b>'+OP.map(o=>'<button data-c="'+o[0]+'"'+(o[0]===window.CALIDAD?' class="on" aria-pressed="true"':'')+'><span>'+o[1]+'</span><small>'+o[2]+'</small></button>').join('')+(window.__RL&&!window.LITE?'<button data-r="1"'+(__RL.on?' class="on" aria-pressed="true"':' aria-pressed="false"')+'><span>Realista: '+(__RL.on?'sí':'no')+'</span><small>Texturas de foto y luz natural. Pulsa para '+(__RL.on?'quitarlo':'ponerlo')+'</small></button>':'')+'<i>El cambio se nota al momento, sin salir de la partida</i>';
-  m.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target.closest('[data-r]')){try{localStorage.setItem('gtvigo_realista',__RL.on?'0':'1');const g=window.__estadoJuego&&window.__estadoJuego();if(g&&g.driving&&isFinite(g.x)&&isFinite(g.y))sessionStorage.setItem('gtvigo_volver',JSON.stringify({x:g.x,y:g.y,a:g.a,t:Date.now()}))}catch(e){}location.replace(location.pathname+location.search.replace(/([?&])realista=[01](?=&|$)/g,'$1').replace(/[?&]{2,}/g,'&').replace(/[?&]+$/,'').replace(/^&/,'?')+location.hash);return}const c=ev.target.closest('[data-c]');if(!c)return;const v=c.dataset.c;if(v===window.CALIDAD){cierra();return}
+  m.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target.closest('[data-r]')){try{localStorage.setItem('gtvigo_realista',__RL.on?'0':'1');const g=window.__estadoJuego&&window.__estadoJuego();if(g&&g.driving&&isFinite(g.x)&&isFinite(g.y))sessionStorage.setItem('gtvigo_volver',JSON.stringify({x:g.x,y:g.y,a:g.a,t:Date.now()}))}catch(e){}location.replace(location.pathname+location.search.replace(/([?&])realista=[01](?=&|$)/g,'$1').replace(/[?&]{2,}/g,'&').replace(/[?&]+$/,'').replace(/^&/,'?')+location.hash);return}const c=ev.target.closest('[data-c]');if(!c)return;const v=c.dataset.c;if(v===window.CALIDAD&&!window.__calidad){cierra();return}
    if(window.__calidad){cierra();window.__calidad(v);return}   // al momento, sin recargar (calidadviva.js)
    try{localStorage.setItem('gtvigo_calidad',v);sessionStorage.removeItem('gtvigo_saltos')}catch(e){}
    const pg=location.pathname.split('/').pop()||'index.html';const q=location.search.replace(/([?&])(gama=\w+|pc=1)(?=&|$)/g,'$1').replace(/[?&]{2,}/g,'&').replace(/[?&]+$/,'').replace(/^&/,'?');
@@ -6608,7 +6609,7 @@ function imfNitida(tx){const T=TSL,px=T.vec2(1).div(T.vec2(T.textureSize(tx))),s
  const mn=T.min(c,T.min(T.min(l[0],l[1]),T.min(l[2],l[3]))),mx=T.max(c,T.max(T.max(l[0],l[1]),T.max(l[2],l[3])));
  return T.clamp(c.add(c.sub(l[0].add(l[1]).add(l[2]).add(l[3]).mul(.25)).mul(.55)),mn,mx)}
 // calidad alta de entrada (antes había que pulsar G en cada partida); si el equipo no llega, se quita sola y avisa
-function imfVigila(dt){if(!POST.on||!driving||RACE.on||document.hidden||window.__TRAILER||POST.fijo)return;IMF.t=(IMF.t||0)+dt;if(IMF.t<25)return;IMF.ft=(IMF.ft||dt)+(dt-(IMF.ft||dt))*.03;
+function imfVigila(dt){if(!POST.on||!driving||RACE.on||document.hidden||window.__TRAILER||POST.fijo||window.__CALFIJA&&__CALFIJA())return;IMF.t=(IMF.t||0)+dt;if(IMF.t<25)return;IMF.ft=(IMF.ft||dt)+(dt-(IMF.ft||dt))*.03;
  IMF.k=IMF.ft>1/(FPSLIM.on?22:27)&&prAct<=.75?IMF.k+dt:Math.max(0,IMF.k-dt*2);
  if(IMF.k>8){POST.on=false;IMF.k=0;mostrar('⚡ Gráficos en modo rendimiento (G para volver a calidad alta)')}}
 // ---------- fin de imagenfinal.js
@@ -22464,7 +22465,7 @@ function lrbAntes(dt,nf,pla){const L=lrb();L.on.value=L.listo&&L.ssr&&!L.nivel&&
  if(L.uGI)L.uGI.value=window.__GI_OFF||L.nivel?0:L.fuerza*(4.2+.5*pla-1.3*nf);
  const ok=!document.hidden&&dt<.099&&performance.now()-(L.ini||(L.ini=performance.now()))>20000;
  if(ok){L.t+=dt;L.n=(L.n||0)+1;if(L.t>=2){L.mal=L.n/L.t<(FPSLIM.on?22:28)?L.mal+1:0;L.fps=L.n/L.t;L.t=0;L.n=0;
-  if(L.mal>=3&&!L.nivel){L.nivel=1;IMF.k=0;IMF.ft=0;console.info('luz rebotada y reflejos apagados: equipo justo')}}}}   // si aun así no llega, imfVigila quita la calidad alta
+  if(L.mal>=3&&!L.nivel&&!POST.fijo&&!(window.__CALFIJA&&__CALFIJA())){L.nivel=1;IMF.k=0;IMF.ft=0;console.info('luz rebotada y reflejos apagados: equipo justo')}}}}   // si aun así no llega, imfVigila quita la calidad alta
 // ---------- fin de luzrebote.js
 // ---------- edificios a pie de calle (edificios.js)
 // Portales, escaparates con su local detrás, rótulos, toldos, balcones de barrotes, galerías, alféizares, cornisas, bajantes,
@@ -34351,7 +34352,7 @@ function comicRender(){comicInit();const pr=R.getPixelRatio(),w=Math.round(cv.cl
 function comicSet(on){COMIC.on=on;try{localStorage.setItem('gtvigo_comic',on?'1':'0')}catch(e){}const t_=on?'✏️ Estilo cómic':'📷 Estilo realista';if(RACE.on)aviso(t_,1.1,'peq');else if(driving)mostrar(t_);
  document.querySelectorAll('#selCar [data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s===(on?1:0)))}
 
-addEventListener('keydown',e=>{if(driving&&e.code==='KeyG'&&!e.repeat){POST.on=!POST.on;try{localStorage.setItem('gtvigo_post',POST.on?'1':'0')}catch(_){}const t_=POST.on?'✨ Gráficos: calidad alta':'⚡ Gráficos: rendimiento';if(RACE.on)aviso(t_,1.1,'peq');else mostrar(t_)}});
+addEventListener('keydown',e=>{if(driving&&e.code==='KeyG'&&!e.repeat){POST.on=!POST.on;POST.fijo=POST.on;try{localStorage.setItem('gtvigo_post',POST.on?'1':'0')}catch(_){}const t_=POST.on?'✨ Gráficos: calidad alta':'⚡ Gráficos: rendimiento';if(RACE.on)aviso(t_,1.1,'peq');else mostrar(t_)}});
 const clock=new THREE.Clock();
 // ---------- sonido sintetizado (olas, ciudad, gaviotas, motor, rotor, pasos, golpes)
 let AC=null,master,waveG,cityG,engO,engO2,engF,engG,rotG,rotLFO,stepT=0,soundOn=false,nextGull=3,nextCar=2,nextHorn=25,lastA=0,NB,lastThud=0,mar=0,marT=0;
@@ -35277,7 +35278,7 @@ function carreraTick(dt){if(!CIR)return;if(RACE.nav)navTick(dt);
   if(RACE.arco&&!RACE.arco.userData.ok&&Math.hypot(CIR.X[0]-P.x,CIR.Y[0]-P.y)<6){const y=sueloOk(CIR.X[0],CIR.Y[0]);if(y!==null){RACE.arco.position.y=y;RACE.arco.userData.ok=true}}
   // zonas que vienen por delante: se piden antes de llegar
   RACE.zT=(RACE.zT||0)-.12;if(RACE.zT<=0){RACE.zT=2;const[ax,ay]=cirPos(RACE.prog+120,0);for(const z of ZMETA.zonas)if(!ZEST[z.id]&&zonaDist(z,ax,ay)<5)pedirZona(z.id)}}
- {const now=performance.now();RACE.fN=(RACE.fN||0)+1;RACE.f0=RACE.f0||now;if(now-RACE.f0>=1000){const fps=Math.round(RACE.fN*1000/(now-RACE.f0));document.querySelector('#rHud .fps').textContent=fps+' fps'+(POST.on?' · ✨':'');RACE.fN=0;RACE.f0=now;if(POST.on&&RACE.fase==='carrera'&&!window.__TRAILER){RACE.lento=fps<(typeof FPSLIM!=='undefined'&&FPSLIM.on?22:38)?(RACE.lento||0)+1:0;if(RACE.lento>=4){POST.on=false;RACE.lento=0;aviso('⚡ Gráficos en modo rendimiento (G para cambiar)',2,'peq')}}}}
+ {const now=performance.now();RACE.fN=(RACE.fN||0)+1;RACE.f0=RACE.f0||now;if(now-RACE.f0>=1000){const fps=Math.round(RACE.fN*1000/(now-RACE.f0));document.querySelector('#rHud .fps').textContent=fps+' fps'+(POST.on?' · ✨':'');RACE.fN=0;RACE.f0=now;if(POST.on&&!POST.fijo&&!(window.__CALFIJA&&__CALFIJA())&&RACE.fase==='carrera'&&!window.__TRAILER){RACE.lento=fps<(typeof FPSLIM!=='undefined'&&FPSLIM.on?22:38)?(RACE.lento||0)+1:0;if(RACE.lento>=4){POST.on=false;RACE.lento=0;aviso('⚡ Gráficos en modo rendimiento (G para cambiar)',2,'peq')}}}}
  RACE.hudT=(RACE.hudT||0)-dt;if(RACE.hudT<=0){RACE.hudT=.1;rHud()}
  // luces de las vallas encendiéndose en cadena
  RACE.ledT=(RACE.ledT||0)-dt;if(RACE.ledT<=0&&RACE.leds){RACE.ledT=.07;RACE.ledF=((RACE.ledF||0)+1)%4;const nf=CIELO.nf,ve=RACE.sel.hora>0;RACE.leds.forEach(m=>m.visible=ve);RACE.halos.forEach(m=>m.visible=ve);RACE.vallas.material.emissive.setScalar(.32*nf);RACE.leds.forEach((m,g)=>m.material.color.setScalar(g===RACE.ledF?1.6:.55));RACE.halos.forEach((m,g)=>m.material.color.setScalar((g===RACE.ledF?1:.35)*(.55+.9*nf)))}

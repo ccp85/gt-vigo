@@ -327,3 +327,6 @@ Las imágenes de `realista/` salen de `fuente/herramientas/realista_hornear.py`;
 
 ## Moto en primera persona (`motopov.js`)
 🎥 Cámara (tecla C) pasa por persecución → pegada → **primera persona** también en la moto. La cámara va en los ojos del motorista, sobre la propia moto de `motosreal.js` (las seis), con brazos que siguen al manillar, piernas, cuadro que funciona y retrovisores con la calle de atrás. El ojo y la inclinación de cada moto están en `MPV.OJO`. En las siete páginas: `python3 fuente/edit_motosreal.py` y después `python3 fuente/edit_motopov.py` (se puede repetir). `window.__MOTOPOV_OFF=true` la quita.
+
+### La calidad elegida no baja sola (`fuente/edit_calfija.py`)
+En las siete páginas, al final de todo (repetible). Con 🎨 Alta o Máxima, o con los efectos puestos con G, el juego ya no pasa solo a «modo rendimiento», ni en el mundo abierto ni en las carreras; solo se siguen ajustando la resolución y la distancia. La bajada automática queda para quien elige «Auto». Estado en `window.__CALFIJA()`.

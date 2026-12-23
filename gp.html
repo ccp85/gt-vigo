@@ -5232,6 +5232,7 @@ const h=SZ.querySelector('.iHint');if(h)h.textContent='◀ ▶ vehículo · ▲ 
   if(!b){const c=document.createElement('canvas'),g=c.getContext('webgl');if(g){const e=g.getExtension('WEBGL_debug_renderer_info'),r=String(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER));
    if(/Adreno[^0-9]*[1-5]\d\d\b|Mali-(4\d|T\d)|Mali-G(31|51|52|57|71|72)\b|PowerVR|SGX/i.test(r))b=true;
    const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext()}}}}catch(e){}
+ window.__CALFIJA=()=>{let g=null;try{g=localStorage.getItem('gtvigo_calidad')}catch(e){}return g!=='auto'&&/^(alta|maxima)$/.test(window.CALIDAD||'')};   // calidad fijada por el jugador (edit_calfija.py)
  window.GAMA_BAJA=b})();
 /* 🎨 calidad: salta a la versión del mundo abierto que toca (como mucho 2 saltos cada 15 s, para no entrar en bucle) */
 (()=>{const cal=window.CALIDAD;if(!cal||cal==='auto')return;const pg=location.pathname.split('/').pop()||'index.html';if(!/^(index|indexm|webgl)\.html$/.test(pg))return;
@@ -5248,7 +5249,7 @@ addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('bCal')
  b.addEventListener('click',e=>{e.stopPropagation();b.blur();if(document.getElementById('calMenu')){cierra();return}
   const m=document.createElement('div');m.id='calMenu';m.setAttribute('role','dialog');m.setAttribute('aria-label','Calidad gráfica');
   m.innerHTML='<b>🎨 Calidad gráfica</b>'+OP.map(o=>'<button data-c="'+o[0]+'"'+(o[0]===window.CALIDAD?' class="on" aria-pressed="true"':'')+'><span>'+o[1]+'</span><small>'+o[2]+'</small></button>').join('')+'<i>Al cambiarla se recarga el juego</i>';
-  m.addEventListener('click',ev=>{ev.stopPropagation();const c=ev.target.closest('[data-c]');if(!c)return;const v=c.dataset.c;if(v===window.CALIDAD){cierra();return}
+  m.addEventListener('click',ev=>{ev.stopPropagation();const c=ev.target.closest('[data-c]');if(!c)return;const v=c.dataset.c;if(v===window.CALIDAD&&!window.__calidad){cierra();return}
    try{localStorage.setItem('gtvigo_calidad',v);sessionStorage.removeItem('gtvigo_saltos')}catch(e){}
    const pg=location.pathname.split('/').pop()||'index.html';const q=location.search.replace(/([?&])(gama=\w+|pc=1)(?=&|$)/g,'$1').replace(/[?&]{2,}/g,'&').replace(/[?&]+$/,'').replace(/^&/,'?');
    location.replace((v==='auto'?'index.html':pg)+q+location.hash)});
@@ -28151,7 +28152,7 @@ function comicRender(){comicInit();const pr=R.getPixelRatio(),w=Math.round(cv.cl
 function comicSet(on){COMIC.on=on;try{localStorage.setItem('gtvigo_comic',on?'1':'0')}catch(e){}const t_=on?'✏️ Estilo cómic':'📷 Estilo realista';if(RACE.on)aviso(t_,1.1,'peq');else if(driving)mostrar(t_);
  document.querySelectorAll('#selCar [data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s===(on?1:0)))}
 
-addEventListener('keydown',e=>{if(driving&&e.code==='KeyG'&&!e.repeat){POST.on=!POST.on;try{localStorage.setItem('gtvigo_post',POST.on?'1':'0')}catch(_){}const t_=POST.on?'✨ Gráficos: calidad alta':'⚡ Gráficos: rendimiento';if(RACE.on)aviso(t_,1.1,'peq');else mostrar(t_)}});
+addEventListener('keydown',e=>{if(driving&&e.code==='KeyG'&&!e.repeat){POST.on=!POST.on;POST.fijo=POST.on;try{localStorage.setItem('gtvigo_post',POST.on?'1':'0')}catch(_){}const t_=POST.on?'✨ Gráficos: calidad alta':'⚡ Gráficos: rendimiento';if(RACE.on)aviso(t_,1.1,'peq');else mostrar(t_)}});
 const clock=new THREE.Clock();
 // ---------- sonido sintetizado (olas, ciudad, gaviotas, motor, rotor, pasos, golpes)
 let AC=null,master,waveG,cityG,engO,engO2,engF,engG,rotG,rotLFO,stepT=0,soundOn=false,nextGull=3,nextCar=2,nextHorn=25,lastA=0,NB,lastThud=0,mar=0,marT=0;
@@ -28994,7 +28995,7 @@ function carreraTick(dt){if(!CIR)return;if(RACE.nav)navTick(dt);
   if(RACE.arco&&!RACE.arco.userData.ok&&Math.hypot(CIR.X[0]-P.x,CIR.Y[0]-P.y)<6){const y=sueloOk(CIR.X[0],CIR.Y[0]);if(y!==null){RACE.arco.position.y=y;RACE.arco.userData.ok=true}}
   // zonas que vienen por delante: se piden antes de llegar
   RACE.zT=(RACE.zT||0)-.12;if(RACE.zT<=0){RACE.zT=2;const[ax,ay]=cirPos(RACE.prog+120,0);for(const z of ZMETA.zonas)if(!ZEST[z.id]&&zonaDist(z,ax,ay)<5)pedirZona(z.id)}}
- {const now=performance.now();RACE.fN=(RACE.fN||0)+1;RACE.f0=RACE.f0||now;if(now-RACE.f0>=1000){const fps=Math.round(RACE.fN*1000/(now-RACE.f0));document.querySelector('#rHud .fps').textContent=fps+' fps'+(POST.on?' · ✨':'');RACE.fN=0;RACE.f0=now;if(POST.on&&RACE.fase==='carrera'&&!window.__TRAILER){RACE.lento=fps<(typeof FPSLIM!=='undefined'&&FPSLIM.on?22:38)?(RACE.lento||0)+1:0;if(RACE.lento>=4){POST.on=false;RACE.lento=0;aviso('⚡ Gráficos en modo rendimiento (G para cambiar)',2,'peq')}}}}
+ {const now=performance.now();RACE.fN=(RACE.fN||0)+1;RACE.f0=RACE.f0||now;if(now-RACE.f0>=1000){const fps=Math.round(RACE.fN*1000/(now-RACE.f0));document.querySelector('#rHud .fps').textContent=fps+' fps'+(POST.on?' · ✨':'');RACE.fN=0;RACE.f0=now;if(POST.on&&!POST.fijo&&!(window.__CALFIJA&&__CALFIJA())&&RACE.fase==='carrera'&&!window.__TRAILER){RACE.lento=fps<(typeof FPSLIM!=='undefined'&&FPSLIM.on?22:38)?(RACE.lento||0)+1:0;if(RACE.lento>=4){POST.on=false;RACE.lento=0;aviso('⚡ Gráficos en modo rendimiento (G para cambiar)',2,'peq')}}}}
  RACE.hudT=(RACE.hudT||0)-dt;if(RACE.hudT<=0){RACE.hudT=.1;rHud()}
  // luces de las vallas encendiéndose en cadena
  RACE.ledT=(RACE.ledT||0)-dt;if(RACE.ledT<=0&&RACE.leds){RACE.ledT=.07;RACE.ledF=((RACE.ledF||0)+1)%4;const nf=CIELO.nf,ve=RACE.sel.hora>0;RACE.leds.forEach(m=>m.visible=ve);RACE.halos.forEach(m=>m.visible=ve);RACE.vallas.material.emissive.setScalar(.32*nf);RACE.leds.forEach((m,g)=>m.material.color.setScalar(g===RACE.ledF?1.6:.55));RACE.halos.forEach((m,g)=>m.material.color.setScalar((g===RACE.ledF?1:.35)*(.55+.9*nf)))}
