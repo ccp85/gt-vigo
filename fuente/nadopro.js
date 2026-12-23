@@ -42,6 +42,22 @@ function npEntra(q,x,z){nadoEntra(x,z);const B=BUC;B.pisc=q;B.WY=q.y0;B.sy=q.y0;
 function npSale(){const B=BUC,q=B.pisc;let best=null,bs=1e9;for(let k=0;k<32;k++){const t=k/32*6.2832,c=Math.cos(t),s=Math.sin(t);for(let r=.006;r<.3;r+=.006){const x=P.x+c*r,z=P.y+s*r;if(npDentro(q,x,z))continue;
    const X=x+c*.012,Z=z+s*.012;if(npEn(X,Z)||!npPisa(X,Z)||(q.cha&&chaChoca(0,chaU(X),chaV(Z),.26)))break;const g=Math.abs(naAng(-t-P.a)),w=r+g*.02;if(w<bs){bs=w;best=[X,Z]}break}}
  if(!best)return false;nadoSale(best[0],best[1]);P.gy=q.cha?null:q.y0+.004;return true}
+// ---- luz del buceador, sin parones. three.js rehace TODOS los materiales a la vista cuando cambia qué luces hay en la escena, y el nadador
+// traía la suya: unos segundos parado al entrar y otra vez al salir. Ahora userData.luz es solo un número y la luz se toma prestada: la cuarta
+// farola de noche (siempre está en la escena, y bajo el agua no hace falta) o, donde no hay farolas, una propia que solo se enciende con el
+// mundo de la superficie ya escondido (así solo la ven los pocos materiales del fondo).
+function nadLuz(N_){const v=N_&&window.__BAJO?N_.userData.luz.intensity:0;let l=NP.lz;
+ if(!(v>0)){if(l){if(NP.lzF){l.intensity=0;l.color.copy(NP.lzF.c);l.distance=NP.lzF.d;l.decay=NP.lzF.k;l.position.set(0,-50,0)}else l.visible=false;NP.lz=null}return}
+ if(!l){const F=typeof NOCHE!=='undefined'&&NOCHE.pl[3];if(F){NP.lzF={c:F.color.clone(),d:F.distance,k:F.decay};F.color.setHex(0xa8ecff);F.distance=.9;F.decay=1.5;l=F}
+  else{NP.lzF=null;l=NP.lzP;if(!l){l=NP.lzP=new THREE.PointLight(0xa8ecff,0,.9,1.5);scene.add(l)}l.visible=true}NP.lz=l}
+ l.intensity=v;N_.localToWorld(l.position.set(.05,.02,0))}
+// el nadador se hace una sola vez y se guarda: cada uno nuevo eran una treintena de materiales por preparar
+function nadHaz(){let n=NP.nad;if(n){n.userData.na=null;n.userData.f.rotation.set(0,0,-1.2);n.visible=true;return n}
+ n=new THREE.Group();const piv=new THREE.Group(),f=mkPersona();f.scale.setScalar(.8*window.ESC_PJ);f.position.y=-.026;piv.add(f);piv.rotation.z=-1.2;n.add(piv);
+ piv.userData.br=f.userData.brazos?f.userData.brazos.children:[];piv.userData.pi=f.userData.piernas?f.userData.piernas.children:[];n.userData.luz={intensity:0};n.userData.f=piv;return NP.nad=n}
+// en la pantalla de carga: el nadador y su espuma se dibujan delante de la cámara, tapados, para que estén listos en el primer baño
+function nadPrepara(c){if(BUC.on||NP.pre)return;NP.pre=1;const n=nadHaz();npFantasma(n);for(const q of n.userData.fan)q.visible=true;naPool().visible=true;n.position.set(c.x+.12,c.y-.01,c.z);scene.add(n)}
+function nadPreparado(){if(NP.pre!==1)return;NP.pre=2;if(BUC.on)return;scene.remove(NP.nad);nadoAnimFin()}
 // ---- física, igual en el mar y en la piscina (k = tamaño del sitio: 1 mar, .5 piscina)
 function npFis(dt,B,bajo,sup,k){const S=NP.v||(NP.v={g:0,b:0,bv:0,bj:bajo}),na=B.nad&&B.nad.userData.na,vz0=P.vz||0;
  const spr=!bajo&&(keys.alt_up||(PAD.ry||0)<-.3),vm=(bajo?.19:spr?.235:.155)*k,K=5/k,K1=.7;
@@ -119,7 +135,7 @@ function npUpdate(dt){const B=BUC,q=B.pisc;dt=Math.min(dt,.05);if(!npViva(q)){na
  const cx=P.x-dx*NP.cd,cz=P.y-dz*NP.cd,cy=B.cs?Math.max(B.hB(cx,cz)+.006,Math.min(WY-.005,P.z+.013)):WY+(ce?.034:.062)+(d-NP.cd)*.35,want=new THREE.Vector3(cx,cy,cz);if(!camInit){pcam.position.copy(want);camInit=true}else pcam.position.lerp(want,Math.min(1,dt*7));
  if(B.cs){pcam.position.y=Math.max(B.hB(pcam.position.x,pcam.position.z)+.004,Math.min(WY-.004,pcam.position.y))}
  const ojos=nviOjos(dt,B.cs,N_,tn);if(ojos){pcam.position.y=B.cs?Math.min(WY-.003,pcam.position.y):Math.max(WY+.006,pcam.position.y);nviMira(tn)}else{pcam.near=.004;look.set(P.x+dx*.05,B.cs?P.z+.001:WY-.002,P.y+dz*.05);pcam.lookAt(look)}pcam.fov=ojos?74:62;pcam.updateProjectionMatrix();
- const cb=B.cs;window.__BAJO=cb;document.getElementById('bajoAgua').hidden=!cb;npMundo(B,cb);if(B.W)B.W.visible=cb;
+ const cb=B.cs;window.__BAJO=cb;nadLuz(N_);document.getElementById('bajoAgua').hidden=!cb;npMundo(B,cb);if(B.W)B.W.visible=cb;
  if(cb){npVasoTick(B.W,tn);const n=SKYU.uNight.value;FOG.color.setRGB(.10-.07*n,.50-.30*n,.60-.30*n);FOG.near=.05;FOG.far=.62}else{FOG.near=5;FOG.far=20}
  const v=document.getElementById('vel');v.firstChild.nodeValue=(Math.max(0,sup-P.z)/NP.mw).toFixed(1);v.querySelector('small').textContent='m de profundidad · Z bucea · Q sube · C vista';hudAccion(dt)}
 // ---------- fin de nadopro.js

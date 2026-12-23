@@ -22,8 +22,8 @@ const pcaPiezas=()=>{let n=0;scene.traverse(o=>{if(o.isMesh)n++});return n};
 // obras que se hacen a trozos y no cambian la escena hasta el final (tejados y detalles del centro, puerto, Gran Vía)
 function pcaObras(){let n=0;for(const f of[()=>CTR.hecha&&!CTR.lista&&!CTR.err,()=>TC.hecha&&!TC.lista&&!TC.err,()=>GVT.hecha&&!GVT.lista&&!GVT.err,()=>PTO.hecha&&!PTO.lista&&!PTO.err,()=>GVE.ini&&!GVE.hecha&&!GVF.car,()=>!window.__ADC_OFF&&ADC.cerca&&!ADC.ok&&!ADC.err])try{if(f())n++}catch(e){}return n}
 // imagen por imagen, la cámara mira a 8 lados y arriba/abajo; al final espera a que la tarjeta gráfica acabe
-async function pcaVuelta(id){const vive=()=>PCA.on&&id===PCA.n,cu=()=>new Promise(r=>requestAnimationFrame(r)),antes=window.__CAMV,tv=performance.now();try{for(let k=0;k<8&&vive()&&performance.now()-tv<15000;k++){const a=k*Math.PI/4,c=pcam.position;PCA.v=k+1;
-  window.__CAMV={p:[c.x,c.y,c.z],l:[c.x+Math.cos(a),c.y+(k%2?-.25:.05),c.z+Math.sin(a)],f:75};const f0=PCA.f;let n=0;while(vive()&&PCA.f<f0+2&&n++<200)await cu()}}finally{window.__CAMV=antes||null}
+async function pcaVuelta(id){const vive=()=>PCA.on&&id===PCA.n,cu=()=>new Promise(r=>requestAnimationFrame(r)),antes=window.__CAMV,tv=performance.now();try{nadPrepara(pcam.position)}catch(e){console.warn('nadador',e)}try{for(let k=0;k<8&&vive()&&performance.now()-tv<15000;k++){const a=k*Math.PI/4,c=pcam.position;PCA.v=k+1;
+  window.__CAMV={p:[c.x,c.y,c.z],l:[c.x+Math.cos(a),c.y+(k%2?-.25:.05),c.z+Math.sin(a)],f:75};const f0=PCA.f;let n=0;while(vive()&&PCA.f<f0+2&&n++<200)await cu()}}finally{window.__CAMV=antes||null;try{nadPreparado()}catch(e){}}
  try{const q=R.backend&&R.backend.device&&R.backend.device.queue;if(q&&q.onSubmittedWorkDone)await Promise.race([q.onSubmittedWorkDone(),new Promise(r=>setTimeout(r,20000))])}catch(e){}}
 function pcaAbre(){if(PCA.off||PCA.on||RACE.on||REP.on)return;PCA.on=true;PCA.mudo=true;PCA.f=0;PCA.d=null;const id=++PCA.n,t0=performance.now();
  if(!document.getElementById('pcaCss')){const s=document.createElement('style');s.id='pcaCss';s.textContent=`
