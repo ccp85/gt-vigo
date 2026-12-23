@@ -160,7 +160,7 @@ function imfNitida(tx){const T=TSL,px=T.vec2(1).div(T.vec2(T.textureSize(tx))),s
  const mn=T.min(c,T.min(T.min(l[0],l[1]),T.min(l[2],l[3]))),mx=T.max(c,T.max(T.max(l[0],l[1]),T.max(l[2],l[3])));
  return T.clamp(c.add(c.sub(l[0].add(l[1]).add(l[2]).add(l[3]).mul(.25)).mul(.55)),mn,mx)}
 // calidad alta de entrada (antes había que pulsar G en cada partida); si el equipo no llega, se quita sola y avisa
-function imfVigila(dt){if(!POST.on||!driving||RACE.on||document.hidden||window.__TRAILER||POST.fijo)return;IMF.t=(IMF.t||0)+dt;if(IMF.t<25)return;IMF.ft=(IMF.ft||dt)+(dt-(IMF.ft||dt))*.03;
+function imfVigila(dt){if(!POST.on||!driving||RACE.on||document.hidden||window.__TRAILER||POST.fijo||window.__CALFIJA&&__CALFIJA())return;IMF.t=(IMF.t||0)+dt;if(IMF.t<25)return;IMF.ft=(IMF.ft||dt)+(dt-(IMF.ft||dt))*.03;
  IMF.k=IMF.ft>1/(FPSLIM.on?22:27)&&prAct<=.75?IMF.k+dt:Math.max(0,IMF.k-dt*2);
  if(IMF.k>8){POST.on=false;IMF.k=0;mostrar('⚡ Gráficos en modo rendimiento (G para volver a calidad alta)')}}
 // ---------- fin de imagenfinal.js
