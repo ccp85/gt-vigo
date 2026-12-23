@@ -28,7 +28,7 @@ function corxChk(){if(COX.off||!MAPA||!MI)return;const px=driving?P.x:ctl.target
  if(!COX.carga)COX.carga=Promise.all(['coruxo_detalle.json','coruxo_jardin.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}))).then(([a,b])=>{COX.D=a;COX.J=b;corxCeldas(a)}).catch(e=>{COX.carga=null;console.warn('coruxo json',e)});
  if(!COX.D)return;
  COX.t=(COX.t||0)+1;if(!COX.G||COX.t%4===0)for(const q of ZROOTS){const r=q.root;if(!r||!r.parent)continue;r.traverse(o=>{if(!o.isMesh||o.userData.trozo||COX.mm.has(o)||!/^tierra/.test(o.name))return;COX.mm.add(o);
-   if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);if(b.max.x<COX_CAJA[0]||b.min.x>COX_CAJA[2]||b.max.z<COX_CAJA[1]||b.min.z>COX_CAJA[3])return;
+   if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);const ma=COX.D.mascara;if(b.max.x<ma[0]||b.min.x>ma[0]+ma[2]||b.max.z<ma[1]||b.min.z>ma[1]+ma[3])return;
    const real=o.userData.__trozosListos&&o.userData.materialReal?o.userData.materialReal:o.material;for(const m of[].concat(real))try{cxSuelo(m,COX.D,'coruxo')}catch(e){console.warn('coruxo suelo',e)}});
   if(!COX.ocu.has(r)&&/^(samil|baiona)$/.test(r.name)){let hay=false;r.traverse(o=>{if(/^edificios/.test(o.name))hay=true});if(hay){COX.ocu.add(r);corxOculta(r);if(r.name==='samil'&&COX.D.costa)corxCostaOculta(r,COX.D.costa)}}}
  // espera al terreno (como mucho 90 s) para que los paneles y rótulos tengan suelo
