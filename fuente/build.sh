@@ -171,3 +171,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Cangas rehecha: python3 fuente/herramientas/cangas_nucleo_hornear.py tris.json . (datos), y después edit_baionanucleo.py y edit_morrazo.py en las siete páginas
 
 # y al final de todo, en index, webgl, indexm y gpu: python3 fuente/edit_calidadviva.py (calidad 🎨 al momento, sin recargar; lee calidadviva.js; se puede repetir)
+
+# De Canido a Nigrán por la costa: después de edit_baionanucleo.py, edit_panxon.py y edit_coruxo.py, en las siete páginas: python3 fuente/edit_canido.py (se puede repetir; ?canido=0 compara)
