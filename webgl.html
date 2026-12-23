@@ -3394,7 +3394,7 @@ function mandos(K,H,o={}){const {fino}=K,D={p:'di'};
  if(fino){K.pon(K.caja(.006,.008,.012,.002).applyMatrix4(K.pos(...t(-.02,-.016,.01))),'L',0xc42a1c,{...D});K.pon(K.caja(.006,.008,.012,.002).applyMatrix4(K.pos(...t(-.02,-.016,-.006))),'L',0xd8d8d2,{...D,dos:1})}
  K.pon(K.barrido([t(-.02,.04,.004),t(.3,.062,-.004),t(.75,.058,-.012),t(.98,.045,-.016)],[[.004,.008],[.004,.009],[.004,.007],[.006,.006]],{m:8,n:10}),'M',o.maneta||0x2a2c31,{...D,dos:1});
  K.pon(K.cil(t(-.1,.035,.0),t(-.1,.035,.045),.016,.016,14),'N',0x33343a,D);K.pon(K.cil(t(-.1,.035,.045),t(-.1,.035,.052),.017,.017,14),'M',NEGRO,D);
- if(o.espejo){const[x,y,z]=o.espejo,s=t(-.12);K.pon(K.tubo([s,[s[0]*.6+x*.4+.02,s[1]*.4+y*.6,s[2]*.6+z*.4],[x+.012,y-.02,z-.03],[x+.012,y,z]],.0055,{m:7,n:10}),'M',o.colE||NEGRO,{...D,dos:1});
+ if(o.espejo){const[x,y,z]=o.espejo,s=t(-.12);K.esp={x,y,z,ry:.18,rz:.06,dx:o.redondo?-.0105:-.0075,w:o.redondo?.047:.061,h:o.redondo?.047:.032,p:'di'};K.pon(K.tubo([s,[s[0]*.6+x*.4+.02,s[1]*.4+y*.6,s[2]*.6+z*.4],[x+.012,y-.02,z-.03],[x+.012,y,z]],.0055,{m:7,n:10}),'M',o.colE||NEGRO,{...D,dos:1});
   const E=o.redondo?K.torno([[.001,-.02],[.03,-.016],[.05,-.004],[.053,.006],[.05,.008]],26):K.cuerpo([[-.004,0,.066,.036,.034,3],[.006,0,.07,.04,.036,3],[.022,0,.045,.024,.022,2.5],[.03,0,.01,.006,.006]],{n:3,m:24});
   if(o.redondo){E.rotateY(PI/2);E.rotateY(PI)}K.pon(E,o.redondo?'M':'N',o.redondo?CROMO:0x1b1c1f,{...D,m:K.pos(x,y,z,0,.18,.06),dos:1});
   const c=o.redondo?new K.THREE.CircleGeometry(.048,K.seg(24,10)):new K.THREE.CircleGeometry(1,K.seg(24,10));if(!o.redondo)c.scale(.062,.033,1);c.rotateY(-PI/2);K.pon(c,'M',0xffffff,{...D,m:K.pos(x-(o.redondo?.009:.006),y,z,0,.18,.06),dos:1})}
@@ -3453,11 +3453,11 @@ function silencioso(K,C,W,o={}){// camino con radios: cuerpo del silenciador con
 function matricula(K,x,y,o={}){K.pon(K.barrido([o.de||[x+.17,y+.16,0],[x+.09,y+.13,0],[x+.015,y+.05,0]],[[.03,.012],[.022,.008],[.05,.006]],{e:3,m:10,n:8}),'N',0x191a1d);K.pon(K.caja(.005,.125,.175,.002,K.pos(x,y,0,0,0,-.3)),'N',0x191a1d);
  calca(K,.165,.115,K.pos(x-.005,y,0,0,-PI/2,0).premultiply(K.pos(0,0,0)).multiply(new K.THREE.Matrix4().makeRotationX(.3)),'mat','');K.pon(K.caja(.012,.012,.05,.003,K.pos(x+.014,y+.07,0)),'N',0x111214);if(o.inter!==false)inter(K,x+.06,y+.085,.14,'',PI)}
 // ---- cuadro digital: caja, pantalla y visera
-function cuadro(K,x,y,inc,w=.15,h=.085,p='di'){const m=K.pos(x,y,0,0,0,inc);K.pon(K.caja(h+.018,.024,w+.018,.008).applyMatrix4(m),'N',0x141518,{p});const g=new K.THREE.PlaneGeometry(w,h),U=g.attributes.uv.array,[a,b,c,d]=UV.cua;for(let i=0;i<U.length;i+=2){U[i]=a+U[i]*(c-a);U[i+1]=b+U[i+1]*(d-b)}
+function cuadro(K,x,y,inc,w=.15,h=.085,p='di'){const m=K.pos(x,y,0,0,0,inc);K.cua={m,w,h,p};K.pon(K.caja(h+.018,.024,w+.018,.008).applyMatrix4(m),'N',0x141518,{p});const g=new K.THREE.PlaneGeometry(w,h),U=g.attributes.uv.array,[a,b,c,d]=UV.cua;for(let i=0;i<U.length;i+=2){U[i]=a+U[i]*(c-a);U[i+1]=b+U[i+1]*(d-b)}
  g.rotateX(-PI/2);g.rotateY(-PI/2);g.translate(0,.0132,0);g.applyMatrix4(m);K.pon(g,'A',0xffffff,{p})}
 // ================= motorista =================
 // cadera, hombro, mano, rodilla y tobillo en metros (z derecha); casco del color de la moto
-function piloto(K,o){const p='pi',{hip,hom,mano,rod,tob}=o,D={p,dos:1},ch=o.chaq??0xa32a1e,ch2=o.chaq2??0x1d1e22,pa=o.pant??0x27395a,bota=0x1b1a1a,sc=K.fino;
+function piloto(K,o){const p='pi',{hip,hom,mano,rod,tob}=o,D={p,dos:1},DP=K.pov?{p:'pb',dos:1}:D,ch=o.chaq??0xa32a1e,ch2=o.chaq2??0x1d1e22,pa=o.pant??0x27395a,bota=0x1b1a1a,sc=K.fino;
  const mez=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),sum=(a,...d)=>a.map((v,i)=>v+(d[i]||0));
  // tronco: de la pelvis al cuello siguiendo la espalda
  const v=[hom[0]-hip[0],hom[1]-hip[1]],L=Math.hypot(...v),t=[v[0]/L,v[1]/L],n=[-t[1],t[0]],E=(k,d=0)=>[hip[0]+v[0]*k+n[0]*d,hip[1]+v[1]*k+n[1]*d,0],j=o.joroba??.035;
@@ -3471,7 +3471,7 @@ function piloto(K,o){const p='pi',{hip,hom,mano,rod,tob}=o,D={p,dos:1},ch=o.chaq
  // cuello
  K.pon(K.barrido([E(1.06,.01),E(1.2,.0)],[[.074,.07],[.066,.064]],{m:18,n:2}),'N',ch2,{p});
  // brazos
- const H=[...hom.slice(0,2),.185],co=o.codo||sum(mez(H,mano,.5),-.035,-.075,.075);
+ const H=[...hom.slice(0,2),.185],co=o.codo||sum(mez(H,mano,.5),-.035,-.075,.075);K.pose={H,co,mano,hip,rod,ch,ch2,cab:o.cabeza||[hom[0]+t[0]*.13+.035,hom[1]+t[1]*.13+.045]};
  {const g=new K.THREE.SphereGeometry(.072,K.seg(16,8),K.seg(12,6));g.scale(1,.92,1);K.pon(g,'N',ch,{...D,m:K.pos(H[0]+n[0]*j*.3,H[1]-.02,H[2]-.012)})}
  const hs=sum(H,-.02*t[0]+n[0]*j*.4,-.03*t[1]+n[1]*j*.4,-.03);
  K.pon(K.barrido([hs,mez(H,co,.2),mez(H,co,.6),co],[[.062,.066],[.066,.07],[.056,.058],[.05,.052]],{m:16,n:12}),'N',ch,D);
@@ -3486,15 +3486,15 @@ function piloto(K,o){const p='pi',{hip,hom,mano,rod,tob}=o,D={p,dos:1},ch=o.chaq
   K.pon(K.caja(.018,.01,.017,.004,K.pos(mano[0]+.02,mano[1]+.036,z,0,0,-.4)),'N',0x45464c,G)}
  // piernas
  const C=[hip[0]+.015,hip[1]-.015,.085];
- K.pon(K.barrido([sum(C,-.04,0,-.01),mez(C,rod,.15),mez(C,rod,.5),mez(C,rod,.88),rod],[[.085,.09],[.09,.1],[.078,.088],[.06,.066],[.055,.06]],{m:18,n:16}),'N',pa,D);
- K.pon(K.barrido([sum(rod,.004,.012,0),mez(rod,tob,.12),mez(rod,tob,.4),mez(rod,tob,.75)],[[.054,.056],[.06,.064],[.058,.066],[.046,.05]],{m:18,n:12}),'N',pa,D);
- {const g=new K.THREE.SphereGeometry(.06,K.seg(14,7),K.seg(10,5));K.pon(g,'N',pa,{...D,m:K.pos(...rod)});if(sc){const q=new K.THREE.SphereGeometry(.05,14,10);q.scale(.8,1.2,.95);K.pon(q,'N',0x1d2633,{...D,m:K.pos(rod[0]+.024,rod[1]-.004,rod[2]+.006,0,0,.3)})}}
+ K.pon(K.barrido([sum(C,-.04,0,-.01),mez(C,rod,.15),mez(C,rod,.5),mez(C,rod,.88),rod],[[.085,.09],[.09,.1],[.078,.088],[.06,.066],[.055,.06]],{m:18,n:16}),'N',pa,DP);
+ K.pon(K.barrido([sum(rod,.004,.012,0),mez(rod,tob,.12),mez(rod,tob,.4),mez(rod,tob,.75)],[[.054,.056],[.06,.064],[.058,.066],[.046,.05]],{m:18,n:12}),'N',pa,DP);
+ {const g=new K.THREE.SphereGeometry(.06,K.seg(14,7),K.seg(10,5));K.pon(g,'N',pa,{...DP,m:K.pos(...rod)});if(sc){const q=new K.THREE.SphereGeometry(.05,14,10);q.scale(.8,1.2,.95);K.pon(q,'N',0x1d2633,{...DP,m:K.pos(rod[0]+.024,rod[1]-.004,rod[2]+.006,0,0,.3)})}}
  // botas: caña, empeine, suela y hebillas
  const pie=o.pie??-.12,b=(x,y)=>[tob[0]+x*cos(pie)-y*sin(pie),tob[1]+x*sin(pie)+y*cos(pie),tob[2]];
- K.pon(K.barrido([mez(rod,tob,.5),mez(rod,tob,.75),mez(rod,tob,.97)],[[.056,.062],[.053,.057],[.045,.05]],{m:18,n:7}),'N',bota,D);
- K.pon(K.barrido([b(-.055,-.02),b(-.02,-.025),b(.06,-.03),b(.13,-.045),b(.185,-.055)],[[.03,.03],[.043,.047],[.045,.038],[.045,.028],[.024,.014]],{m:18,n:14,e:2.4}),'N',bota,D);
- K.pon(K.barrido([b(-.07,-.072),b(0,-.074),b(.1,-.074),b(.19,-.066)],[[.032,.01],[.04,.011],[.047,.01],[.028,.008]],{m:12,n:8,e:4}),'N',0x0c0c0d,D);
- if(sc)for(const k of[.62,.8]){const q=mez(rod,tob,k);K.pon(K.caja(.03,.014,.008,.003,K.pos(q[0]+.01,q[1],q[2]+.054)),'M',ACERO,D)}
+ K.pon(K.barrido([mez(rod,tob,.5),mez(rod,tob,.75),mez(rod,tob,.97)],[[.056,.062],[.053,.057],[.045,.05]],{m:18,n:7}),'N',bota,DP);
+ K.pon(K.barrido([b(-.055,-.02),b(-.02,-.025),b(.06,-.03),b(.13,-.045),b(.185,-.055)],[[.03,.03],[.043,.047],[.045,.038],[.045,.028],[.024,.014]],{m:18,n:14,e:2.4}),'N',bota,DP);
+ K.pon(K.barrido([b(-.07,-.072),b(0,-.074),b(.1,-.074),b(.19,-.066)],[[.032,.01],[.04,.011],[.047,.01],[.028,.008]],{m:12,n:8,e:4}),'N',0x0c0c0d,DP);
+ if(sc)for(const k of[.62,.8]){const q=mez(rod,tob,k);K.pon(K.caja(.03,.014,.008,.003,K.pos(q[0]+.01,q[1],q[2]+.054)),'M',ACERO,DP)}
  // casco integral: calota, mentonera, visera ahumada con marco, tomas de aire y alerón
  const cab=o.cabeza||[hom[0]+t[0]*.13+.035,hom[1]+t[1]*.13+.045],ci=o.mira??0,M=K.pos(cab[0],cab[1],0,0,0,ci),cas=(g,mt,c)=>K.pon(g,mt,c,{p,m:M});
  {const nu=K.seg(40,14),nv=K.seg(30,10),forma=(a,e,k=0)=>{const x=cos(e)*cos(a),y=sin(e),z=cos(e)*sin(a);let X=.138*x,Y=.137*y,Z=.122*z;if(x>0&&y<.15){const m=Math.pow(x,1.4)*Math.min(1,(.15-y)*1.9);X+=.034*m;Z*=1-.1*m}if(x<0){X*=1.07;Y+=.004}if(y<-.62)Y=-.137*(.62+(-y-.62)*.35);const l=Math.hypot(X,Y,Z)||1;return[X+X/l*k,Y+Y/l*k,Z+Z/l*k]};
@@ -3582,6 +3582,7 @@ const MOTOS=[
  K.pon(K.plancha([[.70,.905,-.14],[.755,.90,-.07],[.765,.90,0],[.755,.90,.07],[.70,.905,.14]],[[.46,1.03,-.115],[.475,1.09,-.065],[.48,1.105,0],[.475,1.09,.065],[.46,1.03,.115]],{hacia:[.5,1,0],b:.05,g:.003,nu:20,nv:12}),'V',0xffffff);
  cuadro(K,.55,.985,.75,.13,.075);
  // semimanillares y espejos en el carenado
+ K.esp={x:.59,y:1.0,z:.32,ry:.15,rz:.06,dx:-.0065,w:.068,h:.028,p:''};
  for(const s of[1,-1])K.pon(K.cil([.45,.90,s*.10],[.457,.94,s*.10],.034,.034,18),'M',GRAF,{p:'di'});
  mandos(K,[[.45,.925,.10],[.435,.922,.15],[.395,.912,.22],[.355,.90,.345]],{contra:ORO,r:.0115});
  K.pon(K.barrido([[.62,.915,.16],[.61,.96,.23],[.60,.985,.29]],[[.02,.007],[.013,.007],[.012,.008]],{e:3,m:10,n:8}),'N',NEGRO,W);K.pon(K.cuerpo([[-.004,0,.075,.034,.03,3],[.01,0,.077,.036,.032,3],[.035,0,.04,.018,.016],[.045,0,.01,.005,.005]],{n:3,m:22}),'P',0xffffff,{m:K.pos(.59,1.0,.32,0,.15,.06),dos:1});
@@ -3730,15 +3731,16 @@ const MOTOS=[
  K.pon(K.plancha([[-1.268,1.02,-.0],[-1.253,1.02,.12],[-1.20,1.02,.21]],[[-1.262,.985,0],[-1.246,.985,.12],[-1.195,.985,.205]],{hacia:[-1,0,0],b:.004,g:.008,nu:12,nv:4}),'R',0xffffff,{dos:1});K.pon(K.caja(.01,.016,.18,.004,K.pos(-1.272,.965,0)),'B');for(const s of[1,-1]){K.pon(K.caja(.02,.10,.10,.012,K.pos(-1.135,.66,s*.24)),'R');K.pon(K.tubo([[-1.02,.95,s*.255],[-1.16,1.52,s*.27]],.0028,{m:5}),'N',NEGRO)}
  K.pon(K.caja(.005,.125,.175,.002,K.pos(-1.13,.74,0,0,0,-.12)),'N',0x191a1d);calca(K,.165,.115,K.pos(-1.134,.74,0,0,-PI/2,0).multiply(new K.THREE.Matrix4().makeRotationX(.12)),'mat','');guarda(K,xR,RR,RR+.03,.1,1.7,3.05,'N',0x17181b,'');
  // manillar, espejos integrados y estriberas de plataforma
+ K.esp={x:.56,y:1.03,z:.385,ry:.2,rz:.05,dx:-.0065,w:.076,h:.042,p:''};
  mandos(K,[[.44,1.0,.06],[.40,1.05,.14],[.30,1.07,.25],[.17,1.05,.375]],{r:.014,col:CROMO,contra:CROMO,maneta:CROMO});K.pon(K.cuerpo([[-.004,0,.085,.05,.045,3.2],[.02,0,.09,.055,.05,3],[.06,0,.06,.035,.03,2.6],[.08,0,.02,.01,.01]],{n:4,m:26}),'P',P0,{m:K.pos(.56,1.03,.385,0,.2,.05),dos:1});K.pon(K.barrido([[.58,.97,.28],[.575,1.01,.34]],[[.02,.014],[.02,.014]],{n:2,m:10}),'P',P0,{dos:1});
  K.pon(K.caja(.27,.016,.09,.007,K.pos(.0,.29,.31)),'M',GRAF,{dos:1});K.pon(K.caja(.25,.008,.075,.003,K.pos(.0,.30,.31)),'N',0x141415,{dos:1});
  if(pil)piloto(K,{hip:[-.29,.93],hom:[-.18,1.45],mano:[.215,1.08,.33],rod:[.16,.80,.255],tob:[-.03,.375,.29],pie:.0,mira:-.04,chaq:0x4c1220,chaq2:0x1a1a1d,joroba:.02})}];
 // ================= montaje =================
 // piezas ya juntas por grupo y material; se guardan para no volver a calcularlas
-function partes(THREE,i,q,pil){const k=i+'|'+q+'|'+(pil?1:0);let c=CACHE.get(k);if(c)return c;const K=taller(THREE,q);MOTOS[i](K,pil);const R=[];
+function partes(THREE,i,q,pil){const k=i+'|'+q+'|'+(pil==='pov'?2:pil?1:0);let c=CACHE.get(k);if(c)return c;const K=taller(THREE,q);K.pov=pil==='pov';MOTOS[i](K,pil);const R=[];
  for(const e of K.G.values()){let n=0;for(const l of e.L)n+=l[0].length/3;const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),U=new Float32Array(n*2);let o=0;for(const l of e.L){P.set(l[0],o*3);N.set(l[1],o*3);C.set(l[2],o*3);U.set(l[3],o*2);o+=l[0].length/3}R.push({part:e.part,mat:e.mat,n,P,N,C,U})}
  const EJ=[[.725,.298,-.695,.312],[.72,.30,-.70,.318],[.665,.232,-.60,.232],[.93,.335,-.74,.325],[.77,.345,-.735,.335],[.85,.325,-.83,.33]][i];
- c={R,eje:K.eje||{x:.45,y:.85,a:.42},rd:[EJ[0],EJ[1]],rt:[EJ[2],EJ[3]]};CACHE.set(k,c);return c}
+ c={R,eje:K.eje||{x:.45,y:.85,a:.42},rd:[EJ[0],EJ[1]],rt:[EJ[2],EJ[3]],pose:K.pose,cua:K.cua,esp:K.esp};CACHE.set(k,c);return c}
 const geoDe=(THREE,r,f=1,dx=0,dy=0)=>{const g=new THREE.BufferGeometry(),P=new Float32Array(r.P.length);for(let i=0;i<P.length;i+=3){P[i]=r.P[i]*f+dx;P[i+1]=r.P[i+1]*f+dy;P[i+2]=r.P[i+2]*f}
  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(r.N,3));if('LMN'.includes(r.mat))g.setAttribute('color',new THREE.BufferAttribute(r.C,3));if(r.mat==='A')g.setAttribute('uv',new THREE.BufferAttribute(r.U,2));return g};
 // textura de calcas: nombre, matrícula, cuadro digital y dorsal
@@ -20965,7 +20967,7 @@ function srTick(t,dt){if(!SR.on)return;
    return Promise.all(SR.unos.map(SR.carga))}).then(async()=>{for(const n of['ciudad','trafico','olas','murmullo','viento','pajaros','lluvia','grillos'])await SR.carga(n)});return}
  if(!SR.ok)return;
  {const Q=window.__RADIO;SR.a(SR.bus.gain,Q&&Q.run&&Q.au&&!Q.au.paused?.5:1,.3)}
- const M=SR.M,enC=(MODO==='coche'||MODO==='motoc')&&!window.MR_ON,agua=MODO==='moto'&&!window.MR_ON,moto=agua||MODO==='motoc'||car.userData.tipo==='moto',sp=Math.min(1.7,Math.abs(P.v)),gas=!!keys.up,cab=enC&&CAMC===3?1:0,W=TIEMPO.W,llu=W.rain||0,moj=UMO.uWet.value;
+ const M=SR.M,enC=(MODO==='coche'||MODO==='motoc')&&!window.MR_ON,agua=MODO==='moto'&&!window.MR_ON,moto=agua||MODO==='motoc'||car.userData.tipo==='moto',sp=Math.min(1.7,Math.abs(P.v)),gas=!!keys.up,cab=enC&&!moto&&CAMC===3?1:0,W=TIEMPO.W,llu=W.rain||0,moj=UMO.uWet.value;
  if(MODO!==SR.mPrev){if(enC){SR.elec=!moto&&srElectrico();SR.rpm=900;SR.g=0;if(SR.mPrev&&!moto)SR.uno('puerta',.5);if(SR.mPrev&&!SR.elec)SR.uno('arranque',.42)}else if(SR.mPrev==='coche'&&MODO==='pie')SR.uno('puerta',.55);SR.mPrev=MODO}
  const con=enC||agua,q=.05;
  if(con){const r=srMotor(dt,sp,gas,moto),x=Math.max(0,Math.min(1,(r-2100)/(moto?3800:2900))),k=x*x*(3-2*x),el=SR.elec&&!moto;
@@ -28529,7 +28531,96 @@ function cabeAplica(k){const p=cabePiezas(),e=CAB_EST[k]||{},B=p.base;
 {const c0=cabColor;cabColor=function(){c0();const k=cabeModelo()||'';if(k!==CABE.k||!CABE.ex)cabeAplica(k);
  const e=CAB_EST[k];if(e){if(e.cuero!=null)CAB.mCuero.color.setHex(e.cuero);if(e.pesp!=null)CAB.mPesp.color.setHex(e.pesp)}}}
 // ---------- fin de cabestilo.js
-function camCambia(){if(MODO==='nado'){nviCambia();return}CAMC=CAMC===0?1:CAMC===1&&cabOK()?3:0;try{localStorage.setItem('gtvigo_cam',CAMC)}catch(e){}if(CAMC!==3)cabOff();camInit=false;window.CD=undefined;const t_=CAMC===3?'🎥 Vista interior':CAMC?'🎥 Cámara pegada al coche':'🎥 Cámara de persecución';if(RACE.on)aviso(t_,1.1,'peq');else mostrar(t_)}
+// ---------- Moto en primera persona (motopov.js)
+// 🎥 Cámara (tecla C) también llega a la vista en primera persona cuando conduces la moto: la cámara va en los ojos del motorista, dentro
+// de la propia moto (depósito, manillar, horquilla y cúpula de verdad, los de motosreal.js), con el plano cercano pequeño mientras dura.
+// El casco y el tronco dejan de pintarse (siguen dando sombra); se ven las piernas y los brazos, que siguen al manillar cuando gira.
+// El cuadro funciona (velocidad, vueltas, marcha, hora) y los dos retrovisores enseñan la calle de atrás (el espejo de cabina.js).
+// La cabeza se inclina en las curvas menos que la moto, mira hacia donde giras, sigue las cuestas y vibra un poco con la velocidad.
+// window.__MOTOPOV_OFF=true la quita. Va después de cabina.js, cabestilo.js y motosreal_juego.js. Estado en window.__MPV.
+const MPV={on:false,i:-1,ck:null,A:null,D:null,ch:null,di:null,near0:.01,st:0,pit:0,ro:0,bob:0,t:0,y:null,sw:[],oc:[],
+ // por moto: ojo respecto al casco (adelante, arriba, en metros) e inclinación de la mirada
+ OJO:[[-.28,-.08,-.24],[-.30,0,-.25],[-.04,-.04,-.26],[.02,-.03,-.24],[-.16,-.06,-.23],[-.20,-.08,-.22]],
+ nada:new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}),eye:new THREE.Vector3(),q:new THREE.Quaternion(),e:new THREE.Euler(0,0,0,'YXZ'),m:new THREE.Matrix4(),v:new THREE.Vector3(),T:new THREE.Vector3()};window.__MPV=MPV;
+const mpvMoto=()=>!!(MODO==='coche'&&car.userData.tipo==='moto'&&!window.__MOTOPOV_OFF&&motoHay());
+{const k0=cabOK;cabOK=function(){return mpvMoto()?!(REP&&REP.on)&&!(RACE&&RACE.on&&RACE.nav):k0()}}
+// qué moto es: las mallas llevan la geometría de partes(); se reconoce por el eje de la dirección y las ruedas
+function mpvCual(){const X=window.GTV_MOTOS,f=motosM()/.6;let rd=null,rt=null;for(const m of car.children){const d=m.userData&&m.userData.mp;if(d&&d.k==='rd')rd=d.b;if(d&&d.k==='rt')rt=d.b}
+ if(!rd||!rt)return 0;let b=0,bd=1e9;for(let i=0;i<X.n;i++){const c=X.partes(THREE,i,window.LITE?.45:.8,'pov'),d=Math.hypot(c.rd[0]*f-rd[0],c.rd[1]*f-rd[1],c.rt[0]*f-rt[0],c.rt[1]*f-rt[1]);if(d<bd){bd=d;b=i}}return b}
+function mpvTira(){for(const g of[MPV.A,MPV.D])if(g){scene.remove(g);g.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.material.map&&o.material.map===(MPV.cu&&MPV.cu.t))o.material.map.dispose();o.material.dispose()}})}MPV.A=MPV.D=MPV.cu=null}
+// piezas propias de la vista, en metros: A va con el chasis y D con el manillar
+function mpvCrea(){mpvTira();const X=window.GTV_MOTOS,i=MPV.i=mpvCual(),c=X.partes(THREE,i,window.LITE?.45:.8,'pov'),S=c.pose,A=MPV.A=new THREE.Group(),D=MPV.D=new THREE.Group();MPV.c=c;
+ for(const g of[A,D]){g.matrixAutoUpdate=false;g.name='motopov';scene.add(g)}
+ const pon=(geo,mat,g=A)=>{const m=new THREE.Mesh(geo,mat);m.castShadow=m.receiveShadow=false;m.frustumCulled=false;m.renderOrder=2;g.add(m);return m},tela=(h,r=.8)=>motoT('moto',h,{roughness:r,metalness:.02});
+ // piernas y botas
+ for(const r of c.R)if(r.part==='pb')pon(X.geoDe(THREE,r,1),motoT('moto',0xffffff,{vertexColors:true,metalness:r.mat==='M'?.88:.02,roughness:r.mat==='M'?.27:.74}));
+ // brazos: manga con arrugas junto al codo, codera, puño y costura; se colocan en cada imagen
+ const manga=(R,a0,a1)=>{const P=[],n=26;for(let k=0;k<=n;k++){const t=k/n,j=t*(R.length-1),q=Math.min(R.length-2,Math.floor(j)),u=j-q,s=u*u*(3-2*u),ar=t>a0&&t<a1?Math.sin((t-a0)/(a1-a0)*Math.PI*6)*.0016*Math.sin((t-a0)/(a1-a0)*Math.PI):0;P.push(new THREE.Vector2(R[q]+(R[q+1]-R[q])*s+ar,t))}return new THREE.LatheGeometry(P,20)};
+ const mc=tela(S.ch),mo=tela(S.ch2,.7),mn=tela(0x141416,.6);MPV.br=[1,-1].map(z=>{const g=new THREE.CylinderGeometry(1,1,1,20,1,true);
+  return{z,H:new THREE.Vector3(S.H[0]+Math.min(0,MPV.OJO[i][0])-.05,S.H[1]-.10,z*(S.H[2]+.02)),C:new THREE.Vector3(S.co[0],S.co[1],z*S.co[2]),M:new THREE.Vector3(S.mano[0],S.mano[1],z*S.mano[2]),L1:Math.hypot(S.co[0]-S.H[0],S.co[1]-S.H[1],S.co[2]-S.H[2]),L2:Math.hypot(S.mano[0]-S.co[0],S.mano[1]-S.co[1],S.mano[2]-S.co[2]),
+   a:pon(manga([.064,.069,.060,.051],.62,1),mc),b:pon(manga([.050,.055,.051,.042],0,.35),mc),k:pon(new THREE.SphereGeometry(.0515,18,14),mc),p:pon(new THREE.SphereGeometry(.05,18,14),mo),u:pon(g,mo),w:pon(g.clone(),mn)}});
+ // cuadro: una pantalla viva encima de la de la moto; la custom, que no lleva, estrena reloj cromado en el manillar
+ let q=c.cua;const red=i===2||i===3;if(!q)q={m:new THREE.Matrix4().makeTranslation(.40,1.135,0).multiply(new THREE.Matrix4().makeRotationZ(.75)),w:.09,h:.09,p:'di',nuevo:1};
+ MPV.red=red;MPV.cu=cabCanvas(red?320:512,red?320:Math.round(512*q.h/q.w));const gq=q.p==='di'?D:A;
+ {const w=red?Math.min(q.w,.09):q.w,h=red?w:q.h,g=red?new THREE.CircleGeometry(w/2,36):new THREE.PlaneGeometry(w,h);g.rotateX(-Math.PI/2);g.rotateY(-Math.PI/2);g.translate(0,red?.0165:.0142,0);g.applyMatrix4(q.m);pon(g,new THREE.MeshBasicMaterial({map:MPV.cu.t}),gq);
+  if(red){const cr=motoT('moto',0xeef1f5,{roughness:.2,metalness:.9}),t=new THREE.TorusGeometry(w/2,.0045,10,36);t.rotateX(Math.PI/2);t.translate(0,.0165,0);t.applyMatrix4(q.m);pon(t,cr,gq);const k=new THREE.CylinderGeometry(w/2,w/2*.7,.045,30);k.translate(0,-.008,0);k.applyMatrix4(q.m);pon(k,cr.clone(),gq)}}
+ // retrovisores
+ const E=c.esp;MPV.me=[];if(E)for(const z of[1,-1]){const g=new THREE.CircleGeometry(1,28),U=g.attributes.uv,ru=.86*E.w/E.h/(320/96),vy=!!R.isWebGPURenderer;
+  for(let k=0;k<U.count;k++){const v=.01+.82*U.getY(k);U.setXY(k,.5-z*.15-(U.getX(k)-.5)*ru,vy?1-v:v)}
+  g.scale(E.w,E.h,1);g.rotateY(-Math.PI/2);g.translate(E.dx,0,0);g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(E.x,E.y,z*E.z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,z*E.ry,E.rz)),new THREE.Vector3(1,1,1)));
+  const m=pon(g,new THREE.MeshBasicMaterial({color:0xdde3ea}),E.p==='di'?D:A);m.layers.set(5);MPV.me.push(m)}}
+function mpvEntra(){mpvSuelta();if(MPV.ck!==car.children[0]||!MPV.A){MPV.ck=car.children[0];mpvCrea()}
+ if(!CAB.g)cabCrear();CAB.g.visible=false;MPV.ch=MPV.di=null;
+ for(const m of car.children){if(!m.isMesh){if(m.visible){m.visible=false;MPV.oc.push(m)}continue}
+  const d=m.userData&&m.userData.mp;if(!d)continue;if(d.k==='di')MPV.di=m;if(d.k===''&&!d.n)MPV.ch=m;
+  if(d.n&&d.k===''){MPV.sw.push([m,m.material]);m.material=MPV.nada}   // casco, tronco, brazos y piernas de fuera: solo dan sombra
+  if(m.name==='moto_V'){const v=m.material.clone();v.opacity=.16;MPV.sw.push([m,m.material]);m.material=v}}
+ if(!MPV.on){MPV.near0=pcam.near||.01;MPV.y=null;MPV.pit=MPV.ro=0}MPV.on=true;CAB.on=true;MPV.A.visible=MPV.D.visible=true}
+function mpvSuelta(){for(const[m,x]of MPV.sw){if(m.material!==MPV.nada&&m.material!==x)m.material.dispose();m.material=x}MPV.sw.length=0;for(const m of MPV.oc)m.visible=true;MPV.oc.length=0}
+function mpvSale(){mpvSuelta();MPV.on=false;if(MPV.A)MPV.A.visible=MPV.D.visible=false;pcam.near=MPV.near0;pcam.updateProjectionMatrix()}
+{const o0=cabOff;cabOff=function(){if(MPV.on)mpvSale();return o0()};window.cabOff=cabOff}
+function mpvCuadro(kmh){const{c,g,t}=MPV.cu,W=c.width,H=c.height,m=kmh<1?0:Math.min(6,1+Math.floor(kmh/26)),rpm=kmh<1?1.2+Math.random()*.06:Math.min(11.5,2.6+(m<6?(kmh%26)/26:Math.min(1,(kmh-130)/60))*6.2+m*.25+(keys.up?.6:0)),mar=P.v<-.01?'R':m||'N';
+ let h=12;try{h=((CIELO.h%24)+24)%24}catch(e){}const hora=String(Math.floor(h)).padStart(2,'0')+':'+String(Math.floor(h%1*60)).padStart(2,'0');g.textAlign='center';g.textBaseline='middle';
+ if(MPV.red){const cr=MPV.i===2,r=W/2,a0=Math.PI*.75,a1=Math.PI*2.25,mx=cr?140:240;g.fillStyle=cr?'#efe7d2':'#0c0d10';g.fillRect(0,0,W,H);const ti=cr?'#23262b':'#f2efe6';
+  for(let k=0;k<=mx;k+=10){const a=a0+(a1-a0)*k/mx,L=k%20?10:20;g.strokeStyle=ti;g.lineWidth=k%20?3:5;g.beginPath();g.moveTo(r+Math.cos(a)*(r-14),r+Math.sin(a)*(r-14));g.lineTo(r+Math.cos(a)*(r-14-L),r+Math.sin(a)*(r-14-L));g.stroke();if(!(k%(cr?20:40))){g.fillStyle=ti;g.font='700 25px system-ui,sans-serif';g.fillText(k,r+Math.cos(a)*(r-56),r+Math.sin(a)*(r-56))}}
+  g.font='600 18px system-ui,sans-serif';g.fillStyle=ti;g.fillText('km/h',r,r-44);g.fillStyle=cr?'#2b3a2c':'#1b2a33';g.fillRect(r-52,r+52,104,40);g.fillStyle='#d8f2d0';g.font='700 26px ui-monospace,monospace';g.fillText(mar+'  '+hora,r,r+73);
+  const a=a0+(a1-a0)*Math.min(1,kmh/mx);g.strokeStyle='#e0301e';g.lineWidth=7;g.beginPath();g.moveTo(r-Math.cos(a)*22,r-Math.sin(a)*22);g.lineTo(r+Math.cos(a)*(r-34),r+Math.sin(a)*(r-34));g.stroke();g.fillStyle='#26282c';g.beginPath();g.arc(r,r,14,0,7);g.fill()}
+ else{const b=g.createLinearGradient(0,0,0,H);b.addColorStop(0,'#05080d');b.addColorStop(1,'#101a26');g.fillStyle=b;g.fillRect(0,0,W,H);
+  // cuentavueltas de barras, en rojo al final
+  const n=36,x0=26,bw=(W-52)/n;for(let k=0;k<n;k++){const t_=k/n,on=t_*12<rpm,al=H*(.10+.12*t_);g.fillStyle=on?(t_>.82?'#ff3b2a':t_>.66?'#ffb52a':'#39d5ff'):'#1d2936';g.fillRect(x0+k*bw,H*.30-al,bw-3,al)}
+  g.fillStyle='#8fa6bd';g.font='600 15px system-ui,sans-serif';for(let k=0;k<=12;k+=2)g.fillText(k,x0+k/12*(W-52),H*.37);
+  g.fillStyle='#fff';g.font=`800 ${H*.42|0}px system-ui,sans-serif`;g.fillText(Math.round(kmh),W*.44,H*.63);g.fillStyle='#8fa6bd';g.font='600 22px system-ui,sans-serif';g.fillText('km/h',W*.44,H*.89);
+  g.fillStyle=mar==='N'?'#4be07a':mar==='R'?'#ffb52a':'#ffd23a';g.font=`800 ${H*.34|0}px system-ui,sans-serif`;g.fillText(mar,W*.80,H*.58);g.fillStyle='#cfe0f0';g.font='600 24px system-ui,sans-serif';g.fillText(hora,W*.80,H*.87);g.fillText(LIM?'≤'+LIM:'GTV',W*.11,H*.87)}
+ t.needsUpdate=true}
+{const Y=new THREE.Vector3(0,1,0),S=new THREE.Vector3(),W=new THREE.Vector3(),d=new THREE.Vector3(),n=new THREE.Vector3(),C=new THREE.Vector3(),ax=new THREE.Vector3(),iv=new THREE.Matrix4(),es=new THREE.Matrix4(),qy=new THREE.Quaternion();
+ const entre=(m,a,b,k0,k1,r=1)=>{d.copy(b).sub(a);m.position.copy(a).addScaledVector(d,k0);m.scale.set(r,d.length()*(k1-k0),r);m.quaternion.setFromUnitVectors(Y,d.normalize())};
+ const c0=cabCam;cabCam=function(dt,gy){if(!mpvMoto()){if(MPV.on)mpvSale();return c0(dt,gy)}
+  if(!MPV.on||MPV.ck!==car.children[0])mpvEntra();if(!MPV.ch||!MPV.di){return c0(dt,gy)}
+  let st=0;try{st=((keys.left?1:0)-(keys.right?1:0))*(typeof JOY!=='undefined'&&JOY.act?JOY.k:1)}catch(e){}
+  const v=Math.min(1,Math.abs(P.v)),f=motosM()/.6;MPV.st+=(st*Math.min(1,v*3)-MPV.st)*Math.min(1,dt*5);
+  car.updateMatrixWorld(true);es.makeScale(f,f,f);MPV.A.matrix.multiplyMatrices(MPV.ch.matrixWorld,es);MPV.D.matrix.multiplyMatrices(MPV.di.matrixWorld,es);
+  const esc=S.setFromMatrixColumn(MPV.A.matrix,0).length();   // unidades del juego por metro
+  // brazos: del hombro a la mano, que va con el manillar; el codo cae hacia fuera
+  iv.copy(MPV.A.matrix).invert().multiply(MPV.D.matrix);
+  for(const b of MPV.br){W.copy(b.M).applyMatrix4(iv);d.copy(b.M).sub(b.H);const re=Math.max(1,d.length()*1.06/(b.L1+b.L2)),a=b.L1*re,e=b.L2*re;d.copy(W).sub(b.H);const L=Math.min(d.length(),(a+e)*.998);d.normalize();const x=(a*a-e*e+L*L)/(2*L),h=Math.sqrt(Math.max(0,a*a-x*x));
+   n.copy(b.C).sub(b.H);n.addScaledVector(d,-n.dot(d)).normalize();C.copy(b.H).addScaledVector(d,x).addScaledVector(n,h);
+   b.k.position.copy(C);b.p.position.copy(C).addScaledVector(n,.012);b.p.scale.set(.95,1.05,.95);
+   const c1=C.clone(),w=W.clone();entre(b.a,b.H,c1,0,1);entre(b.b,c1,w,0,.74);entre(b.u,c1,w,.44,.50,.0535);entre(b.w,c1,w,.70,.745,.0445)}
+  for(const g of[MPV.A,MPV.D]){g.matrixWorldNeedsUpdate=true;g.updateMatrixWorld(true)}
+  // cabeza
+  const cb=MPV.c.pose.cab,o=MPV.OJO[MPV.i];MPV.bob+=dt*(9+v*34);const vi=Math.sin(MPV.bob)*.0022*Math.min(1,v*2)+Math.sin(MPV.bob*.37)*.004*Math.min(1,v*2);
+  MPV.eye.set(cb[0]+o[0]-car.rotation.z*.6,cb[1]+o[1]+vi,-MPV.st*.03).applyMatrix4(MPV.A.matrix);
+  let pe=0;try{const D=.05,s=P.v<-.01?-1:1;pe=Math.atan((sueloVeh(P.x+Math.cos(P.a)*D*s,P.y-Math.sin(P.a)*D*s,gy)-gy)/D*s)}catch(e){}if(!isFinite(pe)||Math.abs(pe)>.5)pe=0;
+  MPV.pit+=(Math.max(-.22,Math.min(.22,pe))*.7-MPV.pit)*Math.min(1,dt*3);MPV.ro+=(-car.rotation.x*.55-MPV.ro)*Math.min(1,dt*9);
+  MPV.e.set(o[2]+.06*v+MPV.pit+car.rotation.z*.5,P.a-Math.PI/2+MPV.st*.10,MPV.ro);
+  pcam.up.set(0,1,0);pcam.position.copy(MPV.eye);pcam.quaternion.setFromEuler(MPV.e);
+  if(typeof CRL!=='undefined'&&CRL.shk>.01){const k=CRL.shk*esc*.12;pcam.position.x+=(Math.random()-.5)*k;pcam.position.y+=(Math.random()-.5)*k}
+  const asp=cv.clientWidth/Math.max(1,cv.clientHeight);pcam.near=esc*.16;pcam.fov=Math.min(100,(asp<1?2*Math.atan(Math.tan(.6)/asp)*180/Math.PI:70)+9*v);pcam.updateProjectionMatrix();camInit=false;window.CD=undefined;
+  if((MPV.t-=dt)<=0){MPV.t=.08;mpvCuadro(Math.abs(P.v)*125)}
+  // retrovisores: la imagen de cabina.js
+  if(MPV.me.length){qy.setFromAxisAngle(Y,P.a);cabEspejo(MPV.eye,qy);const E=CAB.espMat;for(const m of MPV.me){if(m.material.map!==E.map){m.material.map=E.map;m.material.needsUpdate=true}m.material.color.copy(E.color)}}}}
+// ---------- fin de motopov.js
+function camCambia(){if(MODO==='nado'){nviCambia();return}CAMC=CAMC===0?1:CAMC===1&&cabOK()?3:0;try{localStorage.setItem('gtvigo_cam',CAMC)}catch(e){}if(CAMC!==3)cabOff();camInit=false;window.CD=undefined;const t_=CAMC===3?(mpvMoto()?'🎥 Primera persona':'🎥 Vista interior'):CAMC?'🎥 Cámara pegada al coche':'🎥 Cámara de persecución';if(RACE.on)aviso(t_,1.1,'peq');else mostrar(t_)}
 document.getElementById('bCam').onclick=camCambia;addEventListener('keydown',e=>{if(driving&&e.code==='KeyC'&&!e.repeat)camCambia()});
 // ---------- Choques con otros coches: sí / no (choques.js)
 // Botón en la barra de conducción (y tecla O). Por defecto "sí" (dic 2026; antes atravesabas el tráfico);

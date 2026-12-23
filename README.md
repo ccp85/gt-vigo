@@ -324,3 +324,6 @@ Las imágenes de `realista/` salen de `fuente/herramientas/realista_hornear.py`;
 
 ### Nombre de la zona (`fuente/zonanombre.js`)
 `edit_zonanombre.py` (repetible; solo `index`, `webgl`, `gpu` e `indexm`). El rótulo `#calle` dice también la **zona** (Patos, Panxón, Baiona, Rande, O Castro…) a pie, nadando, en coche, moto, barco o helicóptero; en tierra sale además la calle. Lista de zonas en `ZNO` (`[nombre, x, z, radio]`) y del mar en `ZNO_MAR`. Los nombres de las calles de Baiona salen de `baiona_calles.json` (`herramientas/baiona_calles_nombres.py`, © colaboradores de OpenStreetMap, ODbL). `?zonas=0` lo quita; estado en `window.__ZNO`.
+
+## Moto en primera persona (`motopov.js`)
+🎥 Cámara (tecla C) pasa por persecución → pegada → **primera persona** también en la moto. La cámara va en los ojos del motorista, sobre la propia moto de `motosreal.js` (las seis), con brazos que siguen al manillar, piernas, cuadro que funciona y retrovisores con la calle de atrás. El ojo y la inclinación de cada moto están en `MPV.OJO`. En las siete páginas: `python3 fuente/edit_motosreal.py` y después `python3 fuente/edit_motopov.py` (se puede repetir). `window.__MOTOPOV_OFF=true` la quita.
