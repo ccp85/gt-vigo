@@ -2,7 +2,8 @@
 # Suelo de monte (pinar al este; toxo, xesta y granito al oeste), playas de la cara este con el arenal y las dunas de
 # Rodas, O Paredón, Faro de Cíes con su haz de noche, faros de A Porta, O Peito y Bicos, Pedra da Campá, observatorio de
 # aves, Silla da Raíña, las cuatro rutas en sauló, camping, bolos, toxo y gaviotas. El arbolado nuevo va en
-# cies_inst.json. Datos: herramientas/cies_hornear.py.
+# cies_inst.json. Segunda pasada: suelo dibujado, playas, bolos, pinar y edificios (cies2_detalle.json, cies_suelo.jpg y
+# cies_grano.jpg). Datos: herramientas/cies_hornear.py y después herramientas/cies2_hornear.py.
 import sys,os
 D=os.path.dirname(os.path.abspath(__file__))
 FILES=sys.argv[1:] or [f for f in ['index.html','webgl.html','indexm.html','gpu.html','gp.html','nav.html','navm.html'] if os.path.exists(f)]

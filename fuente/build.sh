@@ -90,6 +90,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_balaidos.py (Estadio de Balaídos: lee balaidos.js; se puede repetir; ?balaidos=0 lo quita)
 # y después: python3 fuente/edit_toralla.py (Torre de Toralla, visible desde la costa; lee toralla.js; se puede repetir)
 # y después: python3 fuente/edit_islatoralla.py (Isla de Toralla: chalés, centro marino, playa, escollera; lee islatoralla.js; se puede repetir)
+# y después: python3 fuente/edit_pazo.py (Pazo Quiñones de León y sus jardines, en Castrelos; lee pazo.js; se puede repetir)
 # y después de edit_sansebastian.py, en las siete páginas: python3 fuente/edit_panificadora.py (A Panificadora: silos, molienda, edificio principal en ruina y Falperra; lee panificadora.js; se puede repetir; ?panificadora=0 lo quita)
 # y después de edit_panificadora.py, en las siete páginas: python3 fuente/edit_concatedral.py (Concatedral de Santa María; lee concatedral.js; se puede repetir; ?concatedral=0 la quita)
 # y después de edit_concatedral.py, en las siete páginas: python3 fuente/edit_cascopaso.py (Casco Vello paseable: rejilla fina de choques; lee cascopaso.js; se puede repetir; ?cascopaso=0 lo quita)
@@ -150,6 +151,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y al final de todo, en las siete páginas, después de edit_lineasrectas.py: python3 fuente/edit_lineasposa.py (marcas viales justo encima del asfalto; lee lineasposa.js; se puede repetir)
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_coruxo.py (Coruxo: polígono, VG-20, xunqueira, depuradora, suelo y muros; lee coruxo.js y bouzas.js; datos con herramientas/coruxo_hornear.py; se puede repetir; ?coruxo=0 compara)
+# después de edit_calzoa.py y edit_coruxo.py, en las siete páginas: python3 fuente/edit_calzoario.py (puente y desembocadura del Lagares, arena de A Calzoa; lee calzoario.js; datos con herramientas/calzoario_hornear.py, después de coruxo_hornear.py; ?calzoario=0 compara)
 # y al final de todo, en las siete páginas: python3 fuente/edit_pantallacarga.py (pantalla de carga con frases; lee pantallacarga.js; fondo img/carga.jpg; se puede repetir; ?pantallacarga=0 la quita)
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_samilnuevo.py (Samil rehecho: arena sin coches ni árboles, paseo detrás, césped y servicios; lee samilnuevo.js; se puede repetir; ?samilnuevo=0 compara)
@@ -171,5 +173,14 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Cangas rehecha: python3 fuente/herramientas/cangas_nucleo_hornear.py tris.json . (datos), y después edit_baionanucleo.py y edit_morrazo.py en las siete páginas
 
 # y al final de todo, en index, webgl, indexm y gpu: python3 fuente/edit_calidadviva.py (calidad 🎨 al momento, sin recargar; lee calidadviva.js; se puede repetir)
+# Sabarís y A Ramallosa (malla única): python3 fuente/herramientas/ramallosa_hornear.py tris.json . orto.npz; sabaris_fachadas_hornear.py tris.json .; ramallosa_red.py . 3c04c83 (la red de tráfico de antes de este cambio); y edit_baionanucleo.py en las siete páginas. Sustituye a sabaris_nucleo_hornear.py
+
+# y al final de todo, en las siete páginas: python3 fuente/edit_pantallacarga.py y python3 fuente/edit_rapido.py (carga completa antes de entrar y búsquedas de suelo rápidas; se pueden repetir)
+
+# y al final de todo, en las siete páginas: python3 fuente/edit_arredor.py (arredores do Monte do Castro: suelo, casas, Soidade, IES y Avenida das Camelias; lee arredor.js y bouzas.js; datos con herramientas/arredor_hornear.py; se puede repetir; ?arredor=0 compara)
+
+# y al final de todo, en las siete páginas: python3 fuente/edit_helisonido.py (rotor del helicóptero más fuerte y radio más baja solo al volar; se puede repetir)
+
+# y al final de todo, en index, indexm, webgl y gpu: python3 fuente/edit_helicolor.py (el helicóptero aparcado, el que pilotas y el que dejas son el mismo modelo y color; se puede repetir)
 
 # De Canido a Nigrán por la costa: después de edit_baionanucleo.py, edit_panxon.py y edit_coruxo.py, en las siete páginas: python3 fuente/edit_canido.py (se puede repetir; ?canido=0 compara)
