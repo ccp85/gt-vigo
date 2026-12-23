@@ -20,7 +20,8 @@ const OFJ=(()=>{
  const coche=(i=0)=>{const h=hazFaros(.085);h.scale.set(1.6,1,1.6);const g=plano(F.coche(i),.038,0,[i===1?.1:.09,.18],h);g.userData.tipo='oficial'+i;return g};
  const moto=(i=0)=>{const h=hazFaros(.08);h.scale.set(1.3,1,.9);const g=plano(F.moto(i,{piloto:true}),.07,.0007,[.045,.16],h);g.userData.tipo='moto';return g};
  // helicóptero: misma escala que el del juego (rotor de unas .28), patines en el suelo y el rotor en el centro de giro
- const heli=(i=0)=>{const b=F.heli(i),f=.06,g=new THREE.Group(),dx=-.35*f,dy=-.23*f;
+ const heli=(i=0)=>{const b=F.heli(i===3?0:i),f=.06,g=new THREE.Group(),dx=-.35*f,dy=-.23*f;
+  if(i===3)b.traverse(o=>{if(o.isMesh&&o.name==='carroceria')o.material.color.set(0xc8101c)});   // rojo (edit_helicolor.py)
   for(const o of [...b.children]){o.position.multiplyScalar(f);o.position.x+=dx;o.position.y+=dy;o.scale.multiplyScalar(f);o.traverse(q=>{if(q.isMesh)q.castShadow=true});g.add(o)}
   g.userData={rotor:b.userData.rot,rcola:b.userData.tr,oficial:true};return g};
  return{coche,moto,heli,nHeli:0}})();
@@ -31,5 +32,5 @@ let CAR_OF=OFJ.coche(OF_SEL.coche),MOTO_OF=OFJ.moto(OF_SEL.moto);
 window.GTV_ponModelo=(k,i)=>{if(OF_SEL[k]===i)return;OF_SEL[k]=i;
  if(k==='coche')CAR_OF=OFJ.coche(i);
  else if(k==='moto')MOTO_OF=OFJ.moto(i);
- else if(k==='heli'){const n=OFJ.heli(i),u=heli.userData;heli.clear();for(const o of [...n.children])heli.add(o);u.rotor=n.userData.rotor;u.rcola=n.userData.rcola;u.oficial=true}};
+ else if(k==='heli'){const n=OFJ.heli(i),u=heli.userData;heli.clear();for(const o of [...n.children])heli.add(o);u.rotor=n.userData.rotor;u.rcola=n.userData.rcola;u.oficial=true;u.orig=null}};
 // fin vehiculos oficiales

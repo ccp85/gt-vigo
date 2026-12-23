@@ -25933,7 +25933,8 @@ const OFJ=(()=>{
  const coche=(i=0,pil=true)=>{const h=hazFaros(.085);h.scale.set(1.6,1,1.6);const m0=F.coche(i,{piloto:pil});if(m0.userData.tesla)return teslaJuego(m0,i);const g=plano(m0,.038,0,[i===1?.1:.09,.18],h);g.userData.tipo='oficial'+i;g.children.forEach(m=>m.userData.oficial='coche'+i);return g};
  const moto=(i=0,pil=true)=>{if(motoHay())return motoJuego(i,pil);const h=hazFaros(.08);h.scale.set(1.3,1,.9);const g=plano(F.moto(i,{piloto:pil}),.07,.0007,[.045,.16],h);g.userData.tipo='moto';return g};
  // helicóptero: misma escala que el del juego (rotor de unas .28), patines en el suelo y el rotor en el centro de giro
- const heli=(i=0)=>{const b=F.heli(i),f=.06,g=new THREE.Group(),dx=-.35*f,dy=-.23*f;
+ const heli=(i=0)=>{const b=F.heli(i===3?0:i),f=.06,g=new THREE.Group(),dx=-.35*f,dy=-.23*f;
+  if(i===3)b.traverse(o=>{if(o.isMesh&&o.name==='carroceria')o.material.color.set(0xc8101c)});   // rojo (edit_helicolor.py)
   for(const o of [...b.children]){o.position.multiplyScalar(f);o.position.x+=dx;o.position.y+=dy;o.scale.multiplyScalar(f);o.traverse(q=>{if(q.isMesh)q.castShadow=true});g.add(o)}
   g.userData={rotor:b.userData.rot,rcola:b.userData.tr,oficial:true};return g};
  return{coche,moto,heli,nHeli:0}})();
@@ -25944,7 +25945,7 @@ let CAR_OF=OFJ.coche(OF_SEL.coche),MOTO_OF=OFJ.moto(OF_SEL.moto);
 window.GTV_ponModelo=(k,i)=>{if(OF_SEL[k]===i)return;OF_SEL[k]=i;
  if(k==='coche')CAR_OF=OFJ.coche(i);
  else if(k==='moto')MOTO_OF=OFJ.moto(i);
- else if(k==='heli'){const n=OFJ.heli(i),u=heli.userData;heli.clear();for(const o of [...n.children])heli.add(o);u.rotor=n.userData.rotor;u.rcola=n.userData.rcola;u.oficial=true}};
+ else if(k==='heli'){const n=OFJ.heli(i),u=heli.userData;heli.clear();for(const o of [...n.children])heli.add(o);u.rotor=n.userData.rotor;u.rcola=n.userData.rcola;u.oficial=true;u.orig=null}};
 // fin vehiculos oficiales
 // ---------- Tesla Model 3 vivo en el juego (tesla_juego.js, metido por edit_tesla3.py después de los vehículos oficiales)
 // Los demás coches oficiales se aplanan en una malla por material; el Tesla no: se conduce con su rig (ruedas que giran y
@@ -26498,7 +26499,7 @@ function mkMoto_v1(conPiloto){const g=new THREE.Group();   // moto de agua: casc
   const ch=new THREE.Mesh(new THREE.BoxGeometry(.013,.019,.02),MS(0xf2c230));ch.position.set(.0005,.056,0);p.add(ch);   // chaleco salvavidas
   if(p.userData.brazos)for(const b of p.userData.brazos.children)b.rotation.z=1.0;g.add(p)}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.scale.setScalar(.85);return g}
-function mkHeli(){return OFJ.heli(OFJ.nHeli++?Math.random()*3|0:OF_SEL.heli)}
+function mkHeli(i){if(i==null)i=OFJ.nHeli++?Math.random()*3|0:OF_SEL.heli;const g=OFJ.heli(i);g.userData.modelo=i;return g}   // cada helicóptero recuerda su modelo (edit_helicolor.py)
 const heli=mkHeli();heli.visible=false;scene.add(heli);
 const persona=mkPersona();persona.scale.setScalar(.8*window.ESC_PJ);persona.visible=false;scene.add(persona);
 const sombraPie=new THREE.Mesh(new THREE.CircleGeometry(.016,16),new THREE.MeshBasicMaterial({color:0x1d1c33,transparent:true,opacity:.35,depthWrite:false}));sombraPie.rotation.x=-Math.PI/2;sombraPie.renderOrder=3;sombraPie.visible=false;scene.add(sombraPie);window.persona=persona;window.groundY=(x,y)=>groundY(x,y);window.groundMap=(x,y)=>groundMap(x,y);
@@ -26564,7 +26565,7 @@ function ponerMotos(){if(motosListas||!MAPA)return;motosListas=true;
    if(tierra&&libre){best=[x,y];break}}
   if(best){let a=0,bt=-1;for(let q=0;q<16;q++){const t2=q/16*6.2832;let w=0;for(let d=.05;d<.3;d+=.05)if(cell(best[0]+Math.cos(t2)*d,best[1]-Math.sin(t2)*d).t===0)w++;if(w>bt){bt=w;a=t2}}
    const ln=(APARC.filter(q=>q.tipo==='moto').length%2)===1;const g=ln?mkLanchaM(false,false):mkMoto(false);g.visible=false;scene.add(g);APARC.push({tipo:'moto',g,x:best[0],y:best[1],a,lancha:ln})}}
- for(const [hx,hy,ha] of [[45.3,31.8,2.4],[108.5,5.4,3.9],[23.9,75.6,1.6],[61.9,26.6,2.0],[83.6,51.5,1.2],[86.6,28.6,2.0]]){if(!pieOK(cell(hx,hy).t))continue;const g=mkHeli();g.visible=false;scene.add(g);APARC.push({tipo:'heli',g,x:hx,y:hy,a:ha,z:groundY(hx,hy)})}}
+ for(const [hx,hy,ha] of [[45.3,31.8,2.4],[108.5,5.4,3.9],[23.9,75.6,1.6],[61.9,26.6,2.0],[83.6,51.5,1.2],[86.6,28.6,2.0]]){if(!pieOK(cell(hx,hy).t))continue;const g=mkHeli(hx===86.6?3:null);g.visible=false;scene.add(g);APARC.push({tipo:'heli',g,x:hx,y:hy,a:ha,z:groundY(hx,hy)})}}
 const pieOK=t=>t===1||t===2||t===4||t===5;   // el jugador a pie va por donde quiera (los peatones del juego, solo por acera y pasos de cebra)
 function cambiarModo(m){try{if(m!=='moto'&&window.__BCJ&&typeof bcjSuelta==='function')bcjSuelta()}catch(_){}try{gtvEv('modo/'+m,'Modo '+m)}catch(e){}if(BUC.libre&&m!=='nado')nadoFin();document.body.classList.toggle('conLim',m==='coche');if(P.ferry){P.ferry.v=P.ferry.v0||P.ferry.v;P.ferry=null}if(P.tun){P.tun=null;tunelVer(false);fantasma(true)}MODO=m;car.visible=driving&&m==='coche';moto.visible=driving&&m==='moto';persona.visible=driving&&m==='pie';heli.visible=driving&&m==='heli';document.body.classList.toggle('heli',driving&&m==='heli');document.body.classList.toggle('nado',driving&&m==='nado');if(m!=='heli')FOG.far=20;P.turn=null;P.stuck=0;P.chk=null;window.CD=undefined}
 let avisoT=0,objetivo=null;
@@ -26583,7 +26584,7 @@ function accion(){if(!driving)return;if((MODO==='nado'||MODO==='moto')&&objetivo
  if(MODO==='heli'){if(!HELI.posado){mostrar('Aterriza primero (⤓ / Z)');return}if(!objetivo){mostrar(HELI.suelo?'Aterriza en tierra para bajar':'Aterriza en el suelo, no en un tejado');return}
   let sitio=null;for(const [o,b] of [[.16,0],[-.16,0],[0,-.2],[0,.2],[.22,.1],[-.22,-.1]]){const nx=-Math.sin(P.a),ny=-Math.cos(P.a),fx=Math.cos(P.a),fy=-Math.sin(P.a);const x=P.x+nx*o+fx*b,y=P.y+ny*o+fy*b;if(pieOK(cell(x,y).t)){sitio=[x,y];break}}
   if(!sitio){mostrar('Aquí no puedes bajar');return}
-  if(window.__AVI&&__AVI.on)aviAparca();else{const g=mkHeli();scene.add(g);APARC.push({tipo:'heli',g,x:P.x,y:P.y,a:P.a,z:P.z})}Object.assign(P,{x:sitio[0],y:sitio[1],v:0});cambiarModo('pie');return}
+  if(window.__AVI&&__AVI.on)aviAparca();else{const g=mkHeli(OF_SEL.heli);scene.add(g);APARC.push({tipo:'heli',g,x:P.x,y:P.y,a:P.a,z:P.z})}Object.assign(P,{x:sitio[0],y:sitio[1],v:0});cambiarModo('pie');return}
  if(MODO==='coche'){const col=car.userData.body.color.getHex();let sitio=null;
   for(const [o,b] of [[.075,0],[-.075,0],[.12,0],[-.12,0],[.17,0],[-.17,0],[.23,0],[-.23,0],[.3,0],[-.3,0],[0,-.12],[0,.12]]){const nx=-Math.sin(P.a),ny=-Math.cos(P.a),fx=Math.cos(P.a),fy=-Math.sin(P.a);const x=P.x+nx*o+fx*b,y=P.y+ny*o+fy*b;if(pieOK(cell(x,y).t)){sitio=[x,y];break}}
   if(!sitio){mostrar('Aquí no puedes bajar');return}
@@ -26600,7 +26601,7 @@ function accion(){if(!driving)return;if((MODO==='nado'||MODO==='moto')&&objetivo
   Object.assign(P,{x:c.x,y:c.y,a:c.g.rotation.y,v:0});cambiarModo('coche');mostrar(c.bus?'¡Al volante del bus!':c.tipo==='moto'?'¡Moto nueva!':'¡'+(VNOM[c.tipo]||'coche')[0].toUpperCase()+(VNOM[c.tipo]||'coche').slice(1)+' nuevo!');return}
  if(objetivo.k==='aparc'&&objetivo.v.tipo==='avion'){aviSubir(objetivo.v);return}if(objetivo.k==='aparc'){const v=objetivo.v;APARC.splice(APARC.indexOf(v),1);scene.remove(v.g);
   if(v.tipo==='coche'){if(v.g.userData.modelo)vestirCoche(v.g,v.g.userData.modelo);else if(v.col!=null)car.userData.body.color.set(v.col)}
-  if(v.tipo==='moto'){vestirMoto(v.lancha);if(v.lancha)mostrar('¡A bordo de la lancha!')}Object.assign(P,{x:v.x,y:v.y,a:v.a,v:0});if(v.tipo==='heli'){P.z=v.z;P.vz=0;HELI.posado=true}cambiarModo(v.tipo);return}}
+  if(v.tipo==='moto'){vestirMoto(v.lancha);if(v.lancha)mostrar('¡A bordo de la lancha!')}Object.assign(P,{x:v.x,y:v.y,a:v.a,v:0});if(v.tipo==='heli'){if(v.g.userData.modelo!=null)GTV_ponModelo('heli',v.g.userData.modelo);P.z=v.z;P.vz=0;HELI.posado=true}cambiarModo(v.tipo);return}}
 document.getElementById('aviso').addEventListener('pointerdown',e=>{if(MODO==='pie'&&(objetivo||palasCerca())){e.preventDefault();accion()}});
 function mostrar(t){const a=document.getElementById('aviso');a.textContent=t;a.hidden=false;avisoT=1.6}
 document.getElementById('bAcc').addEventListener('pointerdown',e=>{e.preventDefault();accion()});
