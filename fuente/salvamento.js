@@ -17,7 +17,7 @@ function svGuardar(){try{localStorage.setItem('gtvigo_salvamento',JSON.stringify
 // ---- los avisos: dónde (p), quién (gente), dónde se entrega (e) y qué se cuenta por la radio
 const SV_MIS=[
  {id:'volcado',ico:'🚤',n:'Barco volcado',sub:'En medio de la ría',p:()=>[55,5],e:()=>[97.7,12.8],en:'muelle del Areal',aviso:'Barco volcado en medio de la ría: tres tripulantes en el agua',cerca:'Hay tres personas: una sobre el casco y dos en el agua',crea:svVolcado},
- {id:'patos',ico:'🌊',n:'Mujer en apuros en Patos',sub:'Playa de Patos, Nigrán',p:()=>{const s=sgSpot();return s?[s.S[0]-s.n[0]*1.5,s.S[1]-s.n[1]*1.5]:[-25.4,129.6]},e:()=>{const s=sgSpot();return s?[s.B[0]+s.n[0]*.1,s.B[1]+s.n[1]*.1]:[-23.27,131.64]},en:'playa de Patos',
+ {id:'patos',ico:'🌊',n:'Mujer en apuros en Patos',sub:'Playa de Patos, Nigrán',p:()=>{const s=sgSpot();return s?[s.S[0]-s.n[0]*1.5,s.S[1]-s.n[1]*1.5]:[-25.4,129.6]},e:()=>[-22.8,131],en:'playa de Patos',
   aviso:'Una mujer se está ahogando en la playa de Patos: las olas no la dejan volver',cerca:'¡Ahí está! Las olas la cubren, date prisa',prisa:.85,crea:svPatos},
  {id:'cies',ico:'⛰️',n:'Senderista herida en las Cíes',sub:'Acantilados del Monte Faro',p:()=>[-82.3,47],e:()=>[-76.4,44.3],en:'playa de Rodas',aviso:'Senderista con la pierna rota en los acantilados de las Cíes',cerca:'Cuidado con el monte: baja despacio sobre la bengala naranja',crea:svCies},
  {id:'velero',ico:'🔥',n:'Velero en llamas',sub:'Frente a Moaña',p:()=>[66,-14],e:()=>[75.2,-30.3],en:'puerto de Moaña',aviso:'Velero ardiendo frente a Moaña con dos personas a bordo',cerca:'Sácalos de la proa antes de que llegue el fuego',prisa:.9,crea:svVelero},

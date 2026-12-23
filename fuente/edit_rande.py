@@ -8,8 +8,13 @@ FILES=sys.argv[1:] or [f for f in ['index.html','webgl.html','indexm.html','gpu.
 JS=open(os.path.join(D,'rande.js'),encoding='utf8').read().strip('\n')+'\n'
 INI='// ---------- Ponte de Rande con detalle (rande.js)'
 FIN='// ---------- fin de rande.js\n'
+VJ="j.arboles=j.arboles.filter(a=>{const r=(a[6]===1"
+NV="j.arboles=j.arboles.filter(a=>{if(a[7]==='R')return true;/*enCalleR*/const r=(a[6]===1"
 for f in FILES:
     s=open(f,encoding='utf8').read()
+    # los árboles de rande_monte_hornear.py (8.º valor 'R') van sobre lo que el mapa creía calzada: no se filtran
+    if 'enCalleR' not in s:
+        assert s.count(VJ)==1,(f,s.count(VJ));s=s.replace(VJ,NV);open(f,'w',encoding='utf8').write(s)
     if INI in s:
         a=s.index(INI);b=s.index(FIN)+len(FIN);s=s[:a]+JS+s[b:];open(f,'w',encoding='utf8').write(s);print('actualizado rande',f);continue
     def r(a,b):

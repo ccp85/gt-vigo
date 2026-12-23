@@ -19,6 +19,7 @@
 // Y en Panxón y Playa América (panxon_nucleo.json, herramientas/panxon_hornear.py): allí las calles del juego ya son las
 // reales y se quedan (D.calles==='juego'); casas del IGN y de OSM con el tejado que se ve en la ortofoto (teja, pizarra, azotea),
 // terrazas corridas en los bloques de la playa, y lo demás (paseo, dunas, piscinas, pistas) en panxon.js.
+// De Canido a Nigrán por la costa (canido_nucleo.json, herramientas/canido_hornear.py), igual que Panxón; lo propio va en canido.js.
 // Sabarís, A Ramallosa y Puente Romano van en una malla única (D.malla, herramientas/ramallosa_hornear.py): asfalto, aceras, sendas
 // y terreno comparten vértices y altura, lo viejo se recorta justo en el borde (rmlRecorta) y las celdas del mapa salen del mismo
 // ráster (ninguna calle queda en agua). La ría do Miñor, su marisma, la Ponte Nova con sus barandillas y las farolas, en rmlExtras.
@@ -29,7 +30,7 @@ const BNU={};window.__BNU=BNU;
 // faltaban el casco vello, el frente del porto, San Roque y Rodeira. Paleta 'cangas': granito con balcones de forja y galerías
 // verdes o blancas en el casco, bloques grises y crema con bajos comerciales y toldos en el porto y el ensanche, naves de la lonxa,
 // tejados con el color de la ortofoto, plátanos de la Alameda, terrazas con sombrillas y coches en los aparcamientos.
-const BNU_F={baiona:['baiona_nucleo.json','sabaris_nucleo.json','panxon_nucleo.json'],cangas:['cangas_nucleo.json']};BNU.z={};BNU.r={};
+const BNU_F={baiona:['baiona_nucleo.json','sabaris_nucleo.json','panxon_nucleo.json','canido_nucleo.json'],cangas:['cangas_nucleo.json']};BNU.z={};BNU.r={};
 function bnuChk(){if(!window.__BNU_ON||!MAPA||!MI)return;for(const id in BNU_F){const z=ZROOTS.find(q=>q.root&&q.root.name===id&&q.root.parent);if(!z||BNU.r[id]===z.root)continue;
  const r=z.root;BNU.r[id]=r;if(id==='baiona')BNU.root=r;
  for(const fn of BNU_F[id]){const E=BNU.z[fn]||(BNU.z[fn]={});
@@ -166,6 +167,10 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
   else if(D.paleta==='cangas'&&/^faldon/.test(n))quitaTri(o,dentro);   // laterales de las calzadas viejas
   // muros y orillas de la costa vieja que quedan dentro de la tierra nueva (la ría del juego entraba hasta ahí)
   else if(D.zona==='mascara'&&/^(muro_costa|faldon|orilla|roca|playa)/.test(n))quitaTri(o,(x,z)=>{const k0=cod(x,z);if(k0===0||k0===5)return false;for(const r of[0,.04,.08,.13])for(let q=0;q<8;q++)if(cod(x+Math.cos(q*.785)*r,z+Math.sin(q*.785)*r)===4)return true;return false})});
+ // lo mismo en otra zona del mapa que entra en el recuadro (Canido, en «samil»); la llama canido.js cuando esa zona está cargada
+ E.quita=r2=>{const a0=ocu.tri,b0=ocu.ins;r2.updateMatrixWorld(true);r2.traverse(o=>{if(!o.isMesh||!o.geometry)return;const n=o.name||'';
+  if(o.isInstancedMesh){if(!ENCIMA.test(n)&&!FUERA.test(n))return;let ch=0;for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);V.setFromMatrixPosition(M4).applyMatrix4(o.matrixWorld);if(!enCasa(V.x,V.z))continue;o.setMatrixAt(i,Z4);ch++}if(ch){o.instanceMatrix.needsUpdate=true;ocu.ins+=ch}return}
+  if(/^(edificios|zocalo)/.test(n))quitaTri(o,dentro);else if(/^aceras/.test(n))bajaAcera(o)});return[ocu.tri-a0,ocu.ins-b0]};
  // céspedes del glb dentro de lo rehecho: estaban a la cota de las calzadas viejas; bajan a la de las calles nuevas (sin murete alrededor)
  if(D.bajaV){const Q=D.reg,en=(x,z)=>{let k=false;for(let i=0,j=Q.length-2;i<Q.length;j=i,i+=2){const xi=Q[i],zi=Q[i+1],xj=Q[j],zj=Q[j+1];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)k=!k}return k},ya=new Set();
   root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!/^(verde|verde_paseo)$/.test(o.name||''))return;const g=o.geometry,p=g.attributes.position;if(!p||ya.has(p))return;ya.add(p);const inv=o.matrixWorld.clone().invert();let ch=0;
@@ -175,7 +180,7 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
  if(D.malla)E.celdas=rmlCeldas(D,cod);
  else{let nc=0;const i0=Math.floor((X0-MAPA.ox)*MAPA.res),i1=Math.ceil((X1-MAPA.ox)*MAPA.res),j0=Math.floor((Z0-MAPA.oy)*MAPA.res),j1=Math.ceil((Z1-MAPA.oy)*MAPA.res);
   for(let j=Math.max(0,j0);j<=Math.min(MAPA.h-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(MAPA.w-1,i1);i++){const x=MAPA.ox+i/MAPA.res,z=MAPA.oy+j/MAPA.res,k=cod(x,z);if(k<0)continue;
-   const o=(j*MAPA.w+i)*4,t=Math.round(MI[o]/40);if(k===2){if(t!==3){MI[o]=120;nc++}}else if(k===4){if(t===0||t===-1||t===6){MI[o]=40;MI[o+1]=Math.round(Math.max(0,D.yt)/MAPA.zmax*255);nc++}}else if(t===3){MI[o]=(k===1||k===7)?80:40;nc++}else if(D.paleta==='cangas'&&t===1&&(k===1||k===7)){MI[o]=80;nc++}else if(D.paleta==='cangas'&&t===2&&k===9){MI[o]=40;nc++}}
+   const o=(j*MAPA.w+i)*4,t=Math.round(MI[o]/40);if(k===2){if(t!==3){MI[o]=120;nc++}}else if(k===4){if(t===0||t===-1||t===6){MI[o]=40;MI[o+1]=Math.round(Math.max(0,D.yt)/MAPA.zmax*255);nc++}}else if(k===6){if(t===0||t===-1||t===6){MI[o]=40;MI[o+1]=1;nc++}}else if(t===3){MI[o]=(k===1||k===7)?80:40;nc++}else if(D.paleta==='cangas'&&t===1&&(k===1||k===7)){MI[o]=80;nc++}else if(D.paleta==='cangas'&&t===2&&k===9){MI[o]=40;nc++}}
   try{EDR.clear()}catch(e){}E.celdas=nc}
  // ---------- 3. texturas ----------
  const tex=(w,h,f,rep=true)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');f(g,w,h);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
@@ -448,6 +453,7 @@ function bnuCrea(root,D,fn,E){const t0=performance.now(),G=new THREE.Group();G.n
   if(SUELO.has(m)||PARED.has(m)){try{g.computeBoundsTree&&g.computeBoundsTree()}catch(e){}}
   if(SUELO.has(m)&&typeof GROUND!=='undefined')GROUND.push(mm);if(PARED.has(m))OBSN.push(mm)}
  if(PXN&&typeof pnxCrea==='function')try{pnxCrea(G,D)}catch(e){console.warn('panxon',e);E.errP=String(e)+' '+String(e.stack).slice(0,500)}
+ if(D.costa&&typeof cnpCrea==='function')try{cnpCrea(G,D)}catch(e){console.warn('canido',e);E.errP=String(e)+' '+String(e.stack).slice(0,500)}
  root.add(G);G.updateMatrixWorld(true);
  if(window.OBST)for(const o of OBSN)window.OBST.push(o);try{EDR.clear()}catch(e){}
  E.G=G;E.nbal=nbal;E.ace=ocu.ace;E.n=[ne,D.nca||D.ca.length,D.pz.length,ocu.tri,ocu.ins,E.celdas,(D.arb||[]).length];E.ms=Math.round(performance.now()-t0);if(fn==='baiona_nucleo.json'){BNU.G=G;BNU.n=E.n;BNU.ms=E.ms}}
