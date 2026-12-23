@@ -185,3 +185,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_nadosinparon.py (sin parón al entrar y salir del agua; después de edit_nadopro.py, edit_noche.py y edit_pantallacarga.py; se puede repetir)
 # De Canido a Nigrán por la costa: después de edit_baionanucleo.py, edit_panxon.py y edit_coruxo.py, en las siete páginas: python3 fuente/edit_canido.py (se puede repetir; ?canido=0 compara)
+
+# Monteferro y playa de Patos rehechos: después de edit_canido.py, en las siete páginas: python3 fuente/edit_monteferro.py (vuelve a meter nigran.js; se puede repetir; ?monteferro=0 compara)
