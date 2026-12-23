@@ -63,7 +63,7 @@ function srTick(t,dt){if(!SR.on)return;
    return Promise.all(SR.unos.map(SR.carga))}).then(async()=>{for(const n of['ciudad','trafico','olas','murmullo','viento','pajaros','lluvia','grillos'])await SR.carga(n)});return}
  if(!SR.ok)return;
  {const Q=window.__RADIO;SR.a(SR.bus.gain,Q&&Q.run&&Q.au&&!Q.au.paused?.5:1,.3)}
- const M=SR.M,enC=(MODO==='coche'||MODO==='motoc')&&!window.MR_ON,agua=MODO==='moto'&&!window.MR_ON,moto=agua||MODO==='motoc'||car.userData.tipo==='moto',sp=Math.min(1.7,Math.abs(P.v)),gas=!!keys.up,cab=enC&&CAMC===3?1:0,W=TIEMPO.W,llu=W.rain||0,moj=UMO.uWet.value;
+ const M=SR.M,enC=(MODO==='coche'||MODO==='motoc')&&!window.MR_ON,agua=MODO==='moto'&&!window.MR_ON,moto=agua||MODO==='motoc'||car.userData.tipo==='moto',sp=Math.min(1.7,Math.abs(P.v)),gas=!!keys.up,cab=enC&&!moto&&CAMC===3?1:0,W=TIEMPO.W,llu=W.rain||0,moj=UMO.uWet.value;
  if(MODO!==SR.mPrev){if(enC){SR.elec=!moto&&srElectrico();SR.rpm=900;SR.g=0;if(SR.mPrev&&!moto)SR.uno('puerta',.5);if(SR.mPrev&&!SR.elec)SR.uno('arranque',.42)}else if(SR.mPrev==='coche'&&MODO==='pie')SR.uno('puerta',.55);SR.mPrev=MODO}
  const con=enC||agua,q=.05;
  if(con){const r=srMotor(dt,sp,gas,moto),x=Math.max(0,Math.min(1,(r-2100)/(moto?3800:2900))),k=x*x*(3-2*x),el=SR.elec&&!moto;
