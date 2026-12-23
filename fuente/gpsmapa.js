@@ -4,9 +4,9 @@
 // carretera (línea azul de siempre) o ir directo. Tocar cualquier otro punto pone allí el destino. A la derecha, la lista de siempre.
 // Los minijuegos salen de MISIONES: uno nuevo aparece solo en la lista, y en el mapa si tiene sitio en GPM_S. Fotos: img/menu/<id>.jpg.
 const GPM={k:0,x:60,y:60,sel:null,on:false,c:null,T:[],dpr:1};window.__GPM=GPM;
-const GPM_S={surf:()=>MJD.surf.p(),basket:()=>MJD.basket.p(),golf:()=>MJD.golf.p(),motos:()=>MJD.motos.p(),galeones:()=>[142.1,-36.1],navidad:()=>[90.9,17],taxi:()=>[93.72,30.15],
+const GPM_S={surf:()=>MJD.surf.p(),basket:()=>MJD.basket.p(),golf:()=>MJD.golf.p(),motos:()=>MJD.motos.p(),salvamento:()=>SV_BASE,galeones:()=>[142.1,-36.1],navidad:()=>[90.9,17],taxi:()=>[93.72,30.15],
  autoescuela:()=>{const s=aeSede();return s?[s.x,s.y]:null}};
-const GPM_DIR={surf:1,basket:1,golf:1,motos:1};   // se puede ir directo (zona + ficha); los demás empiezan donde estés
+const GPM_DIR={surf:1,basket:1,golf:1,motos:1,salvamento:1};   // se puede ir directo (zona + ficha); los demás empiezan donde estés
 const gpmLim={x0:-92,x1:198,y0:-76,y1:214},gpmEl=id=>document.getElementById(id);
 const gpmTxt=t=>t.replace(/^[^\p{L}]+/u,'');
 {const st=document.createElement('style');st.textContent=`
@@ -84,9 +84,9 @@ function gpmElige(t){GPM.sel=t;const D=gpmEl('gpmD');D.hidden=!t;if(!t){gpmPinta
  const A=D.querySelector('.a'),bt=(x,f,pri)=>{const b=document.createElement('button');b.textContent=x;if(pri)b.className='pri';b.onclick=f;A.appendChild(b);return b};
  const otro=()=>{if(TAXI.on)taxiFin('otro');if(AE.on)aeFin('otro')};let b0;
  if(act)b0=bt('Terminar',()=>{gpmCierra();m.fin()},1);
- else if(m){if(GPM_DIR[m.id]||m.id==='navidad'){b0=bt(m.id==='navidad'?'Empezar ya':'Ir directo',()=>{if(m.id==='navidad'){otro();gpmCierra();navmisAbrir()}else gpmViaja(()=>mjEntra(m.id))},1);bt('Ir por carretera',()=>{gpmCierra();m.ir()})}
+ else if(m){if(GPM_DIR[m.id]||m.id==='navidad'){b0=bt(m.id==='navidad'?'Empezar ya':'Ir directo',()=>{if(m.id==='navidad'){otro();gpmCierra();navmisAbrir()}else gpmViaja(()=>mjEntra(m.id))},1);bt(m.id==='salvamento'&&MODO==='heli'?'Ir volando':'Ir por carretera',()=>{gpmCierra();m.ir()})}
   else b0=bt('Empezar',()=>{gpmCierra();gpmEl('gpmD').hidden=true;m.ir()},1)}
- else{b0=bt('Ir por carretera',()=>{gpmCierra();otro();gpsIniciar(t.d||[t.n,t.x,t.y])},1);bt('Ir directo',()=>gpmViaja(()=>mjArranca(t.x,t.y,null,'coche')))}
+ else{b0=bt(MODO==='heli'?'Ir volando':'Ir por carretera',()=>{gpmCierra();otro();gpsIniciar(t.d||[t.n,t.x,t.y])},1);bt('Ir directo',()=>gpmViaja(()=>mjArranca(t.x,t.y,null,'coche')))}
  if(t.x!=null){const[x,y]=gpmAP(t.x,t.y),[W,H]=gpmCaja();if(x<30||y<30||x>W-90||y>H-30){GPM.x=t.x;GPM.y=t.y}}
  gpmLista();gpmPinta();if(document.body.classList.contains('pad'))b0&&b0.focus({preventScroll:true})}
 function gpmViaja(f){if((window.__AVI&&__AVI.on)||CASM.on||MODO==='skate'||P.tun||P.ferry){mostrar('Termina primero lo que estás haciendo');gpmCierra();return}gpmCierra();if(GPS.on)gpsParar();setDrive(false);f()}
@@ -115,5 +115,5 @@ GPM.pt=new Map();{const M=gpmEl('gpmM'),pos=e=>{const r=M.getBoundingClientRect(
 addEventListener('keydown',e=>{const ab=!gpmEl('gpsMenu').hidden;
  if(ab){if(e.code==='Escape'||e.code==='Tab')gpmCierra();else if(e.key==='+')gpmZoom(1.4);else if(e.key==='-')gpmZoom(1/1.4);else if(e.code==='Enter'||e.code==='Space'){e.stopImmediatePropagation();return}else if(/^Arrow/.test(e.code)){const s=60/GPM.k;GPM.x+=e.code==='ArrowRight'?s:e.code==='ArrowLeft'?-s:0;GPM.y+=e.code==='ArrowDown'?s:e.code==='ArrowUp'?-s:0;gpmPinta()}e.preventDefault();e.stopImmediatePropagation();return}
  if(e.code!=='Tab'||e.repeat||!driving||RACE.on||REP.on||PCA.on||window.__TUT||!gpmEl('selz').hidden)return;const b=gpmEl('bGPS');if(!b||!b.getClientRects().length||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))return;
- for(const f of['galFicha','sgFicha','bkFicha','gjFicha','mrFicha','radioPanel']){const q=gpmEl(f);if(q&&!q.hidden&&q.getClientRects().length)return}e.preventDefault();e.stopImmediatePropagation();b.onclick()},true);
+ for(const f of['galFicha','sgFicha','bkFicha','gjFicha','mrFicha','svFicha','radioPanel']){const q=gpmEl(f);if(q&&!q.hidden&&q.getClientRects().length)return}e.preventDefault();e.stopImmediatePropagation();b.onclick()},true);
 // ---------- fin de gpsmapa.js
