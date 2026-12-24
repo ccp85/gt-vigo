@@ -193,4 +193,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_misionesnav.py (rutas y arreglos de las misiones de Navidad; lee misionesnav.js; se puede repetir)
 # después: python3 fuente/edit_nochenavidad.py (el minijuego de Navidad, siempre de noche; se puede repetir)
+# después: python3 fuente/edit_carganavidad.py (pantalla de carga del minijuego de Navidad; se puede repetir)
 # y al final de todo, en las siete páginas: python3 fuente/edit_urzaizcolon.py (Rúa de Urzáiz y Rúa Colón; lee urzaizcolon.js y herramientas/urzaizcolon_datos.json; se puede repetir; ?urzaizcolon=0 compara)
