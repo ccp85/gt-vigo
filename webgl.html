@@ -34723,6 +34723,8 @@ void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatr
 varying vec3 vC;void main(){
 #include <logdepthbuf_fragment>
 float r=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-r),2.4);gl_FragColor=vec4(vC*a*.5,a);}`})}
+// noche fija del minijuego (edit_nochenavidad.py): de la hora azul a la noche cerrada en 30 s, y ahí se queda
+const NAV_H0=20.9,NAV_H1=22.3;function navNoche(dt){if(CIELO.modo==='navidad'&&CIELO.h<NAV_H1)CIELO.h=Math.min(NAV_H1,Math.max(CIELO.h,NAV_H0)+dt*(NAV_H1-NAV_H0)/30)}
 function repLuz(){hemi.intensity=Math.max(hemi.intensity,1.05);R.toneMappingExposure=Math.max(R.toneMappingExposure,1.15);UMO.uWet.value=0;TIEMPO.moj=0}
 function navQuitar(){NAV.angeles=null;NAV.paseo=null;NAV.on=false;NAV.leds=null;NAV.nieve=null;NAV.noria=null;NAV.refl=[];NAV.tr=null;REFL.extra=null}
 function navDecorado(objs){const n=CIR.n;NAV.on=true;NAV.refl=[];
@@ -37066,12 +37068,12 @@ async function empezarReparto(){if(REP.on||REP.cargando)return;REP.cargando=true
  const listas=()=>ZP.filter(id=>ZEST[id]&&typeof ZEST[id]==='object').length;let esperas=0;const rp=document.getElementById('rPrep');rp.hidden=false;
  while(listas()<ZP.length&&esperas<1800){await new Promise(r=>setTimeout(r,100));esperas++;const pc=Math.round(100*listas()/Math.max(1,ZP.length));rp.querySelector('i').style.width=pc+'%';rp.querySelector('b').textContent=pc+'%'}
  rp.hidden=true;
- REP.prevCielo={modo:CIELO.modo,h:CIELO.h,t:TIEMPO.modo};CIELO.modo='auto';CIELO.h=17.6;TIEMPO.modo='despejado';
+ REP.prevCielo={modo:CIELO.modo,h:CIELO.h,t:TIEMPO.modo};CIELO.modo='navidad';CIELO.h=NAV_H0;TIEMPO.modo='despejado';
  if(!AC)setSnd(true);else if(soundOn)AC.resume();
  REP.heli=!!sel.veh;setDrive(true,REP.heli?'heli':'coche');gpsParar();document.body.classList.add('rep');
  vestirCoche(mkVehiculo(spec.t,spec.col[sel.col%spec.col.length]),spec.t);REP.spec=spec;if(REP.heli)heliVestir(spec,sel.col);
  navQuitar();REP.objs=[];navMundo(REP.objs);if(!REP.marca)REP.marca=repMarca();
- REP.dest=null;REP.ult=[];REP.ent=0;REP.mon=0;REP.aire=null;REP.boost=0;REP.arc=null;REP.fin=false;REP.guardado=false;REP.on=true;REP.pool=null;REP.red=null;GPSF=null;REP.nEnt=0;REP.mis=null;REP.puerto=null;REP.fase='entregar';if(!REP.heli){P.x=90.78;P.y=18.04;P.a=Math.PI;P.v=0;const ra=REP_RASGO[sel.c]||REP_RASGO[0];Object.assign(REP,{cap:1,turD:ra.tur,cmb:ra.cmb,giro:ra.giro,t:REP_T0,pts:0,carga:0,mul:1,ct:0,ultMin:true,shake:0});CIELO.h=17.6;repCircuito();repArcade();repPila()}
+ REP.dest=null;REP.ult=[];REP.ent=0;REP.mon=0;REP.aire=null;REP.boost=0;REP.arc=null;REP.fin=false;REP.guardado=false;REP.on=true;REP.pool=null;REP.red=null;GPSF=null;REP.nEnt=0;REP.mis=null;REP.puerto=null;REP.fase='entregar';if(!REP.heli){P.x=90.78;P.y=18.04;P.a=Math.PI;P.v=0;const ra=REP_RASGO[sel.c]||REP_RASGO[0];Object.assign(REP,{cap:1,turD:ra.tur,cmb:ra.cmb,giro:ra.giro,t:REP_T0,pts:0,carga:0,mul:1,ct:0,ultMin:true,shake:0});CIELO.h=NAV_H0;repCircuito();repArcade();repPila()}
  document.getElementById('nFin').hidden=true;if((REP.red&&!REP.heli)){REP.rad=REP_R0;if(window.MIS0!=null){REP.nEnt=window.MIS0;REP.rad=Math.max(REP.rad,16);setTimeout(()=>{if(REP.on)repMisionNueva(false)},300)}else introInicio()}else{repSiguiente();aviso('🎄 ¡A repartir!',1.4,'cuenta');if(!REP.heli)setTimeout(()=>{if(REP.on&&!REP.fin)mostrar('▲ acelera · ◀ ▶ gira · sigue el GPS y lleva el regalo a la marca dorada')},1600)}
  }finally{REP.cargando=false}}
 function repEntrega(){if((REP.red&&!REP.heli)&&!repPuntua())return;const d=REP.dest;REP.dest=null;if(!(REP.red&&!REP.heli))REP.ent++;
@@ -37107,7 +37109,7 @@ function mundoNavTick(dt){if(window.SOLO_NAVIDAD||window.SOLO_CARRERA)return;
  if(!MNAV.objs){if(Math.hypot(P.x-95,P.y-22)>10||!mundoNavListo()){MNAV.t=0;return}MNAV.t+=dt;if(MNAV.t<1)return;   // espera a que carguen las zonas del centro
   navQuitar();MNAV.objs=[];navMundo(MNAV.objs);MNAV.refl=NAV.refl;if(NAV.nieve){scene.remove(NAV.nieve);NAV.nieve=null}if(NAV.tr){scene.remove(NAV.tr.pt);NAV.tr=null}return}
  if(NAV.on)navTick(dt)}
-function repTick(dt){if(!REP.on)return;navTick(dt);
+function repTick(dt){if(!REP.on)return;navNoche(dt);navTick(dt);
  repLuz();
  if((REP.heli||MODO==='heli')&&!REP.fin)repAireTick(dt);
  if(MODO!=='heli'&&!REP.fin)navSonidos(dt,repEnZona(P.x,P.y));else sonMotor(0,false);sonRotor(MODO==='heli'&&!REP.fin,P.v);
