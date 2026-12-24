@@ -4,6 +4,16 @@ import sys,os
 FILES=sys.argv[1:] or [f for f in ['index.html','indexm.html','webgl.html','gpu.html','gp.html','nav.html','navm.html'] if os.path.exists(f)]
 for f in FILES:
     s=open(f,encoding='utf8',newline='').read()
+    # el skate (bajada del Castro y tejados), también de noche
+    T="CIELO.modo='tarde';CIELO.h=19.1;"
+    if T in s:
+        assert s.count(T)==2,(f,s.count(T));s=s.replace(T,"CIELO.modo='navidad';CIELO.h=NAV_H1;")
+        if 'function navNoche(' in s: open(f,'w',encoding='utf8',newline='').write(s);print('skate de noche',f)
+    # algo más de luz de luna mientras vas en skate: hay que ver las monedas y los obstáculos
+    L="hemi.intensity=Math.max(hemi.intensity,1.05);R.toneMappingExposure=Math.max(R.toneMappingExposure,1.15);"
+    if L in s:
+        assert s.count(L)==1,f;s=s.replace(L,"const sk=MODO==='skate';hemi.intensity=Math.max(hemi.intensity,sk?2.3:1.05);R.toneMappingExposure=Math.max(R.toneMappingExposure,sk?1.45:1.15);")
+        if 'function navNoche(' in s: open(f,'w',encoding='utf8',newline='').write(s);print('luz del skate',f)
     if 'function navNoche(' in s: print('ya estaba',f);continue
     def r(a,b,n=1):
         global s
