@@ -190,3 +190,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Monteferro y playa de Patos rehechos: después de edit_canido.py, en las siete páginas: python3 fuente/edit_monteferro.py (vuelve a meter nigran.js; se puede repetir; ?monteferro=0 compara)
 
 # y al final de todo, en las siete páginas: python3 fuente/edit_motosreal.py y python3 fuente/edit_motopov.py (moto en primera persona; lee motopov.js; se puede repetir)
+
+# y al final de todo, en las siete páginas: python3 fuente/edit_misionesnav.py (rutas y arreglos de las misiones de Navidad; lee misionesnav.js; se puede repetir)
