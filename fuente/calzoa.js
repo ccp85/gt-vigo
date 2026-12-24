@@ -23,7 +23,8 @@ function calCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='calzoa';
  // distancia de la orilla a la primera calzada (la plaza y la rampa no pueden pisar la carretera)
  for(const q of S){const px=ax+TX*q[0],py=ay+TY*q[0];let rd=2;for(let d=q[1];d<q[1]+2;d+=.01){if(t(px+IN[0]*d,py+IN[1]*d)===2){rd=d-q[1];break}}q.push(rd)}
  for(let it=0;it<3;it++)for(let i=1;i<S.length-1;i++)S[i][2]=(S[i-1][2]+2*S[i][2]+S[i+1][2])/4;
- const shc=(u,c)=>{if(!(u>-1e6&&u<1e6))return 0;const f=(u-U0)/DU,i=Math.max(0,Math.min(S.length-2,Math.floor(f))),k=Math.max(0,Math.min(1,f-i));return S[i][c]*(1-k)+S[i+1][c]*k},sh=u=>shc(u,1),rdv=u=>shc(u,2);
+ const shc=(u,c)=>{if(!(u>-1e6&&u<1e6))return 0;const f=(u-U0)/DU,i=Math.max(0,Math.min(S.length-2,Math.floor(f))),k=Math.max(0,Math.min(1,f-i));return S[i][c]*(1-k)+S[i+1][c]*k},sh=u=>shc(u,1),rdv=u=>shc(u,2)-(/[?&]calzoario=0/.test(location.search)?0:.062);   // la calzada nueva es más estrecha: se deja sitio a su acera
+
  // de (u,v) a mundo: v = metros/100 tierra adentro desde la orilla
  const W=(u,v)=>{const d=sh(u)+v;return[ax+TX*u+IN[0]*d,ay+TY*u+IN[1]*d]};
  const UV=(x,y)=>{const u=(x-ax)*TX+(y-ay)*TY,d=(x-ax)*IN[0]+(y-ay)*IN[1];return[u,d-sh(u)]};
@@ -67,7 +68,7 @@ function calCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='calzoa';
   for(let k=0;k<6;k++){const r=(.016+rn()*.012)*s,a=rn()*6.28,d=rn()*.016*s,g=new THREE.DodecahedronGeometry(r,0);g.scale(1,.75,1);add(g,rn()<.5?HO1:HO2,x+Math.cos(a)*d,y+h+.006*s+rn()*.014*s,z+Math.sin(a)*d,rn()*6)}};
  // ---- ocultar lo genérico que había en la zona (árboles, rocas y piezas sueltas de la zona en instancias)
  const ocultar=dentro=>{const mm=new THREE.Matrix4(),pp=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();let n=0;
-  scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.parent===G||o.count>5000)return;let ch=false;for(let k=0;k<o.instanceMatrix.count;k++){o.getMatrixAt(k,mm);mm.decompose(pp,q,sc);if(sc.x<=0)continue;const w=pp.clone().applyMatrix4(o.matrixWorld);if(dentro(w.x,w.z)){sc.setScalar(0);mm.compose(pp,q,sc);o.setMatrixAt(k,mm);ch=true;n++}}if(ch)o.instanceMatrix.needsUpdate=true});CALZ.oc=(CALZ.oc||0)+n};
+  scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.parent===G||o.parent?.name==='calzoa_rio'||o.count>5000)return;let ch=false;for(let k=0;k<o.instanceMatrix.count;k++){o.getMatrixAt(k,mm);mm.decompose(pp,q,sc);if(sc.x<=0)continue;const w=pp.clone().applyMatrix4(o.matrixWorld);if(dentro(w.x,w.z)){sc.setScalar(0);mm.compose(pp,q,sc);o.setMatrixAt(k,mm);ch=true;n++}}if(ch)o.instanceMatrix.needsUpdate=true});CALZ.oc=(CALZ.oc||0)+n};
  // ---- piezas fijas de la zona que sobran: edificios del catastro donde va el conjunto escalonado y el verde pegado al agua
  const colapsar=(prueba)=>{const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();let k=0;CALZ.root.updateMatrixWorld(true);
   CALZ.root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||GROUND.includes(o)||o.userData.suelo||/^(verde|tierra|playa|playita|calzada|aceras|agua)/.test(o.name))return;const g=o.geometry,ix=g.index,pos=g.attributes.position;if(!pos)return;if(!g.boundingBox)g.computeBoundingBox();
@@ -100,30 +101,7 @@ function calCrea(){const LT=!!window.LITE,G=new THREE.Group();G.name='calzoa';
  {const pts=[];for(let u=U0;u<=PARQ[0]+.02;u+=.05)pts.push(W(u,.02));const top=(x,z)=>{const[u]=UV(x,z);return gy(...W(u,.06))+.009};muro(pts,0,.014,GRF1,GRA,0,(x,z)=>[-.02,top(x,z)]);
   baranda(pts,(x,z)=>top(x,z)+.003);
   for(let u=U0;u<PARQ[0];u+=.025){const[x,z]=W(u,-.02-rn()*.03),r=.008+rn()*.012,g=new THREE.DodecahedronGeometry(r,0);g.scale(1,.7,1);add(g,rn()<.3?ALG:ROC,x,-.004+r*.3,z,rn()*6)}}
- // ---- plaza de As Barcas (u -0.05..0.5): plataforma de hormigón sobre la arena con árboles, fuente, mesas y bancos
- {const H=.022,P=[],VB=u=>Math.max(.3,Math.min(.6,rdv(u)-.05));for(let u=PARQ[0];u<=PARQ[1]+.001;u+=.05)P.push([u,.12+.06*Math.sin((u-PARQ[0])/(PARQ[1]-PARQ[0])*Math.PI)]);
-  // muro de contención curvo hacia la playa (con grafitis), y el muro de atrás que la separa de la carretera
-  const fr=P.map(([u,v])=>W(u,v));muro(fr,H,.012,GRF2,HOR,-.004);
-  muro([W(PARQ[0],.12),W(PARQ[0],VB(PARQ[0]))],H+.004,.012,GRF1,HOR,-.004);{const pts=[];for(let u=PARQ[0];u<=PARQ[1]+.001;u+=.05)pts.push(W(u,VB(u)));muro(pts,H+.012,.01,GRF2,HOR,-.004)}
-  // suelo de la plaza (tierra apisonada) y céspedes
-  {const pos=[],idx=[];let n=0;for(const[u,v]of P){for(const vv of[v,VB(u)]){const[x,z]=W(u,vv);pos.push(x,Math.max(gy(x,z),gy(...W(u,v)))+H-.004,z)}if(n){const k=(n-1)*2;idx.push(k,k+2,k+1,k+1,k+2,k+3)}n++}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();add(g.toNonIndexed(),TIE,0,0,0);CALZ.plazaY=pos[1]}
-  const py=(u,v)=>{const[x,z]=W(u,v);return Math.max(gy(x,z),gy(...W(u,.15)))+H};
-  for(const[u0,u1,v0,v1]of[[.0,.14,.3,.5],[.32,.46,.3,.5]].map(q=>[PARQ[0]+q[0],PARQ[0]+q[1],q[2],Math.min(q[3],VB(PARQ[0]+q[1])-.03)])){const pos=[];const q=(u,v)=>{const[x,z]=W(u,v);return[x,py(u,v)+.0005,z]};const a=q(u0,v0),b=q(u1,v0),c=q(u1,v1),d=q(u0,v1);pos.push(...a,...c,...b,...a,...d,...c);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();add(g,CES,0,0,0)}
-  // fuente circular en el centro
-  {const[x,z]=W(PARQ[0]+.23,.32),y=py(PARQ[0]+.23,.32);add(new THREE.TorusGeometry(.022,.0045,6,20),GRA,x,y+.003,z,0,Math.PI/2);add(cil(.02,.02,.002,20),new THREE.MeshStandardMaterial({color:0x6fa9b8,roughness:.1,emissive:0x123a44,emissiveIntensity:.3}),x,y+.003,z);add(cil(.003,.004,.012,8),GRA,x,y+.006,z);add(cil(.006,.003,.003,10),GRA,x,y+.013,z)}
-  // árboles grandes que dan sombra (y un pino)
-  for(const[u_,v,s,tp]of[[.06,.4,1.35,0],[.14,.2,1.2,0],[.27,.44,1.25,0],[.38,.22,1.3,0],[.45,.42,1.1,0],[.02,.26,1,1]]){const u=PARQ[0]+u_;const[x,z]=W(u,v);arbol(x,z,s,tp,py(u,v))}
-  // los árboles se apoyan en la plaza, no en la arena: se suben a la altura de la plataforma
-  // mesas redondas con taburetes y bancos de piedra
-  for(const[u_,v]of[[.1,.44],[.33,.36],[.4,.24]]){const u=PARQ[0]+u_;const[x,z]=W(u,v),y=py(u,v);add(cil(.009,.009,.0018,12),HOR,x,y+.009,z);add(cil(.0018,.0025,.008,6),HOR,x,y+.004,z);for(let k=0;k<4;k++){const a=k*Math.PI/2+.4;add(cil(.0032,.0032,.0045,8),HOR,x+Math.cos(a)*.015,y+.0022,z+Math.sin(a)*.015)}}
-  for(const[u_,v,r]of[[.04,.2,0],[.2,.17,0],[.31,.17,0],[.47,.3,Math.PI/2],[.16,.45,0]]){const u=PARQ[0]+u_;const[x,z]=W(u,v),y=py(u,v);add(cub(.03,.0025,.009),GRA,x,y+.0045,z,ANG+r);add(cub(.004,.0045,.008),GRAO,x-.011*Math.cos(ANG+r),y+.0022,z+.011*Math.sin(ANG+r),ANG+r);add(cub(.004,.0045,.008),GRAO,x+.011*Math.cos(ANG+r),y+.0022,z-.011*Math.sin(ANG+r),ANG+r)}
-  // farolas
-  for(const[u_,v]of[[.02,.45],[.44,.45]]){const u=PARQ[0]+u_;const[x,z]=W(u,v),y=py(u,v);add(cil(.001,.0014,.04,6),HIE,x,y+.02,z);add(cub(.006,.007,.006),FAR,x,y+.043,z)}
-  // escaleras de la plaza a la arena
-  {const u=PARQ[0]+.25,v=.06+.06;for(let k=0;k<5;k++){const[x,z]=W(u,v-.008-k*.009);add(cub(.05,.0045,.009),HOR,x,gy(x,z)+H-.0045*(k+1)+.002,z,ANG)}}
-  CALZ.parque=1}
- // la plaza está a la altura del muro: los árboles, mesas y bancos se dibujan sobre ella (sus piezas ya usan py)
+ CALZ.parque=1;   // la plaza de As Barcas, con su muro y su escalera, la hace calzoario.js
  // ---- rampa de hormigón desde la carretera hasta la arena, con barandilla metálica
  {const u=PARQ[1]+.05,v0=Math.max(.3,rdv(PARQ[1]+.05)),v1=.18,N_=10,pos=[],idx=[],w=.022;const r0=W(u,v0);const yTop=gy(...r0);
   for(let i=0;i<=N_;i++){const v=v0+(v1-v0)*i/N_,[x,z]=W(u,v),yb=gy(x,z),y=Math.max(yb+.003,yTop+(gy(...W(u,v1))-yTop)*i/N_+.003);for(const s of[-1,1]){pos.push(x+TX*w*s,y,z+TY*w*s)}if(i){const k=(i-1)*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}

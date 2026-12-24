@@ -122,9 +122,23 @@ D['laj']=B
 DU=[Polygon([(18.93,77.18),(18.88,76.98),(19.0,76.78),(19.18,76.6),(19.5,76.4),(19.8,76.27),(19.86,76.34),(19.8,76.48),(19.55,76.68),(19.3,76.84),(19.12,77.02),(19.03,77.2)]).difference(LineString([(19.2,76.5),(19.38,76.82)]).buffer(.028))]
 DU=unary_union(DU).difference(VIAS).buffer(-.004);ed=unary_union([una('edificios')]).buffer(.012);DU=DU.difference(ed)
 nz=ndi.gaussian_filter(np.random.default_rng(3).random((H,W)).astype(np.float32),5);nz=(nz-nz.min())/np.ptp(nz)
-dd=ndi.distance_transform_edt(ras(DU))/R;MX=np.maximum(SU,capa(['playa']));GA=Polygon([(18.72,77.12),(18.9,76.7),(19.15,76.4),(19.6,76.15),(20.0,75.9),(20.06,76.02),(19.95,76.2),(19.86,76.36),(19.55,76.7),(19.3,76.86),(19.12,77.04),(19.0,77.24),(18.86,77.3)]).difference(VIAS).difference(ed)
+dd=ndi.distance_transform_edt(ras(DU))/R;capP=capa(['playa']);MX=np.maximum(SU,capP);GA=Polygon([(18.72,77.12),(18.9,76.7),(19.15,76.4),(19.6,76.15),(20.0,75.9),(20.06,76.02),(19.95,76.2),(19.86,76.36),(19.55,76.7),(19.3,76.86),(19.12,77.04),(19.0,77.24),(18.86,77.3)]).difference(VIAS).difference(ed)
 GA=unary_union([GA.buffer(.004),DU]).buffer(-.002)   # la arena de detrás tapa también el césped suelto que rodeaba la duna
 D['dun']=trocea(GA,lambda x,z:at(MX,x,z)+.0012+min(1,at(dd,x,z)/.07)*(.006+.012*at(nz,x,z)),.04)
+# jardines entre la duna y las casas, senda, y lo que hay sobre la arena: sombrillas, algas de la marea, tarima y ducha
+SEN=LineString([(18.95,77.36),(19.03,77.24),(19.14,77.06),(19.32,76.88),(19.58,76.71),(19.82,76.52),(19.93,76.33)])
+JA=Polygon([(18.98,77.34),(19.10,77.10),(19.3,76.88),(19.58,76.70),(19.84,76.5),(19.93,76.33),(20.02,76.4),(19.97,76.75),(19.84,76.95),(19.62,77.06),(19.45,77.14),(19.3,77.24),(19.12,77.38)]).difference(VIAS).difference(ed)
+D['jar']=trocea(JA,lambda x,z:at(MX,x,z)+.0032,.05);D['sen']=trocea(SEN.buffer(.017).difference(VIAS).difference(ed),lambda x,z:at(MX,x,z)+.0052,.05)
+AGD=ndi.distance_transform_edt(~ras(AGUA))/R;SO=[]
+for _ in range(20000):
+    x,z=rc.uniform(18.4,20.9),rc.uniform(75.3,77.5)
+    if .13<at(AGD,x,z)<.62 and not GA.buffer(.03).contains(Point(x,z)) and (DENTRO.contains(Point(x,z)) or at(capP,x,z)>0) and all(np.hypot(x-q[0],z-q[1])>.085 for q in SO) and not(18.6<x<19.05 and z>76.75):SO.append([r4(x),r4(z),int(rc.integers(6)),r4(rc.uniform(0,6.28))])
+    if len(SO)>=46:break
+D['som']=SO;AL=[]
+while len(AL)<420:
+    x,z=rc.uniform(18.2,20.9),rc.uniform(75.0,77.8)
+    if abs(at(AGD,x,z)-.055-.02*at(nz,x,z))<.007 and at(nz,x,z)>.4:AL.append([r4(x),r4(z),r4(rc.uniform(.004,.011)),r4(rc.uniform(0,6.28))])
+D['alg']=AL
 M=[];bx=DU.bounds
 while len(M)<2600:
     x,z=rc.uniform(bx[0],bx[2]),rc.uniform(bx[1],bx[3])
