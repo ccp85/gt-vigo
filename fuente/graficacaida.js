@@ -1,0 +1,20 @@
+// ---------- La tarjeta gráfica se cae: recuperar la partida (graficacaida.js) ----------
+// Si el navegador reinicia la gráfica (bloqueo largo, falta de memoria, cambio de controlador…), el lienzo se queda vacío y solo se ve
+// el degradado azul de la página, con los botones encima. Aquí se detecta, se recarga sola la página y se vuelve al mismo minijuego
+// (o al mismo sitio, si ibas por el mundo). Si pasa otra vez en menos de 10 minutos, sigue en la versión clásica (webgl.html), más ligera.
+// Solo index y gpu (WebGPU). Estado en window.__GCA. Para probarlo: __GCA.prueba().
+const GCA={k:'gtvigo_grafica',on:false};window.__GCA=GCA;
+const gcaLee=()=>{try{return JSON.parse(sessionStorage.getItem(GCA.k)||'null')||{}}catch(e){return{}}};
+// el minijuego que está abierto, cargando o con su ficha delante
+const gcaJuego=()=>{if(MJE.id)return MJE.id;for(const[id,f]of[['surf',()=>SG],['salvamento',()=>SV],['basket',()=>BK],['golf',()=>GJ],['motos',()=>MR]])try{const o=f();if(o.on||o.ficha)return id}catch(e){}return null};
+function gcaCae(info){if(GCA.on)return;GCA.on=true;console.warn('gráfica perdida',info&&info.reason,info&&info.message);
+ const a=gcaLee(),t=Date.now(),n=(a.v||[]).filter(q=>t-q<600000).concat(t),d={v:n,t,mj:null};
+ try{if(!RACE.on&&!REP.on){d.mj=gcaJuego();if(!d.mj&&driving&&isFinite(P.x)&&isFinite(P.y))sessionStorage.setItem('gtvigo_volver',JSON.stringify({x:P.x,y:P.y,a:P.a,t:t+3000}))}}catch(e){}
+ let ok=false;try{sessionStorage.setItem(GCA.k,JSON.stringify(d));ok=true}catch(e){}
+ const e=document.createElement('div');e.setAttribute('role','alert');e.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b1020;color:#fff;font:600 20px/1.45 "IBM Plex Sans",system-ui,sans-serif;text-align:center';
+ e.textContent=!ok||n.length>3?'La tarjeta gráfica se ha parado varias veces. Cierra otras pestañas o programas pesados y recarga la página.':n.length>1?'La tarjeta gráfica se ha vuelto a parar. Seguimos con la versión clásica, más ligera…':'La tarjeta gráfica se ha reiniciado. Volvemos en un momento…';
+ document.body.appendChild(e);if(!ok||n.length>3)return;   // sin bucles
+ setTimeout(()=>{if(n.length>1&&window.gpuClasica)gpuClasica();else location.reload()},1800)}   // deja que el navegador levante otra vez la gráfica
+try{const d=R.backend&&R.backend.device;if(d&&d.lost)d.lost.then(i=>{if(i.reason!=='destroyed'||GCA.pr)gcaCae(i)});else if(cv)cv.addEventListener('webglcontextlost',()=>gcaCae({reason:'webgl'}))}catch(e){console.warn('graficacaida',e)}
+GCA.prueba=()=>{GCA.pr=true;R.backend.device.destroy()};
+// ---------- fin de graficacaida.js
