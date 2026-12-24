@@ -2,7 +2,7 @@
 // tono ACES y sRGB → gradación de color según la hora y el clima → SMAA)
 // three/webgpu y three/tsl se cargan sin minificar para que el bloom de addons use los mismos nudos que el motor
 function postFallo(e){console.error('posprocesado WebGPU',e);POST.fallo=true;POST.on=false;POST.cargando=false;POST.comp=null;
- try{localStorage.setItem('gtvigo_post','0')}catch(_){}const t_='⚡ Calidad alta no disponible en este equipo';try{if(RACE.on)aviso(t_,2,'peq');else mostrar(t_)}catch(_){}}
+ const t_='⚡ Calidad alta no disponible en este equipo';try{if(RACE.on)aviso(t_,2,'peq');else mostrar(t_)}catch(_){}}
 function postInit(){if(POST.comp||POST.cargando||POST.fallo)return;POST.cargando=true;
  Promise.all([import('three/addons/tsl/display/BloomNode.js'),import('three/addons/tsl/display/SMAANode.js').catch(()=>null),import('three/addons/tsl/display/GTAONode.js').catch(()=>null),import('three/addons/tsl/display/DepthOfFieldNode.js').catch(()=>null)]).then(([{bloom},sm,gt,df])=>{const T=TSL;
   const sp=T.pass(scene,pcam,{samples:4});const col=sp.getTextureNode('output'),dep=sp.getTextureNode('depth');
@@ -86,4 +86,4 @@ function postRender(){postInit();if(!POST.comp){R.render(scene,pcam);return}
   if(!salto)U.uRep.value.multiplyMatrices(POST.vpAnt,pcam.matrixWorld);
   POST.vpAnt=(POST.vpAnt||new THREE.Matrix4()).multiplyMatrices(pcam.projectionMatrix,pcam.matrixWorldInverse);
   POST.pAnt=(POST.pAnt||new THREE.Vector3()).copy(pcam.position);POST.dAnt=(POST.dAnt||new THREE.Vector3()).copy(_poD)}
- try{POST.comp.render()}catch(e){postFallo(e);R.render(scene,pcam)}}
+ try{POST.comp.render();POST.seg=0}catch(e){if(window.__GCA&&__GCA.sana)__GCA.sana();POST.seg=(POST.seg||0)+1;if(POST.seg<30){if(POST.seg===1)console.error('imagen saltada',e);return}postFallo(e);R.render(scene,pcam)}}
