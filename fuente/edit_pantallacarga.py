@@ -24,6 +24,8 @@ for f in FILES:
                 # tapado casi no se dibuja: el tiempo es para cargar
                 ('R.setAnimationLoop(()=>{if(FPSLIM.on)','R.setAnimationLoop(()=>{if(PCA.on){if(PCA.mudo){const n_=performance.now();if(n_-(PCA.td||0)<450)return;PCA.td=n_}PCA.f++}if(FPSLIM.on)'),
                 ('if(n_-(PCA.td||0)<450)return;PCA.td=n_}PCA.f++}','if(n_-(PCA.td||0)<450)return;PCA.td=n_;setTimeout(()=>{PCA.td=performance.now()},0)}PCA.f++}'),
+                # la vuelta de cámara va por tramos de distancia (r): solo mientras se dibuja, que el juego cambia pcam.far en cada imagen
+                ("c.fov=O.f||55;c.updateProjectionMatrix();c.updateMatrixWorld()}return r0(sc,c)}","c.fov=O.f||55;const fr=c.far;if(O.r)c.far=Math.min(fr,O.r);c.updateProjectionMatrix();c.updateMatrixWorld();if(O.r)try{return r0(sc,c)}finally{c.far=fr;c.updateProjectionMatrix()}}return r0(sc,c)}"),
                 # y la imagen no se pinta: solo se ponen al día las posiciones
                 ("if(!driving){URF.uRfOn.value=0;ctl.update();","if(PCA.on&&PCA.mudo){scene.updateMatrixWorld();return}if(!driving){URF.uRfOn.value=0;ctl.update();"),
                 # las zonas de alrededor del chalet se van bajando mientras se está en el menú (solo la descarga)
