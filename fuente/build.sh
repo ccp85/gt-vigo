@@ -195,3 +195,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # después: python3 fuente/edit_nochenavidad.py (el minijuego de Navidad, siempre de noche; se puede repetir)
 # después: python3 fuente/edit_carganavidad.py (pantalla de carga del minijuego de Navidad; se puede repetir)
 # y al final de todo, en las siete páginas: python3 fuente/edit_urzaizcolon.py (Rúa de Urzáiz y Rúa Colón; lee urzaizcolon.js y herramientas/urzaizcolon_datos.json; se puede repetir; ?urzaizcolon=0 compara)
+# y después, en las siete páginas: python3 fuente/edit_policarpofach.py (Policarpo Sanz, fachadas una a una; lee policarpofach.js; se puede repetir; ?policarpofach=0 compara)
