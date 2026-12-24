@@ -30823,7 +30823,7 @@ function tunZ(r,s){const ss=THREE.MathUtils.smoothstep;if(s<=r.s0||s>=r.s1){cons
 function tunelVer(on){for(const r of TUN){if(r.tubo){r.tubo.visible=on;r.luces.visible=on}}}
 function fantasma(on){for(const c of car.children)if(c.isGroup)c.visible=on}
 function tunel(dt){if(MODO!=='coche'&&MODO!=='pie')return false;if(!MAPA)return false;tunelPrep();
- if(!P.tun){if(P.v<.05)return false;const fx=Math.cos(P.a),fy=-Math.sin(P.a);
+ if(!P.tun){if(P.v<.05||(REP.on&&LUZ.on))return false;const fx=Math.cos(P.a),fy=-Math.sin(P.a);
   for(const r of TUN)for(const e of r.ent){const E=e===0?r.p[0]:r.p[r.p.length-1],N=e===0?r.p[1]:r.p[r.p.length-2];let dx=N[0]-E[0],dy=N[1]-E[1];const l=Math.hypot(dx,dy);dx/=l;dy/=l;
    const ex=E[0]-P.x,ey=E[1]-P.y,al=-(ex*dx+ey*dy),lat=Math.abs(ex*dy-ey*dx);if(al>-.22&&al<.03&&lat<.06&&fx*dx+fy*dy>.8){P.tun={r,s:e===0?0:r.L,dir:e===0?1:-1};mostrar('Túnel de la Praza de España');break}}
   if(!P.tun)return false}
@@ -31019,6 +31019,7 @@ function gpsGrafo(){if(GG||!RUTAS)return GG;const q=.012,key=(x,y)=>Math.round(x
   if(!cerrada&&Math.abs(tot)<.9)return null;return[ux,uy]};
  let nRot=0;
  const extremos=[];
+ const tapado=(i,j)=>{const n=Math.ceil(Math.hypot(X[j]-X[i],Y[j]-Y[i])/.025);for(let q=1;q<n;q++){const t=_cellG(X[i]+(X[j]-X[i])*q/n,Y[i]+(Y[j]-Y[i])*q/n).t;if(t===3||t===0)return 30}return 1};   // edit_misionesnav.py
  for(const r of RUTAS){let prev=-1;const pe=pen(r.c);const rc=rotonda(r);if(rc)nRot++;for(let k=0;k<r.p.length;k++){const i=nodo(r.p[k][0],r.p[k][1]);if(CLS[i]===undefined||rc)CLS[i]=rc?'R':r.c;
   const bloqS=k=>{const[ax,ay]=r.p[k-1],[bx,by]=r.p[k];const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/.025));for(let q=0;q<=n;q++){const t=_cellG(ax+(bx-ax)*q/n,ay+(by-ay)*q/n).t;if(t===3||(t===0&&!r.b))return true}return false};if(prev>=0&&bloqS(k)){prev=i;continue}
   if(prev>=0){const w=Math.hypot(X[i]-X[prev],Y[i]-Y[prev])*pe;if(rc){const cr=(X[prev]-rc[0])*(Y[i]-Y[prev])-(Y[prev]-rc[1])*(X[i]-X[prev]);if(cr<0)unica(prev,i,w);else unica(i,prev,w)}else if(r.u){if(r.u>0){unica(prev,i,w);unica(i,prev,w*25)}else{unica(i,prev,w);unica(prev,i,w*25)}}else arista(prev,i,w)}
@@ -31026,11 +31027,11 @@ function gpsGrafo(){if(GG||!RUTAS)return GG;const q=.012,key=(x,y)=>Math.round(x
  // extremos sueltos: se enganchan al vértice más cercano de otra calle (o se parte el segmento más cercano)
  for(const[i] of extremos){if(ADJ[i].length>2)continue;let best=-1,bd=.1;const cx=Math.floor(X[i]/.1),cy=Math.floor(Y[i]/.1);
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=cell.get((cx+a)+','+(cy+b));if(!L)continue;for(const j of L){if(j===i||ADJ[i].includes(j))continue;const d=Math.hypot(X[j]-X[i],Y[j]-Y[i]);if(d<bd){bd=d;best=j}}}
-  if(best>=0)arista(i,best,bd+.005)}
+  if(best>=0)arista(i,best,(bd+.005)*tapado(i,best))}
  // fin de calle aislado (sin nada en .1): se busca enlace hasta .7 (tramos que el mapa de tráfico dejó cortados, p. ej. Bouzas)
  for(const[i] of extremos){if(ADJ[i].length>2)continue;let best=-1,bd=.7;const cx=Math.floor(X[i]/.1),cy=Math.floor(Y[i]/.1);
   for(let a=-7;a<=7;a++)for(let b=-7;b<=7;b++){const L=cell.get((cx+a)+','+(cy+b));if(!L)continue;for(const j of L){if(j===i||ADJ[i].includes(j))continue;const d=Math.hypot(X[j]-X[i],Y[j]-Y[i]);if(d<bd&&d>.1){bd=d;best=j}}}
-  if(best>=0)arista(i,best,bd*1.5)}
+  if(best>=0)arista(i,best,bd*1.5*tapado(i,best))}
  // componentes: solo se usa la red principal (la más grande)
  const comp=new Int32Array(X.length).fill(-1);let nc=0,mejor=0,tam=0;for(let s0=0;s0<X.length;s0++){if(comp[s0]>=0)continue;const st=[s0];comp[s0]=nc;let n=0;while(st.length){const u=st.pop();n++;const A=ADJ[u];for(let k=0;k<A.length;k+=2){const v=A[k];if(comp[v]<0){comp[v]=nc;st.push(v)}}}if(n>tam){tam=n;mejor=nc}nc++}
  GG={X,Y,ADJ,cell,comp,main:mejor,CLS,nRot};return GG}
@@ -31041,7 +31042,7 @@ function gpsNodoDelante(x,y,ang){const G=gpsGrafo();const cx=Math.floor(x/.1),cy
  for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const L=G.cell.get((cx+a)+','+(cy+b));if(!L)continue;for(const j of L){if(G.comp[j]!==G.main||!G.ADJ[j].length)continue;const dx=G.X[j]-x,dy=G.Y[j]-y,d=Math.hypot(dx,dy);if(d>.3)continue;
   const sc=d+(d>.02?.15*(1-(dx*fx+dy*fy)/d):0);if(sc<bs){bs=sc;best=j}}}return best>=0?best:gpsNodo(x,y)}
 let GPSF=null,GPSN=null;
-function gpsCalcular(x,y,tx,ty){if(REP.on&&REP.red&&!REP.heli&&REP.cerrado){const rr=repRuta(x,y,tx,ty);if(rr)return rr}const G=gpsGrafo();if(!G)return null;const a=(driving?gpsNodoDelante(x,y,P.a):gpsNodo(x,y)),b=gpsNodo(tx,ty);if(a<0||b<0)return null;
+function gpsCalcular(x,y,tx,ty){if(mnvCoche()){const rl=LUZ.on&&mnvLuces(x,y,tx,ty)||mnvLarga(x,y,tx,ty);if(rl)return rl}if(REP.on&&REP.red&&!REP.heli&&REP.cerrado){const rr=repRuta(x,y,tx,ty);if(rr)return rr}const G=gpsGrafo();if(!G)return null;const a=(driving?gpsNodoDelante(x,y,P.a):gpsNodo(x,y)),b=gpsNodo(tx,ty);if(a<0||b<0)return null;
  const N=G.X.length,dist=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1),H=[];dist[a]=0;H.push([0,a]);
  const pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let i=0;for(;;){const c1=2*i+1,c2=c1+1;let m=i;if(c1<H.length&&H[c1][0]<H[m][0])m=c1;if(c2<H.length&&H[c2][0]<H[m][0])m=c2;if(m===i)break;[H[i],H[m]]=[H[m],H[i]];i=m}}return t};
  const push=(d,k)=>{H.push([d,k]);let i=H.length-1;while(i>0){const j=(i-1)>>1;if(H[j][0]<=H[i][0])break;[H[i],H[j]]=[H[j],H[i]];i=j}};
@@ -31066,7 +31067,7 @@ function gpsGiros(){const P_=GPS.pts,a=GPS.acc,T=[];let ult=-1;
   const p0=P_[b(i,.12)],p1=P_[i],p2=P_[f(i,.12)];const a1=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]),a2=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]);let da=a2-a1;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
   if(Math.abs(da)>.6&&(ult<0||a[i]-a[ult]>.25)){T.push({i,da,s:a[i]});ult=i}}GPS.turns=T}
 function calleEn(x,y){if(!CALLES)return '';let best=-1,bd=.12;for(const[ax,ay,bx,by,i] of CGRID.get(Math.floor(x)+','+Math.floor(y))||[]){const vx=bx-ax,vy=by-ay,L2=vx*vx+vy*vy||1e-9;let t=((x-ax)*vx+(y-ay)*vy)/L2;t=Math.max(0,Math.min(1,t));const d=Math.hypot(ax+vx*t-x,ay+vy*t-y);if(d<bd){bd=d;best=i}}return best<0?'':CALLES[best][0]}
-function gpsIniciar(d){if(enVuelo()){gpsVuelo(d);return}GPS.vuelo=false;const pts=gpsCalcular(P.x,P.y,d[1],d[2]);if(!pts||pts.length<2){mostrar('No encuentro una ruta hasta ahí');return}
+function gpsIniciar(d){if(enVuelo()){gpsVuelo(d);return}GPS.vuelo=false;const pts=mnvRuta(P.x,P.y,d[1],d[2]);if(!pts||pts.length<2){mostrar('No encuentro una ruta hasta ahí');return}
  GPS.on=true;GPS.libre=false;GPS.dest=d;GPS.pts=pts;GPS.acc=[0];for(let i=1;i<pts.length;i++)GPS.acc.push(GPS.acc[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));GPS.idx=0;GPS.fuera=0;gpsGiros();gpsMalla();
  const e=pts[pts.length-1];GPS_DEST.position.set(e[0],groundY(e[0],e[1]),e[1]);GPS_DEST.visible=!REP.on&&!GPS.taxi;document.getElementById('gps').hidden=false;gpsPanel()}
 function gpsParar(){GPS.on=false;GPS.vuelo=false;GPS.taxi=false;GPS.pts=null;if(GPS.mesh){scene.remove(GPS.mesh);GPS.mesh=null}GPS_DEST.visible=false;document.getElementById('gps').hidden=true}
@@ -31079,7 +31080,7 @@ function gpsPanel(){const el=document.getElementById('gps');if(!GPS.on)return;co
  el.innerHTML=txt+`<div style="margin-left:auto;text-align:right;font:500 12px var(--body)">${fmtD(tot-s)}<br>${Math.max(1,Math.round((tot-s)*70/1000/35*60))} min</div>`}
 function gpsTick(dt){if(!GPS.on||!driving)return;if(gpsTickV(dt))return;GPS.t-=dt;if(GPS.t>0)return;GPS.t=.25;const P_=GPS.pts;let bi=GPS.idx,bd=1e9;
  for(let i=Math.max(0,GPS.idx-3);i<Math.min(P_.length,GPS.idx+60);i++){const d=Math.hypot(P_[i][0]-P.x,P_[i][1]-P.y);if(d<bd){bd=d;bi=i}}
- const e=P_[P_.length-1];if(!GPS.taxi&&Math.hypot(e[0]-P.x,e[1]-P.y)<.18){mostrar('🏁 Has llegado a '+GPS.dest[0]);gpsParar();return}
+ const e=P_[P_.length-1];if(!GPS.taxi&&Math.hypot(e[0]-P.x,e[1]-P.y)<.18){if(!REP.on)mostrar('🏁 Has llegado a '+GPS.dest[0]);gpsParar();return}
  if(bd>(GPS.libre?.7:.3)){GPS.fuera+=.25;if(GPS.fuera>1){const d=GPS.dest;if(!REP.on)mostrar('Recalculando…');if(GPS.libre)campRuta(d);else gpsIniciar(d);return}}else GPS.fuera=0;
  GPS.reb=(GPS.reb||0)+.25;if(bi!==GPS.idx||GPS.reb>2){const salto=Math.abs(bi-GPS.idx)>6;GPS.idx=bi;if(salto||GPS.idx%6===0||GPS.reb>2){GPS.reb=0;gpsMalla()}}gpsPanel()}
 document.getElementById('bGPS').onclick=()=>{const L=document.getElementById('gpsLista');L.innerHTML='';
@@ -37456,7 +37457,7 @@ function lucesRutaFija(){REP.rad=Math.max(REP.rad||0,14.5);const E=lucesEspecial
  // arco en un punto de una polilínea, cada 'paso' a partir de 'ini'
  const tramo=(pts,ini,paso,nom,max)=>{let acc=0,sig=ini,n=0;for(let i=1;i<pts.length&&n<(max||99);i++){const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);while(sig<=acc+l&&n<(max||99)){const t=(sig-acc)/l;L.push(luzArco([nom,a[0]+dx*t,a[1]+dy*t,dx/l,dy/l]));n++;sig+=paso}acc+=l}};
  // 1) rotonda de Praza de España: tres arcos siguiendo el giro y los muñecos de la isleta
- const C=[93.72,30.14],RR=.29,a0=Math.atan2(P.y-C[1],P.x-C[0]);for(let k=0;k<3;k++){const a=a0+.7+k*2.094,x=C[0]+Math.cos(a)*RR,y=C[1]+Math.sin(a)*RR;L.push(luzArco(['Praza de España',x,y,-Math.sin(a),Math.cos(a)]))}
+ const C=[93.72,30.14],RR=.29,a0=mnvEntrada(C);for(let k=0;k<3;k++){const a=a0-.6-k*1.3,x=C[0]+Math.cos(a)*RR,y=C[1]+Math.sin(a)*RR;L.push(luzArco(['Praza de España',x,y,Math.sin(a),-Math.cos(a)]))}
  const mu=esp('munecos');if(mu){mu.x=C[0];mu.y=C[1];mu.w=.38;mu.nom='⛄ Muñecos de nieve · Praza de España';L.push(mu)}
  // 2) Gran Vía hacia arriba: muchos arcos seguidos
  LUZ.wMax=.07;tramo([[94.01,29.5],[94.36,28.73],[94.47,28.58],[94.68,28.12],[95.66,25.93],[96.12,24.85],[97.33,22.2]].map(p=>[p[0]+.035*.91,p[1]+.035*.41]),.35,.92,'Avenida da Gran Vía');LUZ.wMax=0;
@@ -37467,6 +37468,53 @@ function lucesRutaFija(){REP.rad=Math.max(REP.rad||0,14.5);const E=lucesEspecial
  // 5) Policarpo Sanz hasta el árbol
  tramo([[93.08,17.62],[90.06,18.17],[89.88,18.19],[89.1,18.11],[88.4,17.99]],.45,.95,'Rúa Policarpo Sanz');
  L.push(esp('arbol'));return L}
+// ================= Misiones de Navidad: rutas y arreglos · misionesnav.js (lo mete edit_misionesnav.py) =================
+// Encendido de luces: el GPS ya no usa la red de tráfico tramo a tramo (los sentidos únicos y los enlaces del mapa lo mandaban a dar
+// vueltas a la manzana y a cruzar casas entre un arco y el siguiente). Dos caminos:
+//  · tramo corto (de arco a arco): mnvCorta, por la calzada de verdad (celdas de calle libres), separada de los bordes.
+//  · tramo largo (hasta Praza de España, o si te alejas): mnvLarga, por la red de calles prefiriendo avenidas y sin pasar por enlaces tapados.
+// La línea sigue un poco más allá del arco, hacia el siguiente: así no se apaga justo antes de pasar por debajo.
+const mnvLibre=(x,y)=>{const t=cell(x,y).t;return(t===2||t===4)&&CPS.en(x,y)!==true};
+function mnvCorta(x,y,tx,ty){const h=.03,M=1.1,x0=Math.min(x,tx)-M,y0=Math.min(y,ty)-M,w=Math.ceil((Math.abs(tx-x)+2*M)/h),H=Math.ceil((Math.abs(ty-y)+2*M)/h),N=w*H;
+ const L=new Uint8Array(N);for(let j=0;j<H;j++)for(let i=0;i<w;i++)L[j*w+i]=mnvLibre(x0+(i+.5)*h,y0+(j+.5)*h)?1:0;
+ // distancia al borde de la calzada (hasta 3 casillas)
+ const B=new Uint8Array(N);for(let j=0;j<H;j++)for(let i=0;i<w;i++){if(!L[j*w+i])continue;let d=4;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=w||jj>=H||!L[jj*w+ii])d=Math.min(d,Math.max(Math.abs(a),Math.abs(b)))}B[j*w+i]=d}
+ const cerca=(px,py)=>{const ci=Math.floor((px-x0)/h),cj=Math.floor((py-y0)/h);let k=-1,bd=1e9;for(let b=-16;b<=16;b++)for(let a=-16;a<=16;a++){const i=ci+a,j=cj+b;if(i<0||j<0||i>=w||j>=H||B[j*w+i]<1)continue;const d=a*a+b*b;if(d<bd){bd=d;k=j*w+i}}return k};
+ const s=cerca(x,y),t=cerca(tx,ty);if(s<0||t<0)return null;
+ const D=new Float32Array(N).fill(1e9),V=new Int32Array(N).fill(-1),Q=[[]],CO=[0,3.5,1.7,1.2,1];D[s]=0;Q[0].push(s);let fin=false;   // cubos de coste
+ for(let c=0;c<Q.length&&!fin;c++){const q=Q[c];if(!q)continue;for(let n=0;n<q.length;n++){const k=q[n];if(Math.floor(D[k]*2)<c)continue;if(k===t){fin=true;break}const i=k%w,j=(k-i)/w;
+   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=w||jj>=H)continue;const v=jj*w+ii;if(!B[v]||(a&&b&&(!B[j*w+ii]||!B[jj*w+i])))continue;
+    const nd=D[k]+(a&&b?1.4142:1)*CO[B[v]];if(nd<D[v]-1e-4){D[v]=nd;V[v]=k;const z=Math.floor(nd*2);(Q[z]||(Q[z]=[])).push(v)}}}}
+ if(D[t]>=1e9)return null;const C=[];for(let k=t;k>=0;k=V[k])C.push([x0+(k%w+.5)*h,y0+(Math.floor(k/w)+.5)*h]);C.reverse();
+ let p=C.filter((_,i)=>i%4===0||i===C.length-1);for(let v=0;v<2;v++){const q=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];q.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}q.push(p[p.length-1]);p=q}
+ p[0]=[x,y];if(mnvLibre(tx,ty))p.push([tx,ty]);return p}
+function mnvLarga(x,y,tx,ty){const G=gpsGrafo();if(!G)return null;const N=G.X.length,a=gpsNodoDelante(x,y,P.a),b=gpsNodo(tx,ty);if(a<0||b<0)return null;
+ const PEA=G.PEA||(G.PEA=new Map()),tapa=(u,v)=>{const k=u<v?u*N+v:v*N+u;let r=PEA.get(k);if(r===undefined){r=1;const n=Math.ceil(Math.hypot(G.X[u]-G.X[v],G.Y[u]-G.Y[v])/.03);let ac=0;for(let q=0;q<=n;q++){const t=cell(G.X[u]+(G.X[v]-G.X[u])*q/(n||1),G.Y[u]+(G.Y[v]-G.Y[u])*q/(n||1)).t;if(t===3||t===0)r=60;else if(t!==2&&t!==4)ac++}if(r===1&&ac>n*.5)r=6;PEA.set(k,r)}return r};
+ const cl=i=>{const c=G.CLS[i];return c==='T'||c==='P'||c==='R'?1:c==='S'?1.25:c==='E'?1.6:2.2};
+ const dist=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1),H=[[0,a]];dist[a]=0;
+ const pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let i=0;for(;;){const c1=2*i+1,c2=c1+1;let m=i;if(c1<H.length&&H[c1][0]<H[m][0])m=c1;if(c2<H.length&&H[c2][0]<H[m][0])m=c2;if(m===i)break;[H[i],H[m]]=[H[m],H[i]];i=m}}return t};
+ const push=(d,k)=>{H.push([d,k]);let i=H.length-1;while(i>0){const j=(i-1)>>1;if(H[j][0]<=H[i][0])break;[H[i],H[j]]=[H[j],H[i]];i=j}};
+ while(H.length){const[d,u]=pop();if(u===b)break;if(d>dist[u])continue;const A=G.ADJ[u];for(let k=0;k<A.length;k+=2){const v=A[k],nd=d+A[k+1]*cl(v)*tapa(u,v);if(nd<dist[v]){dist[v]=nd;prev[v]=u;push(nd,v)}}}
+ if(prev[b]<0)return null;const o=[];for(let u=b;u>=0;u=prev[u]){o.push(u);if(u===a)break}o.reverse();
+ return o.map((u,k)=>{const p=o[Math.max(0,k-1)],q=o[Math.min(o.length-1,k+1)];let dx=G.X[q]-G.X[p],dy=G.Y[q]-G.Y[p];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;for(const s of[.05,.03,0]){const X=G.X[u]-dy*s,Y=G.Y[u]+dx*s;if(!s||mnvLibre(X,Y))return[X,Y]}})}
+function mnvLuces(x,y,tx,ty){const a=LUZ.ruta[LUZ.i];if(!a||Math.hypot(a.x-tx,a.y-ty)>.01)return null;const d=Math.hypot(tx-x,ty-y);let r=null;
+ if(a.tipo==='munecos'&&LUZ.ruta[LUZ.i+1]){const n=LUZ.ruta[LUZ.i+1];return mnvCorta(x,y,n.x,n.y)}   // están en la isleta: basta con dar la vuelta
+ if(d<3)r=mnvCorta(x,y,tx,ty);
+ if(!r){r=mnvLarga(x,y,tx,ty);if(r){let k=r.length-1;while(k>0&&Math.hypot(r[k][0]-tx,r[k][1]-ty)<.9)k--;const f=mnvCorta(r[k][0],r[k][1],tx,ty);if(f)r=r.slice(0,k).concat(f)}}
+ if(!r||r.length<2)return null;
+ const s=LUZ.ruta[LUZ.i+1];if(s&&Math.hypot(s.x-a.x,s.y-a.y)<3){const c=mnvCorta(a.x,a.y,s.x,s.y)||mnvLarga(a.x,a.y,s.x,s.y);if(c){let l=0;for(let i=1;i<c.length&&l<.5;i++){l+=Math.hypot(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1]);r.push(c[i])}}}
+ return r}
+// Praza de España: ángulo por el que entras en la rotonda, para poner los tres arcos por orden en el sentido de la marcha
+function mnvEntrada(C){const r=mnvLarga(P.x,P.y,C[0],C[1]);let e=[P.x,P.y];if(r){const q=r.find(p=>Math.hypot(p[0]-C[0],p[1]-C[1])<.55);if(q)e=q}return Math.atan2(e[1]-C[1],e[0]-C[0])}
+// Misiones de reparto en carroza (y camino al puerto, a la casa o al skate): la red de calles sin enlaces tapados; al fijar la ruta,
+// el último trozo va por la calzada hasta el punto de entrega
+const mnvCoche=()=>REP.on&&!REP.heli&&REP.red&&MODO==='coche';
+function mnvRuta(x,y,tx,ty){const r=gpsCalcular(x,y,tx,ty);if(!r||r.length<2||!mnvCoche()||LUZ.on)return r;const e=r[r.length-1];if(Math.hypot(e[0]-tx,e[1]-ty)<.12)return r;
+ let k=r.length-1;while(k>0&&Math.hypot(r[k][0]-tx,r[k][1]-ty)<.5)k--;if(Math.hypot(r[k][0]-tx,r[k][1]-ty)>1.4)return r;const f=mnvCorta(r[k][0],r[k][1],tx,ty);return f?r.slice(0,k).concat(f):r}
+// «Seguir» después de «Terminar»: sigue la misión que tenías (antes ponía un destino cualquiera, sin relación con la misión)
+function mnvSeguir(){if(LUZ.on){lucesSiguiente();return}if(REP.fase==='espera'){repMisionNueva(false);return}
+ if(REP.dest){if(MODO!=='skate'&&MODO!=='casa'){REP.marca.visible=!INTRO.on;campRuta(REP.dest)}repHud()}}
+// ---------- fin de misionesnav.js
 function lucesInicio(m){lucesNoche(true);const pool=repPool(),dd=d=>Math.hypot(d[1]-REP_DEP[1],d[2]-REP_DEP[2]),R=Math.max(3,(REP.rad||REP_R0)-.5);
  const C=pool.filter(d=>d.length>4&&dd(d)>.8&&dd(d)<R&&repLibre(d[1],d[2]));const mez=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const sel=[],ok=d=>sel.every(s_=>Math.hypot(s_[1]-d[1],s_[2]-d[2])>.8)&&LUZ.arcos.every(a=>Math.hypot(a.x-d[1],a.y-d[2])>.7);
@@ -37476,7 +37524,7 @@ function lucesInicio(m){lucesNoche(true);const pool=repPool(),dd=d=>Math.hypot(d
  // orden: siempre al más cercano, empezando por donde estás
  const ord=[];let cx=P.x,cy=P.y;while(sel.length){let bi=0,bd=1e9;sel.forEach((d,i)=>{const e=Math.hypot(d[1]-cx,d[2]-cy);if(e<bd){bd=e;bi=i}});const d=sel.splice(bi,1)[0];ord.push(d);cx=d[1];cy=d[2]}
  LUZ.ruta=lucesRutaFija();LUZ.i=0;LUZ.on=true;LUZ.pts=0;lucesSiguiente()}
-function lucesSiguiente(){const a=LUZ.ruta[LUZ.i];if(!a){lucesFin();return}campDestino([a.nom,a.x,a.y]);REP.marca.visible=!!a.tipo;if(a.tipo)setTimeout(()=>{if(LUZ.on&&LUZ.ruta[LUZ.i]===a)mostrar({munecos:'Ahora enciende los muñecos de nieve de Príncipe',regalo:'¡A por el regalo gigante de Gran Vía!',arbol:'Lo último: ¡el árbol gigante de Porta do Sol!'}[a.tipo])},500);repHud()}
+function lucesSiguiente(){const a=LUZ.ruta[LUZ.i];if(!a){lucesFin();return}campDestino([a.nom,a.x,a.y]);REP.marca.visible=!!a.tipo;if(a.tipo)setTimeout(()=>{if(LUZ.on&&LUZ.ruta[LUZ.i]===a)mostrar({munecos:'Ahora enciende los muñecos de nieve de Praza de España',regalo:'¡A por el regalo gigante de Gran Vía!',arbol:'Lo último: ¡el árbol gigante de Porta do Sol!'}[a.tipo])},500);repHud()}
 function lucesEnciende(a){if(a.on)a.on(a);a.lit=true;a.t=0;if(a.tipo)try{luzSueloEsp(a)}catch(e){console.error(e)}LUZ.flash=a.tipo?1:.35;LUZ.obj=(LUZ.i+1)/Math.max(1,LUZ.ruta.length);const n=LUZ.ruta.length,i=LUZ.i+1,pts=60;REP.pts+=pts;LUZ.pts+=pts;
  try{sonCampana(1,.4);setTimeout(()=>bip(1320,.12,.08),120);setTimeout(()=>bip(1760,.16,.07),260)}catch(e){}padVibra(.2,.5,160);
  repPop('✨ '+i+'/'+n+' · +'+pts,'aviso');LUZ.i++;if(LUZ.i<n)setTimeout(()=>{if(REP.on&&!REP.fin&&LUZ.on)lucesSiguiente()},350);else if(a.tipo==='arbol')arbolCine(lucesFin);else setTimeout(lucesFin,600)}
@@ -38613,7 +38661,7 @@ CASA_MUEB.push([.74,.07,.05,.16,.14,0x6b4426,1],[1.13,.47,.1,.09,.06,0x8a2a3a,0]
 const CASA_ARBOL=[1.6,.14],CASA_PUERTA=[.34,1.18];
 function casaSitio(){const R_=REP.rad||REP_R0,dep=d=>Math.hypot(d[1]-REP_DEP[1],d[2]-REP_DEP[2]);let L=repPool().filter(d=>dep(d)>5&&dep(d)<R_-.5&&!AV_TODO.test(d[0]));if(!L.length)L=repPool().filter(d=>dep(d)>4&&dep(d)<R_-.3);if(!L.length)return null;
  L.sort((a,b)=>Math.hypot(a[1]-P.x,a[2]-P.y)-Math.hypot(b[1]-P.x,b[2]-P.y));const q=L.slice(Math.floor(L.length*.3),Math.floor(L.length*.7));return(q.length?q:L)[Math.floor(Math.random()*(q.length||L.length))]}
-function casaInicio(m,k){const d=casaSitio();if(!d)return false;REP.mis=m;if(MODO!=='coche')repCocheCalle();Object.assign(CASM,{on:true,fase:'ir',d,t:0,av:0});REP.fase='casa';
+function casaInicio(m,k){const d=casaSitio();if(!d)return false;REP.mis=m;if(MODO!=='coche')repCocheCalle();Object.assign(CASM,{on:true,fase:'ir',pag:false,d,t:0,av:0});REP.fase='casa';
  campDestino(['🏠 Casa en '+d[0],d[1],d[2]]);aviso('🏠 Misión '+(k+1)+' · ¡Sigilo navideño!',2.2,'cuenta');
  setTimeout(()=>{if(REP.on&&!REP.fin&&CASM.fase==='ir')mostrar('Ve a la casa de las afueras: hay que dejar un regalo bajo el árbol sin que te vean')},2400);return true}
 function casaObjetivo(){const C=CASM;if(C.fase==='puerta'&&MODO==='coche'){objetivo={k:'casa'};return '🏠 Entrar a escondidas'}if(MODO==='casa'){if(!C.regalo&&Math.hypot(C.px-CASA_ARBOL[0],C.pz-CASA_ARBOL[1])<.17){objetivo={k:'casa'};return '🎁 Dejar el regalo'}objetivo=null;return null}}
@@ -38708,7 +38756,7 @@ function updateCasa(dt){const C=CASM;if(!REP.on||!C.on){casaSale(false);return}c
  if(C.dejando>0&&L>0){C.dejando=0;mostrar('Te has movido: vuelve a dejar el regalo')}
  // dejar el regalo
  if(!C.regalo&&!(C.dejando>0)&&!C.pillado&&!L&&Math.hypot(C.px-CASA_ARBOL[0],C.pz-CASA_ARBOL[1])<.17)C.dejando=.001;
-  if(C.dejando>0){C.dejando+=dt;const pc=Math.min(100,Math.round(C.dejando/1.3*100));aviso('🎁 Dejando el regalo… '+pc+'%',.3,'peq');if(C.dejando>=1.3){C.dejando=0;C.regalo=true;C.hueco.visible=false;C.salida.visible=true;REP.pts+=150;repPop('🎁 ¡Regalo bajo el árbol! +150','gran');try{sonCaja();setTimeout(sonJoJo,200)}catch(e){}
+  if(C.dejando>0){C.dejando+=dt;const pc=Math.min(100,Math.round(C.dejando/1.3*100));aviso('🎁 Dejando el regalo… '+pc+'%',.3,'peq');if(C.dejando>=1.3){C.dejando=0;C.regalo=true;C.hueco.visible=false;C.salida.visible=true;if(!C.pag){C.pag=true;REP.pts+=150;repPop('🎁 ¡Regalo bajo el árbol! +150','gran')}else repPop('🎁 ¡Regalo bajo el árbol!','gran');try{sonCaja();setTimeout(sonJoJo,200)}catch(e){}
   const cj=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,.03),new THREE.MeshStandardMaterial({color:0xc23fd0,emissive:0xc23fd0,emissiveIntensity:.4}));cj.position.set(C.ox+CASA_ARBOL[0]-.07,C.base+.015,C.oz+CASA_ARBOL[1]+.05);C.G.add(cj);C.caja=cj;
   REP.dest=['🚪 Salida',C.ox+CASA_PUERTA[0],C.oz+CASA_PUERTA[1]];repHud();setTimeout(()=>{if(CASM.fase==='dentro')mostrar('¡Ahora sal por la puerta sin que te vean!')},800)}}
  // salir por la puerta con el regalo dejado
@@ -39062,7 +39110,7 @@ function repArcadeTick(dt){const A=REP.arc;if(!A)return;const du=A.du,t=NAV.uT.v
   const s=c.on?1:0.0001;du.position.set(c.x,c.z+Math.sin(t*2.5+i)*.012,c.y);du.rotation.set(0,t*1.5+i,0);du.scale.setScalar(s);du.updateMatrix();A.rc.setMatrixAt(i,du.matrix);A.lz.setMatrixAt(i*2,du.matrix);du.rotation.y+=Math.PI/2;du.updateMatrix();A.lz.setMatrixAt(i*2+1,du.matrix)});
  A.rc.instanceMatrix.needsUpdate=A.lz.instanceMatrix.needsUpdate=true;
  if(A.T){A.txt.offset.y-=dt*2;for(const c of A.T)if(Math.hypot(c.x-P.x,c.y-P.y)<.08&&(!REP.tT||t-REP.tT>.8)){REP.tT=t;REP.boost=Math.max(REP.boost,REP.turD||1.4);aviso('⚡ ¡TURBO!',.7,'peq');try{sonCaja()}catch(e){}}}
- if(REP.obst)for(const o of REP.obst)if(Math.hypot(o.x-P.x,o.y-P.y)<.07&&(!REP.oT||t-REP.oT>1.2)){REP.oT=t;P.v*=.3;REP.boost=0;REP.mul=1;REP.ct=0;REP.shake=.7;try{golpe()}catch(e){}if(REP.carga>0){REP.carga--;repPila();repPop('💥 -1 🎁','aviso')}else repPop('💥 ¡Cuidado!','aviso');ch=true}
+ if(REP.obst)for(const o of REP.obst)if(Math.hypot(o.x-P.x,o.y-P.y)<.07&&(!REP.oT||t-REP.oT>1.2)){REP.oT=t;P.v*=.3;REP.boost=0;REP.mul=1;REP.ct=0;REP.shake=.7;try{golpe()}catch(e){}if(REP.fase==='entregar'&&REP.dest&&!LUZ.on&&REP.t>0){REP.t=Math.max(0,REP.t-5);repPop('💥 -5 s de bonus','aviso')}else repPop('💥 ¡Cuidado!','aviso');ch=true}
  if(REP.boost>0){REP.boost-=dt;P.v=Math.min(P.v+2.2*dt,1.55)}if(ch)repHud()}
 function repSiguiente(){if(REP.heli){const d=repTejado();REP.dest=d;if(!d){REP.reint=1;repHud();return}repAire(d);REP.ult.push([d[1],d[2]]);if(REP.ult.length>5)REP.ult.shift();repChimenea(d);REP.marca.position.set(d[1],d[3]+.09,d[2]);REP.marca.visible=true;repHud();return}
  const d=repElegir();REP.dest=d;REP.ult.push([d[1],d[2]]);if(REP.ult.length>5)REP.ult.shift();
@@ -39101,7 +39149,7 @@ function repFin(){if(REP.fin)return;REP.fin=true;gpsParar();REP.marca.visible=fa
  el.querySelector('.pts').innerHTML='<h4>🏆 Récords</h4>'+repLista(top);el.hidden=false;if(entra&&(!top[0]||sc>top[0].r))try{confeti()}catch(e){}}
 function repGuardarClick(){const el=document.getElementById('nFin'),inp=el.querySelector('.guarda input');const nm=(inp.value||'').trim()||'Anónimo';const sc=repScore();if(REP.guardado||!sc)return;REP.guardado=true;
  const top=repGuardar(nm,sc,REP.mon||0,(REP.red&&!REP.heli)?REP.ent:undefined);const yo=top.find(e=>e.n===nm.slice(0,18)&&e.r===sc&&Date.now()-e.f<5000);el.querySelector('.guarda').hidden=true;el.querySelector('.pts').innerHTML='<h4>🏆 Récords</h4>'+repLista(top,yo);repHud()}
-function repSeguir(){const el=document.getElementById('nFin');el.hidden=true;if(!REP.on)return;REP.fin=false;if(REP.guardado&&!(REP.red&&!REP.heli)){REP.ent=0;REP.mon=0;REP.guardado=false}repSiguiente()}
+function repSeguir(){const el=document.getElementById('nFin');el.hidden=true;if(!REP.on)return;REP.fin=false;if(REP.guardado&&!(REP.red&&!REP.heli)){REP.ent=0;REP.mon=0;REP.guardado=false}if(REP.red&&!REP.heli)mnvSeguir();else repSiguiente()}
 function salirReparto(menu=true){sonMotor(0,false);sonRotor(false);REP.rad=0;REP.muro=null;if(!REP.on)return;REP.on=false;REP.fin=false;navQuitar();for(const o of REP.objs)scene.remove(o);REP.objs=[];if(REP.marca)REP.marca.visible=false;gpsParar();document.getElementById('nFlecha').hidden=true;document.getElementById('nCalle').hidden=true;
  document.body.classList.remove('rep');document.getElementById('nHud').hidden=true;document.getElementById('nFin').hidden=true;TIEMPO.moj=0;UMO.uWet.value=0;R.toneMappingExposure=1.05;
  if(REP.prevCielo){CIELO.modo=REP.prevCielo.modo;CIELO.h=REP.prevCielo.h;TIEMPO.modo=REP.prevCielo.t;REP.prevCielo=null}
