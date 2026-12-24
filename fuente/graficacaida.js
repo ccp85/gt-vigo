@@ -19,4 +19,11 @@ try{const d=R.backend&&R.backend.device;if(d&&d.lost)d.lost.then(i=>{if(i.reason
 GCA.prueba=()=>{GCA.pr=true;R.backend.device.destroy()};
 // red de seguridad: si a una pieza se le pide dibujar una cantidad que no es un número, se salta esa pieza y no se pierde la imagen entera
 if(typeof GPURenderPassEncoder!=='undefined')for(const n of['draw','drawIndexed']){const Q=GPURenderPassEncoder.prototype,f=Q[n];Q[n]=function(a,b=1,c=0,d=0,e=0){if(!(a>=0&&b>=0&&c>=0&&a+b+c<Infinity)){GCA.malas=(GCA.malas||0)+1;if(GCA.malas<4)console.warn('pieza sin dibujar',n,a,b,c);return}return f.call(this,a,b,c,d,e)}}
+// si un error corta un dibujo a medias, el motor se queda apuntando a un lienzo interno y la pantalla se queda en azul para siempre (dic 2026).
+// Antes de cada imagen: si la anterior no acabó bien (_callDepth no ha vuelto a -1), se deja el motor como estaba la última vez que iba bien
+const gcaBien={};
+function gcaSana(){if(R._callDepth===undefined)return;const K=['_currentRenderObjectFunction','_handleObjectFunction','_currentRenderBundle','_currentRenderContext','toneMapping','outputColorSpace'];
+ if(R._callDepth===-1){for(const k of K)gcaBien[k]=R[k];return}
+ GCA.sanas=(GCA.sanas||0)+1;if(GCA.sanas<4)console.warn('dibujo cortado a medias: motor restaurado');R._callDepth=-1;R.setRenderTarget(null);for(const k of K)if(k in gcaBien)R[k]=gcaBien[k];try{if(R.lighting&&R.lighting._cache)R.lighting._cache.length=0}catch(e){}}
+GCA.sana=gcaSana;{const sl=R.setAnimationLoop.bind(R);R.setAnimationLoop=f=>sl(f&&((...a)=>{gcaSana();return f(...a)}))}
 // ---------- fin de graficacaida.js

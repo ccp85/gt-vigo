@@ -21,6 +21,13 @@ for f in FILES:
         c='R.setAnimationLoop(()=>{';ini='// ---------- La tarjeta gráfica se cae'
         if ini in s:s=bloque(s,L('graficacaida.js'),ini,'// ---------- fin de graficacaida.js\n','')
         else:assert s.count('\n'+c)==1,(f,s.count('\n'+c));s=s.replace('\n'+c,'\n'+L('graficacaida.js')+c)
+        # un fallo suelto ya no apaga para siempre la calidad alta (y una vez, se quita ese apagado a quien le haya quedado guardado)
+        for a,b in [("lrb().on.value=0;lrbGuarda()}catch(e){","lrb().on.value=0;lrbGuarda();POST.seg=0}catch(e){"),
+                    ("pcam.clearViewOffset();postFallo(e);R.render(scene,pcam)}}","pcam.clearViewOffset();if(window.__GCA&&__GCA.sana)__GCA.sana();POST.seg=(POST.seg||0)+1;if(POST.seg<30){if(POST.seg===1)console.error('imagen saltada',e);return}postFallo(e);R.render(scene,pcam)}}"),
+                    (" try{localStorage.setItem('gtvigo_post','0')}catch(_){}const t_='⚡ Calidad alta"," const t_='⚡ Calidad alta"),
+                    ("try{const v=localStorage.getItem('gtvigo_post');if(v!==null){","try{if(!localStorage.getItem('gtvigo_post_rep')){localStorage.setItem('gtvigo_post_rep','1');if(localStorage.getItem('gtvigo_post')==='0')localStorage.removeItem('gtvigo_post')}const v=localStorage.getItem('gtvigo_post');if(v!==null){")]:
+            if s.count(a):assert s.count(a)==1,(f,a);s=s.replace(a,b)
+            else:assert s.count(b)==1,(f,b)
     open(f,'w',encoding='utf8',newline='').write(s);print('actualizado',f)
 for f in sys.argv[1:] or [f for f in ['index.html','gpu.html','webgl.html','indexm.html','gp.html','nav.html','navm.html'] if os.path.exists(f)]:
     s=open(f,encoding='utf8',newline='').read()
