@@ -15,6 +15,9 @@ for f in FILES:
         a = s.index(INI); b = s.index(FIN) + len(FIN); s = s[:a] + JS + s[b:]
     else:
         r('function subePaso(){', JS + 'function subePaso(){')
+    # recorte de lo que tapa el coche: más estrecho, para que no se borren los árboles de la acera al pasar (motor clásico)
+    v = 'if(t<.96&&d<.07+.16*t)discard;'
+    if v in s: r(v, 'if(t<.96&&d<.04+.045*t)discard;')
     # luces de los arcos del encendido de Navidad: quemaban la imagen al pasar por debajo (paredes a 15 m)
     v = 'l.intensity=(1.1+2.2*Math.max(0,1-a.t*.7))'
     if v in s: r(v, 'l.intensity=(.24+.62*Math.max(0,1-a.t*.7))')

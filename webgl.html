@@ -5878,7 +5878,7 @@ const UCUT={uCar:{value:new THREE.Vector3()},uCamP:{value:new THREE.Vector3()},u
 function recorteVista(m){if(!m||m.userData.cut)return;m.userData.cut=1;const prev=m.onBeforeCompile;const pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;
  m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);Object.assign(sh.uniforms,UCUT);
   sh.vertexShader='varying vec3 vWc;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\n vWc=(modelMatrix*instanceMatrix*vec4(transformed,1.0)).xyz;\n#else\n vWc=(modelMatrix*vec4(transformed,1.0)).xyz;\n#endif');
-  sh.fragmentShader='uniform vec3 uCar;uniform vec3 uCamP;uniform float uCut;varying vec3 vWc;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n if(uCut>.5){vec3 ab=uCar-uCamP;float t=clamp(dot(vWc-uCamP,ab)/dot(ab,ab),0.,1.);float d=length(vWc-(uCamP+ab*t));if(t<.96&&d<.07+.16*t)discard;}')};
+  sh.fragmentShader='uniform vec3 uCar;uniform vec3 uCamP;uniform float uCut;varying vec3 vWc;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n if(uCut>.5){vec3 ab=uCar-uCamP;float t=clamp(dot(vWc-uCamP,ab)/dot(ab,ab),0.,1.);float d=length(vWc-(uCamP+ab*t));if(t<.96&&d<.04+.045*t)discard;}')};
  m.customProgramCacheKey=()=>(pk?pk():'')+'|cut';m.needsUpdate=true}
 // agua animada como en Samil: dos capas de ruido que se desplazan, crestas claras y destellos
 // agua: oleaje con normales animadas (brillos del sol), color profundo/turquesa según la distancia a la costa y espuma en la orilla
