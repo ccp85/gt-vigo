@@ -17,4 +17,6 @@ function gcaCae(info){if(GCA.on)return;GCA.on=true;console.warn('gráfica perdid
  setTimeout(()=>{if(n.length>1&&window.gpuClasica)gpuClasica();else location.reload()},1800)}   // deja que el navegador levante otra vez la gráfica
 try{const d=R.backend&&R.backend.device;if(d&&d.lost)d.lost.then(i=>{if(i.reason!=='destroyed'||GCA.pr)gcaCae(i)});else if(cv)cv.addEventListener('webglcontextlost',()=>gcaCae({reason:'webgl'}))}catch(e){console.warn('graficacaida',e)}
 GCA.prueba=()=>{GCA.pr=true;R.backend.device.destroy()};
+// red de seguridad: si a una pieza se le pide dibujar una cantidad que no es un número, se salta esa pieza y no se pierde la imagen entera
+if(typeof GPURenderPassEncoder!=='undefined')for(const n of['draw','drawIndexed']){const Q=GPURenderPassEncoder.prototype,f=Q[n];Q[n]=function(a,b=1,c=0,d=0,e=0){if(!(a>=0&&b>=0&&c>=0&&a+b+c<Infinity)){GCA.malas=(GCA.malas||0)+1;if(GCA.malas<4)console.warn('pieza sin dibujar',n,a,b,c);return}return f.call(this,a,b,c,d,e)}}
 // ---------- fin de graficacaida.js
