@@ -2,7 +2,7 @@ import sys,os
 # ================= LUZ DE LOS FAROS SUAVE (YA NO PARECE UN PAPEL RECORTADO) =================
 # De noche, la luz que los faros echan en la calzada era un trapecio dibujado con bordes duros y un solo degradado a lo
 # largo: parecía un papel recortado pegado delante del coche. Ahora la mancha de luz se calcula punto a punto:
-#  - dos haces, uno por faro, que nacen estrechos bajo el paragolpes y se abren y se funden en uno al alejarse;
+#  - dos haces, uno por faro, que nacen estrechos delante de cada faro y se abren en abanico hasta fundirse en uno;
 #  - caída suave hacia los lados (campana, sin borde) y a lo largo (más fuerte cerca, se apaga poco a poco al fondo);
 #  - un corte de cruce algo más largo por el lado derecho (el de la acera), como las luces de cruce de verdad;
 #  - el centro un poco más blanco y los bordes más cálidos, y un grano finísimo para que no se vean escalones.
@@ -20,15 +20,15 @@ const HAZC_TEX=(()=>{const W=256,H=160,c=document.createElement('canvas');c.widt
  const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
  // u: de los faros (0) al fondo (1); v: a lo ancho, 0 izquierda, .5 centro, 1 derecha (fila de abajo del lienzo = lado derecho del coche)
  for(let j=0;j<H;j++){const v=(j+.5)/H;for(let i=0;i<W;i++){const u=(i+.5)/W;
-  const ab=.035+.26*Math.pow(u,.85);                       // apertura del haz
-  const sep=.2*(1-ss(0,.75,u));                            // los dos haces se juntan al alejarse
-  const a=Math.exp(-Math.pow((v-(.5-sep))/ab,2)*1.6),b=Math.exp(-Math.pow((v-(.5+sep))/ab,2)*1.6);
-  let lat=Math.min(1,(a+b)*.78);
-  const lado=v-.5,fin=.8+.16*ss(-.1,.25,lado);             // corte de cruce: llega algo más lejos por la derecha
-  const nace=ss(.0,.14,u),largo=1/(1+Math.pow(u*2.6,2))*.75+.25,corte=1-ss(fin-.32,fin,u);
-  const borde=ss(0,.14,v)*ss(0,.14,1-v);
+  const ab=.035+.3*Math.pow(u,.7);                       // apertura del haz
+  const sep=.075*(1-ss(0,.5,u));                            // los dos haces se juntan al alejarse
+  const a=Math.exp(-Math.pow((v-(.5-sep))/ab,2)*1.3),b=Math.exp(-Math.pow((v-(.5+sep))/ab,2)*1.3);
+  let lat=Math.min(1,(a+b)*.85);
+  const lado=v-.5,fin=.86+.12*ss(-.1,.25,lado);             // corte de cruce: llega algo más lejos por la derecha
+  const nace=ss(0,.1,u),largo=.35+.65/(1+Math.pow(u*2.2,2)),corte=1-ss(fin-.4,fin,u);
+  const borde=ss(0,.12,v)*ss(0,.12,1-v);
   let I=lat*nace*largo*corte*borde;
-  I=Math.pow(Math.max(0,I),1.12);
+  I=Math.max(0,I);
   const k=(j*W+i)*4,cal=Math.min(1,Math.abs(lado)*2.2+u*.5);  // centro blanco, bordes y fondo más cálidos
   d[k]=255;d[k+1]=Math.round(246-22*cal);d[k+2]=Math.round(228-60*cal);
   d[k+3]=Math.max(0,Math.min(255,Math.round(I*250+(Math.random()-.5)*2.2*(I>.004))))}}
@@ -42,10 +42,10 @@ for f in FILES:
     r(VIEJA_TEX,NUEVA_TEX)
     # un plano algo más ancho y que empieza justo bajo el paragolpes, para que la luz se apague antes del borde
     r("const HAZ_GEO_C=(()=>{const g=new THREE.PlaneGeometry(.26,.15);g.rotateX(-Math.PI/2);g.translate(.13,0,0);return g})();",
-      "const HAZ_GEO_C=(()=>{const g=new THREE.PlaneGeometry(.3,.2);g.rotateX(-Math.PI/2);g.translate(.14,0,0);return g})();")
+      "const HAZ_GEO_C=(()=>{const g=new THREE.PlaneGeometry(.3,.26);g.rotateX(-Math.PI/2);g.translate(.14,0,0);return g})();")
     if "function hazGeoSuelo(){const g=new THREE.PlaneGeometry(.26,.15,HAZS.N-1,1);g.rotateX(-Math.PI/2);g.translate(.13,0,0);return g}" in s:
         r("function hazGeoSuelo(){const g=new THREE.PlaneGeometry(.26,.15,HAZS.N-1,1);g.rotateX(-Math.PI/2);g.translate(.13,0,0);return g}",
-          "function hazGeoSuelo(){const g=new THREE.PlaneGeometry(.3,.2,HAZS.N-1,1);g.rotateX(-Math.PI/2);g.translate(.14,0,0);return g}")
+          "function hazGeoSuelo(){const g=new THREE.PlaneGeometry(.3,.26,HAZS.N-1,1);g.rotateX(-Math.PI/2);g.translate(.14,0,0);return g}")
     # algo más de fuerza: la mancha nueva reparte la luz en vez de rellenar el trapecio entero
     r("HAZC_MAT.opacity=nf*.75;","HAZC_MAT.opacity=nf*.9;")
     open(f,'w',encoding='utf8').write(s); print('ok farosuaves',f)
