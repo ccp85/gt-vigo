@@ -9,7 +9,7 @@
 const PSF={t:0,n:{},err:null};window.__PSF=PSF;
 try{if(new URLSearchParams(location.search).get('policarpofach')==='0')window.__PSF_OFF=true}catch(e){}
 // estilos. c color, sil sillería, v ancho de vano (m), w y h hueco (m), rec recercado, bal balcones por planta (c corrido, i suelto,
-// a antepecho), arco en bajos, tie rótulos, gal vanos con galería, imp impostas, cor remate, cin ventanas en cinta, cri muro cortina
+// a antepecho), arco en bajos, tie rótulos, gal vanos con galería (3, todos; galK, desde qué planta), imp impostas, cor remate, cin ventanas en cinta, cri muro cortina
 const PSF_E={
  bandas:{c:[.86,.85,.82],cin:1,ch:1.45,ant:[.93,.92,.89],tie:1,vuelo:.5},
  cremagal:{c:[.93,.90,.82],v:2.5,w:1.15,h:2.1,rec:[.97,.96,.92],gal:2,bal:k=>k===1?'c':0,tie:1,imp:1},
@@ -126,8 +126,8 @@ function psfCrea(S,FI=PSF_F,nom='policarpo_fachadas'){const t0=performance.now()
   else{const mg=.004,m=Math.max(1,Math.round((L-2*mg)/(E.v*HX))),w=(L-2*mg)/m,cW=Math.min(E.w*HX,w*.72),mid=Math.floor((m-1)/2);
    for(let k=1;k<=n;k++){const y=py(k);if(E.imp)cj(M.LIS,0,L,y-.0022,y+.0008,V,V+.003,cl(R0,.93));let tip=E.bal?E.bal(k,n):0;if(n===1&&tip==='c')tip='i';
     if(tip==='c')balcon(L/2,L-2*mg-.002,y,'c');
-    for(let i=0;i<m;i++){const u=mg+(i+.5)*w,esG=E.gal===2?(i===0||i===m-1)&&m>2:E.gal===1?i%2===(m>2?0:1):false;
-     if(esG&&(E.galT||k>0)){const f=.75*HX,W=w*.9;for(const[p0,p1,N]of[[[u-W/2,V+f],[u+W/2,V+f],N0]])hu(u,W,y+.002,fh*.97,13,Math.floor(rn()*7.99),0,V+f);hue2(u+W/2,y,f,1);hue2(u-W/2,y,f,-1);cj(M.LIS,u-W/2-.001,u+W/2+.001,y-.002,y+.002,V,V+f+.001,[.95,.94,.91]);if(k===n)cj(M.LIS,u-W/2-.0015,u+W/2+.0015,y+fh*.97,y+fh*.97+.004,V,V+f+.002,[.95,.94,.91]);mas('galerias');continue}
+    for(let i=0;i<m;i++){const u=mg+(i+.5)*w,esG=E.gal===2?(i===0||i===m-1)&&m>2:E.gal===1?i%2===(m>2?0:1):E.gal===3;
+     if(esG&&k>=(E.galK||0)){const f=.75*HX,W=w*.9;for(const[p0,p1,N]of[[[u-W/2,V+f],[u+W/2,V+f],N0]])hu(u,W,y+.002,fh*.97,13,Math.floor(rn()*7.99),0,V+f);hue2(u+W/2,y,f,1);hue2(u-W/2,y,f,-1);cj(M.LIS,u-W/2-.001,u+W/2+.001,y-.002,y+.002,V,V+f+.001,[.95,.94,.91]);if(k===n)cj(M.LIS,u-W/2-.0015,u+W/2+.0015,y+fh*.97,y+fh*.97+.004,V,V+f+.002,[.95,.94,.91]);mas('galerias');continue}
      const pta=tip==='c'||tip==='i'||tip==='b'||tip==='o'||tip==='v',cH=Math.min(E.h*HY,fh*.80),yv=pta?y+.0015:y+Math.max(.018,(fh-cH)*.55),h=pta?cH:Math.min(cH,y+fh*.94-yv),apa=E.rec&&E.w>1.45;
      // dos hojas (dos tercios del dibujo de tres), con o sin zócalo
      hu(u,cW,yv,h,14,Math.floor(rn()*7.99),.0035,V+.0012,apa?[0,pta?0:.27,1,1]:[0,pta?0:.27,2/3,1]);
