@@ -198,3 +198,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y después, en las siete páginas: python3 fuente/edit_policarpofach.py (Policarpo Sanz, fachadas una a una; lee policarpofach.js; se puede repetir; ?policarpofach=0 compara)
 
 # y después, en las siete páginas: python3 fuente/edit_alameda.py (Alameda y Rúa do Areal; lee alameda.js y, en el juego, alameda.json; datos con herramientas/alameda_hornear.py; se puede repetir; ?alameda=0 compara)
+
+# y después, en las siete páginas: python3 fuente/edit_ciesmarket.py (Cíes Market de Navidad en la Alameda; lee ciesmarket.js; se puede repetir; ?ciesmarket=0 lo quita)
