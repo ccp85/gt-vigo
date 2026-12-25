@@ -26028,7 +26028,7 @@ function cliTick(dt){if(!CLI.G||!CLI.G.parent)return;if(!CLI.m){if(!CIN.G||CIN.s
 // · Edificios uno a uno con el constructor de policarpofach.js (PZS_E, estilos; PZS_F, fichas) y mansarda de pizarra con torreta
 //   en el edificio de la esquina de Doutor Cadaval.
 // · Columnas de focos en escalera, terrazas con sombrillas, bancos, árboles, ascensor de cristal del aparcamiento.
-// · La pieza de bronce del centro es un diseño propio del juego (un banco de peces que sube en espiral), no la escultura real.
+// · La fuente con la sirena de bronce que levanta una concha encendida es un diseño propio del juego, no la escultura real.
 // Sustituye al suelo y al mobiliario genéricos de edit_portasol.py. ?plazasol=0 o window.__PZS_OFF=true lo quitan; estado en window.__PZS.
 const PZS={t0:0,n:{},err:null,G:null};window.__PZS=PZS;
 try{if(new URLSearchParams(location.search).get('plazasol')==='0')window.__PZS_OFF=true}catch(e){}
@@ -26092,7 +26092,42 @@ function pzsMats(){let s=61;const rn=()=>(s=(s*16807)%2147483647)/2147483647,S=o
  return PZS.M={CLA:su(losa([198,192,178],'#8f897c',13,16,8),2),OSC:su(losa([92,94,97],'#4c4d50',12,16,8),2),GRA:S({map:losa([104,106,109],'#5a5b5e',10,8,8),roughness:.8}),NEG:S({color:0x303337,roughness:.5}),HIE:S({color:0x34393f,roughness:.45,metalness:.55}),
   FOC:S({color:0xe9ecec,emissive:0xffe6bd,emissiveIntensity:0,roughness:.3}),LON:S({color:0xf1eee4,roughness:.9,side:THREE.DoubleSide}),MAD:S({color:0x8a5b36}),MET:S({color:0x3b4147,roughness:.4,metalness:.4}),BLA:S({color:0xecebe6,roughness:.6}),
   VER:S({color:0x3f6630}),VE2:S({color:0x6b8a3c}),FLO:S({color:0xe8762c}),FL2:S({color:0xf0b93a}),PIZ:S({color:0x4d545d,roughness:.6}),PIE:S({color:0xcfc3a9}),VEN:S({color:0x59707f,roughness:.2,metalness:.3,emissive:0xffcf8e,emissiveIntensity:0}),
-  VID:S({color:0xa9c3cd,transparent:true,opacity:.32,roughness:.1,metalness:.3,depthWrite:false,side:THREE.DoubleSide}),BRO:S({color:0xa9854f,roughness:.38,metalness:.55}),BR2:S({color:0x5f8d7c,roughness:.5,metalness:.4})}}
+  VID:S({color:0xa9c3cd,transparent:true,opacity:.32,roughness:.1,metalness:.3,depthWrite:false,side:THREE.DoubleSide}),BRO:S({color:0xa9854f,emissive:0xa9793f,emissiveIntensity:0,roughness:.38,metalness:.55}),VED:S({color:0x5f8d7c,emissive:0x5f9a86,emissiveIntensity:0,roughness:.5,metalness:.4,side:THREE.DoubleSide}),AGU:S({color:0x3f7f8e,emissive:0x3fa0b8,emissiveIntensity:0,roughness:.12,metalness:.1})}}
+// ---- sirena de bronce propia: sale de una ola en una fuente redonda y levanta una concha que se enciende de noche. Diseño del juego.
+// add(material, geometría); a, hacia dónde mira (0 = +z). Unidad interior: 1 = .01
+function pzsSirena(add,M,x,y,z,a){const U=.0125,V3=(p)=>new THREE.Vector3(p[0],p[1],p[2]),pon=(m,g)=>{g.scale(U,U,U);g.rotateY(a);g.translate(x,y,z);add(m,g)};
+ // tubo que cambia de grosor: P = [x,y,z,radio ancho,radio fondo]; u es la dirección «ancha»
+ const tubo=(P,nl,nr,u=[1,0,0])=>{const c=new THREE.CatmullRomCurve3(P.map(V3),false,'centripetal'),N=P.length-1,pos=[],ix=[],R=(t,k)=>{const q=t*N,i=Math.min(N-1,q|0),f=q-i,s=f*f*(3-2*f);return P[i][k]*(1-s)+P[i+1][k]*s};
+  for(let i=0;i<=nl;i++){const t=i/nl,C=c.getPoint(t),T=c.getTangent(t).normalize(),B=V3(u);B.addScaledVector(T,-B.dot(T)).normalize();const W=new THREE.Vector3().crossVectors(T,B),ra=R(t,3),rb=R(t,4);for(let j=0;j<nr;j++){const g=j/nr*6.28319,e=Math.cos(g)*ra,f=Math.sin(g)*rb;pos.push(C.x+B.x*e+W.x*f,C.y+B.y*e+W.y*f,C.z+B.z*e+W.z*f)}}
+  for(let i=0;i<nl;i++)for(let j=0;j<nr;j++){const p=i*nr+j,q=i*nr+(j+1)%nr;ix.push(p,q,p+nr,q,q+nr,p+nr)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();return g};
+ const bola=(p,r,s=[1,1,1])=>{const g=new THREE.SphereGeometry(r,16,12);g.scale(...s);g.translate(...p);return g};
+ // vaso de la fuente: pretil de granito, agua y ola de piedra en tres crestas
+ const vaso=new THREE.LatheGeometry([[3.05,-1.4],[3.4,-1.4],[3.4,.85],[3.5,.9],[3.5,1.1],[2.95,1.1],[2.95,.2]].map(p=>new THREE.Vector2(...p)),44);pon(M.GRA,vaso);
+ const agua=new THREE.CircleGeometry(3,40);agua.rotateX(-Math.PI/2);agua.translate(0,.75,0);pon(M.AGU,agua);
+ for(const[r0,h,g0,g1]of[[2.0,1.7,-.3,2.7],[1.6,2.5,1.9,4.6],[1.75,2.1,3.9,6.2]]){const P=[];for(let i=0;i<=7;i++){const t=i/7,g=g0+(g1-g0)*t,e=Math.sin(Math.PI*t);P.push([Math.cos(g)*r0*(1-.12*e),.55+h*Math.pow(t,1.2)*.75,Math.sin(g)*r0*(1-.12*e),.12+.62*e,.1+.42*e])}pon(M.VED,tubo(P,34,12,[0,1,0]))}
+ pon(M.VED,bola([0,.9,0],1.35,[1,.85,1]));
+ // cola: la aleta asoma por la derecha, rodea la ola por delante y sube hasta la cadera
+ pon(M.VED,tubo([[2.35,3.5,-.35,.13,.12],[2.25,2.6,.05,.3,.26],[1.75,1.8,.75,.5,.45],[.75,1.65,1.35,.72,.64],[-.45,2.1,1.15,.9,.8],[-.85,3.1,.4,1.0,.86],[-.4,4.2,0,1.02,.8],[-.08,5.1,-.02,.92,.66]],54,18));
+ // aleta: dos lóbulos en abanico
+ for(const s of[-1,1]){const S=new THREE.Shape();S.moveTo(0,0);S.bezierCurveTo(.25*s,.7,.9*s,1.1,1.75*s,1.25);S.bezierCurveTo(1.5*s,1.0,1.42*s,.85,1.35*s,.72);S.bezierCurveTo(1.15*s,.62,1.05*s,.5,1.0*s,.36);S.bezierCurveTo(.7*s,.2,.3*s,-.05,0,-.12);const g=new THREE.ExtrudeGeometry(S,{depth:.1,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:2,curveSegments:10});g.translate(0,0,-.05);g.rotateX(-.25);g.rotateY(.5);g.translate(2.35,3.45,-.35);pon(M.VED,g)}
+ // faldilla de escamas en la cadera, torso, corpiño y cuello
+ for(let i=0;i<13;i++){const g=i/13*6.2832,q=bola([0,0,0],.27,[1,1.35,.4]);q.rotateY(-g+Math.PI/2);q.translate(-.08+Math.cos(g)*.86,5.02,-.02+Math.sin(g)*.62);pon(M.VED,q)}
+ pon(M.BRO,tubo([[-.08,4.95,-.02,.86,.6],[0,5.6,0,.66,.48],[.05,6.2,.02,.62,.46],[.05,6.85,.04,.8,.56],[.02,7.4,0,.86,.5],[0,7.72,-.02,.52,.36],[0,7.95,0,.25,.25],[.02,8.35,.05,.23,.23]],40,20));
+ for(const s of[-1,1]){const q=bola([.05+s*.36,6.92,.42],.36,[1,.92,.62]);pon(M.VED,q);for(let k=-2;k<=2;k++){const r=tubo([[.05+s*.36,6.66,.62,.02,.02],[.05+s*.36+k*.07,6.92,.68,.035,.035],[.05+s*.36+k*.13,7.16,.55,.03,.03]],8,6);pon(M.VED,r)}}
+ pon(M.VED,tubo([[-.62,6.75,.1,.09,.05],[-.3,6.68,.5,.09,.05],[.05,6.66,.58,.09,.05],[.4,6.68,.5,.09,.05],[.72,6.75,.1,.09,.05]],20,8,[0,1,0]));
+ // cabeza, mirando un poco hacia la concha
+ pon(M.BRO,bola([.06,8.82,.08],.5,[.82,1.08,.92]));pon(M.BRO,bola([.13,8.76,.53],.085,[.7,1.5,1]));for(const s of[-1,1])pon(M.BRO,bola([.1+s*.17,8.9,.46],.075,[1.3,.55,.6]));pon(M.BRO,bola([.12,8.56,.5],.07,[1.5,.5,.6]));
+ // melena al viento, por la espalda y hacia un lado, y diadema de coral
+ pon(M.VED,bola([.02,8.98,-.08],.56,[.94,1.02,.96]));for(let i=0;i<11;i++){const s=(i-5)/5,l=1+.35*Math.sin(i*2.3);pon(M.VED,tubo([[s*.42,9.12-.12*s*s,-.12,.13,.13],[s*.55-.1,8.5,-.38,.19,.15],[s*.62-.35,7.7,-.62-.1*l,.2,.15],[s*.6-.8,6.9-.2*l,-.85-.12*l,.15,.11],[s*.5-1.45,6.35-.3*l,-.95,.05,.04]],22,8))}
+ for(let i=-3;i<=3;i++){const b=i*.24;pon(M.BRO,tubo([[Math.sin(b)*.47,9.2,.3*Math.cos(b),.045,.045],[Math.sin(b)*.62,9.55-.05*i*i*.4,.3*Math.cos(b),.02,.02]],5,6))}
+ // brazo izquierdo recogido en la cadera y derecho levantando la concha
+ pon(M.BRO,tubo([[-.72,7.42,0,.27,.27],[-1.22,6.85,-.02,.21,.21],[-1.55,6.2,.05,.17,.17],[-1.2,5.65,.35,.14,.14],[-.85,5.35,.5,.12,.1],[-.62,5.2,.55,.07,.04]],28,10));
+ pon(M.BRO,tubo([[.74,7.42,0,.27,.27],[1.12,7.95,.08,.21,.21],[1.3,8.7,.14,.17,.17],[1.15,9.5,.2,.14,.14],[1.05,10.05,.24,.12,.1],[1.05,10.3,.26,.1,.06]],28,10));
+ for(const s of[-1,1])pon(M.BRO,bola([s*.71,7.4,0],.3,[1,1,.95]));for(const g of[-.3,2.7,1.9,4.6,3.9,6.2])pon(M.VED,bola([Math.cos(g)*1.8,g===2.7?1.75:g===4.6?2.35:g===6.2?2.05:.6,Math.sin(g)*1.8],.16));
+ // concha de vieira abierta, con una perla de luz
+ for(const[m,t,e]of[[M.VED,-.35,0],[M.VED,1.25,.02]]){const S=new THREE.Shape(),n=9;S.moveTo(-.16,0);for(let i=0;i<=n*4;i++){const b=2.75-2.36*i/(n*4),r=1.0+.055*Math.abs(Math.sin(i/4*Math.PI));S.lineTo(Math.cos(b)*r,Math.sin(b)*r)}S.lineTo(.16,0);const g=new THREE.ShapeGeometry(S,1),h=new THREE.ExtrudeGeometry(S,{depth:.07,bevelEnabled:false});h.rotateX(t);h.translate(1.05,10.35,.24+e);pon(m,h);g.dispose();for(let i=0;i<7;i++){const b=.62+i*.317,r=tubo([[0,.05,.035,.05,.07],[Math.cos(b)*.55,Math.sin(b)*.55,.035,.05,.075],[Math.cos(b)*.98,Math.sin(b)*.98,.035,.03,.05]],6,6);r.rotateX(t);r.translate(1.05,10.35,.24+e);pon(m,r)}}
+ pon(M.FOC,bola([1.05,10.72,.52],.26))}
 function pzsCrea(){const t0=performance.now(),M=pzsMats(),G=new THREE.Group(),D=PZS_D;G.name='plaza_portadosol';const PARTS=new Map(),add=(m,g)=>{if(!PARTS.has(m))PARTS.set(m,[]);PARTS.get(m).push(g)},mas=(k,v=1)=>{PZS.n[k]=(PZS.n[k]||0)+v};
  let sd=523;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,cy=new Map(),su=(x,z)=>{const k=Math.round(x*1e4)+','+Math.round(z*1e4);let v=cy.get(k);if(v==null)cy.set(k,v=pzsAlto(x,z));return v},malla=(g,m,n,ro=0)=>{const o=new THREE.Mesh(g,m);o.name='pzs_'+n;o.receiveShadow=true;o.renderOrder=ro;o.userData.noLote=true;G.add(o);return o};
  // ---- pavimento (también es el suelo que se pisa: entra en GROUND)
@@ -26122,7 +26157,7 @@ function pzsCrea(){const t0=performance.now(),M=pzsMats(),G=new THREE.Group(),D=
  for(const[x,z]of[[87.115,17.945],[87.16,17.962]])sombra(x,z,.042,-.38,0);
  for(const[x,z]of[[86.60,17.40],[86.655,17.418],[86.71,17.436]])sombra(x,z,.05,-.3);
  // ---- bancos de granito negro, bancos blancos junto a los árboles, papeleras
- for(const[x,z,w,a]of[[87.79,18.0,.07,1.35],[87.80,18.12,.055,1.75],[87.64,17.9,.045,1.2],[87.27,17.80,.06,-.23],[87.0,17.75,.06,-.23],[86.55,17.62,.06,-.23]]){add(M.NEG,pgbCaja(w,.0105,.0115,x,su(x,z)+.0095,z,a));mas('bancos')}
+ for(const[x,z,w,a]of[[87.85,17.79,.06,1.2],[87.80,18.12,.055,1.75],[87.64,17.9,.045,1.2],[87.27,17.80,.06,-.23],[87.0,17.75,.06,-.23],[86.55,17.62,.06,-.23]]){add(M.NEG,pgbCaja(w,.0105,.0115,x,su(x,z)+.0095,z,a));mas('bancos')}
  for(const[x,z,a]of[[86.905,17.345,.1],[86.985,17.375,.1]]){const y=su(x,z)+.0045;for(const v of[-.003,0,.003])add(M.BLA,pgbCaja(.028,.0008,.0022,x+Math.sin(a)*v,y+.0108,z+Math.cos(a)*v,a));for(const h of[.0155,.0205])add(M.BLA,pgbCaja(.028,.003,.0008,x-Math.sin(a)*.0048,y+h,z-Math.cos(a)*.0048,a));for(const u of[-.011,.011])add(M.BLA,pgbCaja(.0012,.0108,.008,x+Math.cos(a)*u,y+.0054,z-Math.sin(a)*u,a));mas('bancos')}
  for(const[x,z]of[[87.09,17.925],[87.70,17.735],[86.83,17.44],[87.46,18.13]]){add(M.NEG,pgbCil(.0032,.0029,.02,x,su(x,z)+.0145,z,10));mas('papeleras')}
  // ---- árboles con su alcorque
@@ -26130,12 +26165,8 @@ function pzsCrea(){const t0=performance.now(),M=pzsMats(),G=new THREE.Group(),D=
  // ---- ascensor de cristal del aparcamiento, junto a Carral, con macetones
  {const x=87.845,z=17.655,y=su(x,z)+.0045,a=-.2;add(M.VID,pgbCaja(.04,.056,.03,x,y+.028,z,a));add(M.MET,pgbCaja(.043,.0022,.033,x,y+.057,z,a));for(const u of[-.02,0,.02])for(const v of[-.015,.015])add(M.MET,pgbCaja(.0012,.056,.0012,x+u*Math.cos(a)+v*Math.sin(a),y+.028,z-u*Math.sin(a)+v*Math.cos(a),a));add(M.NEG,pgbCaja(.014,.05,.014,x,y+.025,z,a));
   for(const[u,v]of[[-.032,.012],[.032,.012]]){const px=x+u,pz=z+v,g=new THREE.IcosahedronGeometry(.0075,1);add(M.NEG,pgbCaja(.012,.011,.012,px,su(px,pz)+.01,pz));g.translate(px,su(px,pz)+.02,pz);add(M.VER,g)}}
- // ---- pieza de bronce propia: banco de peces que sube en espiral alrededor de un mástil de granito
- {const x=87.745,z=17.955,y=su(x,z)+.0045;add(M.NEG,pgbCil(.026,.028,.007,x,y+.0035,z,28));add(M.NEG,pgbCil(.021,.022,.005,x,y+.0095,z,28));add(M.NEG,pgbCil(.0009,.0016,.2,x,y+.112,z,8));
-  // cada pez: cuerpo ahusado, cola en abanico y aleta; nadan en tres hileras que suben y se cierran
-  const n=54;for(let i=0;i<n;i++){const t=(i+.5)/n,h=i%3,a=t*6.283*1.5+h*2.094+(rn()-.5)*.25,r=.036-.019*t+(rn()-.5)*.006,k=.0125*(1-.3*t)*(.85+.3*rn()),L=[],b=new THREE.SphereGeometry(1,10,7);{const p=b.attributes.position;for(let q=0;q<p.count;q++){const X=p.getX(q),e=1-.5*Math.max(0,-X);p.setY(q,p.getY(q)*e);p.setZ(q,p.getZ(q)*e)}}b.scale(k,k*.36,k*.2);L.push(b);
-   const T=(P)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...P,...P.slice(6),...P.slice(3,6),...P.slice(0,3)].map(v=>v*k),3));L.push(g)};T([-.8,0,0,-1.55,.52,0,-1.3,0,0]);T([-.8,0,0,-1.3,0,0,-1.55,-.52,0]);T([.25,.3,0,-.35,.62,0,-.45,.24,0]);
-   for(const g of L){const q=g.index?g.toNonIndexed():g;q.computeVertexNormals();q.rotateZ(.38);q.rotateY(-a-Math.PI/2);q.translate(x+Math.cos(a)*r,y+.022+.19*t+(rn()-.5)*.004,z+Math.sin(a)*r);add(rn()<0?M.BR2:h===1?M.BR2:M.BRO,q)}}CH.push([x,z,.16])}
+ // ---- fuente de la sirena, mirando al centro de la plaza
+ {const x=87.79,z=17.895;pzsSirena(add,M,x,su(x,z)+.0045,z,-1.35);CH.push([x,z,.17]);mas('sirena')}
  // ---- mansarda de pizarra con buhardas y torreta
  {const P0=PZS_SIM,C=[87.41,18.5],P1=[[87.512,18.24],[87.602,18.272],[87.445,18.61],[87.397,18.725],[87.347,18.782],[87.24,18.762]],y0=.893,y1=.99;add(M.PIE,pgbTronco(P0.map(p=>[p[0]+(p[0]-C[0])*.012,p[1]+(p[1]-C[1])*.012]),P0,y0-.004,y0));add(M.PIZ,pgbTronco(P0,P1,y0,y1));add(M.PIZ,pgbTapa(P1,y1));
   const buh=(x,z,a)=>{add(M.PIE,pgbCaja(.0135,.034,.018,x,y0+.021,z,a));add(M.VEN,pgbCaja(.0085,.022,.0185,x,y0+.02,z,a));const g=new THREE.CylinderGeometry(.0078,.0078,.019,10,1,false,-Math.PI/2,Math.PI);g.rotateX(Math.PI/2);g.scale(1,1.2,1);g.rotateY(a);g.translate(x,y0+.037,z);add(M.PIZ,g);mas('buhardas')};
@@ -26155,7 +26186,7 @@ function pzsCrea(){const t0=performance.now(),M=pzsMats(),G=new THREE.Group(),D=
    // psfCrea toma la normal (-tz,tx) por el lado +1 y la contraria por el -1
    F.push([(-tz*n[0]+tx*n[1])>0?1:-1,s+1e-5,s+l-1e-5,0,alto,est]);s+=l}const g=psfCrea({L},F,'plaza_fachadas');G.add(g);PZS.n.fachadas=F.length}catch(e){PZS.errF=String(e)+' '+String(e.stack).slice(0,300);console.warn('plazasol fachadas',e)}
  try{EDR.clear()}catch(e){}PZS.ms=Math.round(performance.now()-t0)}
-function pzsNoche(){if(!PZS.G)return;const p=driving?[P.x,P.y]:[ctl.target.x,ctl.target.z],d=Math.hypot(p[0]-87.2,p[1]-17.9);PZS.G.visible=d<9;if(PZS.tar)PZS.tar.visible=!!NAV.on;let n=0,ap=1;try{n=CIELO.nf||0;if(LUZ.noche)ap=.15+.85*Math.min(1,LUZ.ilum||0)}catch(e){}const k=THREE.MathUtils.smoothstep(n,.15,.65)*ap;PZS.M.FOC.emissiveIntensity=3.2*k;PZS.M.VEN.emissiveIntensity=.7*k}
+function pzsNoche(){if(!PZS.G)return;const p=driving?[P.x,P.y]:[ctl.target.x,ctl.target.z],d=Math.hypot(p[0]-87.2,p[1]-17.9);PZS.G.visible=d<9;if(PZS.tar)PZS.tar.visible=!!NAV.on;let n=0,ap=1;try{n=CIELO.nf||0;if(LUZ.noche)ap=.15+.85*Math.min(1,LUZ.ilum||0)}catch(e){}const k=THREE.MathUtils.smoothstep(n,.15,.65)*ap;PZS.M.FOC.emissiveIntensity=3.2*k;PZS.M.VEN.emissiveIntensity=.7*k;PZS.M.BRO.emissiveIntensity=PZS.M.VED.emissiveIntensity=.3*k;PZS.M.AGU.emissiveIntensity=.7*k}
 function pzsChk(){if(window.__PZS_OFF||typeof MAPA==='undefined'||!MAPA||PZS.err)return;if(PZS.G){pzsNoche();if((PZS.k=(PZS.k||0)+1)%4===0&&PZS.k<160)pzsLimpia();return}
  if(!PSOL.hecha||!PSOL.G||SUBE.cola.length)return;const t=performance.now();if(!PZS.t0)PZS.t0=t;if(!scene.getObjectByName('centro_calles')&&t-PZS.t0<25000)return;if(t-PZS.t0<1500)return;
  try{PZS.Z=pzsAnillo(PZS_D.p);pzsLimpia();pzsCrea();pzsNoche()}catch(e){console.warn('plazasol',e);PZS.err=String(e)+' '+String(e.stack).slice(0,500);if(PSOL.G)PSOL.G.visible=true}}
