@@ -81,8 +81,9 @@ function psfNoche(){if(!PSF_M)return;let n=0,ap=1;try{n=CIELO.nf||0;if(LUZ.noche
 setInterval(()=>{try{psfNoche()}catch(e){}},700);
 function psfChk(){if(window.__PSF_OFF||window.LITE||!EDF.on||PSF.G||PSF.err)return;const S=UZC_S.find(q=>q.id==='PS');if(!S||!S.hecha||SUBE.cola.length)return;try{psfCrea(S)}catch(e){console.warn('policarpofach',e);PSF.err=String(e)+' '+String(e.stack).slice(0,500)}}
 setInterval(()=>{try{psfChk()}catch(e){}},1000);
-function psfCrea(S){const t0=performance.now(),M=psfMats(),HX=.0139,HY=.025,B=new Map(),bol=m=>{let b=B.get(m);if(!b)B.set(m,b={p:[],n:[],u:[],c:[],d:[],m:[],i:[]});return b},HU=EDF.mHueco(),mas=(k,v=1)=>{PSF.n[k]=(PSF.n[k]||0)+v};
- for(const[lado,s0,s1,dist,alto,est]of PSF_F){const E=PSF_E[est],A=vblEn(S.L,s0),Z=vblEn(S.L,s1),ex=A[3]*lado,ez=-A[2]*lado,fx=Z[3]*lado,fz=-Z[2]*lado;let a=[A[0]+ex*dist,A[1]+ez*dist],b=[Z[0]+fx*dist,Z[1]+fz*dist];
+// (la usa también alameda.js con sus fichas FI: la distancia de la pared puede ser [principio, final])
+function psfCrea(S,FI=PSF_F,nom='policarpo_fachadas'){const t0=performance.now(),M=psfMats(),HX=.0139,HY=.025,B=new Map(),bol=m=>{let b=B.get(m);if(!b)B.set(m,b={p:[],n:[],u:[],c:[],d:[],m:[],i:[]});return b},HU=EDF.mHueco(),mas=(k,v=1)=>{PSF.n[k]=(PSF.n[k]||0)+v};
+ for(const[lado,s0,s1,dist,alto,est]of FI){const E=PSF_E[est],di0=dist[0]??dist,di1=dist[1]??dist,A=vblEn(S.L,s0),Z=vblEn(S.L,s1),ex=A[3]*lado,ez=-A[2]*lado,fx=Z[3]*lado,fz=-Z[2]*lado;let a=[A[0]+ex*di0,A[1]+ez*di0],b=[Z[0]+fx*di1,Z[1]+fz*di1];
   // normal hacia la calle y sentido u = (nz,-nx)
   let nx=-(ex+fx)/2,nz=-(ez+fz)/2;{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);let px=-dz/l,pz=dx/l;if(px*nx+pz*nz<0){px=-px;pz=-pz}nx=px;nz=pz;if(dx*nz-dz*nx<0)[a,b]=[b,a]}
   const rx=nz,rz=-nx,L=Math.hypot(b[0]-a[0],b[1]-a[1]),su=u=>{const g=sueloRap(a[0]+rx*u+nx*.02,a[1]+rz*u+nz*.02);return g==null?groundY(a[0]+rx*u,a[1]+rz*u):g},g0=su(.004),g1=su(L-.004),yb=Math.max(g0,g1),ym=Math.min(g0,g1)-.01,HB=.102,n=Math.max(1,Math.round((alto-HB)/.075)),fh=(alto-HB)/n,top=yb+alto;
@@ -143,6 +144,6 @@ function psfCrea(S){const t0=performance.now(),M=psfMats(),HX=.0139,HY=.025,B=ne
   // lados de la galería
   function hue2(u,y,f,s){const w=f;Q(HU,s>0?[[u,y+.002,V+f],[u,y+.002,V],[u,y+fh*.99,V],[u,y+fh*.99,V+f]]:[[u,y+.002,V],[u,y+.002,V+f],[u,y+fh*.99,V+f],[u,y+fh*.99,V]],[rx*s,0,rz*s],[[0,0],[.25,0],[.25,1],[0,1]],{d:[13,2,rn(),0],m:[w*4,fh*.97]})}
   mas('fachadas')}
- const G=new THREE.Group();G.name='policarpo_fachadas';for(const[m,q]of B){const g=new THREE.BufferGeometry(),F=(k,A,z)=>g.setAttribute(k,new THREE.Float32BufferAttribute(A,z));F('position',q.p,3);F('normal',q.n,3);F('uv',q.u,2);if(q.c.length)F('color',q.c,3);if(q.d.length){F('dat',q.d,4);F('tam',q.m,2)}g.setIndex(q.i);const o=new THREE.Mesh(g,m);o.name='psf';o.userData.noLote=true;o.castShadow=m===M.SIL||m===M.LIS;o.receiveShadow=true;G.add(o)}
- scene.add(G);G.updateMatrixWorld(true);PSF.G=G;for(const t of[1,8,25])setTimeout(()=>{try{psfLuces()}catch(e){PSF.errL=String(e)}},t*1000);psfNoche();PSF.tri=[...B.values()].reduce((s,q)=>s+q.i.length/3,0);PSF.ms=Math.round(performance.now()-t0)}
+ const G=new THREE.Group();G.name=nom;for(const[m,q]of B){const g=new THREE.BufferGeometry(),F=(k,A,z)=>g.setAttribute(k,new THREE.Float32BufferAttribute(A,z));F('position',q.p,3);F('normal',q.n,3);F('uv',q.u,2);if(q.c.length)F('color',q.c,3);if(q.d.length){F('dat',q.d,4);F('tam',q.m,2)}g.setIndex(q.i);const o=new THREE.Mesh(g,m);o.name='psf';o.userData.noLote=true;o.castShadow=m===M.SIL||m===M.LIS;o.receiveShadow=true;G.add(o)}
+ scene.add(G);G.updateMatrixWorld(true);if(FI!==PSF_F)return G;PSF.G=G;for(const t of[1,8,25])setTimeout(()=>{try{psfLuces()}catch(e){PSF.errL=String(e)}},t*1000);psfNoche();PSF.tri=[...B.values()].reduce((s,q)=>s+q.i.length/3,0);PSF.ms=Math.round(performance.now()-t0)}
 // ---------- fin de policarpofach.js
