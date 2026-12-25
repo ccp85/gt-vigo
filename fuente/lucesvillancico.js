@@ -1,9 +1,11 @@
 // ---------- luces de villancico colgadas de las calles (lucesvillancico.js)
 // Los arcos reales de la Navidad de Vigo 2026, según las fotos del autor: filas de motivos de tubo LED que cruzan la calle de
 // fachada a fachada, con FUN FUN FUN, RIN RIN, pandereta y zambomba entre notas y claves de sol, en ámbar y blanco frío.
-// Calles: Venezuela, Urzaiz, Colón, Policarpo Sanz y la Alameda (Praza de Compostela).
+// Calles: Venezuela, Urzaiz, Policarpo Sanz y la Alameda (Praza de Compostela).
 // La Gran Vía lleva los suyos (k = 'gv'): filas de cuadros de marco blanco, con hilos de puntos azulados, cintas doradas
 // entrelazadas, una estrella de hielo en el centro y otra violeta en una esquina, en dos dibujos que se alternan.
+// Colón también (k = 'co'): un medallón a un lado (alternando) y dos paneles de olas enfrentados, con cintas azules y doradas,
+// bolas, media luna y lluvia de puntos; y los troncos de sus palmeras (urzaizcolon.js), forrados de luz cálida.
 // · Son planos de una sola cara dibujada: por detrás se leen del revés, como en la calle.
 // · El ámbar y el blanco van por separado y se alternan, como los de verdad. De día se ven los tubos apagados.
 // · En la misión «Encendido de luces» empiezan apagados: cada fila se enciende al pasar por debajo o al encender el arco de la misión que tiene al lado, y Venezuela, el este de Urzaiz,
@@ -20,7 +22,7 @@ const LVN_C=[
  {n:['Praza de Compostela'],d:[-1,.2],k:'al',ok:(x,y)=>x>88.9&&x<92.95,onda:()=>true}];
 const LVN_PASO=.46,LVN_H=.056,LVN_W=.062,LVN_Y=.19,LVN_MAX=.5;
 // ---- dibujo de los motivos: 4 columnas (FUN, zambomba, RIN, pandereta) y 2 filas (ámbar y blanco)
-function lvnTex(){if(LVN.tex)return LVN.tex;const S=window.LITE?256:512,c=document.createElement('canvas');c.width=S*4;c.height=S*4;const x=c.getContext('2d');
+function lvnTex(){if(LVN.tex)return LVN.tex;const S=window.LITE?256:512,c=document.createElement('canvas');c.width=S*4;c.height=S*6;const x=c.getContext('2d');
  const AMB=['#e08a10','#ffc04a'],BLA=['#8fc4cc','#eefcff'];x.lineJoin='round';x.lineCap='round';
  // tubo: trazo de color con los LED encima
  const tubo=(p,col,w=2)=>{x.setLineDash([]);x.lineWidth=w;x.strokeStyle=col[0];x.stroke(p);x.lineWidth=w*.62;x.strokeStyle=col[1];x.setLineDash([.01,w*.95]);x.stroke(p);x.setLineDash([])};
@@ -66,9 +68,34 @@ function lvnTex(){if(LVN.tex)return LVN.tex;const S=window.LITE?256:512,c=docume
   en(c0,3,gira(()=>{x.fillStyle='rgba(30,90,150,.13)';x.fillRect(4,4,92,92);for(let a=6.5;a<95;a+=2.5)for(let b=6+rn()*3;b<94;b+=2+rn()*2.4)if(!enCinta(a,b,12))punto(a+(rn()-.5)*.8,b,.6,rn()<.9?AZU:BLA);
    estrella(...(v?[60,56,15]:[48,54,19]),8,BLA,1.5);estrella(...(v?[34,76,15]:[15,14,11]),6,VIO,1.9);
    const m=new Path2D();m.rect(3.5,3.5,93,93);tubo(m,BLA,2.6)}))}
+ // Colón: filas 4 (dorado) y 5 (azul, blanco y violeta). Columnas 0-1, el panel de olas (200 x 100; el otro es su espejo);
+ // columna 2, el medallón; columna 3 (las dos filas), los puntos del forro de las palmeras
+ {const zona=(i,j,w,h,f)=>{x.save();x.beginPath();x.rect(i*S,j*S,w*S,h*S);x.clip();x.translate(i*S,j*S);x.scale(S/100,S/100);f();x.restore()};
+  // cinta: curva de Bézier con ancho que nace y muere en punta; dv, los puntos de la línea central
+  const cinta=(z,w)=>{const L=[];for(let i=0;i+7<z.length;i+=6)for(let k=0;k<(i+13<z.length?24:25);k++){const t=k/24,u=1-t,b=[u*u*u,3*u*u*t,3*u*t*t,t*t*t];L.push([0,1].map(d=>b[0]*z[i+d]+b[1]*z[i+2+d]+b[2]*z[i+4+d]+b[3]*z[i+6+d]))}
+   const n=L.length,A=[],B=[];L.forEach((q,i)=>{const a=L[Math.max(0,i-1)],b=L[Math.min(n-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,e=w/2*Math.pow(Math.sin(Math.PI*(.02+.96*i/(n-1))),.45);A.push([q[0]-(b[1]-a[1])/l*e,q[1]+(b[0]-a[0])/l*e]);B.unshift([q[0]+(b[1]-a[1])/l*e,q[1]-(b[0]-a[0])/l*e])});
+   const o=new Path2D();[...A,...B].forEach((q,i)=>i?o.lineTo(...q):o.moveTo(...q));o.closePath();o.L=L;return o};
+  const bola=(a,b,q)=>{const o=new Path2D();o.arc(a,b,q,0,6.2832);return o};
+  const llena=(o,n,X0,Y0,X1,Y1,C,fuera=[])=>{const m=x.getTransform(),en=(o,a,b,g)=>x.isPointInPath(o,m.a*a+m.e,m.d*b+m.f,g||'nonzero');for(let k=0;k<n;k++){const a=X0+rn()*(X1-X0),b=Y0+rn()*(Y1-Y0);if(en(o,a,b)&&!fuera.some(f=>en(f,a,b)))punto(a,b,.62,C)}};
+  const velo=(o,c)=>{x.fillStyle=c;x.fill(o)},rombo=(a,b,q)=>{const o=new Path2D();o.moveTo(a,b-q);o.quadraticCurveTo(a+q*.2,b-q*.2,a+q,b);o.quadraticCurveTo(a+q*.2,b+q*.2,a,b+q);o.quadraticCurveTo(a-q*.2,b+q*.2,a-q,b);o.quadraticCurveTo(a-q*.2,b-q*.2,a,b-q);return o};
+  const HIE=['#5fa4cc','#dcf4ff'],AGU=['#1f8a86','#a8f2e6'];
+  const ola1=cinta([14,34,46,34,58,74,82,79,104,92,122,92,140,81,162,68,166,45,196,45],8),ola2=cinta([104,42,130,48,148,38,162,28,174,20,184,18,197,19],8),oro=cinta([1,60,15,88,30,89,48,89,76,89,92,62,132,62,150,62,158,72,166,78],8.5);
+  const luna=new Path2D('M118 8Q104 -1 94 8Q84 20 91 32Q95 37 102 40Q93 24 100 13Q106 6 118 8Z');
+  zona(0,4,2,1,()=>{velo(oro,'rgba(190,120,10,.28)');llena(oro,2600,0,50,170,96,ORO);tubo(oro,ORO,1.5);
+   for(const[a,b,q,n]of[[180,80,14.5,420],[101,53,10.5,220],[128,14,7,110],[28,61,16,260]]){const o=bola(a,b,q);llena(o,n,a-q,b-q,a+q,b+q,ORO);tubo(o,ORO,1.7)}punto(128,5.4,1.3,ORO);
+   tubo(bola(68,26,18),ORO,1.7);const d=rombo(68,26,16);llena(d,700,50,8,86,44,ORO);tubo(d,ORO,1.4)});
+  zona(0,5,2,1,()=>{// lluvia de puntos que cuelga de la ola de abajo
+   for(const q of ola1.L)if(q[0]>32&&q[0]<192)for(let k=0;k<5;k++){const b=q[1]+5+rn()*rn()*24;if(b<97&&!(q[0]>98&&q[0]<102))punto(q[0]+(rn()-.5)*2,b,.62,AGU)}
+   for(const[o,Y0,Y1]of[[ola1,28,96],[ola2,12,50]]){velo(o,'rgba(30,110,130,.3)');llena(o,2600,10,Y0,198,Y1,AGU);tubo(o,HIE,1.6)}velo(luna,'rgba(30,110,130,.3)');llena(luna,900,84,0,119,42,AGU);tubo(luna,HIE,1.5);
+   tubo(bola(40,25,7),HIE,1.7);tubo(bola(78,53,7),HIE,1.7);
+   estrella(89,81,9,8,VIO,1.3);estrella(101,39,8,8,VIO,1.3);const c=new Path2D('M190 4V34M184 19H196M160 50V82M153 66H167');tubo(c,HIE,1.5)});
+  const ast=new Path2D('M62 20Q70 37 88 40Q80 58 86 76Q66 62 42 72Q58 48 62 20Z'),mo=bola(27,38,15.5);
+  zona(2,4,1,1,()=>{llena(bola(50,50,36),1500,12,12,88,88,ORO,[ast,mo]);tubo(mo,ORO,1.7);tubo(bola(50,50,47),ORO,1.6);const o=new Path2D();o.arc(24,34,24,-.5,1.1);tubo(o,ORO,1.4)});
+  zona(2,5,1,1,()=>{const a=bola(50,50,46);velo(a,'rgba(20,90,110,.12)');llena(a,2600,3,3,97,97,AGU,[bola(50,50,39)]);tubo(bola(50,50,37.5),HIE,1.6);tubo(ast,HIE,1.7);estrella(82,74,11,8,VIO,1.5);estrella(17,30,9,8,VIO,1.2)});
+  zona(3,4,1,2,()=>{for(let k=0;k<620;k++)punto(1+rn()*98,3+rn()*194,1.15,rn()<.8?['#c98a14','#ffd25a']:['#d8a030','#fff0b8'])})}
  // halo: el mismo dibujo, encogido y vuelto a agrandar
  const re=(o,w,h)=>{const q=document.createElement('canvas');q.width=w;q.height=h;const g=q.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(o,0,0,w,h);return q};
- let h=c;for(const w of[1024,512,256,128])if(w<h.width)h=re(h,w,w);h=re(h,64,64);h=re(h,128,128);h=re(h,256,256);
+ let h=c;for(const w of[1024,512,256,128])if(w<h.width)h=re(h,w,w*1.5);h=re(h,64,96);h=re(h,128,192);h=re(h,256,384);
  const T=(q,mip)=>{const t=new THREE.CanvasTexture(q);t.colorSpace=THREE.SRGBColorSpace;if(!mip){t.generateMipmaps=false;t.minFilter=THREE.LinearFilter}else t.anisotropy=4;return t};
  return LVN.tex={t:T(c,true),h:T(h,false)}}
 // ---- sitios: un arco cada 33 m, centrado entre las dos fachadas (o con poste en la acera donde no hay fachada)
@@ -88,15 +115,21 @@ function lvnCrea(objs){if(LVN.m)for(const k in LVN.m)LVN.m[k].geometry.dispose()
  const P=[],U=[],I=[],cab=[],SP=[],SU=[],SI=[],Y=new THREE.Vector3(0,1,0),q=new THREE.Quaternion(),v=new THREE.Vector3();
  const barra=(a,b,r)=>{v.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const L=v.length(),g=new THREE.CylinderGeometry(r,r,L,4,1,true);g.applyQuaternion(q.setFromUnitVectors(Y,v.divideScalar(L)));g.translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);cab.push(g.toNonIndexed())};
  A.forEach((a,ia)=>{a.z=lvnSuelo(a.x,a.y);a.med=0;a.enc=1;a.v=0;a.te=9;const y0=a.z+LVN_Y,w=Math.min(a.la,a.lb)*2,pt=(l,h)=>[a.x+a.nx*l,y0+h,a.y+a.ny*l];
-  const an=Math.max(.16,Math.min(w-.03,.5)),gv=a.k==='gv',N=Math.max(2,Math.round(an/(gv?.07:LVN_W))),W=Math.min(gv?.074:LVN_W*1.12,an/N),H=gv?W*.98:LVN_H*W/LVN_W,mw=gv?.44:.5;a.N=N;a.W=W;a.v0=P.length/3;
-  for(let i=0;i<N;i++){const mo=(i+ia*(gv?1:3))%4,l=(i-(N-1)/2)*W;for(let j=0;j<2;j++){const k=P.length/3;for(const[s,h]of[[-1,0],[1,0],[1,1],[-1,1]]){P.push(a.x+a.nx*(l+s*W*mw),y0+h*H,a.y+a.ny*(l+s*W*mw));U.push((mo+(s>0?1:0))/4,((gv?1:3)-j+h)/4)}I.push(k,k+1,k+2,k,k+2,k+3)}}
+  const an=Math.max(.16,Math.min(w-.03,.5)),gv=a.k==='gv',co=a.k==='co',N=co?3:Math.max(2,Math.round(an/(gv?.07:LVN_W))),W=co?Math.min(.084,an/5):Math.min(gv?.074:LVN_W*1.12,an/N),H=co?W*.92:gv?W*.98:LVN_H*W/LVN_W,mw=gv?.44:.5;a.N=N;a.W=W;a.v0=P.length/3;
+  for(let i=0;i<N;i++){let mo=(i+ia*(gv?1:3))%4,l=(i-(N-1)/2)*W,m=mw,u0=mo/4,u1=(mo+1)/4,fi=gv?2:0;
+   // Colón: medallón, olas en espejo y olas; una fila sí y otra no, el medallón va al otro lado
+   if(co){const z=ia%2,q=z?2-i:i;fi=4;l=(q?q===1?-.5:1.5:-2)*W*(z?-1:1);m=q?.985:.485;u0=q?0:.5;u1=q?.5:.75;if(q&&(q===1)!==!!z)[u0,u1]=[u1,u0]}
+   for(let j=0;j<2;j++){const k=P.length/3;for(const[s,h]of[[-1,0],[1,0],[1,1],[-1,1]]){P.push(a.x+a.nx*(l+s*W*m),y0+h*H,a.y+a.ny*(l+s*W*m));U.push(s>0?u1:u0,(5-fi-j+h)/6)}I.push(k,k+1,k+2,k,k+2,k+3)}}
   a.v1=P.length/3;a.c0=cab.reduce((s,g)=>s+g.attributes.position.count,0);
   // cables de fachada a fachada, bastidores y, sin fachada, poste
-  barra(pt(-a.lb,H+.002),pt(a.la,H+.002),.0011);barra(pt(-a.lb,-.001),pt(a.la,-.001),.0007);for(let i=0;i<=N;i++){const l=(i-N/2)*W;barra(pt(l,-.001),pt(l,H+.002),.0006)}
+  barra(pt(-a.lb,H+.002),pt(a.la,H+.002),.0011);barra(pt(-a.lb,-.001),pt(a.la,-.001),.0007);for(let i=0;i<=(co?5:N);i++){const l=(i-(co?5:N)/2)*W;barra(pt(l,-.001),pt(l,H+.002),.0006)}
   if(!a.fa)barra(pt(a.la,-LVN_Y),pt(a.la,H+.006),.0032);if(!a.fb)barra(pt(-a.lb,-LVN_Y),pt(-a.lb,H+.006),.0032);
   a.c1=cab.reduce((s,g)=>s+g.attributes.position.count,0);
   // luz en el suelo
   a.s0=SP.length/3;for(let j=0;j<=4;j++)for(let i=0;i<=6;i++){const s=i/3-1,t=j/2-1;SP.push(a.x+a.nx*s*an*.55+a.ux*t*.17,a.z+.003,a.y+a.ny*s*an*.55+a.uy*t*.17);SU.push(i/6,j/4);if(i<6&&j<4){const k=a.s0+j*7+i;SI.push(k,k+1,k+7,k+1,k+8,k+7)}}a.s1=SP.length/3});
+ // forro de luces de las palmeras de Colón: un cilindro por tronco, que se enciende con el arco más cercano
+ LVN.F=[];{const D=typeof UZC_D!=='undefined'&&!window.__UZC_OFF&&UZC_D.CB&&UZC_D.CB.P||[],co=A.filter(a=>a.k==='co');if(co.length)for(let i=0;i+5<D.length;i+=6){const x=D[i]/1000,y=D[i+1]/1000,z=D[i+2]/1000,v0=P.length/3,n=9,g=i*.7;let a=co[0];for(const b of co)if(Math.hypot(b.x-x,b.y-z)<Math.hypot(a.x-x,a.y-z))a=b;
+  for(let k=0;k<=n;k++)for(let h=0;h<2;h++){const t=k/n*6.2832+g,R=h?.0062:.0068;P.push(x+Math.cos(t)*R+.0012*h,y+.062+h*.1,z+Math.sin(t)*R);U.push(.752+.246*k/n,h?.332:.002);if(k<n&&!h){const b=v0+k*2;I.push(b,b+1,b+3,b,b+3,b+2)}}LVN.F.push({v0,v1:P.length/3,a})}}
  const geo=(p,u,i)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));if(u)g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(p.length),3));g.setIndex(i);return g};
  const mat=o=>new THREE.MeshBasicMaterial(Object.assign({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false},o));
  const add=(g,m,n,ro)=>{const o=new THREE.Mesh(g,m);o.name='villancico_'+n;o.frustumCulled=false;o.renderOrder=ro;o.castShadow=o.receiveShadow=false;o.matrixAutoUpdate=false;Object.assign(o.userData,{noLote:true});scene.add(o);objs.push(o);return o};
@@ -121,9 +154,10 @@ function lvnTick(dt){const M=LVN.m;if(!M||!LVN.A.length)return;LVN.t+=dt;const m
  const c=M.tub.geometry.attributes.color,h=M.hal.geometry.attributes.color,s=M.sue.geometry.attributes.color;
  for(const a of LVN.A){// al encenderse da un par de parpadeos; luego el ámbar y el blanco de cada motivo se alternan
   const on=a.enc?(a.te<.55?(Math.sin(a.te*46)>0?.9:.15):1):0,des=1.35*Math.max(0,1-Math.max(0,a.te-.55)/.9)*(a.enc&&a.te<2?1:0),lej=1-THREE.MathUtils.smoothstep(a.d,7,15);let k=a.v0,sum=0;
-  for(let i=0;i<a.N;i++)for(let j=0;j<2;j++){const f=T*.9+i*1.9+j*3.1416+a.x*3,al=a.k==='gv'?.8+.2*Math.sin(f):.5+.5*Math.tanh(2.6*Math.sin(f)),lu=on*(.42+.68*al+des*.3);sum+=lu;
-   const v=(.2+.3*(1-noc))+(1.12*noc+.35*(1-noc))*lu,g=lu*noc*lej*(.6+des*.5)*(a.k==='gv'?j?.25:.5:1);
+  for(let i=0;i<a.N;i++)for(let j=0;j<2;j++){const f=T*.9+i*1.9+j*3.1416+a.x*3,al=a.k==='gv'||a.k==='co'?.8+.2*Math.sin(f):.5+.5*Math.tanh(2.6*Math.sin(f)),lu=on*(.42+.68*al+des*.3);sum+=lu;
+   const v=(.2+.3*(1-noc))+(1.12*noc+.35*(1-noc))*lu,g=lu*noc*lej*(.6+des*.5)*(a.k==='gv'?j?.25:.5:a.k==='co'?.6:1);
    for(let q=0;q<4;q++,k++){c.setXYZ(k,v,v,v);h.setXYZ(k,g,g,g)}}
-  const g=sum/(a.N*2)*noc*lej*(.34+des*.3);for(let q=a.s0;q<a.s1;q++)s.setXYZ(q,g,g*.8,g*.5)}
+  a.lu=sum/(a.N*2);a.lej=lej;const g=a.lu*noc*lej*(.34+des*.3);for(let q=a.s0;q<a.s1;q++)s.setXYZ(q,g,g*.8,g*.5)}
+ for(const f of LVN.F){const l=f.a.lu*(1+.06*Math.sin(T*1.3+f.v0)),v=(.12+.25*(1-noc))+(1.05*noc+.3*(1-noc))*l,g=l*noc*f.a.lej*.55;for(let k=f.v0;k<f.v1;k++){c.setXYZ(k,v,v,v);h.setXYZ(k,g,g,g)}}
  c.needsUpdate=h.needsUpdate=s.needsUpdate=true;M.hal.visible=M.sue.visible=noc>.02}
 // ---------- fin de lucesvillancico.js
