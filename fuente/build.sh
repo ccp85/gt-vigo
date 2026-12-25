@@ -196,4 +196,10 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # después: python3 fuente/edit_carganavidad.py (pantalla de carga del minijuego de Navidad; se puede repetir)
 # y al final de todo, en las siete páginas: python3 fuente/edit_urzaizcolon.py (Rúa de Urzáiz y Rúa Colón; lee urzaizcolon.js y herramientas/urzaizcolon_datos.json; se puede repetir; ?urzaizcolon=0 compara)
 # y después, en las siete páginas: python3 fuente/edit_policarpofach.py (Policarpo Sanz, fachadas una a una; lee policarpofach.js; se puede repetir; ?policarpofach=0 compara)
+
+# y después, en las siete páginas: python3 fuente/edit_alameda.py (Alameda y Rúa do Areal; lee alameda.js y, en el juego, alameda.json; datos con herramientas/alameda_hornear.py; se puede repetir; ?alameda=0 compara)
+
+# y después, en las siete páginas: python3 fuente/edit_ciesmarket.py (Cíes Market de Navidad en la Alameda; lee ciesmarket.js; se puede repetir; ?ciesmarket=0 lo quita)
+
+# y después, en las siete páginas: python3 fuente/edit_lucesvillancico.py (luces FUN FUN FUN, RIN RIN, pandereta y zambomba en las calles y en la misión de encendido; lee lucesvillancico.js; se puede repetir; ?villancico=0 las quita)
 # y al final de todo, en las siete páginas, después de edit_carganavidad.py: python3 fuente/edit_carrozascartoon.py (vehículos cartoon del minijuego de Navidad; lee carrozascartoon.js; se puede repetir)
