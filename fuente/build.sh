@@ -202,3 +202,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y después, en las siete páginas: python3 fuente/edit_ciesmarket.py (Cíes Market de Navidad en la Alameda; lee ciesmarket.js; se puede repetir; ?ciesmarket=0 lo quita)
 
 # y después, en las siete páginas: python3 fuente/edit_lucesvillancico.py (luces FUN FUN FUN, RIN RIN, pandereta y zambomba en las calles y en la misión de encendido; lee lucesvillancico.js; se puede repetir; ?villancico=0 las quita)
+
+# y después, en las siete páginas: python3 fuente/edit_corteluces.py (cortinas de luz doradas de El Corte Inglés; lee corteluces.js; se puede repetir; ?corteluces=0 las quita)
