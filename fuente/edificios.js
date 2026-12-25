@@ -37,7 +37,6 @@ if(EDF.on){const C=2.5,RV=4.2,RC=1.7,BAY=.05,IDX=new Map(),GR=new Map(),CH=new M
   {const P=[-1.55,2.62,.08,1.55,2.62,.08,1.55,2.12,1.15,-1.55,2.12,1.15,-1.55,1.86,1.17,1.55,1.86,1.17],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex([0,3,2,0,2,1,3,4,5,3,5,2]);const u=g.toNonIndexed();u.computeVertexNormals();G.tol=geo([{g:u,c:'#ffffff'},bx(-1.5,2.1,.6,.04,.04,1.1,'#cfd2d4'),bx(1.5,2.1,.6,.04,.04,1.1,'#cfd2d4')])}
   const n='#17181a',L=BAY/HX;G.cbF=geo([cable(-L/2,L/2,0,.07,.035,.017,4,n),cable(-L/2,L/2,.09,.06,.05,.012,4,'#2b2c2e'),cable(-L/2,L/2,-.07,.06,.02,.01,4,'#c9c6bd'),bx(-L/2,0,.04,.05,.26,.08,'#6d6f70')]);
   G.caj=geo([bx(0,0,.09,.34,.42,.17,'#a9aba8'),ba(.05,.05,-1.4,-.2,.018,n),ba(-.06,.05,.2,1.1,.014,n)]);G.cbC=geo([cable(0,1/HX,0,0,.55,.017,14,n),cable(0,1/HX,.18,.05,.75,.011,14,n)]);
-  const cy=new THREE.CylinderGeometry(3,3,1.8,16);cy.translate(0,.9,0);const cu=new THREE.SphereGeometry(3.1,18,9,0,Math.PI*2,0,Math.PI/2);cu.translate(0,1.95,0);cu.scale(1,.75,1);const li=new THREE.CylinderGeometry(.45,.45,1,10);li.translate(0,4.1,0);G.cup=geo([{g:cy,c:'#d9d3c6'},bx(0,1.85,0,6.6,.2,6.6,LO),{g:cu,c:'#7f8892'},{g:li,c:'#d9d3c6'}]);
   return GEO=G};
  // ---- paredes de una malla: solo se apuntan; se miran bien al vestir el cuadrado
  const TIPO=/fachada_(bloque|vivienda|granito|galeria)/;
@@ -88,7 +87,6 @@ if(EDF.on){const C=2.5,RV=4.2,RC=1.7,BAY=.05,IDX=new Map(),GR=new Map(),CH=new M
    {const M=repMallas(mx+nx*.012,mz+nz*.012);if(M.length){v1.set(mx+nx*.05,yb+fh*.45,mz+nz*.05);rc.set(v1,v2.set(-nx,0,-nz));rc.far=.045;if(rc.intersectObjects(M,false).length)tapB=true}}   // piezas del propio catastro delante del bajo
    EDF.n++;const th=Math.atan2(nx,nz),rx=nz,rz=-nx,q={p:w.p,dx:(bxx-ax)/w.L,dz:(bz-az0)/w.L,nx,nz,rx,rz},nf=Math.floor(alt/fh+.4),cen=enZonaC(mx,mz),sd=Math.abs(Math.round(Math.sin(mx*91.7+mz*47.3)*1e4)),hs=k=>az(sd%997,k,3),hE=k=>az(Math.round(yb*40),Math.round(w.cc[0]*60+w.cc[2]*33),k+Math.round(Math.abs(nx)*9)*3);
    const um=Math.min(w.u0,w.u1),uM=Math.max(w.u0,w.u1),sD=u=>(u-w.u0)/(w.u1-w.u0)*w.L,N0=Math.ceil(um-.06),N1=Math.floor(uM+.06)-1,N=N1-N0+1,med=w.L/2,bw=w.L/Math.max(1,uM-um),kb=bw/BAY,g0=hE(1),pie=g0<.34?[.52,.50,.46]:g0<.5?[.15,.15,.155]:g0<.72?w.cc.map(v=>v*1.1):g0<.88?[.60,.53,.42]:[.33,.32,.31];
-   if(cen&&w.L<.075&&alt>.3&&sd%5<3)pon('cup',mx-nx*.04,top,mz-nz*.04,th);
    if(alt>.1){caja(q,med,top-.004,w.L+.006,.006,.011,pie.map(v=>Math.min(.8,v*1.15+.08)));if(cen||hE(2)<.5)caja(q,med,top-.008,w.L+.003,.004,.006,pie.map(v=>Math.min(.75,v*1.1+.06)))}
    if(!w.fr){continue}   // granito y galería: ya traen su dibujo
    const com=!tapB&&(nf>=4?hE(3)<(cen?.97:.66):nf===3&&hE(3)<.3),nP=N>=2||hs(1)<.3?N0+Math.floor(hs(2)*N*.999):-1e9,galW=nf>=4&&N>=2&&hE(4)<(cen?.55:.24)?N0+Math.floor(N/2):-1e9,corr=cen&&nf>=4&&hE(5)<.3,obra=!cen&&hE(6)<.3,cab=hE(7)<(cen?.35:.6)&&nf>=2,imp=nf>=3&&(cen||hE(8)<.4);
@@ -120,7 +118,7 @@ if(EDF.on){const C=2.5,RV=4.2,RC=1.7,BAY=.05,IDX=new Map(),GR=new Map(),CH=new M
   malla(H,T.hue,false);malla(Ro,T.rot,false);yield;malla(Pi,T.pie,true);yield;
   const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),UP=new THREE.Vector3(0,1,0),cc=new THREE.Color();
   const rep=(k,ge,pa,s)=>{const A=I[k];if(!A)return;const col=A.some(a=>a[7]),im=new THREE.InstancedMesh(G[ge],ge==='tol'?T.tel:T.pza,A.length);A.forEach((a,i)=>{M4.compose(v1.set(a[0],a[1],a[2]),Q.setFromAxisAngle(UP,a[3]),v2.set(a[4],a[5],a[6]));im.setMatrixAt(i,M4);if(col)im.setColorAt(i,a[7]?cc.setRGB(...a[7]):cc.setRGB(1,1,1))});im.castShadow=s;im.receiveShadow=true;im.userData.edf=1;im.userData.noLote=true;im.computeBoundingSphere();pa.add(im)};
-  rep('bal','balF',ce,true);rep('bal','balL',le,true);rep('bob','bob',gr,true);rep('tol','tol',gr,true);rep('cup','cup',gr,true);yield;for(const k of['alf','air','mac','cbF','caj','tub'])rep(k,k,ce,k==='air');rep('cbC','cbC',gr,false);
+  rep('bal','balF',ce,true);rep('bal','balL',le,true);rep('bob','bob',gr,true);rep('tol','tol',gr,true);yield;for(const k of['alf','air','mac','cbF','caj','tub'])rep(k,k,ce,k==='air');rep('cbC','cbC',gr,false);
   scene.add(gr);return{g:gr,ce,le,src}}
  const suelta=c=>{if(!c||!c.g)return;c.g.removeFromParent();c.g.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose()})};
  // ---- por tandas: primero apuntar paredes, luego vestir el cuadrado más cercano
