@@ -13,13 +13,15 @@ const SOLO=window.__SOLO;for(const S of UZC_S){if(SOLO&&S.id!==SOLO)continue;let
   const g=suelo(x,z),h1=suelo(x+c.tx*lar/2,z+c.tz*lar/2),h0=suelo(x-c.tx*lar/2,z-c.tz*lar/2);if(Math.abs(h1-g)>.022||Math.abs(h0-g)>.022)return null;return[x,Math.min(g,h0+.006,h1+.006),z,-Math.atan2(c.tz,c.tx)]};
  // l: lado del banco o la jardinera hacia las casas en el eje propio (z local)
  const pon=(k,s,l,lar,fon,sep)=>{const q=sitio(s,l,lar,fon,sep);if(!q)return false;OC.push([q[0],q[2]]);const c=perf(s,l),ry=q[3],lz=Math.sign(c.nx*Math.sin(ry)+c.nz*Math.cos(ry))||1;D[k].push(...q.map(m),lz,m(lar));if(k==='F')for(let j=0;j<5;j++)for(let i=0;i<5;i++){const y=suelo(q[0]+(i/2-1)*.23,q[2]+(j/2-1)*.23);D.f.push(m(Math.abs(y-q[1])>.05?q[1]:y))}return true};
- const paso=.4,cerca=(k,s,l,lar,fon)=>{for(const d of[0,.02,-.02,.04,-.04])if(pon(k,s+d,l,lar,fon))return true;return false};
+ const paso=S.tipo==='ala'?.26:S.tipo==='are'?.44:.4,ala=S.tipo==='ala',are=S.tipo==='are',cerca=(k,s,l,lar,fon)=>{for(const d of[0,.02,-.02,.04,-.04])if(pon(k,s+d,l,lar,fon))return true;return false};
  for(const l of[1,-1])for(let s=.06+(l>0?0:paso/2);s<T;s+=paso)cerca('F',s,l,.02,.014);
- for(const l of[1,-1])for(let s=.06+(l>0?0:paso/2)-paso;s<T;s+=paso){if(S.tipo==='pol'){cerca('O',s+.09,l,.024,.021);cerca('J',s+.2,l,.1,.022)||cerca('J',s+.2,l,.06,.022);if(rn()<.62)cerca('B',s+.31,l,.05,.018)||0;else cerca('O',s+.31,l,.024,.021)}
+ for(const l of[1,-1])for(let s=.06+(l>0?0:paso/2)-paso;s<T;s+=paso){if(ala){cerca('L',s+paso/3,l,.02,.018);cerca('L',s+paso*2/3,l,.02,.018)}
+   else if(are){if(l<0||S.id==='R2'){cerca('L',s+.11,l,.02,.018);cerca('L',s+.33,l,.02,.018);cerca('J',s+.22,l,.12,.022)||cerca('J',s+.22,l,.06,.022)}}
+   else if(S.tipo==='pol'){cerca('O',s+.09,l,.024,.021);cerca('J',s+.2,l,.1,.022)||cerca('J',s+.2,l,.06,.022);if(rn()<.62)cerca('B',s+.31,l,.05,.018)||0;else cerca('O',s+.31,l,.024,.021)}
    else if(S.tipo==='jar'){cerca('O',s+.2,l,.024,.021);cerca('J',s+.105,l,.1,.022)||cerca('J',s+.105,l,.06,.022);cerca('J',s+.295,l,.1,.022)||cerca('J',s+.295,l,.06,.022)}
    else if(S.tipo==='lau'){cerca('L',s+.1,l,.02,.018);cerca('L',s+.3,l,.02,.018);cerca('J',s+.2,l,.085,.022)||cerca('J',s+.2,l,.055,.022)}else{cerca('P',s+.1,l,.026,.024);cerca('P',s+.3,l,.026,.024);if(rn()<.6)cerca('B',s+.2,l,.05,.018)}}
  // paredes seguidas y rectas, de altura parecida
- for(const l of[1,-1]){let R=null;const cierra=()=>{if(S.id!=='PS'&&R&&R.p.length>4){const p=R.p,a=p[0],b=p[p.length-1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;let ok=L>.07;for(const q of p)if(Math.abs((q[0]-a[0])*nx+(q[1]-a[1])*nz)>.004)ok=false;if(ok)D.R.push(m(a[0]),m(a[1]),m(a[2]),m(b[0]),m(b[1]),m(b[2]),m(R.h),m(R.n[0]),m(R.n[1]))}R=null};
+ for(const l of[1,-1]){let R=null;const cierra=()=>{if(S.id!=='PS'&&!ala&&!are&&R&&R.p.length>4){const p=R.p,a=p[0],b=p[p.length-1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;let ok=L>.07;for(const q of p)if(Math.abs((q[0]-a[0])*nx+(q[1]-a[1])*nz)>.004)ok=false;if(ok)D.R.push(m(a[0]),m(a[1]),m(a[2]),m(b[0]),m(b[1]),m(b[2]),m(R.h),m(R.n[0]),m(R.n[1]))}R=null};
   for(let s=.02;s<T;s+=.02){const p=perf(s,l);if(!p||p.a1==null||p.a1>.42){cierra();continue}const x=p.x+p.nx*p.a1,z=p.z+p.nz*p.a1,h=pgbEdif(x+p.nx*.025,z+p.nz*.025),y=suelo(x-p.nx*.015,z-p.nz*.015);if(!(h>y+.12)){cierra();continue}
    if(R&&(Math.abs(h-R.h)>.02||Math.abs(p.a1-R.a)>.012||R.p.length>=16))cierra();if(!R)R={h,p:[],n:[-p.nx,-p.nz]};R.p.push([x,z,y]);R.a=p.a1;
    if(H(Math.round(x*12),Math.round(z*12),5)>.16)D.E.push(m(x),m(z),m(y),m(Math.abs(suelo(x-p.nx*.07,z-p.nz*.07)-y)>.03?y:suelo(x-p.nx*.07,z-p.nz*.07)),m(-p.nx),m(-p.nz))}cierra()}
