@@ -46,8 +46,10 @@ def ganchos(s,f):
        ("if(!L.has(o.material))L.set(o.material,{gs:[],n:o.name});const e=L.get(o.material);","const ir=haz?deR(o):-1,kr=ir<0?o.material:o.material.uuid+ir;if(!L.has(kr))L.set(kr,{gs:[],n:o.name,mat:o.material,ir});const e=L.get(kr);"),
        ("for(const [mat,e] of L){let n=0;","for(const e of L.values()){const mat=e.mat;let n=0;"),
        ("const m=new THREE.Mesh(geo,mat);m.name=e.n;m.castShadow=!mat.transparent;","const m=new THREE.Mesh(geo,mat);m.name=e.n;if(e.ir>=0){const c=RU[e.ir].getWorldPosition(new THREE.Vector3()).applyMatrix4(S);geo.translate(-c.x,-c.y,-c.z);geo.computeBoundingSphere();geo.type='CylinderGeometry';m.position.copy(c);m.name='rueda'}m.castShadow=!mat.transparent;")]
+    CZ='edit_carrozascartoon.py' in s   # las carrozas cartoon ya traen sus ruedas sueltas
     for a,b in H:
         if b in s:continue
+        if CZ and s.count(a)==0 and ('ZR=' in b or 'cm3RuedaZ' in b):continue
         assert s.count(a)==1,(f,s.count(a),a[:70]);s=s.replace(a,b)
     gpu='function aplanaVeh(' in s
     for k,(a,b,n) in enumerate(G):
