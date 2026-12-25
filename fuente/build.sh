@@ -209,3 +209,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y después, en las siete páginas: python3 fuente/edit_policarpofach.py y python3 fuente/edit_plazasol.py (Porta do Sol entera; lee plazasol.js; datos con herramientas/plazasol_hornear.py; se puede repetir; ?plazasol=0 compara)
 
 # y después, en las siete páginas: python3 fuente/edit_santaluces.py (Papá Noel gigante de luces en Policarpo Sanz; lee santaluces.js; se puede repetir; ?santa=0 lo quita)
+
+# y después, en las siete páginas: python3 fuente/edit_arbolsol.py (árbol de luces y arbolitos dorados de la Porta do Sol; lee arbolsol.js; se puede repetir; ?arbolsol=0 vuelve al anterior)
