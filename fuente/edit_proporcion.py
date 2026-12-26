@@ -1,0 +1,29 @@
+# Proporción de la ciudad (proporcion.js), PRUEBA: en las cuatro páginas del mundo abierto; va al final de la cadena. Repetible: si ya
+# está, solo cambia el bloque. Sin ?proporcion en la dirección no cambia nada.
+import sys, os
+D = os.path.dirname(os.path.abspath(__file__))
+FILES = sys.argv[1:] or ['index.html', 'webgl.html', 'indexm.html', 'gpu.html']
+JS = open(os.path.join(D, 'proporcion.js'), encoding='utf8').read().strip('\n') + '\n'
+INI = '// ---------- Proporción de la ciudad (proporcion.js)'
+FIN = '// ---------- fin de proporcion.js\n'
+CAB = ("<script>/* edit_proporcion.py */(function(){var m=/[?&]proporcion=([\\d.]+)/.exec(location.search),k=m?+m[1]:1;if(k===1&&m)k=.72;"
+       "k=Math.max(.5,Math.min(1,k||.72));window.__PRO={pide:!!m,on:!!m,act:false,k:k,h:1}})();</script>\n")
+CAM = [('car.scale.setScalar(.6*(RACE.on?1:VSC));', 'car.scale.setScalar(.6*(RACE.on?1:VSC));proJugador();'),
+       ('(src.userData.vsc?src.scale.x/VSC:src.scale.x)', '(src.userData.vsc?src.scale.y/VSC:src.scale.y)'),
+       ('CAB.g.scale.setScalar(S*CAB.K);', 'CAB.g.scale.setScalar(S*CAB.K);proCabina(CAB.g);'),
+       ('MB.compose(V.set(x,z,y),q,S1.set(esc,esc,esc));', 'MB.compose(V.set(x,z,y),q,S1.set(esc*__PRO.h,esc,esc*__PRO.h));'),
+       ('MB.compose(V.set(s.x,s.z,s.y),q,SC.set(e,e,e));', 'MB.compose(V.set(s.x,s.z,s.y),q,SC.set(e*__PRO.h,e,e*__PRO.h));')]
+for f in FILES:
+    s = open(f, encoding='utf8').read()
+    if INI in s:
+        a = s.index(INI); b = s.index(FIN) + len(FIN); s = s[:a] + JS + s[b:]
+    else:
+        k = 'function subePaso(){'; assert s.count(k) == 1, f
+        s = s.replace(k, JS + k)
+    if '<script>/* edit_proporcion.py */' not in s:
+        i = s.index('<script'); s = s[:i] + CAB + s[i:]
+    for x, y in CAM:
+        if y in s: continue
+        assert s.count(x) == 1, (f, s.count(x), x)
+        s = s.replace(x, y)
+    open(f, 'w', encoding='utf8').write(s); print('ok proporcion', f)
