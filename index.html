@@ -28520,7 +28520,12 @@ async function lineasPosa(root){if(window.__LPO_OFF)return;let lin=null;const C=
 //  - en los cruces las líneas se cortan donde empieza la otra calle y en las entradas hay línea de detención (continua si
 //    cruza una avenida, de ceda el paso discontinua si no);
 //  - los pasos de cebra se rehacen donde estaban: perpendiculares a la calle, de bordillo a bordillo, bandas de 50 cm;
+//    al hornear, donde hay datos de OpenStreetMap (herramientas/cebras_juego.json) se ponen en su sitio real y se quitan las cebras viejas
+//    a menos de ~50 m de uno real;
 //  - las marcas que no son de calle (aparcamientos, explanadas, muelles...) se conservan tal cual.
+//  - en el centro (lo que recorre el reparto de Navidad), los carriles son los de verdad: herramientas/carriles_juego.json (OSM) dice
+//    cuántos hay por sentido, cuál es de bus y qué giros tiene, y disposicion() los reparte en el asfalto del juego. En las calles
+//    de un solo carril lo que sobra es aparcamiento en línea; las de convivencia (living_street) van sin pintar.
 // Todo va en la misma malla y material que antes (desgaste, mojado, versión WebGPU y móvil siguen igual).
 // window.__LINEAS_VIEJAS=true antes de cargar deja las marcas de antes.
 (function(){
@@ -28529,6 +28534,31 @@ const RANK={m:0,E:1,S:2,P:3,T:4};
 const LW=.15*U*1.3, LWB=.2*U*1.2, LST=.4*U, DASH=3*U, GAP=5*U, LANE=3.2*U, ALT=.0065;
 const ZEB_W=.5*U, ZEB_G=.5*U, ZEB_L=3*U;
 const pausa=()=>Promise.resolve();
+
+// ---- carriles reales. I: calle medida (W ancho, off centro respecto al eje), r: ficha de OSM, u: sentido en el juego (1, -1 o 0).
+// Las distancias son desde el eje, positivas hacia la derecha según avanza el tramo. Devuelve:
+//  F / B: carriles a favor y en contra, de izquierda a derecha del conductor: {o:centro, w:ancho, bus}
+//  L: separaciones [o, 'd' discontinua | 'c' continua | 'b' continua gruesa (bus), sentido (1/-1, 0 entre sentidos)]
+//  A: aparcamiento {o: línea, b: bordillo, s: sentido}
+const CMIN=.05;                                     // carril mínimo: un coche del juego mide .045 de ancho
+function disposicion(I,r,u){const W=I.W,c=I.off,iz=c-W/2,de=c+W/2,R={F:[],B:[],L:[],A:[],conv:false};
+ if(r.h==='living_street'||r.h==='pedestrian'||r.rb){R.conv=true;return R}
+ let f=r.f,b=r.b,bf=r.bf,bb=r.bb;
+ if(u&&Math.sign(u)===-r.ow){const t=f;f=b;b=t;const q=bf;bf=bb;bb=q}      // el juego la lleva al revés: mandan los coches
+ if(u>0&&b>bb)b=bb;if(u<0&&f>bf)f=bf;if(u>0&&!f)f=1;if(u<0&&!b)b=1;        // sentido único en el juego: en contra solo el bus
+ if(!u&&(!f||!b)){if(f+b<2){R.sin=true;return R}f=Math.ceil((f+b)/2);b=r.f+r.b-f;bf=bb=0}   // el juego la usa en los dos sentidos
+ while(f+b>1&&W/(f+b)<CMIN){if(u>0&&b)b=bb=0;else if(u<0&&f)f=bf=0;else if(f>=b)f--;else b--;bf=Math.min(bf,f);bb=Math.min(bb,b);if(f===1&&!u)bf=0;if(b===1&&!u)bb=0}
+ const n=f+b,calle=r.h==='residential'||r.h==='unclassified',ap=calle&&!(r.pi==='no'&&r.pd==='no');
+ let a=iz,z=de;
+ if(n===1){const s=f?1:-1,x=W-.082;if(ap&&x>=.036){const p=Math.min(.056,x>.11?x/2:x);   // el coche del juego va a la derecha del eje: se aparca a la izquierda
+   if(s>0){a+=p;R.A.push({o:a,b:iz,s})}else{z-=p;R.A.push({o:z,b:de,s})}
+   if(x>.11){if(s>0){z-=p;R.A.push({o:z,b:de,s})}else{a+=p;R.A.push({o:a,b:iz,s})}}}}
+ else if(ap&&W-n*.07>.09){const p=Math.min(.056,(W-n*.07)/2);a+=p;z-=p;R.A.push({o:a,b:iz,s:b?-1:1},{o:z,b:de,s:f?1:-1})}
+ const w=(z-a)/n;for(let k=0;k<b;k++)R.B.push({o:a+w*(b-1-k+.5),w,bus:k>=b-bb});       // el de fuera, el de bus
+ for(let k=0;k<f;k++)R.F.push({o:a+w*(b+k+.5),w,bus:k>=f-bf});
+ for(let k=1;k<n;k++){const o=a+w*k;if(k===b)R.L.push([o,bb?'b':calle&&n===2?'d':'c',0]);
+  else if(k<b)R.L.push([o,R.B[b-k].bus!==R.B[b-k-1].bus?'b':'d',-1]);else R.L.push([o,R.F[k-b].bus!==R.F[k-b-1].bus?'b':'d',1])}
+ R.a=a;R.z=z;return R}
 
 // rejilla de triángulos de la calzada (en coordenadas del mundo): dentro/fuera y altura
 function Rejilla(tris,CS){this.CS=CS;this.t=tris;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;
@@ -28558,9 +28588,9 @@ function RejSeg(ways,CS){this.CS=CS;this.m=new Map();this.w=ways;
   const i0=Math.floor(Math.min(a[0],b[0])/CS),i1=Math.floor(Math.max(a[0],b[0])/CS),j0=Math.floor(Math.min(a[1],b[1])/CS),j1=Math.floor(Math.max(a[1],b[1])/CS);
   for(let j=j0;j<=j1;j++)for(let k=i0;k<=i1;k++){const key=k+','+j;let L=this.m.get(key);if(!L)this.m.set(key,L=[]);L.push(wi,i)}}})}
 function dSeg(px,pz,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz;let t=L2?((px-a[0])*dx+(pz-a[1])*dz)/L2:0;t=t<0?0:t>1?1:t;const x=a[0]+dx*t-px,z=a[1]+dz*t-pz;return Math.sqrt(x*x+z*z)}
-RejSeg.prototype.mas=function(x,z){const CS=this.CS,i=Math.floor(x/CS),j=Math.floor(z/CS);let bd=1e9,b=null;
+RejSeg.prototype.mas=function(x,z,dir){const CS=this.CS,i=Math.floor(x/CS),j=Math.floor(z/CS);let bd=1e9,b=null;
  for(let jj=j-2;jj<=j+2;jj++)for(let ii=i-2;ii<=i+2;ii++){const L=this.m.get(ii+','+jj);if(!L)continue;
-  for(let k=0;k<L.length;k+=2){const p=this.w[L[k]].p,d=dSeg(x,z,p[L[k+1]-1],p[L[k+1]]);if(d<bd&&this.ok(L[k])){bd=d;b=[L[k],L[k+1]]}}}
+  for(let k=0;k<L.length;k+=2){const p=this.w[L[k]].p,a=p[L[k+1]-1],b_=p[L[k+1]];if(dir&&Math.abs((b_[0]-a[0])*dir[2]+(b_[1]-a[1])*dir[3])<.9*Math.hypot(b_[0]-a[0],b_[1]-a[1]))continue;const d=dSeg(x,z,a,b_);if(d<bd&&this.ok(L[k])){bd=d;b=[L[k],L[k+1]]}}}
  return {d:bd,b}};
 RejSeg.prototype.ok=function(){return true};
 RejSeg.prototype.cerca=function(x,z,skip){const CS=this.CS,i=Math.floor(x/CS),j=Math.floor(z/CS);let bd=1e9;
@@ -28609,7 +28639,7 @@ async function construir(tris,ways,viejas){
    ms.push([s,izq[izq.length-1],der[der.length-1]])}
   if(izq.length<Math.max(2,n*.4))continue;
   let wl=med(izq),wr=med(der);if(!(wl>1.5*U&&wr>1.5*U))continue;
-  const rk=RANK[w.c]||0,maxC=(w.u?[2,2,3,4,4]:[2,4,4,6,6])[rk]*LANE*1.12;   // más ancho que esto: explanada o plaza, no calle
+  const rk=RANK[w.c]||0,maxC=w.r?(w.r.f+w.r.b)*.1+.09:(w.u?[2,2,3,4,4]:[2,4,4,6,6])[rk]*LANE*1.12;   // más ancho que esto: explanada o plaza, no calle
   const disp=Math.abs(med(izq.map((v,i)=>v+(der[i]||0)))-(wl+wr));
   I.abierta=wl+wr>maxC*2;if(!I.abierta&&wl+wr>maxC){if(wl>wr)wl=Math.max(maxC-wr,maxC/2);else wr=Math.max(maxC-wl,maxC/2)}
   I.regular=!I.abierta&&disp<1.5*U;
@@ -28617,6 +28647,8 @@ async function construir(tris,ways,viejas){
   const lim=(wl+wr)*1.35+2*U;const fl=[];for(const[s,a,b]of ms){if(a+b>lim||a>wl*1.6+1.5*U||b>wr*1.6+1.5*U)fl.push(s)}
   const paso=P.L/n;I.flare=fl.map(s=>[s-paso*.6-1*U,s+paso*.6+1*U]);
   if(I.abierta)I.flare=[[-1,P.L+1]];
+  // quiebros bruscos del eje (Gran Vía al llegar a Urzáiz): sin pintar alrededor
+  if(w.r)for(let k=1;k<w.p.length-1;k++){const A=w.p[k-1],B=w.p[k],C=w.p[k+1],l=Math.hypot(B[0]-A[0],B[1]-A[1])*Math.hypot(C[0]-B[0],C[1]-B[1])||1;if(((B[0]-A[0])*(C[0]-B[0])+(B[1]-A[1])*(C[1]-B[1]))/l<.45)I.flare.push([P.a[k]-16*U,P.a[k]+26*U])}
   I.wl=wl;I.wr=wr;I.W=wl+wr;I.off=(wl-wr)/2;I.ok=true;   // off: centro de la calzada respecto al eje (positivo = izquierda)
   if(performance.now()-t0>8){await pausa();t0=performance.now()}}
  // ---- recorte en cada extremo (cruces)
@@ -28638,6 +28670,11 @@ async function construir(tris,ways,viejas){
  await pausa();
  // ---- pasos de cebra (donde estaban): bandas anchas de las marcas viejas agrupadas
  const cebras=[];
+ // pasos de cebra reales (OpenStreetMap, herramientas/cebras_juego.json): donde los hay mandan y las cebras viejas de alrededor se quitan
+ const reales=viejas&&viejas.reales,COB=.9;let RG=null;
+ if(reales&&reales.length){RG=new Map();for(let k=0;k<reales.length;k+=2){const key=Math.floor(reales[k]/COB)+','+Math.floor(reales[k+1]/COB);let L=RG.get(key);if(!L)RG.set(key,L=[]);L.push(k)}}
+ const cubierto=(x,z)=>{if(!RG)return false;const i0=Math.floor(x/COB),j0=Math.floor(z/COB);
+  for(let j=j0-1;j<=j0+1;j++)for(let i=i0-1;i<=i0+1;i++){const L=RG.get(i+','+j);if(!L)continue;for(const k of L)if(Math.hypot(reales[k]-x,reales[k+1]-z)<COB)return true}return false};
  if(viejas&&viejas.comps){const cand=viejas.comps.filter(c=>c.nt===2&&c.W>.006&&c.W<.022&&c.L>.018&&c.L<.09&&c.fill>.6);
   const usados=new Set(),CG=.04,G=new Map();cand.forEach((c,i)=>{const k=Math.floor(c.cx/CG)+','+Math.floor(c.cz/CG);let L=G.get(k);if(!L)G.set(k,L=[]);L.push(i)});
   for(let a=0;a<cand.length;a++){if(usados.has(a))continue;const g=[a];usados.add(a);
@@ -28646,23 +28683,42 @@ async function construir(tris,ways,viejas){
     if(Math.abs(A.ux*B.ux+A.uz*B.uz)<.9)continue;const dx=B.cx-A.cx,dz=B.cz-A.cz;const lat=Math.abs(dx*A.uz-dz*A.ux),lon=Math.abs(dx*A.ux+dz*A.uz);
     if(lat<.035&&lon<.012){g.push(b);usados.add(b)}}}}
    if(g.length<3)continue;let cx=0,cz=0;for(const k of g){cx+=cand[k].cx;cz+=cand[k].cz}cx/=g.length;cz/=g.length;
+   if(cubierto(cx,cz))continue;
    cebras.push({cx,cz,n:g.length,ids:g.map(k=>cand[k].id),pts:g.map(k=>[cand[k].cx,cand[k].cz])})}}
+ // dirección de la calle que cruza cada paso (OSM): sin ella, en las esquinas el paso se torcía hacia la calle de al lado
+ const DR=viejas&&viejas.dirs||[],dirDe=(x,z)=>{for(const d of DR)if(Math.abs(d[0]-x)<.02&&Math.abs(d[1]-z)<.02)return d;return null};
+ if(RG)for(let k=0;k<reales.length;k+=2)cebras.push({cx:reales[k],cz:reales[k+1],n:1,ids:[],real:true,dir:dirDe(reales[k],reales[k+1])});
  // calle de cada paso de cebra
- const ceb=[];
+ const ceb=[];let movidas=0,quitadas=0;
  RS.ok=wi=>info[wi].ok;
- for(const C of cebras){const bb=RS.mas(C.cx,C.cz);const best=bb.b,bd=bb.d;
-  if(!best||bd>.25)continue;const I=info[best[0]],p=I.w.p,a=p[best[1]-1],b=p[best[1]];
-  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;
-  let t=((C.cx-a[0])*ux+(C.cz-a[1])*uz);const s=I.P.a[best[1]-1]+Math.max(0,Math.min(l,t));
-  const y=R.alt(C.cx,C.cz,NaN);if(isNaN(y))continue;
+ for(const C of cebras){let bb=C.dir?RS.mas(C.cx,C.cz,C.dir):null;if(!bb||!bb.b||bb.d>.2)bb=RS.mas(C.cx,C.cz);const best=bb.b,bd=bb.d;
+  if(!best||bd>(C.real?.2:.25))continue;const I=info[best[0]],p=I.w.p,a=p[best[1]-1],b=p[best[1]];
+  if(C.real&&!I.ok||I.w.no)continue;
+  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;let ux=dx/l,uz=dz/l;
+  let t=((C.cx-a[0])*ux+(C.cz-a[1])*uz);let s=I.P.a[best[1]-1]+Math.max(0,Math.min(l,t));
+  // carriles reales: junto a un cruce el eje hace un quiebro y el paso salía torcido; se endereza con la dirección de la calle unos metros más allá
+  if(I.w.r&&C.real)for(const ext of[0,1]){const d=ext?I.P.L-s:s;if(d>12*U||I.P.L<24*U)continue;const m=Math.min(I.P.L*.5,d+14*U),q=I.P.en(ext?I.P.L-m:m);if(Math.abs(q[2]*ux+q[3]*uz)>.985)continue;
+   const fal=Math.min(5*U,(I.cut[ext]||5*U)+ZEB_L/2-d);if(fal>0){s+=ext?-fal:fal}const g=I.P.en(s);C.cx=g[0];C.cz=g[1];ux=q[2];uz=q[3];t=0;C.recto=1}
+  // y si cae en el asfalto de la calle grande (sin bordillo a los lados), se corre hasta la bocacalle: el sitio más cercano con los dos bordillos
+  if(I.w.r&&C.real){const tope=Math.min(.18,Math.max(I.wl,I.wr))+.3*U,cabe=q=>{if(q<0||q>I.P.L)return false;const g=I.P.en(q),h=R.alt(g[0],g[1],NaN);if(isNaN(h))return false;for(const v of[-1,1])for(const k of[-1.4*U,1.4*U]){let e=0,ha=h;for(;e<tope;e+=.25*U){const yy=R.alt(g[0]+g[2]*k-g[3]*v*e,g[1]+g[3]*k+g[2]*v*e,ha);if(isNaN(yy)||Math.abs(yy-ha)>.012)break;ha=yy}if(e>=tope)return false}return true};
+   if(I.regular&&!cabe(s)){let m=null;for(let k=.5*U;k<17*U&&m===null;k+=.5*U)for(const v of[1,-1])if(m===null&&cabe(s+v*k))m=s+v*k;if(m!==null){s=m;const g=I.P.en(s);C.cx=g[0];C.cz=g[1];ux=g[2];uz=g[3];t=0;C.recto=1;movidas++}
+    else m=null;if(m===null)C.suelta=1}
+   else if(!I.regular&&!cabe(s))C.suelta=1;
+   // no cabe en su calle y cae de través en medio de otra más ancha: no se pinta
+   if(C.suelta){let mal=false;for(let wj=0;wj<info.length&&!mal;wj++){const J=info[wj];if(J===I||!J.ok||J.W<I.W*1.5)continue;const b=J.w.bb;if(C.cx<b[0]-.2||C.cx>b[2]+.2||C.cz<b[1]-.2||C.cz>b[3]+.2)continue;const p=J.w.p;for(let i=1;i<p.length;i++){const dx=p[i][0]-p[i-1][0],dz=p[i][1]-p[i-1][1],l=Math.hypot(dx,dz)||1;if(Math.abs(dx*ux+dz*uz)/l<.7&&dSeg(C.cx,C.cz,p[i-1],p[i])<J.W*.45){mal=true;break}}}if(mal){quitadas++;continue}}}
+  let y=R.alt(C.cx,C.cz,NaN);
+  if(isNaN(y)&&C.real&&!C.recto){const px=a[0]+ux*Math.max(0,Math.min(l,t)),pz=a[1]+uz*Math.max(0,Math.min(l,t));y=R.alt(px,pz,NaN);if(!isNaN(y)){C.cx=px;C.cz=pz}} // real fuera del asfalto: al eje
+  if(isNaN(y))continue;
   // de bordillo a bordillo a lo largo de la normal, sin pasar de donde estaban las bandas viejas (+1 m)
-  const nx=-uz,nz=ux;let p0=-1e9,p1=1e9;for(const q of C.pts){const o=(q[0]-C.cx)*nx+(q[1]-C.cz)*nz;p0=Math.max(p0,o);p1=Math.min(p1,o)}
+  const nx=-uz,nz=ux;let p0=-1e9,p1=1e9;
+  if(C.real){p0=p1=Math.min(.18,Math.max(I.wl,I.wr))+.3*U;p1=-p1}        // real: de bordillo a bordillo, como mucho el ancho de la calle
+  else for(const q of C.pts){const o=(q[0]-C.cx)*nx+(q[1]-C.cz)*nz;p0=Math.max(p0,o);p1=Math.min(p1,o)}
   const lim0=p0+ZEB_W/2+1*U,lim1=-p1+ZEB_W/2+1*U;let e0=0,e1=0;const st=.25*U;
   for(;e0<lim0;e0+=st){const yy=R.alt(C.cx+nx*(e0+st),C.cz+nz*(e0+st),y);if(isNaN(yy)||Math.abs(yy-y)>.02)break}
   for(;e1<lim1;e1+=st){const yy=R.alt(C.cx-nx*(e1+st),C.cz-nz*(e1+st),y);if(isNaN(yy)||Math.abs(yy-y)>.02)break}
   e0=Math.min(e0,lim0-.8*U);e1=Math.min(e1,lim1-.8*U);
   if(e0+e1<3*U)continue;
-  ceb.push({wi:best[0],s,cx:C.cx,cz:C.cz,ux,uz,e0,e1,y,ids:C.ids})}
+  ceb.push({wi:best[0],s,cx:C.cx,cz:C.cz,ux,uz,e0,e1,y,ids:C.ids,real:!!C.real})}
  // pasos de cebra repetidos (dos grupos de bandas del mismo paso): se juntan
  for(let i=0;i<ceb.length;i++){const A=ceb[i];if(!A)continue;for(let j=i+1;j<ceb.length;j++){const B=ceb[j];if(!B||Math.abs(A.ux*B.ux+A.uz*B.uz)<.95)continue;
   const nx=-A.uz,nz=A.ux;const ob=(B.cx-A.cx)*nx+(B.cz-A.cz)*nz,lon=(B.cx-A.cx)*A.ux+(B.cz-A.cz)*A.uz;if(Math.abs(lon)>ZEB_L*.9)continue;
@@ -28700,7 +28756,48 @@ async function construir(tris,ways,viejas){
    for(;s<s1;s+=per){const a=Math.max(s0,s),b=Math.min(s1,s+DASH);if(b-a<DASH*.5)continue;if(libre(I,wi,a)&&libre(I,wi,b))tira(I.P,o,a,b,w)}}
   else{let a=s0;const st=.5*U;for(let s=s0;s<=s1;s+=st){if(!libre(I,wi,s)){if(s-a>1*U)tira(I.P,o,a,s-st,w);a=s+st}}if(s1-a>1*U)tira(I.P,o,a,s1,w)}};
  t0=performance.now();
+ // ---- símbolos pintados (flechas, BUS): triángulos en el marco del conductor (x,z origen; d dirección; a adelante, b a la derecha)
+ const tris2=[],carr={};
+ const tri=(x,z,d,p,q,t)=>{const V=[p,q,t].map(v=>{const X=x+d[0]*v[0]*U-d[1]*v[1]*U,Z=z+d[1]*v[0]*U+d[0]*v[1]*U;return[X,alt(X,Z),Z]});if(V.some(v=>isNaN(v[1])))return;for(const v of V)tris2.push(v[0],v[1],v[2])};
+ const trazo=(x,z,d,a0,b0,a1,b1,w)=>{const L=Math.hypot(a1-a0,b1-b0)||1e-9,na=-(b1-b0)/L*w/2,nb=(a1-a0)/L*w/2,n=Math.max(1,Math.ceil(L/1.2));for(let k=0;k<n;k++){const f=k/n,g=(k+1)/n,p=[a0+(a1-a0)*f,b0+(b1-b0)*f],q=[a0+(a1-a0)*g,b0+(b1-b0)*g];
+  tri(x,z,d,[p[0]+na,p[1]+nb],[q[0]+na,q[1]+nb],[q[0]-na,q[1]-nb]);tri(x,z,d,[p[0]+na,p[1]+nb],[q[0]-na,q[1]-nb],[p[0]-na,p[1]-nb])}};
+ const flecha=(x,z,d,g)=>{const r=g.includes('through')||g===''||/none|merge/.test(g),l=/left/.test(g)&&!/merge/.test(g),e=/right/.test(g)&&!/merge/.test(g);   // 5 m de largo, como las de Gran Vía
+  trazo(x,z,d,0,0,r?3.3:2.2,0,.18);if(r)tri(x,z,d,[3.2,-.4],[3.2,.4],[5,0]);
+  for(const s of[l?-1:0,e?1:0])if(s){const a0=r?1.1:2.1;trazo(x,z,d,a0,0,a0+.75,s*.62,.18);const ta=.55,tb=.835*s,ca=a0+.72,cb=s*.6;tri(x,z,d,[ca-tb*.42,cb+ta*.42],[ca+tb*.42,cb-ta*.42],[ca+ta*1.15,cb+tb*1.15])}};
+ const LET={B:[[[0,0],[1,0],[1,.75],[.55,.8],[.5,0]],[[.5,.8],[0,.9],[0,0]],[[.55,.8],[.5,.8]]],U:[[[1,0],[.12,0],[0,.25],[0,.75],[.12,1],[1,1]]],S:[[[.88,1],[1,.75],[1,.25],[.88,0],[.6,0],[.42,1],[.12,1],[0,.75],[0,.25],[.12,0]]]};
+ const texto=(x,z,d,t)=>{const H=2.6,A=.62,E=.24,T=t.length*A+(t.length-1)*E;[...t].forEach((c,i)=>{const b0=-T/2+i*(A+E);for(const p of LET[c])for(let k=1;k<p.length;k++)trazo(x,z,d,p[k-1][0]*H,b0+p[k-1][1]*A,p[k][0]*H,b0+p[k][1]*A,.17)})};
+ // giros posibles al llegar al final de un tramo (los que dejan las calles que salen de ese cruce)
+ const giros=(I,ext)=>{const q=ext?I.w.p[I.w.p.length-1]:I.w.p[0],N=nud.get(kp(q)),d=dirEn(I,ext),g=new Set();if(!N)return g;for(const[wj,ij]of N.w){const J=info[wj],p=J.w.p;if(J===I)continue;
+   for(const[k,s]of[[ij-1,-1],[ij+1,1]]){if(!p[k])continue;if(J.w.u&&Math.sign(J.w.u)!==s)continue;if(J.w.r&&/living|pedes/.test(J.w.r.h))continue;const dx=p[k][0]-q[0],dz=p[k][1]-q[1],l=Math.hypot(dx,dz)||1,co=(d[0]*dx+d[1]*dz)/l,si=(d[0]*dz-d[1]*dx)/l;
+    if(co>.8)g.add('through');else if(co>-.8)g.add(si>0?'right':'left')}}return g};
+ const pintaReal=(I,wi)=>{const w=I.w,P=I.P,D=disposicion(I,w.r,w.u||0);if(D.conv||D.sin)return true;const s0=I.cut[0],s1=P.L-I.cut[1];
+  if(w.i!=null)carr[w.i]=[D.F.map(l=>[+l.o.toFixed(4),l.bus?1:0]),D.B.map(l=>[+l.o.toFixed(4),l.bus?1:0])];if(s1-s0<8*U)return true;                      // entre dos cruces pegados no cabe nada
+  const enS=s=>P.nrm(s),llega=s=>s>0?1:0,L=cebW.get(wi);
+  // posición de la detención al llegar a cada extremo (antes del paso de cebra si lo hay)
+  const det=ext=>{let s=ext?s1-LST/2:s0+LST/2;if(L)for(const cz of L){const d=ext?(P.L-cz.s):cz.s,cut=ext?I.cut[1]:I.cut[0];if(d>cut-1*U&&d<cut+12*U)s=ext?cz.s-ZEB_L/2-1.2*U:cz.s+ZEB_L/2+1.2*U}return s};
+  const fin=[det(0),det(1)];
+  for(const[o,t,sg]of D.L){const an=t==='b'?LW*2:LW;if(t!=='d'||sg===0&&false){linea(I,wi,o,s0,s1,an,false);continue}
+   // separación de carriles del mismo sentido: continua en los últimos 15 m antes de la detención
+   if(sg&&I.stop[llega(sg)]&&s1-s0>26*U){const e=fin[llega(sg)],c0=sg>0?e-15*U:e,c1=sg>0?e:e+15*U;linea(I,wi,o,c0,c1,an,false);linea(I,wi,o,sg>0?s0:c1,sg>0?c0:s1,an,true)}else linea(I,wi,o,s0,s1,an,true)}
+  // aparcamiento en línea: raya y separación de plazas cada 6 m
+  for(const A of D.A){const p=6*U,m0=s0+4*U,n=Math.floor((s1-4*U-m0)/p);if(n<2)continue;const x0=m0+(s1-4*U-m0-n*p)/2,li=s=>{for(let e=0;e<=1;e+=.25)if(!libre(I,wi,s+e*p))return false;return true};let ant=false;
+   for(let k=0;k<n;k++){const s=x0+k*p,ok=li(s);if(ok)tira(P,A.o,s,s+p,LW);const T=q=>{const[x,z,dx,dz]=enS(q),b=A.b+(A.o-A.b)*.12;rect(x-dz*A.o,z+dx*A.o,x-dz*b,z+dx*b,LW)};if(ok||ant)T(s);if(ok&&k===n-1)T(s+p);ant=ok}}
+  // detención, flechas y BUS por sentido
+  for(const sg of[1,-1]){const C=sg>0?D.F:D.B;if(!C.length)continue;const ext=llega(sg),e=fin[ext],medio=(s0+s1)/2;
+   const pon=(s,o,f)=>{const[x,z,dx,dz]=enS(s);f(x-dz*o,z+dx*o,[dx*sg,dz*sg])},cab=s=>s>s0+1*U&&s<s1-1*U&&libre(I,wi,s)&&libre(I,wi,s+sg*5*U)&&s+sg*5*U>s0&&s+sg*5*U<s1;
+   if(I.stop[ext]&&(libre(I,wi,e)||L&&L.some(q=>Math.abs(q.s-e)<ZEB_L))){const os=C.map(l=>l.o),a=Math.min(...os)-C[0].w/2+.25*U,b=Math.max(...os)+C[0].w/2-.25*U,[x,z,dx,dz]=enS(e);
+    if(I.stop[ext]===2||/^(prim|seco|tert)/.test(w.r.h))rect(x-dz*a,z+dx*a,x-dz*b,z+dx*b,LST);else{const q=.6*U;for(let o=a;o<b;o+=2*q){const o2=Math.min(b,o+q);rect(x-dz*o,z+dx*o,x-dz*o2,z+dx*o2,LST)}}
+    const g=giros(I,ext),G=(w.r.g&&sg>0?w.r.g.split('|'):null),nc=C.filter(l=>!l.bus).length;
+    if(g.size&&(C.length>1||g.size===1&&!g.has('through')))for(const atras of[11,34]){const s=e-sg*atras*U;if(!cab(s)||atras>11&&(e-medio)*sg<20*U)continue;
+      C.forEach((l,k)=>{if(l.bus)return;let t;if(G&&G.length===C.length)t=G[k];else{const v=[];if(g.has('through'))v.push('through');if(k===0&&g.has('left'))v.push('left');if(k===nc-1&&g.has('right'))v.push('right');t=v.join(';')||[...g][k?g.size-1:0]}
+       pon(s,l.o,(x,z,d)=>flecha(x,z,d,t))})}}
+   // calle de un solo carril: flecha del sentido a la entrada
+   if(w.u&&C.length===1&&!C[0].bus){const s=(sg>0?s0:s1)+sg*7*U;if(s1-s0>18*U&&cab(s))pon(s,C[0].o,(x,z,d)=>flecha(x,z,d,'through'))}
+   for(const l of C)if(l.bus){const paso=32*U;for(let q=9*U;q<s1-s0-6*U;q+=paso){const s=sg>0?s0+q:s1-q;if(cab(s))pon(s,l.o,(x,z,d)=>texto(x,z,d,'BUS'))}}}
+  return true};
  for(let wi=0;wi<info.length;wi++){const I=info[wi];if(!I.ok)continue;const w=I.w,P=I.P,rk=RANK[w.c]||0;yr=NaN;
+  if(w.no)continue;                                 // la pinta otra zona
+  if(w.r&&!I.abierta){pintaReal(I,wi);if(performance.now()-t0>8){await pausa();t0=performance.now()}continue}
   const s0=I.cut[0],s1=P.L-I.cut[1];if(s1-s0<2*U)continue;
   const W=I.W,c=I.off,doble=!w.u;const sentido=w.u?(w.u<0?-1:1):1;
   if(doble){const porLado=Math.max(1,Math.round(W/2/LANE));
@@ -28714,7 +28811,7 @@ async function construir(tris,ways,viejas){
    if(L)for(const cz of L){const d=ext?(P.L-cz.s):cz.s;const cut=ext?I.cut[1]:I.cut[0];if(d>cut-1*U&&d<cut+12*U)s=ext?cz.s-ZEB_L/2-1.2*U:cz.s+ZEB_L/2+1.2*U}
    if(!libre(I,wi,s)&&!(L&&L.some(q=>Math.abs(q.s-s)<ZEB_L)))continue;
    const[x,z,dx,dz]=P.nrm(s);const nx=-dz,nz=dx;
-   let a,b;if(doble){const der=ext?-1:1;a=c;b=c+der*(W/2-.3*U)}else{a=c-W/2+.3*U;b=c+W/2-.3*U}
+   let a,b;if(doble){const der=ext?1:-1;a=c;b=c+der*(W/2-.3*U)}else{a=c-W/2+.3*U;b=c+W/2-.3*U}
    if(a>b){const t=a;a=b;b=t}
    if(I.stop[ext]===2)rect(x+nx*a,z+nz*a,x+nx*b,z+nz*b,LST);
    else{const D=.6*U;for(let o=a;o<b;o+=2*D){const o2=Math.min(b,o+D);rect(x+nx*o,z+nz*o,x+nx*o2,z+nz*o2,LST)}}}
@@ -28731,7 +28828,7 @@ async function construir(tris,ways,viejas){
   if(!isNaN(R.alt(c.cx,c.cz,NaN)))continue;                                   // sobre el asfalto de una calle: la rehacemos nosotros
   const I=info[m.b[0]];if(I&&I.ok&&m.d<Math.max(I.wl,I.wr)+1*U)continue;      // fuera de la calzada pero pegada al eje: sobra
   keep.push(c.id)}
- return {rects:new Float32Array(rects),keep,n:{calles:info.filter(i=>i.ok).length,cebras:ceb.length,viejas:keep.length}}}
+ return {rects:new Float32Array(rects),keep,tris:tris2,carriles:carr,ceb:ceb.filter(c=>c.real&&info[c.wi].w.r).map(c=>[c.cx,c.cz,c.ux,c.uz,c.e0,c.e1,c.y]),n:{calles:info.filter(i=>i.ok).length,cebras:ceb.length,movidas,quitadas,reales:ceb.filter(c=>c.real).length,osm:RG?reales.length/2:0,viejas:keep.length}}}
 
 // componentes conexas de la malla vieja de marcas (en coordenadas del mundo)
 function compsViejas(P,I){const n=P.length/3,par=new Int32Array(n);for(let i=0;i<n;i++)par[i]=i;
@@ -28753,7 +28850,7 @@ function compsViejas(P,I){const n=P.length/3,par=new Int32Array(n);for(let i=0;i
 // cabecera: 'LSR1', nº de rectángulos, nº de triángulos conservados, origen x,y,z (float32)
 // rectángulo (18 bytes): ax,az int32 (1e-5 u) · ay int16 (1e-4 u) · dx,dz int16 (1e-5 u) · by int16 (1e-4 u) · ancho uint16 (1e-6 u)
 // conservados: 9 float32 por triángulo (respecto al origen)
-const MAGIA=0x3152534C,VER='1';
+const MAGIA=0x3152534C,VER='2';
 function codifica(rects,keep){let rr=[];for(let i=0;i<rects.length;i+=7){const ax=rects[i],ay=rects[i+1],az=rects[i+2],bx=rects[i+3],by=rects[i+4],bz=rects[i+5],w=rects[i+6];
   const n=Math.max(1,Math.ceil(Math.max(Math.abs(bx-ax),Math.abs(bz-az))/.3));for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n;rr.push(ax+(bx-ax)*t0,ay+(by-ay)*t0,az+(bz-az)*t0,ax+(bx-ax)*t1,ay+(by-ay)*t1,az+(bz-az)*t1,w)}}
  let ox=1e9,oy=1e9,oz=1e9,y1=-1e9;for(let i=0;i<rr.length;i+=7){ox=Math.min(ox,rr[i],rr[i+3]);oz=Math.min(oz,rr[i+2],rr[i+5]);oy=Math.min(oy,rr[i+1],rr[i+4]);y1=Math.max(y1,rr[i+1],rr[i+4])}
@@ -28794,7 +28891,7 @@ async function lineasRectas(root,id){if(window.__LINEAS_VIEJAS)return;
  catch(e){console.warn('lineasRectas',e)}}
 window.lineasPre=lineasPre;
 window.lineasRectas=lineasRectas;
-window.__lineasConstruir=construir;window.__lineasComps=compsViejas;window.__lineasCodifica=codifica;window.__lineasDecodifica=decodifica;
+window.__lineasRejilla=Rejilla;window.__lineasConstruir=construir;window.__lineasComps=compsViejas;window.__lineasCodifica=codifica;window.__lineasDecodifica=decodifica;
 })();
 /*ap9liso*/
 // ---------- AP-9 lisa (ap9liso.js)
@@ -30900,7 +30997,7 @@ const TXT={
  enfadado:['¡Llamo a la policía!','¡Loco del volante!','¡Te he visto, eh!','¡Carallo, qué daño!'],
  pitaP:['¡Ya voy, ya voy!','¡Qué prisas!','¡Tranquilo!','¡Uy, perdón!']};
 function trafReset(c){c.ko=0;c.ox=c.oy=0;c.rot=0;c.lat=0;c.latT=0;c.esq=0;c.adel=0;c.cede=0;c.tb=0;c.pasa=0;c.pitado=false}
-function carrilLibre(c,x0,y0,fx,fy,rvx,rvy,l){const off=(c.r.c==='m'?.02:.04)+l;for(const d of[0,.08,.16]){const t=cell(x0+fx*d+rvx*off,y0+fy*d+rvy*off).t;if(t===3||t===0||t===6||t===-1)return false}return true}
+function carrilLibre(c,x0,y0,fx,fy,rvx,rvy,l){const off=crrFijo(c)+l;for(const d of[0,.08,.16]){const t=cell(x0+fx*d+rvx*off,y0+fy*d+rvy*off).t;if(t===3||t===0||t===6||t===-1)return false}return true}
 // claxon sintetizado (dos tonos), con volumen según la distancia
 let _clxT=0;
 function claxon(x,y,tipo,n=1){if(!AC||!soundOn||tipo!=='jug')return;   // los coches del tráfico ya no pitan (solo el jugador)
@@ -31385,6 +31482,28 @@ function tvIDM(c,dt,fx,fy,ahead,lat,bloq,pvx,pvy){if(c.ko>0)return 0;const p=tvP
 // rumbo suave: el coche traza las esquinas en vez de girar de golpe en cada quiebro de la calle
 function tvAng(c,ang,dt,x,y){if(c._ang==null||c._lx==null||Math.hypot(x-c._lx,y-c._ly)>.12){c._ang=ang}else{const d=tvWrap(ang-c._ang);c._ang+=d*Math.min(1,dt*(Math.abs(d)>2.5?4:10))}c._lx=x;c._ly=y;return c._ang}
 // ---------- fin de trafvivo.js
+// ---------- Carriles de verdad en el centro (carriles.js)
+// Las líneas del centro se pintan con los carriles reales (herramientas/carriles_hornear.py y lineas_hornear.mjs). Aquí:
+//  1) el tráfico va por el centro de esos carriles y no a una distancia fija del eje; cada coche elige carril y lo mantiene, y los
+//     Vitrasa van por el carril bus (vigo_carriles.json);
+//  2) baldosa de botones en la acera, delante de cada paso de cebra (vigo_vados.json).
+// ?carriles=0 o window.__CRR_OFF=true lo quitan; estado en window.__CRR.
+const CRR={J:null,V:null,m:null,n:0};window.__CRR=CRR;try{if(new URLSearchParams(location.search).get('carriles')==='0')window.__CRR_OFF=true}catch(e){}
+if(!window.__CRR_OFF){fetch('vigo_carriles.json').then(r=>r.ok?r.json():null).then(j=>{CRR.J=j}).catch(e=>console.warn('carriles',e));fetch('vigo_vados.json').then(r=>r.ok?r.json():null).then(j=>{CRR.V=j}).catch(e=>console.warn('vados',e))}
+// distancia del coche al eje de su calle, hacia su derecha
+function crrFijo(c){const g=c.r.c==='m'?.02:.04;if(!CRR.J||c.r._i==null)return g;const T=CRR.J[c.r._i];if(!T)return g;let k=0;while(k<T.length-1&&T[k+1][0]<=c.s)k++;const L=T[k][c.dir<0?2:1];if(!L||!L.length)return g;
+ let q=null;if(c.bus)q=L.find(l=>l[1])||L[c.dir<0?0:L.length-1];else{const N=L.filter(l=>!l[1]);if(!N.length)return g;if(c._cr==null)c._cr=Math.random();q=N[Math.min(N.length-1,Math.floor(c._cr*N.length))]}
+ return c.dir<0?-q[0]:q[0]}
+function crrOff(c,dt){const t=crrFijo(c);if(c._co==null||c.z==null||!dt)c._co=t;else c._co+=Math.max(-dt*.05,Math.min(dt*.05,t-c._co));return c._co}   // cambia de carril poco a poco
+function crrVados(){if(CRR.m||!CRR.V||window.__CRR_OFF||typeof MAPA==='undefined'||!MAPA||!ZROOTS.some(z=>z.root&&z.root.name==='centro'))return;const U=1/55,P=[],T=[],I=[];
+ for(const v of CRR.V){const[x,z,ux,uz,sg]=v,nx=-uz*sg,nz=ux*sg,b=P.length/3;for(let j=0;j<2;j++)for(let i=0;i<3;i++){const t=(i-1)*1.5*U,d=j*1.3*U;P.push(x+nx*d+ux*t,v[5+j*3+i]+.0012,z+nz*d+uz*t);T.push(i*1.5/1.3,j)}
+  for(const i of[0,1]){const a=b+i,q=[a,a+1,a+4,a,a+4,a+3];if(sg>0)q.reverse();I.push(...q)}}
+ const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#a9a39a';x.fillRect(0,0,256,256);for(let j=0;j<4;j++)for(let i=0;i<4;i++){const k=((i*7+j*5)%4)*5;x.fillStyle=`rgb(${150+k},${82+k},${68+k})`;x.fillRect(i*64+2,j*64+2,60,60);for(let b=0;b<4;b++)for(let a=0;a<4;a++){const X=i*64+10+a*15,Y=j*64+10+b*15;x.fillStyle='rgba(40,18,12,.55)';x.beginPath();x.arc(X+1.5,Y+1.5,4.6,0,7);x.fill();x.fillStyle=`rgb(${182+k},${108+k},${92+k})`;x.beginPath();x.arc(X,Y,4.2,0,7);x.fill()}}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(T,2));g.setIndex(I);g.computeVertexNormals();
+ const m=CRR.m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.name='vados';m.receiveShadow=true;CRR.n=CRR.V.length;scene.add(m)}
+setInterval(()=>{try{crrVados();if(CRR.m)CRR.m.visible=ZROOTS.some(z=>z.root&&z.root.name==='centro')}catch(e){if(!CRR.err){CRR.err=String(e);console.warn('vados',e)}}},1500);
+// ---------- fin de carriles.js
 function updateTraffic(dt){frameN++;window.__TT=(window.__TT||0)+dt;cercaT-=dt;if(cercaT<=0){cercaT=1;rutasCerca();vtCerca();densHora();desagrupar()}updatePeatones(dt);
  const nAct=Math.max(SKC.on&&SKC.fase!=='ir'?0:6,Math.round(TRAF.length*DENS.t)),jug=driving&&MODO!=='heli'&&MODO!=='moto';
  const pvx=Math.cos(P.a)*P.v,pvy=-Math.sin(P.a)*P.v;
@@ -31425,7 +31544,7 @@ function updateTraffic(dt){frameN++;window.__TT=(window.__TT||0)+dt;cercaT-=dt;i
   const para=c.ko>0||(blockedBy&&!(c.pasa>0)&&!(c.adel>0)&&!(c.cede>0))||delante||peaton||rojo||(c.bus&&c.parT>0)||(c.esq>0&&ahead>0&&ahead<.5&&lat<.07);
   c.vv=TV.on?tvIDM(c,dt,fx,fy,ahead,lat,blockedBy&&!(c.pasa>0)&&!(c.adel>0)&&!(c.cede>0),pvx,pvy):(c.vv??c.v)+((para?0:c.v)-(c.vv??c.v))*Math.min(1,dt*(c.esq>0?6:3));
   c.s+=c.dir*c.vv*dt;if(c.s>c.r.L||c.s<0){if(TV.on)tvSiguiente(c);else siguiente(c,false);c.latT=0}
-  const[x,y,a]=posRuta(c.r,c.s);const off=(c.r.c==='m'?.02:.04)+(c.lat||0);const ang=TV.on?tvAng(c,a+(c.dir<0?Math.PI:0),dt,x,y):a+(c.dir<0?Math.PI:0);
+  const[x,y,a]=posRuta(c.r,c.s);const off=crrOff(c,dt)+(c.lat||0);const ang=TV.on?tvAng(c,a+(c.dir<0?Math.PI:0),dt,x,y):a+(c.dir<0?Math.PI:0);
   c.x=x+Math.sin(ang)*off+(c.ox||0);c.y=y+Math.cos(ang)*off+(c.oy||0);
   if(c.z==null||(frameN+ci)%3===0)c.z=groundY(c.x,c.y);c.g.position.set(c.x,c.z,c.y);c.g.rotation.y=ang+(c.rot||0)-((c.latT||0)-(c.lat||0))*2.2;c.g.visible=F.vida&&Math.hypot(c.x-F.x,c.y-F.y)<F.R*1.1;if(c.g.visible)cm3Tick(c,c.g.rotation.y,dt,frameN+ci)}
  burbujasTick()

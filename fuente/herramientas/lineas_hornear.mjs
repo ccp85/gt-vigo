@@ -36,6 +36,23 @@ function mallas(g){const jl=g.readUInt32LE(12);const j=JSON.parse(g.subarray(20,
 const TRAF=JSON.parse(fs.readFileSync('vigo_trafico.json'));
 // pasos de cebra reales de OpenStreetMap (herramientas/cebras_hornear.py); sin el archivo, las cebras se rehacen donde estaban
 const FCEB=path.join(AQUI,'cebras_juego.json'),CEB=fs.existsSync(FCEB)?JSON.parse(fs.readFileSync(FCEB)).p:null;
+// carriles reales del centro (herramientas/carriles_hornear.py): solo dentro de RC (lo que recorre el reparto de Navidad). Las posiciones de
+// los carriles se guardan en vigo_carriles.json para que el tráfico vaya por ellos.
+const FCAR=path.join(AQUI,'carriles_juego.json'),CAR=fs.existsSync(FCAR)?JSON.parse(fs.readFileSync(FCAR)).t:{},RC=[86,11.5,106,32.8],SAL={};
+// un tramo del juego que cambia de carriles por el camino (Colón y Urzáiz, por ejemplo) se parte en trozos: w.t=[{p,r,s0}]
+TRAF.forEach((w,i)=>{let x=0,z=0;const R=CAR[i];for(const q of w.p){x+=q[0]/w.p.length;z+=q[1]/w.p.length}if(!(x>RC[0]&&x<RC[2]&&z>RC[1]&&z<RC[3]))return;w.rc=1;if(!R)return;
+ w.i=i;w.t=[];let a=0,ac=0,k=0,cur=[w.p[0]];for(let j=1;j<w.p.length;j++){const p=w.p[j-1],q=w.p[j],l=Math.hypot(q[0]-p[0],q[1]-p[1]);
+  while(k<R.length-1&&R[k][0]<ac+l){const f=(R[k][0]-ac)/l,m=[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f];cur.push(m);w.t.push({p:cur,r:R[k][1],s0:a});a=R[k][0];cur=[m];k++}cur.push(q);ac+=l}
+ w.t.push({p:cur,r:R[k][1],s0:a})});
+const PASOS=fs.existsSync(FCAR)?JSON.parse(fs.readFileSync(FCAR)).c:[];
+// baldosa de botones en la acera, a los dos lados de cada paso de cebra con carriles reales: vigo_vados.json, 6 alturas por pieza
+const VAD=[],VU=1/55;
+function vados(ceb,M){const T=[];for(const m of M)if(/^aceras/.test(m.nombre))for(let k=0;k<m.I.length;k+=3){const a=m.I[k]*3,b=m.I[k+1]*3,c=m.I[k+2]*3,P=m.P;if(Math.min(P[a],P[b],P[c])>RC[2]+1||Math.max(P[a],P[b],P[c])<RC[0]-1||Math.min(P[a+2],P[b+2],P[c+2])>RC[3]+1||Math.max(P[a+2],P[b+2],P[c+2])<RC[1]-1)continue;
+  const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(Math.abs(ny)<.7*Math.hypot(nx,ny,nz))continue;T.push(P[a],P[a+1],P[a+2],P[b],P[b+1],P[b+2],P[c],P[c+1],P[c+2])}
+ if(!T.length)return;const R=new window.__lineasRejilla(Float32Array.from(T),.04);
+ for(const[cx,cz,ux,uz,e0,e1,y]of ceb)for(const sg of[1,-1]){const nx=-uz*sg,nz=ux*sg,e=sg>0?e0:e1;let d=e-.6*VU;while(d<e+2.5*VU&&isNaN(R.alt(cx+nx*d,cz+nz*d,y)))d+=.1*VU;
+  const a=d+.35*VU,b=a+1.3*VU,H=[];let ok=true;for(const q of[a,b])for(const t of[-1,0,1]){const h=R.alt(cx+nx*q+ux*t*1.5*VU,cz+nz*q+uz*t*1.5*VU,y);if(isNaN(h)||Math.abs(h-y)>.03)ok=false;H.push(+h.toFixed(4))}
+  if(ok)VAD.push([+(cx+nx*a).toFixed(4),+(cz+nz*a).toFixed(4),+ux.toFixed(3),+uz.toFixed(3),sg,...H])}}
 const ids=process.argv.slice(2).length?process.argv.slice(2):fs.readdirSync('.').filter(f=>/_partes\.json$/.test(f)).map(f=>f.replace('_partes.json',''));
 for(const id of ids){const t0=Date.now();let M;try{M=mallas(glbZona(id))}catch(e){console.log(id,'sin GLB:',e.message);continue}
  const cal=M.filter(m=>/^calzada/.test(m.nombre)||(/^puente/.test(m.nombre)&&m.mat==='calzada'));const lin=M.filter(m=>/^lineas/.test(m.nombre));
@@ -44,12 +61,22 @@ for(const id of ids){const t0=Date.now();let M;try{M=mallas(glbZona(id))}catch(e
  const T=[];for(const m of cal)for(let k=0;k<m.I.length;k+=3){const a=m.I[k]*3,b=m.I[k+1]*3,c=m.I[k+2]*3,P=m.P;
   const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2];const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
   if(Math.abs(ny)<.7*Math.hypot(nx,ny,nz))continue;T.push(P[a],P[a+1],P[a+2],P[b],P[b+1],P[b+2],P[c],P[c+1],P[c+2])}
+ // el asfalto del centro está repartido entre «centro» y «puerto»: las calles de RC se miden con los dos y las pinta solo «centro»
+ if(id==='centro'){const M2=mallas(glbZona('puerto'));for(const m of M2)if(/^calzada/.test(m.nombre))for(let k=0;k<m.I.length;k+=3){const a=m.I[k]*3,b=m.I[k+1]*3,c=m.I[k+2]*3,P=m.P,mx=(P[a]+P[b]+P[c])/3,mz=(P[a+2]+P[b+2]+P[c+2])/3;if(mx<RC[0]-.6||mx>RC[2]+.6||mz<RC[1]-.6||mz>RC[3]+.6)continue;
+  const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(Math.abs(ny)<.7*Math.hypot(nx,ny,nz))continue;T.push(P[a],P[a+1],P[a+2],P[b],P[b+1],P[b+2],P[c],P[c+1],P[c+2])}M.push(...M2.filter(m=>/^aceras/.test(m.nombre)))}
  const tris=Float32Array.from(T);let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let i=0;i<tris.length;i+=3){x0=Math.min(x0,tris[i]);x1=Math.max(x1,tris[i]);z0=Math.min(z0,tris[i+2]);z1=Math.max(z1,tris[i+2])}
  const ways=[];for(const w of TRAF){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of w.p){a=Math.min(a,q[0]);c=Math.max(c,q[0]);b=Math.min(b,q[1]);d=Math.max(d,q[1])}
-  if(c<x0-.1||a>x1+.1||d<z0-.1||b>z1+.1)continue;ways.push({c:w.c,u:w.u,p:w.p,bb:[a,b,c,d]})}
+  if(c<x0-.1||a>x1+.1||d<z0-.1||b>z1+.1)continue;for(const t of w.t||[w])ways.push({c:w.c,u:w.u,p:t.p,r:t.r,i:t.r?w.i+':'+t.s0:null,no:id==='puerto'&&w.rc,bb:[a,b,c,d]})}
  const L=lin[0],comps=window.__lineasComps(L.P,L.I);
  let reales=null;if(CEB){reales=[];for(let k=0;k<CEB.length;k+=2)if(CEB[k]>x0-.1&&CEB[k]<x1+.1&&CEB[k+1]>z0-.1&&CEB[k+1]<z1+.1)reales.push(CEB[k],CEB[k+1])}
- const r=await window.__lineasConstruir(tris,ways,{comps,reales});
+ const r=await window.__lineasConstruir(tris,ways,{comps,reales,dirs:PASOS});
  const keep=[];for(const cid of r.keep)for(const t of comps[cid].ts)for(let j=0;j<3;j++){const v=L.I[t+j]*3;keep.push(L.P[v],L.P[v+1],L.P[v+2])}
+ // marcas viejas junto a una calle con carriles reales (bordes que pisaban la acera de Urzáiz): fuera
+ {const S=[];for(const w of ways)if(w.r)for(let i=1;i<w.p.length;i++)S.push([...w.p[i-1],...w.p[i]]);const d=(x,z)=>{let b=9;for(const[ax,az,bx,bz]of S){const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1))),q=Math.hypot(ax+dx*t-x,az+dz*t-z);if(q<b)b=q}return b};
+  if(S.length){const q=[];for(let i=0;i<keep.length;i+=9){const x=(keep[i]+keep[i+3]+keep[i+6])/3,z=(keep[i+2]+keep[i+5]+keep[i+8])/3;if(d(x,z)>.24)for(let k=0;k<9;k++)q.push(keep[i+k])}keep.length=0;for(const v of q)keep.push(v)}}
+ for(const v of r.tris)keep.push(v);Object.assign(SAL,r.carriles);vados(r.ceb,M);
  const buf=window.__lineasCodifica(r.rects,keep);fs.writeFileSync(id+'_lineas.bin',Buffer.from(buf));
  console.log(id,JSON.stringify(r.n),'rect',r.rects.length/7,'kB',(buf.byteLength/1024).toFixed(0),'s',((Date.now()-t0)/1000).toFixed(1))}
+// vigo_carriles.json: por tramo de vigo_trafico.json, trozos [desde s, [[o, bus], ...] a favor, [[o, bus], ...] en contra]
+const VC={};for(const k in SAL){const[i,s]=k.split(':');(VC[i]=VC[i]||[]).push([+(+s).toFixed(3),...SAL[k]])}for(const i in VC)VC[i].sort((a,b)=>a[0]-b[0]);
+if(ids.includes('centro')&&ids.includes('puerto')){fs.writeFileSync('vigo_carriles.json',JSON.stringify(VC));fs.writeFileSync('vigo_vados.json',JSON.stringify(VAD));console.log('vados',VAD.length)}
