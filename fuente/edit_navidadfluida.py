@@ -8,7 +8,7 @@
 # 5) Arcos: solo se dibujan los que entran en la cámara; los encendidos titilan a 1/4 de las imágenes y solo los cercanos; al
 #    crearlos no se lanzan rayos para el suelo (se mide al tocarles).
 # 6) Sombras del anochecer: se rehacen 4 veces menos durante la llegada.
-# 7) El reflejo del mar no se dibuja cuando los edificios lo tapan desde la carroza.
+# 7) Sin reflejo del mar en todo el minijuego (era volver a dibujar la ciudad); fuera de él, como siempre.
 import sys,os,subprocess
 D=os.path.dirname(os.path.abspath(__file__))
 FILES=sys.argv[1:] or [f for f in ['index.html','indexm.html','webgl.html','gpu.html','gp.html','nav.html','navm.html'] if os.path.exists(f)]
@@ -44,8 +44,6 @@ R=[
  ("a.suelo=lsuLamina(a.x,a.y,-a.ty,a.tx,A,B,window.LITE?6:10,window.LITE?3:4,mat)","a.suelo=lsuLamina(a.x,a.y,-a.ty,a.tx,A,B,window.LITE?6:10,window.LITE?3:4,mat,true);a.suelo.visible=false"),
  # sombras del anochecer (llegada en trineo): cada 8 imágenes en vez de cada 2 (son 4.000 dibujos); de noche ya no se rehacían
  ("if(SOMB_F===0&&CIELO.nf<.7)R.shadowMap.needsUpdate=true;","if(SOMB_F===0&&CIELO.nf<.7&&(!REP.on||(REP.nvS=(REP.nvS||0)+1)%4===0))R.shadowMap.needsUpdate=true;"),
- # reflejo del mar
- ("ARF.vis=ok;return ok}","if(ok&&nvfTapaMar())ok=false;ARF.vis=ok;return ok}"),
 ]
 for f in FILES:
     s=open(f,encoding='utf8',newline='').read()
@@ -57,4 +55,8 @@ for f in FILES:
         for a,b in R:
             assert s.count(a)==1,(f,s.count(a),a[:90]);s=s.replace(a,b)
         a='// ================= Misiones de Navidad: rutas y arreglos';assert s.count(a)==1,(f,'ancla');s=s.replace(a,JS+'\n'+a);q='ok'
+    # sin reflejo del mar mientras se juega el reparto (REP.on)
+    s=s.replace("if(ok&&nvfTapaMar())ok=false;","")
+    if "if(REP.on||window.LITE||ARF.mal||" not in s:
+        b="if(window.LITE||ARF.mal||!driving||";assert s.count(b)==1,(f,s.count(b),b);s=s.replace(b,"if(REP.on||window.LITE||ARF.mal||!driving||")
     open(f,'w',encoding='utf8',newline='').write(s);print(q,'navidad fluida',f)
