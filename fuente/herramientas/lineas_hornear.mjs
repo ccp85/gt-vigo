@@ -53,6 +53,10 @@ function vados(ceb,M){const T=[];for(const m of M)if(/^aceras/.test(m.nombre))fo
  for(const[cx,cz,ux,uz,e0,e1,y]of ceb)for(const sg of[1,-1]){const nx=-uz*sg,nz=ux*sg,e=sg>0?e0:e1;let d=e-.6*VU;while(d<e+2.5*VU&&isNaN(R.alt(cx+nx*d,cz+nz*d,y)))d+=.1*VU;
   const a=d+.35*VU,b=a+1.3*VU,H=[];let ok=true;for(const q of[a,b])for(const t of[-1,0,1]){const h=R.alt(cx+nx*q+ux*t*1.5*VU,cz+nz*q+uz*t*1.5*VU,y);if(isNaN(h)||Math.abs(h-y)>.03)ok=false;H.push(+h.toFixed(4))}
   if(ok)VAD.push([+(cx+nx*a).toFixed(4),+(cz+nz*a).toFixed(4),+ux.toFixed(3),+uz.toFixed(3),sg,...H])}}
+// calles ensanchadas (ensanche.js): el asfalto de las franjas se suma y la acera se recorta igual que en el juego
+(0,eval)(fs.readFileSync(path.join(AQUI,'..','ensanche.js'),'utf8').replace(/^const ENS=/m,'var ENS=')+';globalThis.ensCuadros=ensCuadros;globalThis.ensResta=ensResta;globalThis.ensAsfalto=ensAsfalto');
+const ENSJ=fs.existsSync('vigo_ensanche.json')?JSON.parse(fs.readFileSync('vigo_ensanche.json')):[],ENSQ=ensCuadros(ENSJ);
+function ensAceras(M){if(!ENSQ.length)return;for(const m of M){if(!/^aceras/.test(m.nombre))continue;const P=Array.from(m.P),I=[];for(let k=0;k<m.I.length;k+=3){const T=[0,1,2].map(q=>{const i=m.I[k+q]*3;return[P[i],P[i+1],P[i+2]]}),L=ensResta(T,ENSQ);if(!L){I.push(m.I[k],m.I[k+1],m.I[k+2]);continue}for(const R of L)for(let i=1;i+1<R.length;i++)for(const v of[R[0],R[i],R[i+1]]){I.push(P.length/3);P.push(...v)}}m.P=Float32Array.from(P);m.I=Uint32Array.from(I)}}
 const ids=process.argv.slice(2).length?process.argv.slice(2):fs.readdirSync('.').filter(f=>/_partes\.json$/.test(f)).map(f=>f.replace('_partes.json',''));
 for(const id of ids){const t0=Date.now();let M;try{M=mallas(glbZona(id))}catch(e){console.log(id,'sin GLB:',e.message);continue}
  const cal=M.filter(m=>/^calzada/.test(m.nombre)||(/^puente/.test(m.nombre)&&m.mat==='calzada'));const lin=M.filter(m=>/^lineas/.test(m.nombre));
@@ -63,7 +67,7 @@ for(const id of ids){const t0=Date.now();let M;try{M=mallas(glbZona(id))}catch(e
   if(Math.abs(ny)<.7*Math.hypot(nx,ny,nz))continue;T.push(P[a],P[a+1],P[a+2],P[b],P[b+1],P[b+2],P[c],P[c+1],P[c+2])}
  // el asfalto del centro está repartido entre «centro» y «puerto»: las calles de RC se miden con los dos y las pinta solo «centro»
  if(id==='centro'){const M2=mallas(glbZona('puerto'));for(const m of M2)if(/^calzada/.test(m.nombre))for(let k=0;k<m.I.length;k+=3){const a=m.I[k]*3,b=m.I[k+1]*3,c=m.I[k+2]*3,P=m.P,mx=(P[a]+P[b]+P[c])/3,mz=(P[a+2]+P[b+2]+P[c+2])/3;if(mx<RC[0]-.6||mx>RC[2]+.6||mz<RC[1]-.6||mz>RC[3]+.6)continue;
-  const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(Math.abs(ny)<.7*Math.hypot(nx,ny,nz))continue;T.push(P[a],P[a+1],P[a+2],P[b],P[b+1],P[b+2],P[c],P[c+1],P[c+2])}M.push(...M2.filter(m=>/^aceras/.test(m.nombre)))}
+  const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(Math.abs(ny)<.7*Math.hypot(nx,ny,nz))continue;T.push(P[a],P[a+1],P[a+2],P[b],P[b+1],P[b+2],P[c],P[c+1],P[c+2])}M.push(...M2.filter(m=>/^aceras/.test(m.nombre)));T.push(...ensAsfalto(ENSJ));ensAceras(M)}
  const tris=Float32Array.from(T);let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let i=0;i<tris.length;i+=3){x0=Math.min(x0,tris[i]);x1=Math.max(x1,tris[i]);z0=Math.min(z0,tris[i+2]);z1=Math.max(z1,tris[i+2])}
  const ways=[];for(const w of TRAF){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of w.p){a=Math.min(a,q[0]);c=Math.max(c,q[0]);b=Math.min(b,q[1]);d=Math.max(d,q[1])}
   if(c<x0-.1||a>x1+.1||d<z0-.1||b>z1+.1)continue;for(const t of w.t||[w])ways.push({c:w.c,u:w.u,p:t.p,r:t.r,i:t.r?w.i+':'+t.s0:null,no:id==='puerto'&&w.rc,bb:[a,b,c,d]})}

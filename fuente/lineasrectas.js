@@ -29,7 +29,7 @@ const pausa=()=>Promise.resolve();
 //  F / B: carriles a favor y en contra, de izquierda a derecha del conductor: {o:centro, w:ancho, bus}
 //  L: separaciones [o, 'd' discontinua | 'c' continua | 'b' continua gruesa (bus), sentido (1/-1, 0 entre sentidos)]
 //  A: aparcamiento {o: línea, b: bordillo, s: sentido}
-const CMIN=.05;                                     // carril mínimo: un coche del juego mide .045 de ancho
+const CMIN=.049;                                    // carril mínimo: un coche del juego mide .045 de ancho
 function disposicion(I,r,u){const W=I.W,c=I.off,iz=c-W/2,de=c+W/2,R={F:[],B:[],L:[],A:[],conv:false};
  if(r.h==='living_street'||r.h==='pedestrian'||r.rb){R.conv=true;return R}
  let f=r.f,b=r.b,bf=r.bf,bb=r.bb;
@@ -339,7 +339,7 @@ function compsViejas(P,I){const n=P.length/3,par=new Int32Array(n);for(let i=0;i
 // cabecera: 'LSR1', nº de rectángulos, nº de triángulos conservados, origen x,y,z (float32)
 // rectángulo (18 bytes): ax,az int32 (1e-5 u) · ay int16 (1e-4 u) · dx,dz int16 (1e-5 u) · by int16 (1e-4 u) · ancho uint16 (1e-6 u)
 // conservados: 9 float32 por triángulo (respecto al origen)
-const MAGIA=0x3152534C,VER='2';
+const MAGIA=0x3152534C,VER='3';
 function codifica(rects,keep){let rr=[];for(let i=0;i<rects.length;i+=7){const ax=rects[i],ay=rects[i+1],az=rects[i+2],bx=rects[i+3],by=rects[i+4],bz=rects[i+5],w=rects[i+6];
   const n=Math.max(1,Math.ceil(Math.max(Math.abs(bx-ax),Math.abs(bz-az))/.3));for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n;rr.push(ax+(bx-ax)*t0,ay+(by-ay)*t0,az+(bz-az)*t0,ax+(bx-ax)*t1,ay+(by-ay)*t1,az+(bz-az)*t1,w)}}
  let ox=1e9,oy=1e9,oz=1e9,y1=-1e9;for(let i=0;i<rr.length;i+=7){ox=Math.min(ox,rr[i],rr[i+3]);oz=Math.min(oz,rr[i+2],rr[i+5]);oy=Math.min(oy,rr[i+1],rr[i+4]);y1=Math.max(y1,rr[i+1],rr[i+4])}
