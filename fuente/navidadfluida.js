@@ -18,10 +18,10 @@ async function nvfPrepara(){if(NVF.ok||!PCA.rep)return;NVF.ok=true;try{gpsGrafo(
 function nvfAlt(Q,i){let c=GPS.hc;if(!c||c.Q!==Q||c.n!==GROUND.length)c=GPS.hc={Q,n:GROUND.length,h:new Float64Array(Q.length).fill(NaN)};const v=c.h[i];return v===v?v:(c.h[i]=groundY(Q[i][0],Q[i][1]))}
 // piezas repetidas miles de veces que de lejos no se distinguen (barcos del Náutico: 700.000 triángulos; género de los puestos del
 // Cíes Market: 340.000): fuera cuando tu vehículo está lejos. 'cuan' = distancia (1 = 70 m) a la caja de la pieza
-const NVF_LEJOS=[[/^nautico$/,()=>true,5],[/^cies_market$/,o=>o.name==='cmk_genero',2.5]];
+const NVF_LEJOS=[[/^nautico$/,()=>true,5],[/^cies_market$/,o=>o.name==='cmk_genero',2.5,true]];
 function nvfLejos(todo){const n=performance.now();if(todo){for(const q of NVF.lj||[])if(q.oc){q.o.visible=true;q.oc=false}NVF.lj=null;return}
  if(n-(NVF.tj||0)<400)return;NVF.tj=n;
- if(!NVF.lj||n-NVF.tb>8000){NVF.tb=n;const an=new Map((NVF.lj||[]).map(q=>[q.o,q])),L=[];for(const g of scene.children)for(const[re,f,cuan]of NVF_LEJOS)if(re.test(g.name))g.traverse(o=>{if(!o.isInstancedMesh||!f(o))return;const v=an.get(o);if(v){L.push(v);return}
+ if(!NVF.lj||n-NVF.tb>8000){NVF.tb=n;const an=new Map((NVF.lj||[]).map(q=>[q.o,q])),L=[];for(const g of scene.children)for(const[re,f,cuan,nav]of NVF_LEJOS)if((REP.on||!nav)&&re.test(g.name))g.traverse(o=>{if(!o.isInstancedMesh||!f(o))return;const v=an.get(o);if(v){L.push(v);return}
    if(!o.visible||!o.count)return;if(!o.boundingBox)o.computeBoundingBox();L.push({o,b:o.boundingBox.clone().applyMatrix4(o.matrixWorld),cuan,oc:false})});NVF.lj=L}
- const H=CINE.on?99:MODO==='coche'?1:2;for(const q of NVF.lj){const d=Math.hypot(Math.max(q.b.min.x-P.x,0,P.x-q.b.max.x),Math.max(q.b.min.z-P.y,0,P.y-q.b.max.z)),l=q.cuan*H;if(!q.oc&&d>l&&q.o.visible){q.o.visible=false;q.oc=true}else if(q.oc&&d<l-.4){q.o.visible=true;q.oc=false}}}
+ const H=!REP.on?mflLejos():CINE.on?99:MODO==='coche'?1:2;for(const q of NVF.lj){const d=Math.hypot(Math.max(q.b.min.x-P.x,0,P.x-q.b.max.x),Math.max(q.b.min.z-P.y,0,P.y-q.b.max.z)),l=q.cuan*H;if(!q.oc&&d>l&&q.o.visible){q.o.visible=false;q.oc=true}else if(q.oc&&d<l-.4){q.o.visible=true;q.oc=false}}}
 // ---------- fin de navidadfluida.js
