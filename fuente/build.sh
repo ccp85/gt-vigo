@@ -213,3 +213,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y después, en las siete páginas: python3 fuente/edit_arbolsol.py (árbol de luces y arbolitos dorados de la Porta do Sol; lee arbolsol.js; se puede repetir; ?arbolsol=0 vuelve al anterior)
 
 # y después, en las siete páginas: python3 fuente/edit_carriles.py (carriles reales del centro, tráfico por carriles y baldosas en los pasos; lee carriles.js y lineasrectas.js; se puede repetir; ?carriles=0 compara)
+
+# y después, en las siete páginas: python3 fuente/edit_ensanche.py (Colón bajo y Areal ensanchadas; lee ensanche.js; datos con herramientas/ensanche_hornear.mjs; se puede repetir)
