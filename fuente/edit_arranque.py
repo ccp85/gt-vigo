@@ -1,4 +1,4 @@
-# Menos parones al cargar una zona y al empezar a conducir (va al final de todo; index, webgl, gpu e indexm).
+# Menos parones al cargar una zona y al empezar a conducir (va al final de todo; index, webgl, gpu e indexm; en nav.html la lanza edit_navidadfluida.py).
 # Volver a ejecutarlo no cambia nada. Medido con el perfilador al cargar el centro y pulsar Conducir: el juego se quedaba
 # bloqueado 11-16 s de los primeros 25 s, casi todo en preparar la ciudad con rayos (no en dibujar):
 # 1) centroFachadas: cada 4 s repasaba de golpe todos los edificios nuevos de la zona (bajos, alturas de fachada con
@@ -11,6 +11,9 @@ FILES = sys.argv[1:] or [f for f in ['index.html', 'webgl.html', 'gpu.html', 'in
 R = [
     ("function centroFachadas(rt){const L=[],",
      "/*edit_arranque.py*/const CFP={p:0};window.__CFP=CFP;function centroFachadas(rt){const T0F=performance.now(),L=[],"),
+    # páginas donde edit_edificios.py ya había tocado el principio (nav.html)
+    ("function centroFachadas(rt){if(EDF.on)return;const L=[],",
+     "/*edit_arranque.py*/const CFP={p:0};window.__CFP=CFP;function centroFachadas(rt){if(EDF.on)return;const T0F=performance.now(),L=[],"),
     ("const m=o.material;if(Array.isArray(m)||!m||!m.userData.real)return;const g=o.geometry,pos=g.attributes.position,ix=g.index;if(!ix)return;",
      "const m=o.material;if(Array.isArray(m)||!m||!m.userData.real)return;if(performance.now()-T0F>6){CFP.p=1;return}const g=o.geometry,pos=g.attributes.position,ix=g.index;if(!ix)return;"),
     ("setInterval(()=>{try{for(const z of ZROOTS){const rt=z.root;if(rt.parent)centroFachadas(rt)}}catch(e){console.warn('centroFachadas',e)}},4000);",
