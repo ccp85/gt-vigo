@@ -31391,7 +31391,7 @@ function pintarSel(){const s=RACE.sel,spec=LISTA()[s.c];const el=document.getEle
  el.querySelector('.stats').innerHTML=`<div>Velocidad ${barras(spec.vmax,1.43,1.62)}</div><div>Aceleración ${barras(spec.acc,1.25,1.85)}</div><div>Manejo ${barras(spec.giro,2.5,3.3)}</div><div>Peso ${barras(spec.masa,.6,1.7)}</div>`;
  const sw=el.querySelector('.cols');sw.innerHTML='';spec.col.forEach((c,i)=>{const b=document.createElement('button');b.style.background='#'+c.toString(16).padStart(6,'0');b.setAttribute('aria-label','Color '+(i+1));if(i===s.col%spec.col.length)b.className='on';b.onclick=()=>{s.col=i;pintarSel()};sw.appendChild(b)});sw.style.display=spec.col.length<2?'none':'';
  el.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',+b.dataset.v===s.vueltas));el.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('on',+b.dataset.d===s.dif));el.querySelectorAll('[data-veh]').forEach(b=>b.classList.toggle('on',+b.dataset.veh===(s.veh||0)));el.querySelectorAll('[data-h]').forEach(b=>b.classList.toggle('on',+b.dataset.h===s.hora));el.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',+b.dataset.k===CAMC));el.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',+b.dataset.t===s.traz));el.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s===(COMIC.on?1:0)));
- if(RACE.nav&&s.modo!==1){const r_=repRecords(!!s.veh)[0];el.querySelector('.rec').textContent=(r_?'🏆 Récord: '+r_.n+' · '+(s.veh?r_.r+' regalos':'⭐ '+r_.r):(s.veh?'Sin tiempo: reparte todos los que puedas':'Misiones por el centro, los alrededores, en helicóptero hasta una chimenea y en moto de agua hasta Cangas… y Vigo se va abriendo'))+(s.veh?'':' · '+['Papá Noel: el saco más grande (8)','Melchor: turbo más largo','Gaspar: el más ágil en los giros','Baltasar: su combo dura más'][s.c]||'')+(s.veh?' · vuela por todo Vigo y aterriza junto a las chimeneas':'');el.querySelector('.ayuda').textContent=s.veh?'▲▼ avanzar/frenar · ◀▶ girar · ⤒ Q subir · ⤓ Z bajar · C: cámara':'▲▼◀▶ o WASD para conducir · C: cámara · G: gráficos';previa();return}
+ if(RACE.nav&&s.modo!==1){const r_=repRecords(!!s.veh)[0];el.querySelector('.rec').textContent=(r_?'🏆 Récord: '+r_.n+' · '+(s.veh?r_.r+' regalos':'⭐ '+r_.r):(s.veh?'Sin tiempo: reparte todos los que puedas':'Enciende las luces y reparte en carroza y en helicóptero: cada vez más entregas, más lejos… y Vigo se va abriendo'))+(s.veh?'':' · '+['Papá Noel: el saco más grande (8)','Melchor: turbo más largo','Gaspar: el más ágil en los giros','Baltasar: su combo dura más'][s.c]||'')+(s.veh?' · vuela por todo Vigo y aterriza junto a las chimeneas':'');el.querySelector('.ayuda').textContent=s.veh?'▲▼ avanzar/frenar · ◀▶ girar · ⤒ Q subir · ⤓ Z bajar · C: cámara':'▲▼◀▶ o WASD para conducir · C: cámara · G: gráficos';previa();return}
  let rec=null;try{rec=+localStorage.getItem('gtvigo_record_'+s.vueltas+(RACE.nav?'_nav':s.traz===1?'_av':''))||null}catch(e){}el.querySelector('.rec').textContent=rec?'Tu récord ('+s.vueltas+(s.vueltas>1?' vueltas':' vuelta')+'): '+fmtT(rec):'Circuito de '+(CIR?(CIR.L*70/1000).toFixed(1).replace('.',','):'12')+' km por vuelta';
  previa()}
 {const el=document.getElementById('selCar');
@@ -32531,9 +32531,9 @@ const RUTA_CEN=/Príncipe|García Barbón|Policarpo Sanz|Urz[aá]iz|Estación de
 function repElegir(){if(REP.red&&!REP.heli){const m=REP.mis||{},cen=!!m.centro,R=REP.rad||REP_R0,dep=d=>Math.hypot(d[1]-REP_DEP[1],d[2]-REP_DEP[2]),dp=d=>Math.hypot(d[1]-P.x,d[2]-P.y),nuevo=d=>!REP.ult.some(u=>Math.hypot(u[0]-d[1],u[1]-d[2])<.8);
   let pool=repPool();{const pc=pool.filter(d=>repAvenidas().test(d[0]));if(pc.length>4)pool=pc}
   // rutas seguidas: a media distancia de donde estás; al abrirse una zona nueva, se tira hacia lo nuevo
-  const dmn=cen?1.6:2.4,dmx=cen?7:Math.min(11,4+R*.35),lejos=R-dep(P)>4&&!cen;
+  const dmn=m.d0||2.4,dmx=m.d1||Math.min(11,4+R*.35),lejos=R-dep(P)>4&&!cen;
   let L=pool.filter(d=>dep(d)<R-.3&&dp(d)>dmn&&dp(d)<dmx&&nuevo(d));if(lejos&&L.length>6){const Lf=L.filter(d=>dep(d)>R-6);if(Lf.length>2&&Math.random()<.6)L=Lf}
-  if(!L.length)L=pool.filter(d=>dep(d)<R-.3&&dp(d)>1.2&&nuevo(d));if(!L.length)L=pool.filter(d=>dep(d)<R);if(!L.length)L=repPool();return L[Math.floor(Math.random()*L.length)]}
+  if(!L.length){L=pool.filter(d=>dep(d)<R-.3&&dp(d)>1.2&&nuevo(d)).sort((a,b)=>dp(b)-dp(a));L=L.slice(0,Math.ceil(L.length*.2))}if(!L.length)L=pool.filter(d=>dep(d)<R);if(!L.length)L=repPool();return L[Math.floor(Math.random()*L.length)]}
  return repElegir0()}
 function repElegirViejo(){if(REP.red&&!REP.heli){const pool=repPool(),k=REP.nEnt||0,mn=Math.max(2.4,(REP.rad||REP_R0)-3.6),mx=(REP.rad||REP_R0)-.3,dd=d=>Math.hypot(d[1]-REP_DEP[1],d[2]-REP_DEP[2]);
   let L=pool.filter(d=>{const e=dd(d);return e>mn&&e<mx&&!REP.ult.some(u=>Math.hypot(u[0]-d[1],u[1]-d[2])<.8)});if(!L.length)L=pool.filter(d=>dd(d)>2&&dd(d)<(REP.rad||REP_R0));if(!L.length)L=pool;return L[Math.floor(Math.random()*L.length)]}
@@ -32850,8 +32850,8 @@ function repMallas(x,y){const out=[],nuevas=[];const caja=o=>{if(!o.userData.bbw
  if(nuevas.length)window.OBST=(window.OBST||[]).concat(nuevas);return out}
 function repAltura(x,y,ms){RCH.set(new THREE.Vector3(x,8,y),ABAJO);RCH.far=10;const fh=RCH.firstHitOnly;RCH.firstHitOnly=true;const h=RCH.intersectObjects(ms,false)[0];RCH.firstHitOnly=fh;return h?h.point.y:-1}
 // tejado plano de un edificio en cualquier parte de Vigo, entre 300 y 700 m de donde estás (en zonas ya cargadas)
-function repTejado(){const x0=P.x,y0=P.y;
- for(let t=0;t<600;t++){const a=Math.random()*6.283,rr=REP_HMIN+Math.random()*(REP_HMAX-REP_HMIN),x=x0+Math.cos(a)*rr,y=y0+Math.sin(a)*rr;
+function repTejado(){const x0=P.x,y0=P.y,mt=!REP.heli&&REP.mis&&REP.mis.d1?REP.mis:null;
+ for(let t=0;t<600;t++){const a=Math.random()*6.283,h0=mt?(t<350?mt.d0:1.8):REP_HMIN,h1=mt?mt.d1:REP_HMAX,rr=h0+Math.random()*(h1-h0),x=x0+Math.cos(a)*rr,y=y0+Math.sin(a)*rr;if(mt&&t<500&&Math.hypot(x-REP_DEP[1],y-REP_DEP[2])>REP.rad)continue;
   if(cell(x,y).t!==3||REP.ult.some(u=>Math.hypot(u[0]-x,u[1]-y)<1))continue;if(!ZMETA.zonas.some(z=>typeof ZEST[z.id]==='object'&&zonaDist(z,x,y)<.01))continue;
   const ms=repMallas(x,y);if(!ms.length)continue;const h=repAltura(x,y,ms);if(h<0||h-groundY(x,y)<.12)continue;
   let ok=true;for(const[dx,dy]of[[.09,0],[-.09,0],[0,.09],[0,-.09],[.06,.06],[-.06,-.06]]){if(Math.abs(repAltura(x+dx,y+dy,ms)-h)>.012){ok=false;break}}if(!ok)continue;
@@ -32955,15 +32955,39 @@ function repMuro(){const m=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1.6,160
 function repLimite(dt){if(!REP.rad)return;if(REP.muro)REP.muro.visible=MODO==='coche'&&!CINE.on;if(MODO!=='coche')return;const W=repMuroR();if(REP.muro){REP.radV+=(W-REP.radV)*Math.min(1,dt*1.5);REP.muro.scale.set(REP.radV,1,REP.radV);REP.muro.material.opacity=.3+.1*Math.sin(NAV.uT.value*3)}
  if(REP.avL>0)REP.avL-=dt;const dx=P.x-REP_DEP[1],dy=P.y-REP_DEP[2],d=Math.hypot(dx,dy),RL=Math.max(REP.radV,W);if(d>RL){const k=(RL-.02)/d;P.x=REP_DEP[1]+dx*k;P.y=REP_DEP[2]+dy*k;P.v*=-.3;REP.shake=.25;
   if(!(REP.avL>0)){REP.avL=3;aviso(REP.fase==='entregar'?'🔒 Zona bloqueada · entrega el regalo para abrir más ciudad':'🔒 Zona bloqueada · vuelve a Policarpo Sanz',1.6,'peq');try{sonCaja()}catch(e){}}}}
-const CAMP_MAR=['Cangas','Moaña','Cíes'];
-function campMisionB(k){const m=campMision0(k);if(m.v==='moto'){m.buceo=true;m.txt='🤿 Moto de agua · regalo perdido'}return m}
-const esCasaK=k=>k===7,esApaK=k=>false,esSkaK=k=>k===2||(k>13&&(k-14)%5===0);
-function campMision(k){if(esCasaK(k))return{v:'coche',casa:true,txt:'🏠 Misión sigilo · el regalo bajo el árbol'};if(esApaK(k))return{v:'coche',apagon:true,txt:'😈 Persigue al Apagón'};if(esSkaK(k))return{v:'coche',skate:true,txt:'🛹 Bajada en skate: Castro → Puerto'};let c=0;for(let i=0;i<k;i++)if(esCasaK(i)||esApaK(i)||esSkaK(i))c++;return campMisionB(k-c)}
-function campMision0(k){const S=[['c',0],['c',1],['L'],['c',2],['c',3],['a',0],['a',1],['h']];
- if(k<S.length){const e=S[k];if(e[0]==='c')return{v:'coche',rad:12.5,centro:true,txt:'🎄 Centro · '+(e[1]+1)+'/4'};if(e[0]==='a')return{v:'coche',rad:15+2*e[1],txt:'🏘️ Alrededores · '+(e[1]+1)+'/2'};
-  if(e[0]==='L')return{v:'coche',luces:true,centro:true,n:10,txt:'✨ Encendido de luces'};if(e[0]==='h')return{v:'heli',txt:'🚁 Helicóptero · chimenea'}}
- const c=Math.floor((k-8)/4),j=(k-8)%4;if(j<2)return{v:'coche',rad:Math.min(REP_RMAX,15+3*c+1.5*j),txt:'🗺️ Vigo · ruta larga'};if(j===2)return{v:'heli',txt:'🚁 Helicóptero · chimenea'};
- return{v:'coche',rad:Math.min(REP_RMAX,17+3*c),txt:'🗺️ Vigo · ruta larga'}}
+// ---------- Orden de las misiones de Navidad y teclas del helicóptero (navtandas.js, lo mete edit_navtandas.py)
+// El reparto va por tandas y la ciudad se abre un poco más en cada una:
+//   1 encendido de luces · 4 en carroza · 4 en helicóptero · bajada en skate (solo esta vez)
+//   2 8 en carroza · 8 en helicóptero · la casa (solo esta vez)
+//   3 16 en carroza · 16 en helicóptero, y esta tanda se repite ya con todo Vigo abierto
+// Cada misión lleva: rad (radio abierto desde Policarpo Sanz), d0 y d1 (distancia mínima y máxima en línea recta hasta la entrega
+// siguiente; 1 = 70 m) y et (qué calles entran: 0 centro, 1 avenidas medianas, 2 todas las avenidas).
+const NVT=[
+ {n:4, c:j=>({rad:8+2*(j>>1),d0:2+.4*j,d1:4.5+.8*j,et:0}),h:j=>({rad:13,d0:2.5+.4*j,d1:5+.6*j})},
+ {n:8, c:j=>({rad:14+(j>>1),d0:3.5+.25*j,d1:8+.45*j,et:1}),h:j=>({rad:18,d0:4+.25*j,d1:7.5+.4*j})},
+ {n:16,c:j=>({rad:19+1.5*(j>>2),d0:5.5+.18*j,d1:11.5+.4*j,et:2}),h:j=>({rad:24,d0:5.5+.18*j,d1:10+.35*j})}];
+function campMision(k){if(k===0)return{v:'coche',luces:true,centro:true,n:10,et:0,txt:'✨ Encendido de luces'};
+ k--;for(let t=0;;t++){const u=Math.min(t,2),T=NVT[u],n=T.n,rep=t>2;   // rep: la tercera tanda otra vez, sin volver a las rutas cortas
+  if(k<n)return{v:'coche',ini:k===0,abre:t===0&&k===0,...T.c(rep?n-1:k),txt:'🎁 Carroza · entrega '+(k+1)+'/'+n};k-=n;
+  if(k<n)return{v:'heli',ini:k===0,...T.h(rep?n-1:k),txt:'🚁 Helicóptero · entrega '+(k+1)+'/'+n};k-=n;
+  if(t===0&&k--===0)return{v:'coche',skate:true,rad:13,et:0,txt:'🛹 Bajada en skate: Castro → Puerto'};
+  if(t===1&&k--===0)return{v:'coche',casa:true,rad:18,et:1,txt:'🏠 Misión sigilo · el regalo bajo el árbol'}}}
+// ---- cartel con las teclas del helicóptero, siempre a la vista mientras vuelas en el reparto (la tecla que pulsas se ilumina)
+const HTEC={el:null,k:''};
+{const st=document.createElement('style');st.textContent=`#hTec{display:none;position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:12;pointer-events:none;background:rgba(20,14,44,.78);color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 0 0 1.5px #ffd24a inset,0 4px 12px rgba(0,0,0,.3);font:600 14px var(--body)}
+body.rep.heli #hTec{display:grid;gap:8px}body.cine #hTec{display:none!important}
+#hTec div{display:flex;align-items:center;gap:10px;white-space:nowrap}#hTec .g{font-size:19px;font-weight:800;color:#ffd98a}
+#hTec kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 5px;box-sizing:border-box;border-radius:7px;background:#fff;color:#1a1238;font:800 14px var(--body);box-shadow:0 3px 0 #a9a3c4}
+#hTec .g kbd{min-width:38px;height:38px;font-size:21px}#hTec .on kbd{background:#ffd24a;transform:translateY(2px);box-shadow:0 1px 0 #a87f10}
+#hTec .t{display:none}body.pad #hTec .q,body.pad #hTec .p{display:none}body.pad #hTec .m{display:flex}#hTec .m{display:none}
+@media (pointer:coarse){#hTec{padding:7px 10px;top:38%}#hTec .q,#hTec .p{display:none}#hTec .t{display:flex}#hTec .g{font-size:14px}#hTec .g kbd{min-width:28px;height:28px;font-size:17px}}`;document.head.appendChild(st);
+ const el=document.createElement('div');el.id='hTec';el.setAttribute('aria-label','Controles del helicóptero');
+ el.innerHTML=`<div class="g q" data-k="alt_up"><kbd>Q</kbd>Subir</div><div class="g q" data-k="alt_dn"><kbd>Z</kbd>Bajar</div><div class="p" data-k="up"><kbd>W</kbd>Avanzar</div><div class="p" data-k="down"><kbd>S</kbd>Frenar</div><div class="p" data-k="giro"><kbd>A</kbd><kbd>D</kbd>Girar</div>
+<div class="g m" data-k="alt_up"><kbd>RB</kbd>Subir</div><div class="g m" data-k="alt_dn"><kbd>LB</kbd>Bajar</div><div class="g t" data-k="alt_up"><kbd>⤒</kbd>Subir</div><div class="g t" data-k="alt_dn"><kbd>⤓</kbd>Bajar</div>`;
+ document.body.appendChild(el);HTEC.el=[...el.children]}
+function hTecTick(){if(MODO!=='heli')return;const k=''+!!keys.alt_up+!!keys.alt_dn+!!keys.up+!!keys.down+!!(keys.left||keys.right);if(k===HTEC.k)return;HTEC.k=k;
+ for(const d of HTEC.el){const n=d.dataset.k;d.classList.toggle('on',!!(n==='giro'?keys.left||keys.right:keys[n]))}}
+// ---------- fin de navtandas.js
 // ---------- arcos de luces
 const LUZ={arcos:[],ruta:[],i:0,on:false,t:0};window.__LUZ=LUZ;
 const LUZ_CALLES=/Príncipe|Porta do Sol|Gran Vía|Urzaiz|Colón|Policarpo|García Barbón|Praza de América|Elduayen|Velázquez Moreno|Areal|Marqués de Valladares|Pi i Margall|Venezuela|Camelias|Carral|Reconquista|Lepanto/i;
@@ -33423,8 +33447,8 @@ function introAnim(dt){const A=INTRO.anim;A.t+=dt;P.v=0;P.vz=0;
  if(A.t>1.4)introFin(false)}
 function introFin(salto){const I=INTRO;if(!I.on)return;I.on=false;I.anim=null;for(const q of I.G)scene.remove(q.g);I.G=[];introDesvestir();document.getElementById('bSaltar').hidden=true;
  if(salto)campVeh('coche',REP_DEP[1],REP_DEP[2],Math.PI);else repCocheCalle();P.v=0;REP.mis=null;REP.fase='entregar';repMisionNueva(true);
- const quien=REP.spec&&REP.spec.t!=='sleigh'?'👑 '+REP.spec.corto:'🎅 Papá Noel';aviso(quien+' ya está en Vigo · ¡a repartir!',2,'cuenta');
- setTimeout(()=>{if(REP.on&&!REP.fin)mostrar('▲ acelera · ◀ ▶ gira · sigue el GPS: cada entrega te lleva a la siguiente')},2200)}
+ const quien=REP.spec&&REP.spec.t!=='sleigh'?'👑 '+REP.spec.corto:'🎅 Papá Noel';aviso(quien+' ya está en Vigo · ¡enciende las luces!',2,'cuenta');
+ setTimeout(()=>{if(REP.on&&!REP.fin)mostrar('▲ acelera · ◀ ▶ gira · sigue el GPS y pasa por debajo de los arcos apagados')},2200)}
 const BUC={on:false};window.__BUC=BUC;
 // figura de Papá Noel o del Rey Mago (mira hacia +x), con brazos y piernas articulados
 // figura de Papá Noel o del Rey Mago (edit_realista.py): la persona realista con su traje (abrigo con ribete y cinturón y gorro; túnica, capa y corona o turbante)
@@ -34384,7 +34408,7 @@ function buceoLimpia(sube){const B=BUC;nadLuz(null);B.pisc=null;B.sy=null;P.giro
 const AV_CEN=/Príncipe|García Barbón|Policarpo Sanz|Urz[aá]iz|Estación de Vigo|Colón|Porta do Sol|Rosalía de Castro|Gran Vía|Lepanto|Vía Norte/i,
  AV_MED=/Príncipe|García Barbón|Policarpo Sanz|Urz[aá]iz|Estación de Vigo|Colón|Porta do Sol|Rosalía de Castro|Gran Vía|Lepanto|Vía Norte|Areal|Beiramar|Camelias|Venezuela|Pi i Margall|Gregorio Espino|Elduayen|Marqués de Valladares|Velázquez Moreno|Praza de Compostela|Praza de España|Praza de América|Avenida de Madrid|Pizarro/i,
  AV_TODO=/Avenida|Gran Vía|Urz[aá]iz|García Barbón|Colón|Policarpo Sanz|Príncipe|Porta do Sol|Rosalía de Castro|Areal|Lepanto|Vía Norte|Venezuela|Pi i Margall|Elduayen|Marqués de Valladares|Pizarro|Praza de/i;
-function repEtapa(){const m=REP.mis||{},k=REP.nEnt||0;return m.centro||k<5?0:k<12?1:2}
+function repEtapa(){const m=REP.mis||{};return m.et??0}
 function repAvenidas(){return[AV_CEN,AV_MED,AV_TODO][repEtapa()]}
 function repGirosMax(){return[2,3,4][repEtapa()]}
 function rutaGiros(pp){let n=0,prev=null,ax=pp[0][0],ay=pp[0][1];for(let i=1;i<pp.length;i++){const dx=pp[i][0]-ax,dy=pp[i][1]-ay;if(Math.hypot(dx,dy)<.14)continue;const h=Math.atan2(dy,dx);if(prev!==null){let d=Math.abs(h-prev);if(d>Math.PI)d=2*Math.PI-d;if(d>.8)n++}prev=h;ax=pp[i][0];ay=pp[i][1]}return n}
@@ -34794,16 +34818,16 @@ function skCalleSale(ok){const S=SKC;if(S.G){scene.remove(S.G);S.G=null}if(S.sk)
  if(MODO==='skate'){cambiarModo('coche');if(fin&&S.pts){const n=S.pts.length,p=S.pts[n-1],q=S.pts[n-6];P.x=p[0];P.y=p[1];P.a=Math.atan2(-(p[1]-q[1]),p[0]-q[0])}else if(S.car){P.x=S.car[0];P.y=S.car[1];P.a=S.car[2]}}P.v=0;camInit=false;try{densHora()}catch(e){}if(!ok)return;
  REP.ent++;REP.nEnt=(REP.nEnt||0)+1;setTimeout(()=>{if(REP.on)mostrar('🎅 ¡Tu carroza te esperaba en el puerto!')},300);
  const m2=campMision(REP.nEnt),ab=m2.v==='coche'&&m2.rad>REP.rad;if(ab)REP.rad=m2.rad;repSigue(ab,1800)}
-function repCocheCalle(){let b=null,bd=1e9;for(const d of repPool()){if(d.length<5)continue;const e=Math.hypot(d[1]-P.x,d[2]-P.y);if(e<bd){bd=e;b=d}}
+function repCocheCalle(){let b=null,bd=1e9;for(const d of repPool()){if(d.length<5||(REP.rad&&Math.hypot(d[1]-REP_DEP[1],d[2]-REP_DEP[2])>REP.rad))continue;const e=Math.hypot(d[1]-P.x,d[2]-P.y);if(e<bd){bd=e;b=d}}
  if(!b){campVeh('coche',REP_DEP[1],REP_DEP[2],0);return}campVeh('coche',b[1],b[2],Math.atan2(-b[4],b[3]))}
-function repMisionNueva(ini){if(ini){REP.rad=REP_R0;repMuro();LUZ.arcos=[];LUZ.ruta=[];LUZ.on=false}const k=REP.nEnt||0;let m=campMision(k);try{gtvEv('mision/'+((m&&m.txt)||k),'Misión: '+((m&&m.txt)||k))}catch(e){}REP.fase='entregar';REP.carga=1;repPila();REP.dest=null;
+function repMisionNueva(ini){if(ini){REP.rad=REP_R0;repMuro();LUZ.arcos=[];LUZ.ruta=[];LUZ.on=false}const k=REP.nEnt||0;let m=campMision(k);try{const tx=m.txt.replace(/ · entrega.*/,'');gtvEv('mision/'+tx,'Misión: '+tx)}catch(e){}if(m.abre)REP.rad=m.rad;else if(m.rad>REP.rad)REP.rad=m.rad;REP.fase='entregar';REP.carga=1;repPila();REP.dest=null;
  if(m.v==='moto'){const pu=aguaCerca(89.5,10.83),fd=FERRY_DEST[m.mar],tg=fd&&aguaCerca(fd[1][0],fd[1][1],8);if(!pu||!tg)m={v:'coche',rad:REP.rad,txt:'🗺️ Vigo · ruta larga'};else{
    REP.puerto=['Puerto de Vigo',pu[0],pu[1]];if(MODO==='coche'&&!REP.enPuerto&&Math.hypot(pu[0]-P.x,pu[1]-P.y)>.6){let b=null,bd=1e9;for(const q of repPool()){const e=Math.hypot(q[1]-pu[0],q[2]-pu[1]);if(e<bd){bd=e;b=q}}
     if(b&&bd<2.5){REP.mis=m;REP.enPuerto=1;REP.fase='puerto';REP.carga=1;repPila();campDestino(['Puerto de Vigo · moto de agua',b[1],b[2]]);repMarcaColor(0x35e0ff);aviso('🌊 Misión '+(k+1)+' · ¡Al puerto!',2,'cuenta');setTimeout(()=>{if(REP.on&&!REP.fin)mostrar('Conduce hasta el Puerto de Vigo: allí te espera la moto de agua')},2200);return}}
    REP.enPuerto=0;if(m.buceo&&buceoInicio(m,pu,k))return;campVeh('moto',pu[0],pu[1],Math.atan2(-(tg[1]-pu[1]),tg[0]-pu[0]));REP.mis=m;campDestino([m.mar==='Cíes'?'Islas Cíes':'Puerto de '+m.mar,tg[0],tg[1]]);
    aviso('🌊 Misión '+(k+1)+' · ¡Moto de agua!',2,'cuenta');setTimeout(()=>{if(REP.on&&!REP.fin)mostrar('Navega hasta '+(m.mar==='Cíes'?'las Islas Cíes':m.mar)+' siguiendo la flecha')},2200);return}}
- if(m.v==='heli'){campVeh('heli',P.x,P.y,P.a);REP.mis=m;REP.buscar=0;const d=repTejado();if(d)campDestino(d);else repHud();
-  aviso('🚁 Misión '+(k+1)+' · ¡Al helicóptero!',2,'cuenta');setTimeout(()=>{if(REP.on&&!REP.fin)mostrar('⤒ Q sube · ⤓ Z baja · aterriza en el tejado junto a la chimenea iluminada')},2200);return}
+ if(m.v==='heli'){const sube=MODO!=='heli';if(sube)campVeh('heli',P.x,P.y,P.a);REP.mis=m;REP.buscar=0;const d=repTejado();if(d)campDestino(d);else repHud();
+  if(!sube){repPop('🎁 '+m.txt,'aviso');return}aviso('🚁 ¡Al helicóptero! · '+m.txt.split('/')[1]+' entregas',2.2,'cuenta');setTimeout(()=>{if(REP.on&&!REP.fin)mostrar((document.body.classList.contains('pad')?'RB sube · LB baja':matchMedia('(pointer:coarse)').matches?'⤒ sube · ⤓ baja':'Q sube · Z baja')+' · aterriza en el tejado junto a la chimenea iluminada')},2200);return}
  if(m.luces){REP.mis=m;if(MODO!=='coche')repCocheCalle();REP.carga=0;repPila();lucesInicio(m);
   aviso('✨ Misión '+(k+1)+' · ¡Encendido de luces!',2,'cuenta');setTimeout(()=>{if(REP.on&&!REP.fin)mostrar('Pasa por debajo de los arcos apagados: ¡enciende la Navidad en '+LUZ.ruta.length+' calles!')},2200);return}
  if(m.casa&&casaInicio(m,k))return;if(m.skate&&skCalleInicio(m,k))return;if(m.apagon&&apagonInicio(m,k))return;REP.mis=m;if(m.rad>REP.rad)REP.rad=m.rad;if(MODO!=='coche'){repCocheCalle();aviso((REP.spec&&REP.spec.t!=='sleigh'?'👑':'🎅')+' ¡De vuelta a la carroza!',1.4,'peq')}
@@ -34897,7 +34921,7 @@ function salirReparto(menu=true){sonMotor(0,false);sonRotor(false);REP.rad=0;REP
 function repTick(dt){if(!REP.on)return;navNoche(dt);navTick(dt);
  repLuz();
  if((REP.heli||MODO==='heli')&&!REP.fin)repAireTick(dt);
- if(MODO!=='heli'&&!REP.fin)navSonidos(dt,repEnZona(P.x,P.y));else sonMotor(0,false);sonRotor(MODO==='heli'&&!REP.fin,P.v);
+ if(MODO!=='heli'&&!REP.fin)navSonidos(dt,repEnZona(P.x,P.y));else sonMotor(0,false);sonRotor(MODO==='heli'&&!REP.fin,P.v);hTecTick();
  if(!REP.heli&&!REP.fin&&REP.red){repArcadeTick(dt);REP.t-=dt;if(REP.ct>0){REP.ct-=dt;if(REP.ct<=0&&REP.mul>1){REP.mul=1;repPop('Combo perdido','aviso')}}
   if(REP.t<=0)REP.t=0;repLimite(dt)}
  if(NAV.tr&&REP.spec&&MODO!=='nado'&&MODO!=='casa'&&MODO!=='skate')navEstela(P.x,P.y,MODO==='heli'?P.z+.05:MODO==='moto'?moto.position.y:car.position.y,P.a,Math.abs(P.v),REP.spec.fx,55,dt);
