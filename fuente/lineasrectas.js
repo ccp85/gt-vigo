@@ -246,7 +246,7 @@ async function construir(tris,ways,viejas){
   else{let a=s0;const st=.5*U;for(let s=s0;s<=s1;s+=st){if(!libre(I,wi,s)){if(s-a>1*U)tira(I.P,o,a,s-st,w);a=s+st}}if(s1-a>1*U)tira(I.P,o,a,s1,w)}};
  t0=performance.now();
  // ---- símbolos pintados (flechas, BUS): triángulos en el marco del conductor (x,z origen; d dirección; a adelante, b a la derecha)
- const tris2=[],carr={};
+ const tris2=[],carr={},plazas=[];
  const tri=(x,z,d,p,q,t)=>{const V=[p,q,t].map(v=>{const X=x+d[0]*v[0]*U-d[1]*v[1]*U,Z=z+d[1]*v[0]*U+d[0]*v[1]*U;return[X,alt(X,Z),Z]});if(V.some(v=>isNaN(v[1])))return;for(const v of V)tris2.push(v[0],v[1],v[2])};
  const trazo=(x,z,d,a0,b0,a1,b1,w)=>{const L=Math.hypot(a1-a0,b1-b0)||1e-9,na=-(b1-b0)/L*w/2,nb=(a1-a0)/L*w/2,n=Math.max(1,Math.ceil(L/1.2));for(let k=0;k<n;k++){const f=k/n,g=(k+1)/n,p=[a0+(a1-a0)*f,b0+(b1-b0)*f],q=[a0+(a1-a0)*g,b0+(b1-b0)*g];
   tri(x,z,d,[p[0]+na,p[1]+nb],[q[0]+na,q[1]+nb],[q[0]-na,q[1]-nb]);tri(x,z,d,[p[0]+na,p[1]+nb],[q[0]-na,q[1]-nb],[p[0]-na,p[1]-nb])}};
@@ -270,7 +270,7 @@ async function construir(tris,ways,viejas){
    if(sg&&I.stop[llega(sg)]&&s1-s0>26*U){const e=fin[llega(sg)],c0=sg>0?e-15*U:e,c1=sg>0?e:e+15*U;linea(I,wi,o,c0,c1,an,false);linea(I,wi,o,sg>0?s0:c1,sg>0?c0:s1,an,true)}else linea(I,wi,o,s0,s1,an,true)}
   // aparcamiento en línea: raya y separación de plazas cada 6 m
   for(const A of D.A){const p=6*U,m0=s0+4*U,n=Math.floor((s1-4*U-m0)/p);if(n<2)continue;const x0=m0+(s1-4*U-m0-n*p)/2,li=s=>{for(let e=0;e<=1;e+=.25)if(!libre(I,wi,s+e*p))return false;return true};let ant=false;
-   for(let k=0;k<n;k++){const s=x0+k*p,ok=li(s);if(ok)tira(P,A.o,s,s+p,LW);const T=q=>{const[x,z,dx,dz]=enS(q),b=A.b+(A.o-A.b)*.12;rect(x-dz*A.o,z+dx*A.o,x-dz*b,z+dx*b,LW)};if(ok||ant)T(s);if(ok&&k===n-1)T(s+p);ant=ok}}
+   for(let k=0;k<n;k++){const s=x0+k*p,ok=li(s);if(ok){tira(P,A.o,s,s+p,LW);const o=(A.o+A.b)/2,H=[.12,.5,.88].map(f=>{const[x,z,dx,dz]=enS(s+f*p);return[x-dz*o,alt(x-dz*o,z+dx*o),z+dx*o,dx,dz]});if(H.every(h=>h[1]===h[1]))plazas.push([H[1][0],H[1][2],(H[0][1]+H[2][1]+H[1][1])/3,Math.atan2(-(H[2][2]-H[0][2])*A.s,(H[2][0]-H[0][0])*A.s),(H[2][1]-H[0][1])*A.s/Math.hypot(H[2][0]-H[0][0],H[2][2]-H[0][2]),Math.abs(A.o-A.b)])}const T=q=>{const[x,z,dx,dz]=enS(q),b=A.b+(A.o-A.b)*.12;rect(x-dz*A.o,z+dx*A.o,x-dz*b,z+dx*b,LW)};if(ok||ant)T(s);if(ok&&k===n-1)T(s+p);ant=ok}}
   // detención, flechas y BUS por sentido
   for(const sg of[1,-1]){const C=sg>0?D.F:D.B;if(!C.length)continue;const ext=llega(sg),e=fin[ext],medio=(s0+s1)/2;
    const pon=(s,o,f)=>{const[x,z,dx,dz]=enS(s);f(x-dz*o,z+dx*o,[dx*sg,dz*sg])},cab=s=>s>s0+1*U&&s<s1-1*U&&libre(I,wi,s)&&libre(I,wi,s+sg*5*U)&&s+sg*5*U>s0&&s+sg*5*U<s1;
@@ -317,7 +317,7 @@ async function construir(tris,ways,viejas){
   if(!isNaN(R.alt(c.cx,c.cz,NaN)))continue;                                   // sobre el asfalto de una calle: la rehacemos nosotros
   const I=info[m.b[0]];if(I&&I.ok&&m.d<Math.max(I.wl,I.wr)+1*U)continue;      // fuera de la calzada pero pegada al eje: sobra
   keep.push(c.id)}
- return {rects:new Float32Array(rects),keep,tris:tris2,carriles:carr,ceb:ceb.filter(c=>c.real&&info[c.wi].w.r).map(c=>[c.cx,c.cz,c.ux,c.uz,c.e0,c.e1,c.y]),n:{calles:info.filter(i=>i.ok).length,cebras:ceb.length,movidas,quitadas,reales:ceb.filter(c=>c.real).length,osm:RG?reales.length/2:0,viejas:keep.length}}}
+ return {rects:new Float32Array(rects),keep,tris:tris2,carriles:carr,plazas,ceb:ceb.filter(c=>c.real&&info[c.wi].w.r).map(c=>[c.cx,c.cz,c.ux,c.uz,c.e0,c.e1,c.y]),n:{calles:info.filter(i=>i.ok).length,cebras:ceb.length,movidas,quitadas,reales:ceb.filter(c=>c.real).length,osm:RG?reales.length/2:0,viejas:keep.length}}}
 
 // componentes conexas de la malla vieja de marcas (en coordenadas del mundo)
 function compsViejas(P,I){const n=P.length/3,par=new Int32Array(n);for(let i=0;i<n;i++)par[i]=i;

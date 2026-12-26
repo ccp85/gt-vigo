@@ -57,6 +57,13 @@ function vados(ceb,M){const T=[];for(const m of M)if(/^aceras/.test(m.nombre))fo
 (0,eval)(fs.readFileSync(path.join(AQUI,'..','ensanche.js'),'utf8').replace(/^const ENS=/m,'var ENS=')+';globalThis.ensCuadros=ensCuadros;globalThis.ensResta=ensResta;globalThis.ensAsfalto=ensAsfalto');
 const ENSJ=fs.existsSync('vigo_ensanche.json')?JSON.parse(fs.readFileSync('vigo_ensanche.json')):[],ENSQ=ensCuadros(ENSJ);
 function ensAceras(M){if(!ENSQ.length)return;for(const m of M){if(!/^aceras/.test(m.nombre))continue;const P=Array.from(m.P),I=[];for(let k=0;k<m.I.length;k+=3){const T=[0,1,2].map(q=>{const i=m.I[k+q]*3;return[P[i],P[i+1],P[i+2]]}),L=ensResta(T,ENSQ);if(!L){I.push(m.I[k],m.I[k+1],m.I[k+2]);continue}for(const R of L)for(let i=1;i+1<R.length;i++)for(const v of[R[0],R[i],R[i+1]]){I.push(P.length/3);P.push(...v)}}m.P=Float32Array.from(P);m.I=Uint32Array.from(I)}}
+// coches en las plazas pintadas: vigo_aparcados.json, [x, z, suelo, giro, cuesta, escala, tipo, color] (aparcadoscentro.js). Unas ocho de cada
+// diez ocupadas, siempre las mismas; libres las que pisan el circuito de Navidad o tienen algo del mobiliario encima
+const PT=['turismo','familiar','furgoneta','taxi','deportivo'];
+function aparca(L){let sd=20261226;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,lee=f=>fs.existsSync(f)?JSON.parse(fs.readFileSync(f)):null,C=((lee('vigo_circuito_navidad.json')||{}).p||[]),B=((lee('vigo_mobiliario.json')||{}).cajas||[]).filter(v=>v[0]>RC[0]&&v[0]<RC[2]&&v[1]>RC[1]&&v[1]<RC[3]),O=[];
+ for(const[x,z,y,a,pe,an]of L){const u=rn(),v=rn(),c=rn(),j=rn();if(u>.8||C.some(q=>Math.hypot(q[0]-x,q[1]-z)<.1)||B.some(q=>Math.hypot(q[0]-x,q[1]-z)<.035))continue;const t=v<.5?0:v<.76?1:v<.91?2:v<.95?3:4,co=[0,0,0,1,1,2,2,3,3,4,5,6,7][c*13|0],e=Math.min(.86,an*.97/(t===4?.0505:.0478)),d=(j-.5)*.012;
+  O.push([+(x+Math.cos(a)*d).toFixed(4),+(z-Math.sin(a)*d).toFixed(4),+(y+pe*d).toFixed(4),+(a+(j*7%1-.5)*.04).toFixed(3),+pe.toFixed(4),+e.toFixed(3),t,t===3?0:co])}
+ fs.writeFileSync('vigo_aparcados.json',JSON.stringify(O));console.log('aparcados',O.length,'de',L.length)}
 const ids=process.argv.slice(2).length?process.argv.slice(2):fs.readdirSync('.').filter(f=>/_partes\.json$/.test(f)).map(f=>f.replace('_partes.json',''));
 for(const id of ids){const t0=Date.now();let M;try{M=mallas(glbZona(id))}catch(e){console.log(id,'sin GLB:',e.message);continue}
  const cal=M.filter(m=>/^calzada/.test(m.nombre)||(/^puente/.test(m.nombre)&&m.mat==='calzada'));const lin=M.filter(m=>/^lineas/.test(m.nombre));
@@ -78,7 +85,7 @@ for(const id of ids){const t0=Date.now();let M;try{M=mallas(glbZona(id))}catch(e
  // marcas viejas junto a una calle con carriles reales (bordes que pisaban la acera de Urzáiz): fuera
  {const S=[];for(const w of ways)if(w.r)for(let i=1;i<w.p.length;i++)S.push([...w.p[i-1],...w.p[i]]);const d=(x,z)=>{let b=9;for(const[ax,az,bx,bz]of S){const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1))),q=Math.hypot(ax+dx*t-x,az+dz*t-z);if(q<b)b=q}return b};
   if(S.length){const q=[];for(let i=0;i<keep.length;i+=9){const x=(keep[i]+keep[i+3]+keep[i+6])/3,z=(keep[i+2]+keep[i+5]+keep[i+8])/3;if(d(x,z)>.24)for(let k=0;k<9;k++)q.push(keep[i+k])}keep.length=0;for(const v of q)keep.push(v)}}
- for(const v of r.tris)keep.push(v);Object.assign(SAL,r.carriles);vados(r.ceb,M);
+ for(const v of r.tris)keep.push(v);Object.assign(SAL,r.carriles);if(id==='centro')aparca(r.plazas);vados(r.ceb,M);
  const buf=window.__lineasCodifica(r.rects,keep);fs.writeFileSync(id+'_lineas.bin',Buffer.from(buf));
  console.log(id,JSON.stringify(r.n),'rect',r.rects.length/7,'kB',(buf.byteLength/1024).toFixed(0),'s',((Date.now()-t0)/1000).toFixed(1))}
 // vigo_carriles.json: por tramo de vigo_trafico.json, trozos [desde s, [[o, bus], ...] a favor, [[o, bus], ...] en contra]
