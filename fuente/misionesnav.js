@@ -20,11 +20,13 @@ function mnvCorta(x,y,tx,ty){const h=.03,M=1.1,x0=Math.min(x,tx)-M,y0=Math.min(y
  p[0]=[x,y];if(mnvLibre(tx,ty))p.push([tx,ty]);return p}
 function mnvLarga(x,y,tx,ty){const G=gpsGrafo();if(!G)return null;const N=G.X.length,a=gpsNodoDelante(x,y,P.a),b=gpsNodo(tx,ty);if(a<0||b<0)return null;
  const PEA=G.PEA||(G.PEA=new Map()),tapa=(u,v)=>{const k=u<v?u*N+v:v*N+u;let r=PEA.get(k);if(r===undefined){r=1;const n=Math.ceil(Math.hypot(G.X[u]-G.X[v],G.Y[u]-G.Y[v])/.03);let ac=0;for(let q=0;q<=n;q++){const t=cell(G.X[u]+(G.X[v]-G.X[u])*q/(n||1),G.Y[u]+(G.Y[v]-G.Y[u])*q/(n||1)).t;if(t===3||t===0)r=60;else if(t!==2&&t!==4)ac++}if(r===1&&ac>n*.5)r=6;PEA.set(k,r)}return r};
+ // hacia el destino (A*): el peso de cada tramo nunca baja de su largo en línea recta, así que sale la misma ruta mirando menos calles
+ const hx=G.X[b],hy=G.Y[b],h=v=>Math.hypot(G.X[v]-hx,G.Y[v]-hy);
  const cl=i=>{const c=G.CLS[i];return c==='T'||c==='P'||c==='R'?1:c==='S'?1.25:c==='E'?1.6:2.2};
- const dist=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1),H=[[0,a]];dist[a]=0;
+ const dist=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1),H=[[h(a),a]];dist[a]=0;
  const pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let i=0;for(;;){const c1=2*i+1,c2=c1+1;let m=i;if(c1<H.length&&H[c1][0]<H[m][0])m=c1;if(c2<H.length&&H[c2][0]<H[m][0])m=c2;if(m===i)break;[H[i],H[m]]=[H[m],H[i]];i=m}}return t};
  const push=(d,k)=>{H.push([d,k]);let i=H.length-1;while(i>0){const j=(i-1)>>1;if(H[j][0]<=H[i][0])break;[H[i],H[j]]=[H[j],H[i]];i=j}};
- while(H.length){const[d,u]=pop();if(u===b)break;if(d>dist[u])continue;const A=G.ADJ[u];for(let k=0;k<A.length;k+=2){const v=A[k],nd=d+A[k+1]*cl(v)*tapa(u,v);if(nd<dist[v]){dist[v]=nd;prev[v]=u;push(nd,v)}}}
+ while(H.length){const[f,u]=pop();if(u===b)break;const d=dist[u];if(f>d+h(u)+1e-9)continue;const A=G.ADJ[u];for(let k=0;k<A.length;k+=2){const v=A[k],nd=d+A[k+1]*cl(v)*tapa(u,v);if(nd<dist[v]){dist[v]=nd;prev[v]=u;push(nd+h(v),v)}}}
  if(prev[b]<0)return null;const o=[];for(let u=b;u>=0;u=prev[u]){o.push(u);if(u===a)break}o.reverse();
  return o.map((u,k)=>{const p=o[Math.max(0,k-1)],q=o[Math.min(o.length-1,k+1)];let dx=G.X[q]-G.X[p],dy=G.Y[q]-G.Y[p];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;for(const s of[.05,.03,0]){const X=G.X[u]-dy*s,Y=G.Y[u]+dx*s;if(!s||mnvLibre(X,Y))return[X,Y]}})}
 function mnvLuces(x,y,tx,ty){const a=LUZ.ruta[LUZ.i];if(!a||Math.hypot(a.x-tx,a.y-ty)>.01)return null;const d=Math.hypot(tx-x,ty-y);let r=null;

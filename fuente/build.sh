@@ -212,6 +212,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 
 # y después, en las siete páginas: python3 fuente/edit_arbolsol.py (árbol de luces y arbolitos dorados de la Porta do Sol; lee arbolsol.js; se puede repetir; ?arbolsol=0 vuelve al anterior)
 
+# y al final de todo, en las siete páginas: python3 fuente/edit_navidadfluida.py (minijuego de Navidad sin parones y con la mitad de dibujos; lee navidadfluida.js y la ruta larga de misionesnav.js; en nav.html lanza además edit_arranque, edit_arranque3, edit_rendimiento y edit_lotespc; se puede repetir)
 # y después, en las siete páginas: python3 fuente/edit_urzcolonfach.py (Urzáiz y Colón, fachadas una a una; lee urzcolonfach.js; medidas con herramientas/urzcolonfach_medir.js; se puede repetir; ?urzcolonfach=0 compara)
 # y después, en las siete páginas: python3 fuente/edit_garciabarbon.py (García Barbón, fachadas una a una; lee garciabarbon.js; va después de edit_urzcolonfach.py; se puede repetir; ?garciabarbon=0 compara)
 # y después, en las siete páginas: python3 fuente/edit_carriles.py (carriles reales del centro, tráfico por carriles y baldosas en los pasos; lee carriles.js y lineasrectas.js; se puede repetir; ?carriles=0 compara)
