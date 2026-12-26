@@ -224,3 +224,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 #   python3 fuente/edit_lepantofach.py && python3 fuente/edit_vialiaplaza.py
 
 # y después, en las siete páginas: python3 fuente/edit_mundofluido.py (mundo abierto: sin reflejo del mar cuando no se ve, barcos lejanos y cascada lejana de sombras; lee mundofluido.js; va después de edit_navidadfluida.py; se puede repetir; ?mundofluido=0 compara)
+# y después, en las siete páginas: python3 fuente/edit_navvallas.py (reparto de Navidad con las calles de la ruta valladas y rebotes; lee navvallas.js; va después de edit_mundofluido.py; se puede repetir; ?navvallas=0 compara)
