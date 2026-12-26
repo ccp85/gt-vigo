@@ -252,7 +252,7 @@ function pgbModerno(add,M){let p=null;
 
 // ---------- 5) farolas de fundición verde de varios brazos (Street View), en las aceras de las dos calles
 function pgbFarolas(){const M=pgbMats(),PARTS=new Map(),add=(m,g)=>{if(!PARTS.has(m))PARTS.set(m,[]);PARTS.get(m).push(g)};let nuevas=0;
- for(const k in PGB_L){if(k==='PS'&&typeof UZC!=='undefined'&&!window.__UZC_OFF)continue;   // las de Policarpo Sanz, en urzaizcolon.js
+ for(const k in PGB_L){if(typeof UZC!=='undefined'&&!window.__UZC_OFF)continue;   // las de las dos calles, en urzaizcolon.js
   const P=PGB_L[k];let s=0;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
   for(;s<L;s+=.3){const key=k+i+':'+s.toFixed(2);if(PGB.farolas[key])continue;const x=a[0]+(b[0]-a[0])*s/L,z=a[1]+(b[1]-a[1])*s/L;if(sueloRap(x,z)==null)continue;
    const tx=(b[0]-a[0])/L,tz=(b[1]-a[1])/L;const L2=[];
