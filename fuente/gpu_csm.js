@@ -1,8 +1,8 @@
 // ---------- sombras en cascada con WebGPU (gpu_csm.js) ----------
 // Al conducir (calidad alta y de día, y en las carreras con sombras): el sol usa sombras en cascada de three.js
 // (CSMShadowNode) atadas a la cámara del coche. Tres mapas: hasta ~1,2 u (unos 50 m) uno muy nítido de 2048 px que se
-// rehace en cada imagen; hasta ~6 u otro de 2048 px cada dos imágenes; y hasta la niebla uno barato de 1024 px cada tres
-// imágenes (la ría, los montes lejanos). Fundido entre cascadas para que no se vea el corte. Sustituye a la cascada lejana
+// rehace en cada imagen; hasta ~6 u otro de 2048 px cada dos imágenes; y hasta la niebla uno barato de 1024 px al girar o avanzar
+// (edit_mundofluido.py; la ría, los montes lejanos). Fundido entre cascadas para que no se vea el corte. Sustituye a la cascada lejana
 // del motor viejo (sol_cascada_lejana), que con WebGPU no hacía nada y se dibujaba igual.
 // En la maqueta: un solo mapa, pero ajustado a lo que se ve en pantalla (antes cubría siempre toda la maqueta): al
 // acercarte las sombras se afinan; al alejarte quedan como antes. Encajado en su rejilla para que no tiemblen.
@@ -34,6 +34,6 @@ function csmTick(){if(window.LITE)return;
  else if(obj!==CSMG.act){if(!sun.castShadow){if(CSMG.offPrev)csmAplicar(obj)}else{sun.castShadow=false;CSMG.forz=true}}   // una imagen sin sombra para soltar la de antes
  CSMG.offPrev=!sun.castShadow;
  if(CSMG.act==='csm'&&CSMG.csm){const C=CSMG.csm;C.maxFar=Math.max(CSMG.medio+2,Math.min(CSMG.lejos,FOG.far+2));C.updateFrustums();
-  CSMG.f=(CSMG.f+1)%6;const L=C.lights;if(L[1]&&CSMG.f%2===0)L[1].shadow.needsUpdate=true;if(L[2]&&CSMG.f%3===0)L[2].shadow.needsUpdate=true}
+  CSMG.f=(CSMG.f+1)%6;const L=C.lights;if(L[1]&&CSMG.f%2===0)L[1].shadow.needsUpdate=true;if(L[2]&&CSMG.f%2===1){const d=pcam.getWorldDirection(CSMG.d2||(CSMG.d2=new THREE.Vector3())),u=CSMG.u2,k=CSMG.n2=(CSMG.n2||0)+1,p=pcam.position;if(!u||k>=10||MFL.off||u.d.dot(d)<.9976||u.p.distanceToSquared(p)>.16){CSMG.n2=0;if(u){u.d.copy(d);u.p.copy(p)}else CSMG.u2={d:d.clone(),p:p.clone()};L[2].shadow.needsUpdate=true}}}
  else if(!window.__CSM_OFF&&!driving&&sun.castShadow&&!CSMG.forz)sombraMaqueta()}
 // ---------- fin de gpu_csm.js
