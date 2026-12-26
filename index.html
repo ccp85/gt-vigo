@@ -39517,13 +39517,13 @@ function campMision(k){if(k===0)return{v:'coche',luces:true,centro:true,n:10,et:
   if(t===1&&k--===0)return{v:'coche',casa:true,rad:18,et:1,txt:'🏠 Misión sigilo · el regalo bajo el árbol'}}}
 // ---- cartel con las teclas del helicóptero, siempre a la vista mientras vuelas en el reparto (la tecla que pulsas se ilumina)
 const HTEC={el:null,k:''};
-{const st=document.createElement('style');st.textContent=`#hTec{display:none;position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:12;pointer-events:none;background:rgba(20,14,44,.78);color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 0 0 1.5px #ffd24a inset,0 4px 12px rgba(0,0,0,.3);font:600 14px var(--body)}
-body.rep.heli #hTec{display:grid;gap:8px}body.cine #hTec{display:none!important}
-#hTec div{display:flex;align-items:center;gap:10px;white-space:nowrap}#hTec .g{font-size:19px;font-weight:800;color:#ffd98a}
-#hTec kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 5px;box-sizing:border-box;border-radius:7px;background:#fff;color:#1a1238;font:800 14px var(--body);box-shadow:0 3px 0 #a9a3c4}
-#hTec .g kbd{min-width:38px;height:38px;font-size:21px}#hTec .on kbd{background:#ffd24a;transform:translateY(2px);box-shadow:0 1px 0 #a87f10}
+{const st=document.createElement('style');st.textContent=`#hTec{display:none;position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:12;pointer-events:none;background:rgba(20,14,44,.78);color:#fff;border-radius:10px;padding:6px 8px;box-shadow:0 0 0 1.5px #ffd24a inset,0 4px 12px rgba(0,0,0,.3);font:600 11px var(--body)}
+body.rep.heli #hTec{display:grid;gap:4px}body.cine #hTec{display:none!important}
+#hTec div{display:flex;align-items:center;gap:5px;white-space:nowrap}#hTec .g{font-size:12px;font-weight:800;color:#ffd98a}
+#hTec kbd{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:4px;background:#fff;color:#1a1238;font:800 10px var(--body);box-shadow:0 2px 0 #a9a3c4}
+#hTec .g kbd{min-width:20px;height:20px;font-size:12px}#hTec .on kbd{background:#ffd24a;transform:translateY(1px);box-shadow:0 1px 0 #a87f10}
 #hTec .t{display:none}body.pad #hTec .q,body.pad #hTec .p{display:none}body.pad #hTec .m{display:flex}#hTec .m{display:none}
-@media (pointer:coarse){#hTec{padding:7px 10px;top:38%}#hTec .q,#hTec .p{display:none}#hTec .t{display:flex}#hTec .g{font-size:14px}#hTec .g kbd{min-width:28px;height:28px;font-size:17px}}`;document.head.appendChild(st);
+@media (pointer:coarse){#hTec{padding:5px 7px;top:38%}#hTec .q,#hTec .p{display:none}#hTec .t{display:flex}#hTec .g{font-size:11px}#hTec .g kbd{min-width:20px;height:20px;font-size:12px}}`;document.head.appendChild(st);
  const el=document.createElement('div');el.id='hTec';el.setAttribute('aria-label','Controles del helicóptero');
  el.innerHTML=`<div class="g q" data-k="alt_up"><kbd>Q</kbd>Subir</div><div class="g q" data-k="alt_dn"><kbd>Z</kbd>Bajar</div><div class="p" data-k="up"><kbd>W</kbd>Avanzar</div><div class="p" data-k="down"><kbd>S</kbd>Frenar</div><div class="p" data-k="giro"><kbd>A</kbd><kbd>D</kbd>Girar</div>
 <div class="g m" data-k="alt_up"><kbd>RB</kbd>Subir</div><div class="g m" data-k="alt_dn"><kbd>LB</kbd>Bajar</div><div class="g t" data-k="alt_up"><kbd>⤒</kbd>Subir</div><div class="g t" data-k="alt_dn"><kbd>⤓</kbd>Bajar</div>`;
