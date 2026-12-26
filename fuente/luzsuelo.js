@@ -15,18 +15,18 @@ function lsuTex(tipo){if(LSU.tex[tipo])return LSU.tex[tipo];const N=128,c=docume
 function lsuMat(tipo,col){return new THREE.MeshBasicMaterial({map:lsuTex(tipo),color:col,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
  polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,toneMapped:true,fog:true})}
 // lámina que sigue el suelo: centro (x,y), eje u=(ux,uy) con semiancho a, eje v=(-uy,ux) con semilargo b
-function lsuLamina(x,y,ux,uy,a,b,nu,nv,mat){const vx=-uy,vy=ux,P=[],UV=[],I=[];
+function lsuLamina(x,y,ux,uy,a,b,nu,nv,mat,luego){const vx=-uy,vy=ux,P=[],UV=[],I=[];
  for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const s=2*i/nu-1,t=2*j/nv-1,X=x+ux*a*s+vx*b*t,Y=y+uy*a*s+vy*b*t;
   P.push(X,0,Y);UV.push(i/nu,j/nv)}
  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const q=j*(nu+1)+i;I.push(q,q+1,q+nu+1,q+1,q+nu+2,q+nu+1)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setIndex(I);
- const m=new THREE.Mesh(g,mat);m.frustumCulled=false;m.renderOrder=2;m.castShadow=m.receiveShadow=false;lsuAltura(m);return m}
+ const m=new THREE.Mesh(g,mat);m.frustumCulled=false;m.renderOrder=2;m.castShadow=m.receiveShadow=false;if(!luego)lsuAltura(m);return m}
 // alturas del suelo: los arcos se crean al empezar la misión, a veces antes de que esté cargado el suelo de esa calle
 // (entonces groundY da la altura del mapa, más baja, y la luz quedaría enterrada). Se vuelve a medir al tocarle y al encenderse.
 function lsuAltura(m){const p=m.geometry.attributes.position;for(let k=0;k<p.count;k++){const X=p.getX(k),Y=p.getZ(k);let h;try{h=groundY(X,Y)}catch(e){h=groundMap(X,Y)}p.setY(k,h+.0025)}p.needsUpdate=true}
 // arco: se cuelga de su grupo, así se va con él
 function luzSuelo(a){const mat=lsuMat('arco',0xffb84d),A=a.w+.045,B=.16;mat.color.multiplyScalar(1.45);
- a.suelo=lsuLamina(a.x,a.y,-a.ty,a.tx,A,B,window.LITE?6:10,window.LITE?3:4,mat);a.g.add(a.suelo)}
+ a.suelo=lsuLamina(a.x,a.y,-a.ty,a.tx,A,B,window.LITE?6:10,window.LITE?3:4,mat,true);a.suelo.visible=false;a.g.add(a.suelo)}
 // muñecos, regalo y árbol: al encenderse
 function luzSueloEsp(a){if(a.suelo)return;const arb=a.tipo==='arbol',r=arb?.85:a.tipo==='regalo'?.34:.3;
  const mat=lsuMat('esp',arb?0xa9d4ff:a.tipo==='regalo'?0xffc46a:0xffe2a8),m=lsuLamina(a.x,a.y,1,0,r,r,window.LITE?6:10,window.LITE?6:10,mat);

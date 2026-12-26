@@ -211,3 +211,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y después, en las siete páginas: python3 fuente/edit_santaluces.py (Papá Noel gigante de luces en Policarpo Sanz; lee santaluces.js; se puede repetir; ?santa=0 lo quita)
 
 # y después, en las siete páginas: python3 fuente/edit_arbolsol.py (árbol de luces y arbolitos dorados de la Porta do Sol; lee arbolsol.js; se puede repetir; ?arbolsol=0 vuelve al anterior)
+
+# y al final de todo, en las siete páginas: python3 fuente/edit_navidadfluida.py (minijuego de Navidad sin parones y con la mitad de dibujos; lee navidadfluida.js y la ruta larga de misionesnav.js; en nav.html lanza además edit_arranque, edit_arranque3, edit_rendimiento y edit_lotespc; se puede repetir)

@@ -5923,7 +5923,7 @@ function aguaVista(now){if(now-ARF.tV<400)return ARF.vis;ARF.tV=now;
  const cx=pcam.position.x+d.x*5,cz=pcam.position.z+d.z*5;let ok=false;
  for(let j=-4;j<=4&&!ok;j++)for(let i=-4;i<=4;i++){const x=cx+i*1.6,z=cz+j*1.6,u=(x-R4.x)/R4.z,v=(z-R4.y)/R4.w;
   if(u<0||v<0||u>1||v>1){ok=true;break}const k=(Math.min(H-1,Math.floor(v*H))*W+Math.min(W-1,Math.floor(u*W)))*4;if(D[k]<247){ok=true;break}}
- ARF.vis=ok;return ok}
+ if(ok&&nvfTapaMar())ok=false;ARF.vis=ok;return ok}
 function aguaReflejo(){URF.uRfOn.value=0;
  if(window.LITE||ARF.mal||!driving||!(typeof POST!=='undefined'&&POST.on)||window.__BAJO||!MAPA)return;
  const now=performance.now();pcam.updateMatrixWorld();aguaAltura(now);if(!aguaVista(now))return;
@@ -20485,7 +20485,7 @@ function pcaObras(){let n=0;for(const f of[()=>CTR.hecha&&!CTR.lista&&!CTR.err,(
 // imagen por imagen, la cámara mira a 8 lados y arriba/abajo: primero solo lo de cerca, luego más lejos y al final todo. Tras cada
 // lado espera a que la tarjeta gráfica acabe: si se le pide todo de golpe se queda bloqueada, y Chrome la reinicia (pantalla azul)
 const pcaGpu=async()=>{try{const q=R.backend&&R.backend.device&&R.backend.device.queue;if(q&&q.onSubmittedWorkDone)await Promise.race([q.onSubmittedWorkDone(),new Promise(r=>setTimeout(r,20000))])}catch(e){}};
-async function pcaVuelta(id){const vive=()=>PCA.on&&id===PCA.n,cu=()=>new Promise(r=>requestAnimationFrame(r)),antes=window.__CAMV,tv=performance.now();try{nadPrepara(pcam.position)}catch(e){console.warn('nadador',e)}try{const L_=R.backend&&R.backend.device?[1.2,3.5,10,0]:[0];for(let j=0;j<L_.length*8&&vive()&&performance.now()-tv<(L_.length>1?40000:15000);j++){const k=j%8,a=k*Math.PI/4,c=pcam.position;PCA.v=(j+1)/L_.length;
+async function pcaVuelta(id){const vive=()=>PCA.on&&id===PCA.n,cu=()=>new Promise(r=>requestAnimationFrame(r)),antes=window.__CAMV;await nvfPrepara();const tv=performance.now();try{nadPrepara(pcam.position)}catch(e){console.warn('nadador',e)}try{const L_=R.backend&&R.backend.device?[1.2,3.5,10,0]:[0];for(let j=0;j<L_.length*8&&vive()&&performance.now()-tv<(L_.length>1?40000:15000);j++){const k=j%8,a=k*Math.PI/4,c=pcam.position;PCA.v=(j+1)/L_.length;
   window.__CAMV={p:[c.x,c.y,c.z],l:[c.x+Math.cos(a),c.y+(k%2?-.25:.05),c.z+Math.sin(a)],f:75,r:L_[j>>3]};const f0=PCA.f;let n=0;while(vive()&&PCA.f<f0+2&&n++<200)await cu();if(L_.length>1)await pcaGpu()}}finally{window.__CAMV=antes||null;try{nadPreparado()}catch(e){}}
  await pcaGpu()}
 function pcaAbre(rep){if(PCA.off||PCA.on||RACE.on||REP.on)return false;PCA.rep=!!rep;PCA.intro=false;PCA.v=0;PCA.ob=0;PCA.on=true;PCA.mudo=true;PCA.f=0;PCA.d=null;const id=++PCA.n,t0=performance.now();
@@ -29222,7 +29222,7 @@ const GPS_DEST=(()=>{const g=new THREE.Group();const c=new THREE.Mesh(new THREE.
  const b=new THREE.Mesh(new THREE.SphereGeometry(.035,14,10),new THREE.MeshBasicMaterial({color:0xe0553a}));b.position.y=.52;g.add(b);g.visible=false;scene.add(g);return g})();
 function gpsMalla(){if(GPS.mesh){scene.remove(GPS.mesh);GPS.mesh.geometry.dispose();GPS.mesh=null}if(!GPS.pts)return;
  const P_=GPS.pts,i0=Math.max(0,GPS.idx-1),i1=Math.min(P_.length,i0+260);const pos=[],w=REP.on&&REP.red?.011:.022;
- for(let i=i0;i<i1-1;i++){const[ax,ay]=P_[i],[bx,by]=P_[i+1];const l=Math.hypot(bx-ax,by-ay)||1;const nx=-(by-ay)/l*w,ny=(bx-ax)/l*w;const za=groundY(ax,ay)+.022,zb=groundY(bx,by)+.022;
+ for(let i=i0;i<i1-1;i++){const[ax,ay]=P_[i],[bx,by]=P_[i+1];const l=Math.hypot(bx-ax,by-ay)||1;const nx=-(by-ay)/l*w,ny=(bx-ax)/l*w;const za=nvfAlt(P_,i)+.022,zb=nvfAlt(P_,i+1)+.022;
   pos.push(ax+nx,za,ay+ny, bx+nx,zb,by+ny, bx-nx,zb,by-ny, ax+nx,za,ay+ny, bx-nx,zb,by-ny, ax-nx,za,ay-ny)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));GPS.mesh=new THREE.Mesh(g,GPS_MAT);GPS.mesh.renderOrder=3;GPS.mesh.frustumCulled=false;scene.add(GPS.mesh)}
 function gpsGiros(){const P_=GPS.pts,a=GPS.acc,T=[];let ult=-1;
@@ -29333,7 +29333,7 @@ function aoPass(){const fq=new THREE.Mesh(new THREE.PlaneGeometry(2,2));fq.frust
 // ---------- sombras del sol al conducir por el mundo abierto (solo en calidad alta y de día)
 // el mapa del mundo es diminuto (1 u ≈ 40 m): la cámara de sombra se ciñe en profundidad y el sesgo se reduce para que farolas,
 // coches y árboles den sombra; y el suelo, fachadas y tejados, que antes no recibían sombra, pasan a recibirla mientras dure.
-let SOMB_ON=false,SOMB_F=0,SOMB_T=0,SOMB_OLD=null;const SOMB_RS=new Set();function sombrasRecv(){window.__SUNF.parent.traverse(o=>{if(!o.isMesh||o.receiveShadow||!o.visible)return;const m=o.material;if(!m||Array.isArray(m)||m.transparent||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial))return;o.receiveShadow=true;SOMB_RS.add(o)})}function sombrasSet(on){const c=sun.shadow.camera;if(on){SOMB_OLD={b:sun.shadow.bias,nb:sun.shadow.normalBias,n:c.near,f:c.far};sun.shadow.bias=-.00004;sun.shadow.normalBias=.004;sunFollow();Object.assign(c,{near:60,far:120});c.updateProjectionMatrix();sombrasRecv();SOMB_T=performance.now()}else{for(const o of SOMB_RS)o.receiveShadow=false;SOMB_RS.clear();if(SOMB_OLD){sun.shadow.bias=SOMB_OLD.b;sun.shadow.normalBias=SOMB_OLD.nb;Object.assign(c,{near:SOMB_OLD.n,far:SOMB_OLD.f});c.updateProjectionMatrix();SOMB_OLD=null}}}function sombrasTick(){if(window.LITE||!driving||RACE.on){if(SOMB_ON){SOMB_ON=false;sombrasSet(false);if(!RACE.on)R.shadowMap.autoUpdate=true}return}const want=POST.on&&!COMIC.on;if(want!==SOMB_ON){SOMB_ON=want;sun.castShadow=want;R.shadowMap.autoUpdate=!want;sombrasSet(want)}if(want){sunFollow();SOMB_F=(SOMB_F+1)%2;if(SOMB_F===0&&CIELO.nf<.7)R.shadowMap.needsUpdate=true;const t=performance.now();if(t-SOMB_T>2000){SOMB_T=t;sombrasRecv()}}}
+let SOMB_ON=false,SOMB_F=0,SOMB_T=0,SOMB_OLD=null;const SOMB_RS=new Set();function sombrasRecv(){window.__SUNF.parent.traverse(o=>{if(!o.isMesh||o.receiveShadow||!o.visible)return;const m=o.material;if(!m||Array.isArray(m)||m.transparent||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial))return;o.receiveShadow=true;SOMB_RS.add(o)})}function sombrasSet(on){const c=sun.shadow.camera;if(on){SOMB_OLD={b:sun.shadow.bias,nb:sun.shadow.normalBias,n:c.near,f:c.far};sun.shadow.bias=-.00004;sun.shadow.normalBias=.004;sunFollow();Object.assign(c,{near:60,far:120});c.updateProjectionMatrix();sombrasRecv();SOMB_T=performance.now()}else{for(const o of SOMB_RS)o.receiveShadow=false;SOMB_RS.clear();if(SOMB_OLD){sun.shadow.bias=SOMB_OLD.b;sun.shadow.normalBias=SOMB_OLD.nb;Object.assign(c,{near:SOMB_OLD.n,far:SOMB_OLD.f});c.updateProjectionMatrix();SOMB_OLD=null}}}function sombrasTick(){if(window.LITE||!driving||RACE.on){if(SOMB_ON){SOMB_ON=false;sombrasSet(false);if(!RACE.on)R.shadowMap.autoUpdate=true}return}const want=POST.on&&!COMIC.on;if(want!==SOMB_ON){SOMB_ON=want;sun.castShadow=want;R.shadowMap.autoUpdate=!want;sombrasSet(want)}if(want){sunFollow();SOMB_F=(SOMB_F+1)%2;if(SOMB_F===0&&CIELO.nf<.7&&(!REP.on||(REP.nvS=(REP.nvS||0)+1)%4===0))R.shadowMap.needsUpdate=true;const t=performance.now();if(t-SOMB_T>2000){SOMB_T=t;sombrasRecv()}}}
 function postInit(){if(POST.comp)return;const rt=new THREE.WebGLRenderTarget(2,2,{type:THREE.HalfFloatType,samples:4,depthTexture:new THREE.DepthTexture(2,2)});
  const c=new EffectComposer(R,rt);c.addPass(new RenderPass(scene,pcam));try{POST.ao=aoPass();c.addPass(POST.ao)}catch(e){console.error(e)}
  const b=new UnrealBloomPass(new THREE.Vector2(256,256),.32,.55,.92);c.addPass(b);
@@ -31801,7 +31801,7 @@ const REP_KREC='gtvigo_reparto_records';const repModoC=h=>h===undefined?!REP.hel
 function repRecords(h){try{const a=JSON.parse(localStorage.getItem(repModoC(h)?'gtvigo_reparto_puntos':REP_KREC)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function repGuardar(nombre,n,m=0,g=0){const a=repRecords();a.push({n:nombre.slice(0,18),r:n,m,g,f:Date.now()});a.sort((p,q)=>q.r-p.r||(q.m||0)-(p.m||0)||p.f-q.f);const top=a.slice(0,10);try{localStorage.setItem(repModoC()?'gtvigo_reparto_puntos':REP_KREC,JSON.stringify(top));localStorage.setItem('gtvigo_nombre',nombre)}catch(e){}return top}
 // --- decoración navideña del centro (posiciones reales del mundo, sin circuito)
-function navMundo(objs){NAV.on=true;NAV.refl=[];try{cliCrea(objs)}catch(e){console.error('corteluces',e)}try{staCrea(objs)}catch(e){console.error('santaluces',e)}try{aslCrea(objs)}catch(e){console.error('arbolsol',e)}try{lvnCrea(objs)}catch(e){console.error('villancico',e)}const P_=[],C_=[],A_=[],cc=new THREE.Color();const H_=[],HC_=[],HA_=[];const halo=(x,y,z,col,sz)=>{H_.push(x,y,z);cc.set(col);HC_.push(cc.r,cc.g,cc.b);HA_.push(Math.random()*6.28,sz)};
+function navMundo(objs){nvfLuces(true);NAV.on=true;NAV.refl=[];try{cliCrea(objs)}catch(e){console.error('corteluces',e)}try{staCrea(objs)}catch(e){console.error('santaluces',e)}try{aslCrea(objs)}catch(e){console.error('arbolsol',e)}try{lvnCrea(objs)}catch(e){console.error('villancico',e)}const P_=[],C_=[],A_=[],cc=new THREE.Color();const H_=[],HC_=[],HA_=[];const halo=(x,y,z,col,sz)=>{H_.push(x,y,z);cc.set(col);HC_.push(cc.r,cc.g,cc.b);HA_.push(Math.random()*6.28,sz)};
  const luz=(x,y,z,col,ph=Math.random()*6.28,sp=2+Math.random()*3,sz=.012)=>{P_.push(x,y,z);cc.set(col);C_.push(cc.r,cc.g,cc.b);A_.push(ph,sp,sz)};
  const libre=(x,y,r)=>{for(let a=0;a<8;a++){const t=cell(x+Math.cos(a*.785)*r,y+Math.sin(a*.785)*r).t;if(t===3||t===0||t===-1)return false}return true};
  const M=(c,r=.6,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
@@ -32240,14 +32240,14 @@ function luzArco(d){let tx=d[3]||1,ty=d[4]||0;const L=Math.hypot(tx,ty)||1;tx/=L
  const cy=h0+.05;for(let k=0;k<14;k++){const th=k/14*Math.PI*2;B.push([x+nx*Math.cos(th)*.02,cy+Math.sin(th)*.02,y+ny*Math.cos(th)*.02,.02+k*.004])}
  for(let k=0;k<5;k++){const th=Math.PI/2+k/5*Math.PI*2;B.push([x+nx*Math.cos(th)*.011,cy+Math.sin(th)*.011,y+ny*Math.cos(th)*.011,.01])}
  for(const sg of[1,-1])for(let q=1;q<=5;q++){const gg=sg>0?gA:gB;B.push([x+nx*w*sg,h0-(h0-gg)*q/6,y+ny*w*sg,.55+q*.1])}
- const bm=new THREE.InstancedMesh(LUZ_G.bom,new THREE.MeshBasicMaterial({color:0xffffff}),B.length);B.forEach((b,i)=>{_lm.makeTranslation(b[0],b[1],b[2]);bm.setMatrixAt(i,_lm);bm.setColorAt(i,LUZ_OFF)});bm.instanceColor.needsUpdate=true;bm.frustumCulled=false;G.add(bm);
+ const bm=new THREE.InstancedMesh(LUZ_G.bom,new THREE.MeshBasicMaterial({color:0xffffff}),B.length);B.forEach((b,i)=>{_lm.makeTranslation(b[0],b[1],b[2]);bm.setMatrixAt(i,_lm);bm.setColorAt(i,LUZ_OFF)});bm.instanceColor.needsUpdate=true;bm.computeBoundingSphere();G.add(bm);
  const est=new THREE.Mesh(LUZ_G.est,new THREE.MeshBasicMaterial({color:LUZ_OFF.clone()}));est.position.set(x,cy,y);G.add(est);
  scene.add(G);REP.objs.push(G);const a={g:G,bm,B,est,x,y,w,tx,ty,nom:'Arco de luces · '+(d[0]||'calle'),lit:false,t:0};LUZ.arcos.push(a);try{luzSuelo(a)}catch(e){console.error(e)}return a}
 const LUZ_AV=/Gran Vía|Urz[aá]iz|García Barbón|Colón|Policarpo Sanz|Príncipe|Porta do Sol|Rosalía de Castro|Areal|Elduayen|Marqués de Valladares|Velázquez Moreno|Venezuela|Camelias|Lepanto|Praza de Compostela/i;
 // noche y ciudad apagada durante la misión; luces de los arcos encendidos
 function lucesNoche(on){if(on){if(LUZ.hPrev===undefined)LUZ.hPrev=CIELO.h;LUZ.ilum=0;LUZ.obj=0;LUZ.flash=0;LUZ.noche=true;
-  if(!LUZ.pl){LUZ.pl=[];for(let k=0;k<4;k++){const l=new THREE.PointLight(0xffd690,0,1.6,1.4);l.position.set(0,-50,0);scene.add(l);LUZ.pl.push(l)}}for(const l of LUZ.pl)l.visible=true}
- else{LUZ.noche=false;lucesEspRestore();if(LUZ.hPrev!==undefined){CIELO.h=LUZ.hPrev;LUZ.hPrev=undefined}if(LUZ.pl)for(const l of LUZ.pl){l.intensity=0;l.position.y=-50;l.visible=false}}}
+  LUZ.pl=NVF.L||[];for(const l of LUZ.pl)nvfLuz(l,0xffd690,1.6,1.4)}
+ else{LUZ.noche=false;lucesEspRestore();if(LUZ.hPrev!==undefined){CIELO.h=LUZ.hPrev;LUZ.hPrev=undefined}if(LUZ.pl)for(const l of LUZ.pl){l.intensity=0;l.position.y=-50}}}
 function lucesBrillo(){if(!LUZ.noche)return;if(!REP.on){lucesNoche(false);return}const f=LUZ.ilum||0,fl=LUZ.flash||0,k=.3+.7*f;
  hemi.intensity=hemi.intensity*k+fl*.35;sun.intensity*=k;UF.uLuz.value*=.2+.8*f;LAMPARA_MAT.emissiveIntensity*=.25+.75*f;R.toneMappingExposure*=.85+.15*f+.06*fl}
 let _ledT=null;function ledTex(){if(_ledT)return _ledT;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.85)');g.addColorStop(.6,'rgba(255,255,255,.18)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);_ledT=new THREE.CanvasTexture(c);return _ledT}
@@ -32281,7 +32281,7 @@ function arbolCine(fin){const z0=groundMap(ARB.x,ARB.y),H=ARB.H,RB=ARB.RB,NL=170
 function cineTick(dt){const C=CINE;C.t+=dt;const t=C.t,z0=C.z0,H=ARB.H;P.v=0;
  // destello azul
  const fa=Math.min(1,t/1.1);C.azul.scale.setScalar(.2+4.5*fa);C.azul.material.opacity=t<1.4?1-Math.max(0,(t-.5)/.9):0;
- const l3=LUZ.pl&&LUZ.pl[3];if(l3){if(t<1.5){l3.color.setHex(0x3f8cff);l3.position.set(ARB.x,z0+H*.4,ARB.y);l3.distance=4;l3.intensity=12*(1-t/1.5)}else if(C.star){l3.color.setHex(0xffd690);l3.position.set(ARB.x,z0+H+.2,ARB.y);l3.intensity=6+2*Math.sin(t*4)}else l3.intensity=0}
+ const l3=LUZ.pl&&LUZ.pl[1];if(l3){if(t<1.5){l3.color.setHex(0x3f8cff);l3.position.set(ARB.x,z0+H*.4,ARB.y);l3.distance=4;l3.intensity=12*(1-t/1.5)}else if(C.star){l3.color.setHex(0xffd690);l3.position.set(ARB.x,z0+H+.2,ARB.y);l3.intensity=6+2*Math.sin(t*4)}else l3.intensity=0}
  // los LED suben en espiral
  const up=Math.min(1,Math.max(0,(t-.6)/4.2));C.U.uP.value=up;C.leds.geometry.setDrawRange(0,Math.floor(C.leds.geometry.attributes.position.count*up));C.leds.material.opacity=.8+.2*Math.sin(t*9);if(up>0&&Math.floor(up*14)!==C.bq){C.bq=Math.floor(up*14);try{bip(600+C.bq*70,.06,.03)}catch(e){}}
  // la estrella
@@ -32306,6 +32306,38 @@ function lucesRutaFija(){REP.rad=Math.max(REP.rad||0,14.5);const E=lucesEspecial
  // 5) Policarpo Sanz hasta el árbol
  tramo([[93.08,17.62],[90.06,18.17],[89.88,18.19],[89.1,18.11],[88.4,17.99]],.45,.95,'Rúa Policarpo Sanz');
  L.push(esp('arbol'));return L}
+// ---------- Navidad fluida · navidadfluida.js (lo mete edit_navidadfluida.py) ----------
+// Regla: durante una partida no puede cambiar el número de luces de la escena. Al cambiar, three.js rehace TODOS los sombreadores
+// a la vista (medido: 95 de golpe al empezar el encendido de luces). Por eso aquí hay dos luces fijas que se crean al empezar,
+// tapadas por la pantalla de carga, y se prestan: a los dos arcos encendidos más cercanos, al árbol y a la casa. Sin uso, intensidad 0.
+// En el móvil no hay luces de más: los arcos tiñen el suelo con las láminas de luzsuelo.js.
+const NVF={L:null,ok:false};window.__NVF=NVF;
+function nvfLuces(on){if(window.LITE)return;if(!NVF.L){if(!on)return;NVF.L=[0,1].map(()=>{const l=new THREE.PointLight(0xffd690,0,1.6,1.4);l.position.set(0,-50,0);scene.add(l);return l})}
+ for(const l of NVF.L){l.visible=on;l.intensity=0}if(!on)nvfLejos(true)}
+function nvfLuz(l,c,d,k){l.color.setHex(c);l.distance=d;l.decay=k;l.intensity=0}
+function nvfTick(){if(!window.LITE)try{nvfLejos()}catch(e){NVF.err=String(e)}if(NVF.L&&!LUZ.noche&&!CASM.on)for(const l of NVF.L)l.intensity=0}
+// con la pantalla de carga puesta: la red de calles del GPS y los sombreadores de toda la ciudad (no solo los de la primera vista),
+// para que no se preparen por el camino. Solo con el motor WebGL; el nuevo prepara los suyos en pcaVuelta.
+async function nvfPrepara(){if(NVF.ok||!PCA.rep)return;NVF.ok=true;try{gpsGrafo();repPool()}catch(e){console.warn('navidad red',e)}
+ if(window.LITE||!R.isWebGLRenderer||!R.compileAsync)return;const rt=R.getRenderTarget();let p=null;
+ try{if(POST.on){postInit();R.setRenderTarget(POST.comp.renderTarget1)}p=R.compileAsync(scene,pcam)}catch(e){console.warn('navidad sombreadores',e)}finally{R.setRenderTarget(rt)}
+ if(p)await Promise.race([p.catch(()=>{}),new Promise(r=>setTimeout(r,25000))])}
+// altura del suelo de la línea azul: se mide una vez por punto (antes, hasta 520 rayos cada vez que se rehacía la línea)
+function nvfAlt(Q,i){let c=GPS.hc;if(!c||c.Q!==Q||c.n!==GROUND.length)c=GPS.hc={Q,n:GROUND.length,h:new Float64Array(Q.length).fill(NaN)};const v=c.h[i];return v===v?v:(c.h[i]=groundY(Q[i][0],Q[i][1]))}
+// conduciendo la carroza: ¿se ve el mar desde la calle o lo tapan los edificios? Si no se ve, no se dibuja su reflejo
+// (era volver a dibujar la ciudad entera). Abanico de rayos sobre el mapa: casilla 3 = edificio, 0 = agua.
+function nvfTapaMar(){if(!REP.on||REP.heli||MODO!=='coche'||INTRO.on||CINE.on||!MAPA)return false;const d=pcam.getWorldDirection(NVF.d||(NVF.d=new THREE.Vector3())),a0=Math.atan2(d.z,d.x),ab=Math.atan(Math.tan(pcam.fov*Math.PI/360)*pcam.aspect)+.1;
+ for(let k=-12;k<=12;k++){const a=a0+ab*k/12,cx=Math.cos(a)*.08,cy=Math.sin(a)*.08;let x=pcam.position.x,y=pcam.position.z,e=0;for(let q=0;q<150;q++){x+=cx;y+=cy;const t=cell(x,y).t;if(t===3){if(++e>1)break}else if(t===0)return false}}
+ return true}
+// piezas repetidas miles de veces que de lejos no se distinguen (barcos del Náutico: 700.000 triángulos; género de los puestos del
+// Cíes Market: 340.000): fuera cuando tu vehículo está lejos. 'cuan' = distancia (1 = 70 m) a la caja de la pieza
+const NVF_LEJOS=[[/^nautico$/,()=>true,5],[/^cies_market$/,o=>o.name==='cmk_genero',2.5]];
+function nvfLejos(todo){const n=performance.now();if(todo){for(const q of NVF.lj||[])if(q.oc){q.o.visible=true;q.oc=false}NVF.lj=null;return}
+ if(n-(NVF.tj||0)<400)return;NVF.tj=n;
+ if(!NVF.lj||n-NVF.tb>8000){NVF.tb=n;const an=new Map((NVF.lj||[]).map(q=>[q.o,q])),L=[];for(const g of scene.children)for(const[re,f,cuan]of NVF_LEJOS)if(re.test(g.name))g.traverse(o=>{if(!o.isInstancedMesh||!f(o))return;const v=an.get(o);if(v){L.push(v);return}
+   if(!o.visible||!o.count)return;if(!o.boundingBox)o.computeBoundingBox();L.push({o,b:o.boundingBox.clone().applyMatrix4(o.matrixWorld),cuan,oc:false})});NVF.lj=L}
+ const H=CINE.on?99:MODO==='coche'?1:2;for(const q of NVF.lj){const d=Math.hypot(Math.max(q.b.min.x-P.x,0,P.x-q.b.max.x),Math.max(q.b.min.z-P.y,0,P.y-q.b.max.z)),l=q.cuan*H;if(!q.oc&&d>l&&q.o.visible){q.o.visible=false;q.oc=true}else if(q.oc&&d<l-.4){q.o.visible=true;q.oc=false}}}
+// ---------- fin de navidadfluida.js
 // ================= Misiones de Navidad: rutas y arreglos · misionesnav.js (lo mete edit_misionesnav.py) =================
 // Encendido de luces: el GPS ya no usa la red de tráfico tramo a tramo (los sentidos únicos y los enlaces del mapa lo mandaban a dar
 // vueltas a la manzana y a cruzar casas entre un arco y el siguiente). Dos caminos:
@@ -32328,11 +32360,13 @@ function mnvCorta(x,y,tx,ty){const h=.03,M=1.1,x0=Math.min(x,tx)-M,y0=Math.min(y
  p[0]=[x,y];if(mnvLibre(tx,ty))p.push([tx,ty]);return p}
 function mnvLarga(x,y,tx,ty){const G=gpsGrafo();if(!G)return null;const N=G.X.length,a=gpsNodoDelante(x,y,P.a),b=gpsNodo(tx,ty);if(a<0||b<0)return null;
  const PEA=G.PEA||(G.PEA=new Map()),tapa=(u,v)=>{const k=u<v?u*N+v:v*N+u;let r=PEA.get(k);if(r===undefined){r=1;const n=Math.ceil(Math.hypot(G.X[u]-G.X[v],G.Y[u]-G.Y[v])/.03);let ac=0;for(let q=0;q<=n;q++){const t=cell(G.X[u]+(G.X[v]-G.X[u])*q/(n||1),G.Y[u]+(G.Y[v]-G.Y[u])*q/(n||1)).t;if(t===3||t===0)r=60;else if(t!==2&&t!==4)ac++}if(r===1&&ac>n*.5)r=6;PEA.set(k,r)}return r};
+ // hacia el destino (A*): el peso de cada tramo nunca baja de su largo en línea recta, así que sale la misma ruta mirando menos calles
+ const hx=G.X[b],hy=G.Y[b],h=v=>Math.hypot(G.X[v]-hx,G.Y[v]-hy);
  const cl=i=>{const c=G.CLS[i];return c==='T'||c==='P'||c==='R'?1:c==='S'?1.25:c==='E'?1.6:2.2};
- const dist=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1),H=[[0,a]];dist[a]=0;
+ const dist=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1),H=[[h(a),a]];dist[a]=0;
  const pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let i=0;for(;;){const c1=2*i+1,c2=c1+1;let m=i;if(c1<H.length&&H[c1][0]<H[m][0])m=c1;if(c2<H.length&&H[c2][0]<H[m][0])m=c2;if(m===i)break;[H[i],H[m]]=[H[m],H[i]];i=m}}return t};
  const push=(d,k)=>{H.push([d,k]);let i=H.length-1;while(i>0){const j=(i-1)>>1;if(H[j][0]<=H[i][0])break;[H[i],H[j]]=[H[j],H[i]];i=j}};
- while(H.length){const[d,u]=pop();if(u===b)break;if(d>dist[u])continue;const A=G.ADJ[u];for(let k=0;k<A.length;k+=2){const v=A[k],nd=d+A[k+1]*cl(v)*tapa(u,v);if(nd<dist[v]){dist[v]=nd;prev[v]=u;push(nd,v)}}}
+ while(H.length){const[f,u]=pop();if(u===b)break;const d=dist[u];if(f>d+h(u)+1e-9)continue;const A=G.ADJ[u];for(let k=0;k<A.length;k+=2){const v=A[k],nd=d+A[k+1]*cl(v)*tapa(u,v);if(nd<dist[v]){dist[v]=nd;prev[v]=u;push(nd+h(v),v)}}}
  if(prev[b]<0)return null;const o=[];for(let u=b;u>=0;u=prev[u]){o.push(u);if(u===a)break}o.reverse();
  return o.map((u,k)=>{const p=o[Math.max(0,k-1)],q=o[Math.min(o.length-1,k+1)];let dx=G.X[q]-G.X[p],dy=G.Y[q]-G.Y[p];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;for(const s of[.05,.03,0]){const X=G.X[u]-dy*s,Y=G.Y[u]+dx*s;if(!s||mnvLibre(X,Y))return[X,Y]}})}
 function mnvLuces(x,y,tx,ty){const a=LUZ.ruta[LUZ.i];if(!a||Math.hypot(a.x-tx,a.y-ty)>.01)return null;const d=Math.hypot(tx-x,ty-y);let r=null;
@@ -32386,18 +32420,18 @@ function lsuTex(tipo){if(LSU.tex[tipo])return LSU.tex[tipo];const N=128,c=docume
 function lsuMat(tipo,col){return new THREE.MeshBasicMaterial({map:lsuTex(tipo),color:col,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
  polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,toneMapped:true,fog:true})}
 // lámina que sigue el suelo: centro (x,y), eje u=(ux,uy) con semiancho a, eje v=(-uy,ux) con semilargo b
-function lsuLamina(x,y,ux,uy,a,b,nu,nv,mat){const vx=-uy,vy=ux,P=[],UV=[],I=[];
+function lsuLamina(x,y,ux,uy,a,b,nu,nv,mat,luego){const vx=-uy,vy=ux,P=[],UV=[],I=[];
  for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const s=2*i/nu-1,t=2*j/nv-1,X=x+ux*a*s+vx*b*t,Y=y+uy*a*s+vy*b*t;
   P.push(X,0,Y);UV.push(i/nu,j/nv)}
  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const q=j*(nu+1)+i;I.push(q,q+1,q+nu+1,q+1,q+nu+2,q+nu+1)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setIndex(I);
- const m=new THREE.Mesh(g,mat);m.frustumCulled=false;m.renderOrder=2;m.castShadow=m.receiveShadow=false;lsuAltura(m);return m}
+ const m=new THREE.Mesh(g,mat);m.frustumCulled=false;m.renderOrder=2;m.castShadow=m.receiveShadow=false;if(!luego)lsuAltura(m);return m}
 // alturas del suelo: los arcos se crean al empezar la misión, a veces antes de que esté cargado el suelo de esa calle
 // (entonces groundY da la altura del mapa, más baja, y la luz quedaría enterrada). Se vuelve a medir al tocarle y al encenderse.
 function lsuAltura(m){const p=m.geometry.attributes.position;for(let k=0;k<p.count;k++){const X=p.getX(k),Y=p.getZ(k);let h;try{h=groundY(X,Y)}catch(e){h=groundMap(X,Y)}p.setY(k,h+.0025)}p.needsUpdate=true}
 // arco: se cuelga de su grupo, así se va con él
 function luzSuelo(a){const mat=lsuMat('arco',0xffb84d),A=a.w+.045,B=.16;mat.color.multiplyScalar(1.45);
- a.suelo=lsuLamina(a.x,a.y,-a.ty,a.tx,A,B,window.LITE?6:10,window.LITE?3:4,mat);a.g.add(a.suelo)}
+ a.suelo=lsuLamina(a.x,a.y,-a.ty,a.tx,A,B,window.LITE?6:10,window.LITE?3:4,mat,true);a.suelo.visible=false;a.g.add(a.suelo)}
 // muñecos, regalo y árbol: al encenderse
 function luzSueloEsp(a){if(a.suelo)return;const arb=a.tipo==='arbol',r=arb?.85:a.tipo==='regalo'?.34:.3;
  const mat=lsuMat('esp',arb?0xa9d4ff:a.tipo==='regalo'?0xffc46a:0xffe2a8),m=lsuLamina(a.x,a.y,1,0,r,r,window.LITE?6:10,window.LITE?6:10,mat);
@@ -32416,11 +32450,11 @@ function lucesTick(dt){try{luzSueloTick(dt)}catch(e){if(!window.__lsuErr){window
  if(LUZ.noche){if(LUZ.on)CIELO.h=22.3;LUZ.ilum+=((LUZ.obj||0)-LUZ.ilum)*Math.min(1,dt*1.5);LUZ.flash=Math.max(0,(LUZ.flash||0)-dt*.8);
   // las 4 luces reales van a los arcos encendidos más cercanos al jugador
   const enc=LUZ.arcos.concat(LUZ.esp||[]).filter(a=>a.lit).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));
-  LUZ.pl.forEach((l,i)=>{if(CINE.on&&i===3)return;const a=enc[i];if(!a){l.intensity=0;return}l.position.set(a.x,groundY(a.x,a.y)+.16,a.y);l.intensity=(.24+.62*Math.max(0,1-a.t*.7))*(.85+.15*Math.sin(LUZ.t*3+i))})}
+  LUZ.pl.forEach((l,i)=>{if(CINE.on&&i===1)return;const a=enc[i];if(!a){l.intensity=0;return}l.position.set(a.x,groundY(a.x,a.y)+.16,a.y);l.intensity=(.24+.62*Math.max(0,1-a.t*.7))*(.85+.15*Math.sin(LUZ.t*3+i))})}
  for(const a of LUZ.arcos){const B=a.B,bm=a.bm;let cambia=false;
   if(!a.lit){// el arco que toca parpadea un poco para que se vea desde lejos
    const act=LUZ.on&&LUZ.ruta[LUZ.i]===a;const v=act?(.25+.55*(Math.sin(LUZ.t*5)*.5+.5)):0;if(a.vAct!==v){a.vAct=v;for(let i=0;i<B.length;i++)bm.setColorAt(i,_lc.copy(LUZ_OFF).lerp(_lc.clone().setHex(0xffd27a),v*(i%2===0?1:.35)));a.est.material.color.copy(LUZ_OFF).lerp(new THREE.Color(0xffd27a),v);cambia=true}}
-  else{a.t+=dt;const prog=a.t*2.2;   // se encienden del centro hacia los postes
+  else{a.t+=dt;a.nf=(a.nf===undefined?Math.floor(Math.abs(a.x)*97):a.nf)+1;if(a.t>2.5&&(a.nf&3||Math.abs(a.x-P.x)+Math.abs(a.y-P.y)>7))continue;const prog=a.t*2.2;   // se encienden del centro hacia los postes
    for(let i=0;i<B.length;i++){const on=prog>B[i][3]*1.6;const tw=on?(.82+.18*Math.sin(LUZ.t*3+i*1.7)):0;_lc.setHex(LUZ_ON[i%4]).multiplyScalar(on?tw*.95:0);if(!on)_lc.copy(LUZ_OFF);bm.setColorAt(i,_lc)}
    a.est.material.color.setHex(0xfff0b0).multiplyScalar(prog>.3?1.3+.2*Math.sin(LUZ.t*4):.3);cambia=true}
   if(cambia)bm.instanceColor.needsUpdate=true}}
@@ -33548,7 +33582,7 @@ function casaConstruye(){const C=CASM,G=new THREE.Group();G.name='casaDentro';co
  {const N=320,pos=new Float32Array(N*3);for(let k=0;k<N;k++){let x,z;do{x=-1+Math.random()*(CASA_W+2);z=-1+Math.random()*(CASA_D+2)}while(x>-.05&&x<CASA_W+.05&&z>-.05&&z<CASA_D+.05);pos.set([ox+x,b+Math.random()*.6,oz+z],k*3)}
   const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.BufferAttribute(pos,3));const pt=new THREE.Points(ge,new THREE.PointsMaterial({color:0xffffff,size:.008,transparent:true,opacity:.85,depthWrite:false}));pt.frustumCulled=false;G.add(pt);D.nieve=pt}
  // dos luces cálidas (se crean una vez y se quedan en la escena para no recompilar materiales)
- if(!CASM.luces){CASM.luces=[new THREE.PointLight(0xff9a40,0,.55,2),new THREE.PointLight(0xffd8a0,0,.45,2)];for(const l of CASM.luces)scene.add(l)}for(const l of CASM.luces)l.visible=true;
+ if(NVF.L){CASM.luces=NVF.L;nvfLuz(NVF.L[0],0xff9a40,.55,2);nvfLuz(NVF.L[1],0xffd8a0,.45,2)}else if(!CASM.luces){CASM.luces=[new THREE.PointLight(0xff9a40,0,.55,2),new THREE.PointLight(0xffd8a0,0,.45,2)];for(const l of CASM.luces)scene.add(l)}for(const l of CASM.luces)l.visible=true;
  CASM.luces[0].position.set(ox+1.68,b+.08,oz+.35);CASM.luces[1].position.set(ox+CASA_ARBOL[0]-.05,b+.12,oz+CASA_ARBOL[1]+.06);
  // el protagonista
  C.fig=figNav(REP.spec||{t:'sleigh',col:[0xc4161f]});C.fig.scale.setScalar(.8);G.add(C.fig);
@@ -33886,12 +33920,12 @@ function repMisionNueva(ini){if(ini){REP.rad=REP_R0;repMuro();LUZ.arcos=[];LUZ.r
  if(m.luces){REP.mis=m;if(MODO!=='coche')repCocheCalle();REP.carga=0;repPila();lucesInicio(m);
   aviso('✨ Misión '+(k+1)+' · ¡Encendido de luces!',2,'cuenta');setTimeout(()=>{if(REP.on&&!REP.fin)mostrar('Pasa por debajo de los arcos apagados: ¡enciende la Navidad en '+LUZ.ruta.length+' calles!')},2200);return}
  if(m.casa&&casaInicio(m,k))return;if(m.skate&&skCalleInicio(m,k))return;if(m.apagon&&apagonInicio(m,k))return;REP.mis=m;if(m.rad>REP.rad)REP.rad=m.rad;if(MODO!=='coche'){repCocheCalle();aviso((REP.spec&&REP.spec.t!=='sleigh'?'👑':'🎅')+' ¡De vuelta a la carroza!',1.4,'peq')}
- const W=repMuroR()-.15,lim=repGirosMax();let d=null,bs=1e9;for(let q=0;q<16;q++){const c=repElegir(),pp=gpsCalcular(P.x,P.y,c[1],c[2]);if(!pp||pp.length<2){if(!d)d=c;continue}const dentro=pp.every(p=>Math.hypot(p[0]-REP_DEP[1],p[1]-REP_DEP[2])<W),g=rutaGiros(pp),sc=g+(dentro?0:20);if(sc<bs){bs=sc;d=c}if(dentro&&g<=lim)break}
+ const W=repMuroR()-.15,lim=repGirosMax();let d=null,bs=1e9;const tE=performance.now();for(let q=0;q<16;q++){if(d&&bs<20&&performance.now()-tE>6)break;const c=repElegir(),pp=gpsCalcular(P.x,P.y,c[1],c[2]);if(!pp||pp.length<2){if(!d)d=c;continue}const dentro=pp.every(p=>Math.hypot(p[0]-REP_DEP[1],p[1]-REP_DEP[2])<W),g=rutaGiros(pp),sc=g+(dentro?0:20);if(sc<bs){bs=sc;d=c}if(dentro&&g<=lim)break}
  campDestino(d);if(!ini)repPop('🎁 Misión '+(k+1)+' · '+m.txt,'aviso')}
 function repSigue(ab,ms){motoNavQuita();REP.dest=null;REP.fase='espera';REP.marca.visible=false;gpsParar();repHud();
  setTimeout(()=>{if(!REP.on||REP.fin)return;repMisionNueva(false);if(ab)setTimeout(()=>{if(REP.on&&!REP.fin)aviso('🔓 ¡Nueva zona de Vigo desbloqueada!',2.4,'peq')},900)},ms)}
 function repVolver(){REP.fase='recoger';const m=REP.mis||{v:'coche'},D=m.v==='moto'&&REP.puerto?REP.puerto:REP_DEP;REP.dest=D;REP.marca.position.set(D[1],groundY(D[1],D[2]),D[2]);REP.marca.visible=true;repMarcaColor(0x3fe07a);gpsParar();campRuta(D);REP.t=repTiempo();repHud()}
-function repMision(dt){const m=REP.mis||{v:'coche'};window.__TR=(window.__TR||0)+(dt||.016);lucesTick(dt||.016);if(REP.fin)return;if(m.v==='intro'){introTick(dt||.016);return}if(m.buceo&&BUC.on){buceoTick(dt||.016);return}if(m.casa&&CASM.on){casaTick(dt||.016);return}if(m.apagon&&APG.on){apagonTick(dt||.016);return}if(m.skate&&SKC.on){skCalleTick(dt||.016);return}if(m.skate&&SKT.on){skateTick(dt||.016);return}
+function repMision(dt){nvfTick();const m=REP.mis||{v:'coche'};window.__TR=(window.__TR||0)+(dt||.016);lucesTick(dt||.016);if(REP.fin)return;if(m.v==='intro'){introTick(dt||.016);return}if(m.buceo&&BUC.on){buceoTick(dt||.016);return}if(m.casa&&CASM.on){casaTick(dt||.016);return}if(m.apagon&&APG.on){apagonTick(dt||.016);return}if(m.skate&&SKC.on){skCalleTick(dt||.016);return}if(m.skate&&SKT.on){skateTick(dt||.016);return}
  if(m.luces&&REP.fase==='entregar'){if(LUZ.on){const a=LUZ.ruta[LUZ.i];if(a&&!a.lit&&Math.hypot(a.x-P.x,a.y-P.y)<Math.max(.1,a.w+.02))lucesEnciende(a)}return}
  if(!REP.dest){if(m.v==='heli'&&REP.fase==='entregar'){REP.buscar=(REP.buscar||0)-(dt||.016);if(REP.buscar<=0){REP.buscar=1;const d=repTejado();if(d)campDestino(d)}}return}
  const d=REP.dest,dd=Math.hypot(d[1]-P.x,d[2]-P.y),H=MODO==='heli',lleg=H?(HELI.posado&&dd<(REP.fase==='entregar'?.32:.5)):dd<(MODO==='moto'?.4:.28);if(!lleg)return;
@@ -33969,7 +34003,7 @@ function repFin(){if(REP.fin)return;REP.fin=true;gpsParar();REP.marca.visible=fa
 function repGuardarClick(){const el=document.getElementById('nFin'),inp=el.querySelector('.guarda input');const nm=(inp.value||'').trim()||'Anónimo';const sc=repScore();if(REP.guardado||!sc)return;REP.guardado=true;
  const top=repGuardar(nm,sc,REP.mon||0,(REP.red&&!REP.heli)?REP.ent:undefined);const yo=top.find(e=>e.n===nm.slice(0,18)&&e.r===sc&&Date.now()-e.f<5000);el.querySelector('.guarda').hidden=true;el.querySelector('.pts').innerHTML='<h4>🏆 Récords</h4>'+repLista(top,yo);repHud()}
 function repSeguir(){const el=document.getElementById('nFin');el.hidden=true;if(!REP.on)return;REP.fin=false;if(REP.guardado&&!(REP.red&&!REP.heli)){REP.ent=0;REP.mon=0;REP.guardado=false}if(REP.red&&!REP.heli)mnvSeguir();else repSiguiente()}
-function salirReparto(menu=true){sonMotor(0,false);sonRotor(false);REP.rad=0;REP.muro=null;if(!REP.on)return;REP.on=false;REP.fin=false;navQuitar();for(const o of REP.objs)scene.remove(o);REP.objs=[];if(REP.marca)REP.marca.visible=false;gpsParar();document.getElementById('nFlecha').hidden=true;document.getElementById('nCalle').hidden=true;
+function salirReparto(menu=true){sonMotor(0,false);sonRotor(false);REP.rad=0;REP.muro=null;if(!REP.on)return;REP.on=false;nvfLuces(false);REP.fin=false;navQuitar();for(const o of REP.objs)scene.remove(o);REP.objs=[];if(REP.marca)REP.marca.visible=false;gpsParar();document.getElementById('nFlecha').hidden=true;document.getElementById('nCalle').hidden=true;
  document.body.classList.remove('rep');document.getElementById('nHud').hidden=true;document.getElementById('nFin').hidden=true;TIEMPO.moj=0;UMO.uWet.value=0;R.toneMappingExposure=1.05;
  if(REP.prevCielo){CIELO.modo=REP.prevCielo.modo;CIELO.h=REP.prevCielo.h;TIEMPO.modo=REP.prevCielo.t;REP.prevCielo=null}
  heliDesvestir();REP.heli=false;REP.aire=null;REP.obst=null;REP.pilaG=null;REP.chim=null;REP.arc=null;REP.boost=0;REP.red=null;GPSF=null;REP.pool=null;vestirCoche(CAR0,'clasico');if(driving)setDrive(false);if(menu){if(window.SOLO_NAVIDAD)document.getElementById('selzNavidad').click();else{document.getElementById('selz').hidden=false;dibujarSelector(null)}}}
