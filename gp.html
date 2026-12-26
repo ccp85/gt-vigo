@@ -6231,7 +6231,8 @@ function apcJunta(){const Ls=APC.L;APC.L=[];APC.n0=0;apcMats();
    l.forEach(([x,y,z,a,col,k_,u],i)=>{const e=k_*(tp==='furgoneta'?.9:1);q.setFromAxisAngle(Y,a+(u-.5)*.05);M.compose(V.set(x+(u*7%1-.5)*.006,y,z),q,S.set(e,e,e));im.setMatrixAt(i,M);if(k==='P'||k==='F')im.setColorAt(i,C.setHex(col))});
    if(k==='V')im.renderOrder=4;if(k==='S')im.renderOrder=3;im.castShadow=k==='P'||k==='F';im.receiveShadow=k!=='S';im.computeBoundingSphere();im.visible=false;scene.add(im);ms[k]=im}
   for(const e of l){sx+=e[0];sz+=e[2]}APC.T.push({ms,x:sx/l.length,y:sz/l.length});APC.n+=l.length}}
-// campas: lista de [x, z, suelo] (puerto, todos mirando al este) o [x, z, suelo, giro, largo, color] (coches del modelo de cada zona)
+// campas: lista de [x, z, suelo] (puerto, todos mirando al este) o [x, z, suelo, giro, largo, color] (coches del modelo de cada zona);
+// con [..., color, tipo, cuesta, escala] cada coche lleva su modelo y va inclinado con la calle (aparcadoscentro.js)
 function apcCampa(L,root){if(!APC.on)return false;APC.cp.push({L:L.slice(),root:root||null});return true}
 // los coches que vienen en el modelo 3D de la zona (terminal de Bouzas y calles de alrededor: ~3.700 cajas en «coches_N»): se separa cada caja
 // por sus triángulos, se mide su planta para saber largo, ancho y giro, y se cambia por un coche; las cajas se esconden
@@ -6247,7 +6248,7 @@ function apcZona(root){const ms=[];root.traverse(o=>{if(o.isMesh&&!o.isInstanced
    const lar=na*nb===1?la>=lb:la/na>=lb/nb;for(let i=0;i<na;i++)for(let j=0;j<nb;j++){const u=a0+la*(i+.5)/na,w=b0+lb*(j+.5)/nb,x=u*Math.cos(t)-w*Math.sin(t),z=u*Math.sin(t)+w*Math.cos(t);L.push([x,z,y,-(lar?t:t+Math.PI/2),lar?la/na:lb/nb,col])}}}
  if(L.length&&apcCampa(L,root))APC.cp[APC.cp.length-1].ms=ms}
 function apcCampaCrea(J){const TP=['turismo','familiar','turismo','furgoneta','familiar','deportivo'].filter(t=>CM2S[t]),CC=[0xf4f4f2,0xf4f4f2,0xc9ccd0,0x2a2c30,0x8c939c,0xb8322c,0x2f5fa8,0xd9d6cf],H=(a,b,c)=>Math.abs(Math.sin(a*91.7+b*47.3+c*13.1)*1e4)%1,q=new THREE.Quaternion(),V=new THREE.Vector3(),S=new THREE.Vector3(),M=new THREE.Matrix4(),C=new THREE.Color(),K=new Map(),A={c:[],F:[],p:{},x:null,y:0,q:null,root:J.root};
- apcMats();for(const[x,z,y,gi,lar,co]of J.L){const tp=TP[(H(Math.floor(x/.5),Math.floor(z/.32),1)*TP.length)|0],e=gi===undefined?Math.min(.6,.0625/CM2S[tp].L):Math.max(.6,Math.min(.88,lar*.98/CM2S[tp].L));q.setFromAxisAngle(S.set(0,1,0),gi===undefined?0:gi+(H(Math.floor(x/.5),Math.floor(z/.32),4)<.5?Math.PI:0));M.compose(V.set(x+(H(x,z,2)-.5)*.003,y+.001,z),q,S.set(e,e,e));const o={x,z,tp,M:M.elements.slice(),col:co===undefined?CC[(H(x,z,3)*CC.length)|0]:co,n:0};A.c.push(o);const k=tp+Math.floor(x/1.5)+','+Math.floor(z/1.5);if(!K.has(k))K.set(k,[]);K.get(k).push(o)}
+ apcMats();for(const[x,z,y,gi,lar,co,tt,pe,es]of J.L){const tp=tt&&CM2S[tt]?tt:TP[(H(Math.floor(x/.5),Math.floor(z/.32),1)*TP.length)|0],e=es?es:gi===undefined?Math.min(.6,.0625/CM2S[tp].L):Math.max(.6,Math.min(.88,lar*.98/CM2S[tp].L));q.setFromAxisAngle(S.set(0,1,0),gi===undefined?0:gi+(!tt&&H(Math.floor(x/.5),Math.floor(z/.32),4)<.5?Math.PI:0));if(pe)q.multiply(new THREE.Quaternion().setFromAxisAngle(S.set(0,0,1),Math.atan(pe)));M.compose(V.set(x+(H(x,z,2)-.5)*.003,y+.001,z),q,S.set(e,e,e));const o={x,z,tp,M:M.elements.slice(),col:co===undefined?CC[(H(x,z,3)*CC.length)|0]:co,n:0};A.c.push(o);const k=tp+Math.floor(x/1.5)+','+Math.floor(z/1.5);if(!K.has(k))K.set(k,[]);K.get(k).push(o)}
  const mk=(g,m,n,nom)=>{const im=new THREE.InstancedMesh(g,m,n);im.name=nom;Object.assign(im.userData,{noLote:true,cha:1,arrB:1});im.receiveShadow=true;scene.add(im);return im};
  for(const l of K.values()){const im=mk(apcModelo(l[0].tp).F,APC.mt.F,l.length,'campa_silueta');im.castShadow=true;let sx=0,sz=0;l.forEach((o,i)=>{o.im=im;o.i=i;im.setMatrixAt(i,M.fromArray(o.M));im.setColorAt(i,C.setHex(o.col));sx+=o.x;sz+=o.z});im.computeBoundingSphere();
   const so=mk(apcModelo(l[0].tp).S,APC.mt.S,l.length,'campa_mancha');so.receiveShadow=false;so.renderOrder=3;l.forEach((o,i)=>{o.so=so;so.setMatrixAt(i,M.fromArray(o.M))});so.computeBoundingSphere();A.F.push({im,so,x:sx/l.length,y:sz/l.length})}
@@ -26115,7 +26116,7 @@ async function construir(tris,ways,viejas){
   else{let a=s0;const st=.5*U;for(let s=s0;s<=s1;s+=st){if(!libre(I,wi,s)){if(s-a>1*U)tira(I.P,o,a,s-st,w);a=s+st}}if(s1-a>1*U)tira(I.P,o,a,s1,w)}};
  t0=performance.now();
  // ---- símbolos pintados (flechas, BUS): triángulos en el marco del conductor (x,z origen; d dirección; a adelante, b a la derecha)
- const tris2=[],carr={};
+ const tris2=[],carr={},plazas=[];
  const tri=(x,z,d,p,q,t)=>{const V=[p,q,t].map(v=>{const X=x+d[0]*v[0]*U-d[1]*v[1]*U,Z=z+d[1]*v[0]*U+d[0]*v[1]*U;return[X,alt(X,Z),Z]});if(V.some(v=>isNaN(v[1])))return;for(const v of V)tris2.push(v[0],v[1],v[2])};
  const trazo=(x,z,d,a0,b0,a1,b1,w)=>{const L=Math.hypot(a1-a0,b1-b0)||1e-9,na=-(b1-b0)/L*w/2,nb=(a1-a0)/L*w/2,n=Math.max(1,Math.ceil(L/1.2));for(let k=0;k<n;k++){const f=k/n,g=(k+1)/n,p=[a0+(a1-a0)*f,b0+(b1-b0)*f],q=[a0+(a1-a0)*g,b0+(b1-b0)*g];
   tri(x,z,d,[p[0]+na,p[1]+nb],[q[0]+na,q[1]+nb],[q[0]-na,q[1]-nb]);tri(x,z,d,[p[0]+na,p[1]+nb],[q[0]-na,q[1]-nb],[p[0]-na,p[1]-nb])}};
@@ -26139,7 +26140,7 @@ async function construir(tris,ways,viejas){
    if(sg&&I.stop[llega(sg)]&&s1-s0>26*U){const e=fin[llega(sg)],c0=sg>0?e-15*U:e,c1=sg>0?e:e+15*U;linea(I,wi,o,c0,c1,an,false);linea(I,wi,o,sg>0?s0:c1,sg>0?c0:s1,an,true)}else linea(I,wi,o,s0,s1,an,true)}
   // aparcamiento en línea: raya y separación de plazas cada 6 m
   for(const A of D.A){const p=6*U,m0=s0+4*U,n=Math.floor((s1-4*U-m0)/p);if(n<2)continue;const x0=m0+(s1-4*U-m0-n*p)/2,li=s=>{for(let e=0;e<=1;e+=.25)if(!libre(I,wi,s+e*p))return false;return true};let ant=false;
-   for(let k=0;k<n;k++){const s=x0+k*p,ok=li(s);if(ok)tira(P,A.o,s,s+p,LW);const T=q=>{const[x,z,dx,dz]=enS(q),b=A.b+(A.o-A.b)*.12;rect(x-dz*A.o,z+dx*A.o,x-dz*b,z+dx*b,LW)};if(ok||ant)T(s);if(ok&&k===n-1)T(s+p);ant=ok}}
+   for(let k=0;k<n;k++){const s=x0+k*p,ok=li(s);if(ok){tira(P,A.o,s,s+p,LW);const o=(A.o+A.b)/2,H=[.12,.5,.88].map(f=>{const[x,z,dx,dz]=enS(s+f*p);return[x-dz*o,alt(x-dz*o,z+dx*o),z+dx*o,dx,dz]});if(H.every(h=>h[1]===h[1]))plazas.push([H[1][0],H[1][2],(H[0][1]+H[2][1]+H[1][1])/3,Math.atan2(-(H[2][2]-H[0][2])*A.s,(H[2][0]-H[0][0])*A.s),(H[2][1]-H[0][1])*A.s/Math.hypot(H[2][0]-H[0][0],H[2][2]-H[0][2]),Math.abs(A.o-A.b)])}const T=q=>{const[x,z,dx,dz]=enS(q),b=A.b+(A.o-A.b)*.12;rect(x-dz*A.o,z+dx*A.o,x-dz*b,z+dx*b,LW)};if(ok||ant)T(s);if(ok&&k===n-1)T(s+p);ant=ok}}
   // detención, flechas y BUS por sentido
   for(const sg of[1,-1]){const C=sg>0?D.F:D.B;if(!C.length)continue;const ext=llega(sg),e=fin[ext],medio=(s0+s1)/2;
    const pon=(s,o,f)=>{const[x,z,dx,dz]=enS(s);f(x-dz*o,z+dx*o,[dx*sg,dz*sg])},cab=s=>s>s0+1*U&&s<s1-1*U&&libre(I,wi,s)&&libre(I,wi,s+sg*5*U)&&s+sg*5*U>s0&&s+sg*5*U<s1;
@@ -26186,7 +26187,7 @@ async function construir(tris,ways,viejas){
   if(!isNaN(R.alt(c.cx,c.cz,NaN)))continue;                                   // sobre el asfalto de una calle: la rehacemos nosotros
   const I=info[m.b[0]];if(I&&I.ok&&m.d<Math.max(I.wl,I.wr)+1*U)continue;      // fuera de la calzada pero pegada al eje: sobra
   keep.push(c.id)}
- return {rects:new Float32Array(rects),keep,tris:tris2,carriles:carr,ceb:ceb.filter(c=>c.real&&info[c.wi].w.r).map(c=>[c.cx,c.cz,c.ux,c.uz,c.e0,c.e1,c.y]),n:{calles:info.filter(i=>i.ok).length,cebras:ceb.length,movidas,quitadas,reales:ceb.filter(c=>c.real).length,osm:RG?reales.length/2:0,viejas:keep.length}}}
+ return {rects:new Float32Array(rects),keep,tris:tris2,carriles:carr,plazas,ceb:ceb.filter(c=>c.real&&info[c.wi].w.r).map(c=>[c.cx,c.cz,c.ux,c.uz,c.e0,c.e1,c.y]),n:{calles:info.filter(i=>i.ok).length,cebras:ceb.length,movidas,quitadas,reales:ceb.filter(c=>c.real).length,osm:RG?reales.length/2:0,viejas:keep.length}}}
 
 // componentes conexas de la malla vieja de marcas (en coordenadas del mundo)
 function compsViejas(P,I){const n=P.length/3,par=new Int32Array(n);for(let i=0;i<n;i++)par[i]=i;
@@ -28807,6 +28808,25 @@ function crrVados(){if(CRR.m||!CRR.V||window.__CRR_OFF||typeof MAPA==='undefined
  const m=CRR.m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.name='vados';m.receiveShadow=true;CRR.n=CRR.V.length;scene.add(m)}
 setInterval(()=>{try{crrVados();if(CRR.m)CRR.m.visible=ZROOTS.some(z=>z.root&&z.root.name==='centro')}catch(e){if(!CRR.err){CRR.err=String(e);console.warn('vados',e)}}},1500);
 // ---------- fin de carriles.js
+// ---------- Coches aparcados en las calles del centro (aparcadoscentro.js)
+// Llena las plazas en línea que pinta lineas_hornear.mjs (vigo_aparcados.json) con los modelos del tráfico, por apcCampa (aparcados.js): enteros
+// solo los más cercanos y en silueta los demás. Se choca con ellos. En el móvil (LITE) no salen. ?aparcadoscentro=0 los quita; estado en window.__APN.
+const APN={J:null,A:null,n:0};window.__APN=APN;
+if(APC.on&&!/[?&]aparcadoscentro=0/.test(location.search))fetch('vigo_aparcados.json').then(r=>r.ok?r.json():null).then(j=>{APN.J=j}).catch(e=>console.warn('aparcados centro',e));
+function apnTick(){if(!APN.J)return;const z=ZROOTS.find(q=>q.root&&q.root.name==='centro'&&q.root.parent);if(!z)return;
+ if(APN.n){if(!APN.A)APN.A=APC.AS.find(a=>a.apn)||APC.AS.find(a=>a.root===APN.r)||null;if(APN.A&&APN.A.root!==z.root)APN.A.root=z.root;return}
+ const TT=['turismo','familiar','furgoneta','taxi','deportivo'],CO=[0xf1f1ee,0xb9bdc2,0x6f757c,0x1e2024,0x24466f,0xa52a24,0xd8d2c2,0x31503f],K=APN.K=new Map(),L=APN.J.map(([x,zz,y,a,pe,e,t,c])=>{const W=CM2S[TT[t]],k=Math.floor(x/.3)+','+Math.floor(zz/.3);if(!K.has(k))K.set(k,[]);K.get(k).push([x,zz,y,Math.cos(a),-Math.sin(a),W.L*e/2,W.W*e/2]);return[x,zz,y,a,0,CO[c],TT[t],pe,e]});
+ APN.r=z.root;APN.n=L.length;apcCampa(L,z.root);}
+// choque del coche o la moto del jugador con los aparcados (se llama en cada paso, en coche, carroza, moto o a pie): te saca y pierdes la velocidad con la que entrabas
+function apnChoca(){const K=APN.K;if(!K||!APN.n||window.__CHOQUE_ON===false||APN.A&&!APN.A.root.visible)return;const i0=Math.floor(P.x/.3),j0=Math.floor(P.y/.3),mo=MODO==='pie'?.007:MODO==='motoc'?.012:.022;let gy=null;let vx=Math.cos(P.a)*P.v,vy=-Math.sin(P.a)*P.v,to=0;
+ for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++){const l=K.get(i+','+j);if(l)for(const[x,z,y,c,s,hl,hw]of l){const rx=P.x-x,ry=P.y-z;if(Math.abs(rx)>.13||Math.abs(ry)>.13)continue;if(gy===null)gy=groundY(P.x,P.y);if(Math.abs(gy-y)>.06)continue;
+   const u=rx*c+ry*s,w=-rx*s+ry*c,m=mo*.95,qu=Math.max(-hl,Math.min(hl,u)),qw=Math.max(-hw,Math.min(hw,w));let nu=u-qu,nw=w-qw,d=Math.hypot(nu,nw),sale;if(d>=m)continue;
+   if(d<1e-6){const a=hl-Math.abs(u),b=hw-Math.abs(w);if(a<b){nu=u<0?-1:1;nw=0;sale=a+m}else{nu=0;nw=w<0?-1:1;sale=b+m}}else{nu/=d;nw/=d;sale=m-d}
+   const nx=nu*c-nw*s,ny=nu*s+nw*c;P.x+=nx*sale;P.y+=ny*sale;const vn=vx*nx+vy*ny;if(vn<0){vx-=nx*vn*1.2;vy-=ny*vn*1.2;to=Math.max(to,-vn)}}}
+ if(to){P.v=vx*Math.cos(P.a)-vy*Math.sin(P.a);const t=performance.now();if(to>.08&&MODO!=='pie'&&t-(APN.tg||0)>350){APN.tg=t;golpe();padVibra(Math.min(1,.3+to),Math.min(1,to*1.4),160)}}}
+APN.choca=apnChoca;
+setInterval(()=>{try{apnTick()}catch(e){if(!APN.err){APN.err=String(e);console.warn('aparcados centro',e)}}},1500);
+// ---------- fin de aparcadoscentro.js
 function updateTraffic(dt){frameN++;window.__TT=(window.__TT||0)+dt;cercaT-=dt;if(cercaT<=0){cercaT=1;rutasCerca();vtCerca();densHora();desagrupar()}updatePeatones(dt);
  const nAct=Math.max(SKC.on&&SKC.fase!=='ir'?0:6,Math.round(TRAF.length*DENS.t)),jug=driving&&MODO!=='heli'&&MODO!=='moto';
  const pvx=Math.cos(P.a)*P.v,pvy=-Math.sin(P.a)*P.v;
@@ -29499,7 +29519,7 @@ function updateCar(dt){if(MODO==='heli'){updateHeli(dt);return}if(MODO==='nado')
  else{const vn=dx_*n[0]+dy_*n[1];if(vn<0&&false){const tx=-n[1],ty=n[0],sg=(Math.cos(P.a)*tx-Math.sin(P.a)*ty)>=0?1:-1,ta=Math.atan2(-ty*sg,tx*sg);P.a+=Math.atan2(Math.sin(ta-P.a),Math.cos(ta-P.a))*Math.min(1,dt*(keys.left||keys.right?0:12));dx_-=n[0]*vn;dy_-=n[1]*vn;P.v=Math.max(P.v,.25)}
   else if(vn<0){if(Math.abs(P.v)>.35&&MODO!=='pie')golpe();dx_-=n[0]*vn;dy_-=n[1]*vn;const imp=-vn/(Math.hypot(Math.cos(P.a),Math.sin(P.a))*Math.abs(P.v*dt)||1);P.v*=1-.6*Math.min(1,imp)*dt*30}
   P.x+=dx_+n[0]*.003;P.y+=dy_+n[1]*.003}
- for(const c of (PIE?[...TRAF,...APARC]:APARC)){const lim=PIE?.045:.058;const dx2=P.x-c.x,dy2=P.y-c.y,d2=Math.hypot(dx2,dy2);if(d2<lim&&d2>1e-4){P.x+=dx2/d2*(lim-d2);P.y+=dy2/d2*(lim-d2);P.v*=.9}}
+ if(!MOTO)try{apnChoca()}catch(e){}for(const c of (PIE?[...TRAF,...APARC]:APARC)){const lim=PIE?.045:.058;const dx2=P.x-c.x,dy2=P.y-c.y,d2=Math.hypot(dx2,dy2);if(d2<lim&&d2>1e-4){P.x+=dx2/d2*(lim-d2);P.y+=dy2/d2*(lim-d2);P.v*=.9}}
  // anti-atasco: si aceleras y no avanzas en 1 s, el coche salta a la calle libre más cercana
  const moved=Math.hypot(P.x-px0,P.y-py0);if(wantD>1e-5&&moved<wantD*.3&&!P.turn)P.v*=.9;
  if(MODO==='coche'){P.chkT=(P.chkT||0)+dt;if(!P.chk)P.chk=[P.x,P.y];
