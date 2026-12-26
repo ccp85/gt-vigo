@@ -219,3 +219,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y después, en las siete páginas: python3 fuente/edit_ensanche.py (Colón bajo y Areal ensanchadas; lee ensanche.js; datos con herramientas/ensanche_hornear.mjs; se puede repetir)
 
 # y después, en las siete páginas: python3 fuente/edit_aparcadoscentro.py (coches aparcados en las plazas del centro; lee aparcadoscentro.js; se puede repetir)
+
+# y después, en las siete páginas: python3 fuente/edit_mundofluido.py (mundo abierto: sin reflejo del mar cuando no se ve, barcos lejanos y cascada lejana de sombras; lee mundofluido.js; va después de edit_navidadfluida.py; se puede repetir; ?mundofluido=0 compara)
