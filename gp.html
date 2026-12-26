@@ -32957,14 +32957,13 @@ function repLimite(dt){if(!REP.rad)return;if(REP.muro)REP.muro.visible=MODO==='c
   if(!(REP.avL>0)){REP.avL=3;aviso(REP.fase==='entregar'?'🔒 Zona bloqueada · entrega el regalo para abrir más ciudad':'🔒 Zona bloqueada · vuelve a Policarpo Sanz',1.6,'peq');try{sonCaja()}catch(e){}}}}
 const CAMP_MAR=['Cangas','Moaña','Cíes'];
 function campMisionB(k){const m=campMision0(k);if(m.v==='moto'){m.buceo=true;m.txt='🤿 Moto de agua · regalo perdido'}return m}
-const esCasaK=k=>k===7,esApaK=k=>false,esSkaK=k=>k===2||(k>14&&(k-15)%6===0);
+const esCasaK=k=>k===7,esApaK=k=>false,esSkaK=k=>k===2||(k>13&&(k-14)%5===0);
 function campMision(k){if(esCasaK(k))return{v:'coche',casa:true,txt:'🏠 Misión sigilo · el regalo bajo el árbol'};if(esApaK(k))return{v:'coche',apagon:true,txt:'😈 Persigue al Apagón'};if(esSkaK(k))return{v:'coche',skate:true,txt:'🛹 Bajada en skate: Castro → Puerto'};let c=0;for(let i=0;i<k;i++)if(esCasaK(i)||esApaK(i)||esSkaK(i))c++;return campMisionB(k-c)}
-function campMision0(k){const S=[['c',0],['c',1],['L'],['c',2],['c',3],['a',0],['a',1],['h'],['m']];
+function campMision0(k){const S=[['c',0],['c',1],['L'],['c',2],['c',3],['a',0],['a',1],['h']];
  if(k<S.length){const e=S[k];if(e[0]==='c')return{v:'coche',rad:12.5,centro:true,txt:'🎄 Centro · '+(e[1]+1)+'/4'};if(e[0]==='a')return{v:'coche',rad:15+2*e[1],txt:'🏘️ Alrededores · '+(e[1]+1)+'/2'};
-  if(e[0]==='L')return{v:'coche',luces:true,centro:true,n:10,txt:'✨ Encendido de luces'};if(e[0]==='h')return{v:'heli',txt:'🚁 Helicóptero · chimenea'};return{v:'moto',mar:'Cangas',txt:'🌊 Moto de agua · Cangas'}}
- const c=Math.floor((k-9)/5),j=(k-9)%5;if(j<2)return{v:'coche',rad:Math.min(REP_RMAX,15+3*c+1.5*j),txt:'🗺️ Vigo · ruta larga'};if(j===2)return{v:'heli',txt:'🚁 Helicóptero · chimenea'};
- if(j===3)return{v:'coche',rad:Math.min(REP_RMAX,17+3*c),txt:'🗺️ Vigo · ruta larga'};
- const n=CAMP_MAR[(c+1)%3];return{v:'moto',mar:n,txt:'🌊 Moto de agua · '+(n==='Cíes'?'Islas Cíes':n)}}
+  if(e[0]==='L')return{v:'coche',luces:true,centro:true,n:10,txt:'✨ Encendido de luces'};if(e[0]==='h')return{v:'heli',txt:'🚁 Helicóptero · chimenea'}}
+ const c=Math.floor((k-8)/4),j=(k-8)%4;if(j<2)return{v:'coche',rad:Math.min(REP_RMAX,15+3*c+1.5*j),txt:'🗺️ Vigo · ruta larga'};if(j===2)return{v:'heli',txt:'🚁 Helicóptero · chimenea'};
+ return{v:'coche',rad:Math.min(REP_RMAX,17+3*c),txt:'🗺️ Vigo · ruta larga'}}
 // ---------- arcos de luces
 const LUZ={arcos:[],ruta:[],i:0,on:false,t:0};window.__LUZ=LUZ;
 const LUZ_CALLES=/Príncipe|Porta do Sol|Gran Vía|Urzaiz|Colón|Policarpo|García Barbón|Praza de América|Elduayen|Velázquez Moreno|Areal|Marqués de Valladares|Pi i Margall|Venezuela|Camelias|Carral|Reconquista|Lepanto/i;
