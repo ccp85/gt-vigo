@@ -211,3 +211,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y después, en las siete páginas: python3 fuente/edit_santaluces.py (Papá Noel gigante de luces en Policarpo Sanz; lee santaluces.js; se puede repetir; ?santa=0 lo quita)
 
 # y después, en las siete páginas: python3 fuente/edit_arbolsol.py (árbol de luces y arbolitos dorados de la Porta do Sol; lee arbolsol.js; se puede repetir; ?arbolsol=0 vuelve al anterior)
+
+# y después, en las siete páginas: python3 fuente/edit_urzcolonfach.py (Urzáiz y Colón, fachadas una a una; lee urzcolonfach.js; medidas con herramientas/urzcolonfach_medir.js; se puede repetir; ?urzcolonfach=0 compara)

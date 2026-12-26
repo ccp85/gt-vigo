@@ -94,7 +94,7 @@ function uzcCrea(S){const t0=performance.now(),LT=!!window.LITE,M=uzcMats(),GM=g
  let sd=S.id.charCodeAt(0)*131+S.id.charCodeAt(1)*17;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,lee=(k,n,f)=>{const A=D[k]||[];for(let i=0;i+n<=A.length;i+=n)f(A.slice(i,i+n).map(v=>v/1000),i/n)};
  const sit=v=>{const ry=v[3];return{x:v[0],y:v[1],z:v[2],ry,l:v[4]*1000,lar:v[5],tx:Math.cos(ry),tz:-Math.sin(ry)}};
  const pz=(q,m,w,h,d,u,v,o)=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(u,v,o);g.rotateY(q.ry);g.translate(q.x,q.y,q.z);add(m,g)};
- const arbol=(q,r,h,e,col,y0=0)=>{if(typeof arbPon==='function'&&arbPon(q.x,q.y+y0,q.z,r,h,e,col))return;add(GM.MAD,pgbCil(.0018,.0026,h*.7,q.x,q.y+y0+h*.35,q.z,5));const g=new THREE.IcosahedronGeometry(1,1);g.scale(r,e==='pa'?h*.12:h*.28,r);g.translate(q.x,q.y+y0+h*.78,q.z);add(GM.CES,g)};
+ const arbol=(q,r,h,e,col,y0=0)=>{if(typeof arbPon==='function'&&arbPon(q.x,q.y+y0,q.z,r,h,e,col))return;add(GM.MAD,pgbCil(.0018,.0026,h*.7,q.x,q.y+y0+h*.35,q.z,5));const g=new THREE.IcosahedronGeometry(1,1);g.scale(r,e==='wa'?h*.12:h*.28,r);g.translate(q.x,q.y+y0+h*.78,q.z);add(GM.CES,g)};
  const FA=[];lee('F',6,v=>{const q=sit(v);FA.push(q);CH.push(pgbCaja(.008,.1,.008,q.x,q.y+.05,q.z));mas('farolas')});
  // jardinera: cajón gris, tierra con begonias y bolas de boj
  lee('J',6,v=>{const q=sit(v),lar=q.lar;pz(q,M.CAJ,lar,.022,.022,0,.007,0);pz(q,GM.CES,lar-.004,.002,.0185,0,.0185,0);{const g=new THREE.BoxGeometry(lar,.034,.022);g.rotateY(q.ry);g.translate(q.x,q.y+.012,q.z);CH.push(g)}
@@ -102,9 +102,9 @@ function uzcCrea(S){const t0=performance.now(),LT=!!window.LITE,M=uzcMats(),GM=g
   for(let i=0;i<n;i++){const u=-lar/2+(i+.5)*lar/n;if(S.tipo==='are'||(S.tipo==='lau'?i%2===0:i%3!==1)){const r=.0086+rn()*.003;BO.push([q.x+q.tx*u,q.y+.019+r*.75,q.z+q.tz*u,r])}else flor(u,0,.0092,.0092);if(S.tipo!=='lau'&&S.tipo!=='are'&&!LT&&i<n-1)flor(u+lar/n/2,.007*q.l,.0068,.0042)}mas('jardineras')});
  lee('O',6,v=>{const q=sit(v);pz(q,M.CAJ,.021,.028,.021,0,.012,0);pz(q,GM.MAD,.018,.002,.018,0,.0262,0);CH.push(pgbCaja(.021,.05,.021,q.x,q.y+.02,q.z,q.ry));arbol(q,.019+rn()*.004,.075+rn()*.012,'fr',rn()<.6?0x7f8f5c:0x6f8450,.022);mas('olivos')});
  lee('L',6,v=>{const q=sit(v);pz(q,M.PIO,.021,.002,.021,0,.001,0);CH.push(pgbCaja(.006,.08,.006,q.x,q.y+.04,q.z));if(S.tipo==='ala')arbol(q,.031+rn()*.006,.145+rn()*.03,'fr',rn()<.6?0x3c6428:0x4a6f2e);else if(S.tipo==='are')arbol(q,.029+rn()*.008,.13+rn()*.03,'fr',rn()<.5?0x7a9a48:0x5f8a3c);else arbol(q,.024+rn()*.005,.115+rn()*.02,'fr',rn()<.5?0x4d7a30:0x5b8a37);mas('laureles')});
- lee('P',6,v=>{const q=sit(v);pz(q,M.PIO,.026,.003,.026,0,.001,0);CH.push(pgbCaja(.009,.12,.009,q.x,q.y+.06,q.z));arbol(q,.046+rn()*.006,.21+rn()*.05,'pa',null);mas('palmeras')});
+ lee('P',6,v=>{const q=sit(v);pz(q,M.PIO,.026,.003,.026,0,.001,0);CH.push(pgbCaja(.009,.12,.009,q.x,q.y+.06,q.z));arbol(q,.046+rn()*.006,.21+rn()*.05,'wa',null);mas('palmeras')});
  lee('B',6,v=>{const q=sit(v),MD=S.tipo==='pol'?M.BLA:GM.MAD;for(const o of[-.0055,0,.0055])pz(q,MD,.046,.0014,.0042,0,.0115,o);for(const y of[.0165,.0225])pz(q,MD,.046,.0042,.0014,0,y,.0085*q.l);for(const u of[-.018,.018])pz(q,GM.NEG,.002,.011,.015,u,.0055,0);mas('bancos')});
- lee('R',9,v=>uzcRemate(v,add,M,mas,LT));
+ if(!(typeof ucfOn==='function'&&ucfOn()&&/^[UC][AB]$/.test(S.id)))lee('R',9,v=>uzcRemate(v,add,M,mas,LT));   // con fachadas una a una (urzcolonfach.js), cada casa trae su remate
  // ---- luces en el suelo
  const luz=[],mk=(P,U,I,m)=>{if(!I.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.renderOrder=2;o.visible=false;o.name='uzc_luz';o.userData.cha=1;luz.push(o);G.add(o)};
  {const P=[],U=[],I=[],r=.23,f=D.f||[];FA.forEach((q,k)=>{const b=P.length/3;for(let j=0;j<5;j++)for(let i=0;i<5;i++){P.push(q.x+(i/2-1)*r,f[k*25+j*5+i]/1000+.0035,q.z+(j/2-1)*r);U.push(i/4,j/4)}for(let j=0;j<4;j++)for(let i=0;i<4;i++){const c=b+j*5+i;I.push(c,c+5,c+1,c+1,c+5,c+6)}});mk(P,U,I,M.CHA)}
