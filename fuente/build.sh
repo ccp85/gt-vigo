@@ -236,3 +236,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Gente de Navidad que anda, y peatones solo por aceras y pasos pintados: al final, en las siete páginas: python3 fuente/edit_gentenavidad.py (se puede repetir; ?gentenav=0 compara)
 
 # Pérgolas y parterres de la Gran Vía y El Corte Inglés con relieve: al final, en las siete páginas: python3 fuente/edit_corteingles.py && python3 fuente/edit_corteluces.py && python3 fuente/edit_pergolasgv.py (los tres se pueden repetir; ?pergolasgv=0 y ?corteingles=0 comparan)
+
+# Gran Vía enfrente de El Corte Inglés: al final, después de edit_pergolasgv.py, en las siete páginas: python3 fuente/edit_gvenfrente.py (se puede repetir; ?gvenfrente=0 compara)
