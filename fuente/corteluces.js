@@ -19,23 +19,26 @@ function cliTex(){if(CLI.tex)return CLI.tex;let sd=91;const rn=()=>(sd=sd*16807%
   set:hoja(256,(x,S)=>{x.fillStyle='#16280f';x.fillRect(0,0,S,S);led(x,S,2600,3,['#1d3614','#28481b','#122209','#335722'])}),
   lus:hoja(256,(x,S)=>{x.fillStyle='#000';x.fillRect(0,0,S,S);led(x,S,150,3.4,['#5a3a08']);led(x,S,190,1.9,['#ffd070','#ffe6a8','#ffbe48'])})}}
 function cliMonta(){const G=CLI.G,T=cliTex(),yV=CIN.suelo,y0=yV+.121,y1=yV+CIN_H-.012,U=CIN_U[0],N=6,LV=CIN_V[1]-CIN_V[0],p=LV/N,an=p*.86,todo=[];
+ const yk=k=>CIN.bY&&CIN.bY[k]!=null?CIN.bY[k]+.002:y0; // cada cortina arranca en su escalón de la visera
  const malla=(g,m,n,ro=0)=>{const o=new THREE.Mesh(g,m);o.name='corte_luces_'+n;o.renderOrder=ro;o.userData.noLote=true;o.castShadow=false;G.add(o);todo.push(o);return o};
  const geo=(P,V,I)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(V,2));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(P.length),3));g.setIndex(I);return g};
  // seis paños; k = 0 en la esquina de Venezuela
- const pano=(sal,mx,my,uv)=>{const P=[],V=[],I=[];for(let k=0;k<N;k++){const c=CIN_V[0]+p*(k+.5),b=P.length/3;for(const[s,h]of[[-1,0],[1,0],[1,1],[-1,1]]){const q=cinP(U-sal,c+s*(an/2+mx));P.push(q[0],h?y1+my:y0-my,q[1]);V.push(...uv(k,(s+1)/2,h))}I.push(b,b+1,b+2,b,b+2,b+3)}return geo(P,V,I)};
+ const pano=(sal,mx,my,uv)=>{const P=[],V=[],I=[];for(let k=0;k<N;k++){const c=CIN_V[0]+p*(k+.5),b=P.length/3;for(const[s,h]of[[-1,0],[1,0],[1,1],[-1,1]]){const cv=c+s*(an/2+mx),q=cinP(cinUG(cv)-sal,cv);P.push(q[0],h?y1+my:yk(k),q[1]);V.push(...uv(k,(s+1)/2,h))}I.push(b,b+1,b+2,b,b+2,b+3)}return geo(P,V,I)};
  const H=y1-y0,uv=(k,s,h)=>[k*.37+s,k*.53+h*H/an],bas=o=>new THREE.MeshBasicMaterial(Object.assign({vertexColors:true,side:THREE.DoubleSide,toneMapped:false},o)),sum={transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false};
  const cor=malla(pano(.007,0,0,uv),bas({map:T.cor}),'cortina');
  const des=[0,1].map(i=>{const t=T.des.clone();t.needsUpdate=true;return malla(pano(.0085+i*.0008,0,0,uv),bas(Object.assign({map:t},sum)),'destello'+i,3)});
  const hal=malla(pano(.02,p*.35,.05,(k,s,h)=>[s,h]),bas(Object.assign({map:lsuTex('arco')},sum)),'halo',4);
  // ranuras oscuras entre paños y bastidor
- {const L=[];const ANG=-Math.atan2(CIN_T[1],CIN_T[0]);const c=(w,h,d,u,v,y)=>{const q=cinP(u,v);const g=pgbCaja(w,h,d,q[0],y,q[1],ANG);L.push(g.index?g.toNonIndexed():g)};
+ {const L=[];const ANG=CIN_GIRO;const c=(w,h,d,u,v,y)=>{const q=cinP(u-U+cinUG(v),v);const g=pgbCaja(w,h,d,q[0],y,q[1],ANG);L.push(g.index?g.toNonIndexed():g)};
   for(let k=0;k<=N;k++)c(.01,H+.01,k%N?p-an:(p-an)/2,U-.005,CIN_V[0]+p*k+(k?k===N?-(p-an)/4:0:(p-an)/4),(y0+y1)/2);
   c(.011,.005,LV,U-.0055,(CIN_V[0]+CIN_V[1])/2,y1+.002);malla(mergeGeometries(L),new THREE.MeshStandardMaterial({color:0x1c1d20,roughness:.6,metalness:.3}),'marcos')}
  // resplandor dorado en la acera y la calzada
- const sue=(()=>{const P=[],V=[],I=[],nu=6,nv=12;for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const q=cinP(U+.06-i/nu*.62,CIN_V[0]-.15+j/nv*(LV+.3));let h=lvnSuelo(q[0],q[1]);if(h>yV+.09||h<yV-.25)h=groundMap(q[0],q[1]);P.push(q[0],h+.004,q[1]);V.push(i/nu,j/nv);if(i<nu&&j<nv){const a=i*(nv+1)+j;I.push(a,a+1,a+nv+1,a+1,a+nv+2,a+nv+1)}}
+ const sue=(()=>{const P=[],V=[],I=[],nu=6,nv=12;for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const q=cinP(cinUG(CIN_V[0]-.15+j/nv*(LV+.3))+.06-i/nu*.62,CIN_V[0]-.15+j/nv*(LV+.3));let h=lvnSuelo(q[0],q[1]);if(h>yV+.09||h<yV-.25)h=groundMap(q[0],q[1]);P.push(q[0],h+.004,q[1]);V.push(i/nu,j/nv);if(i<nu&&j<nv){const a=i*(nv+1)+j;I.push(a,a+1,a+nv+1,a+1,a+nv+2,a+nv+1)}}
   return malla(geo(P,V,I),bas(Object.assign({map:lsuTex('arco'),polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4},sum)),'suelo',2)})();
  // setos altos con luces en la mediana, delante de la fachada (la acera es muy estrecha): el más grande en la punta del cruce
- let lus=null;{const L=[],puestos=[];for(let i=0;i<8;i++){const h=i?i%2?.1:.115:.13,r=h*.155,R=r+.004;let q=null;
+ let lus=null;{const L=[],puestos=[];for(let i=0;i<8;i++){const h=(i?i%2?.1:.115:.13)*(PGV.on?.86:1),r=h*.155,R=r+.004;let q=null;
+   // con las pérgolas nuevas, en el parterre del bulevar (el más alto, en la punta de Ecuador); sin ellas, donde quepan
+   if(PGV.on){const t=PGV_LUZ[i],e=RAMPA_S.en(t);q=[e[0]-e[3]*.0555,e[1]+e[2]*.0555]}
    for(let e=0;e<.12&&!q;e+=.02)for(let u=-.68;u>-1&&!q;u-=.01){const c=cinP(u,1.22-i*.19-e);if([[0,0],[R,0],[-R,0],[0,R],[0,-R],[R*.7,R*.7],[-R*.7,-R*.7],[R*.7,-R*.7],[-R*.7,R*.7]].every(e=>cell(c[0]+e[0],c[1]+e[1]).t===1)&&!puestos.some(z=>Math.hypot(z[0]-c[0],z[1]-c[1])<.1))q=c}
    if(!q)continue;{
     const g=new THREE.LatheGeometry([[0,.004],[r*.8,.004],[r,.2*h],[r*.98,.6*h],[r*.8,.84*h],[r*.45,.96*h],[0,h]].map(a=>new THREE.Vector2(a[0],a[1])),14);const w=g.attributes.uv;for(let i=0;i<w.count;i++)w.setXY(i,w.getX(i)*2,g.attributes.position.getY(i)/(r*3.14));g.translate(q[0],lvnSuelo(q[0],q[1]),q[1]);L.push(g);puestos.push(q)}}
