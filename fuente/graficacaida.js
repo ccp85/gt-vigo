@@ -8,7 +8,7 @@ const gcaLee=()=>{try{return JSON.parse(sessionStorage.getItem(GCA.k)||'null')||
 // el minijuego que está abierto, cargando o con su ficha delante
 const gcaJuego=()=>{if(MJE.id)return MJE.id;for(const[id,f]of[['surf',()=>SG],['salvamento',()=>SV],['basket',()=>BK],['golf',()=>GJ],['motos',()=>MR]])try{const o=f();if(o.on||o.ficha)return id}catch(e){}return null};
 function gcaCae(info){if(GCA.on)return;GCA.on=true;console.warn('gráfica perdida',info&&info.reason,info&&info.message);
- const a=gcaLee(),t=Date.now(),n=(a.v||[]).filter(q=>t-q<600000).concat(t),d={v:n,t,mj:null};
+ const a=gcaLee(),t=Date.now(),n=(a.v||[]).filter(q=>t-q<600000).concat(t),d={v:n,t,mj:null,por:info?String(info.reason)+': '+String(info.message||'').slice(0,300):''};
  try{if(!RACE.on&&!REP.on){d.mj=gcaJuego();if(!d.mj&&driving&&isFinite(P.x)&&isFinite(P.y))sessionStorage.setItem('gtvigo_volver',JSON.stringify({x:P.x,y:P.y,a:P.a,t:t+3000}))}}catch(e){}
  let ok=false;try{sessionStorage.setItem(GCA.k,JSON.stringify(d));ok=true}catch(e){}
  const e=document.createElement('div');e.setAttribute('role','alert');e.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b1020;color:#fff;font:600 20px/1.45 "IBM Plex Sans",system-ui,sans-serif;text-align:center';
@@ -22,8 +22,14 @@ if(typeof GPURenderPassEncoder!=='undefined')for(const n of['draw','drawIndexed'
 // si un error corta un dibujo a medias, el motor se queda apuntando a un lienzo interno y la pantalla se queda en azul para siempre (dic 2026).
 // Antes de cada imagen: si la anterior no acabó bien (_callDepth no ha vuelto a -1), se deja el motor como estaba la última vez que iba bien
 const gcaBien={};
-function gcaSana(){if(R._callDepth===undefined)return;const K=['_currentRenderObjectFunction','_handleObjectFunction','_currentRenderBundle','_currentRenderContext','toneMapping','outputColorSpace'];
+function gcaSana(e){if(e){GCA.err=e;GCA.roto=true}if(R._callDepth===undefined)return;const K=['_currentRenderObjectFunction','_handleObjectFunction','_currentRenderBundle','_currentRenderContext','toneMapping','outputColorSpace'];
  if(R._callDepth===-1){for(const k of K)gcaBien[k]=R[k];return}
- GCA.sanas=(GCA.sanas||0)+1;if(GCA.sanas<4)console.warn('dibujo cortado a medias: motor restaurado');R._callDepth=-1;R.setRenderTarget(null);for(const k of K)if(k in gcaBien)R[k]=gcaBien[k];try{if(R.lighting&&R.lighting._cache)R.lighting._cache.length=0}catch(e){}}
-GCA.sana=gcaSana;{const sl=R.setAnimationLoop.bind(R);R.setAnimationLoop=f=>sl(f&&((...a)=>{gcaSana();return f(...a)}))}
+ GCA.roto=true;GCA.sanas=(GCA.sanas||0)+1;if(GCA.sanas<4)console.warn('dibujo cortado a medias: motor restaurado');R._callDepth=-1;R.setRenderTarget(null);for(const k of K)if(k in gcaBien)R[k]=gcaBien[k];try{if(R.lighting&&R.lighting._cache)R.lighting._cache.length=0}catch(e){}}
+GCA.sana=gcaSana;{const sl=R.setAnimationLoop.bind(R);R.setAnimationLoop=f=>sl(f&&((...a)=>{gcaSana();gcaMira();if(window.__CMG)__CMG.f=0;try{return f(...a)}catch(e){GCA.err=e;throw e}}))}
+// y si no sale ni una imagen entera en 3 s (el dibujo se corta una y otra vez, o la gráfica se perdió sin avisar), no se queda la pantalla en
+// blanco con los botones encima: se recupera la partida igual que cuando se cae la gráfica
+function gcaMira(){if(GCA.on)return;if(R._isDeviceLost){gcaCae({reason:'perdida'});return}
+ const n=performance.now(),c=R.info.calls;if(GCA.roto){GCA.roto=false;GCA.mal=(GCA.mal||0)+1;GCA.tMal=GCA.tMal||n;GCA.c=c;
+  if(GCA.mal>20&&n-GCA.tMal>3000)gcaCae({reason:'dibujo',message:GCA.err&&(GCA.err.stack||GCA.err.message)})}
+ else if(c!==GCA.c){GCA.c=c;GCA.mal=0;GCA.tMal=0}}
 // ---------- fin de graficacaida.js
