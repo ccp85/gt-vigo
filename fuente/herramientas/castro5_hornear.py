@@ -1,6 +1,6 @@
 # Monte do Castro, segunda vuelta: hornea castro_monte.json y castro_suelo.png para castro5.js.
 # · castro_suelo.png: máscara de clases de suelo (0 césped, 1 sauló, 2 hojarasca bajo el arbolado, 3 adoquín, 4 flores,
-#   5 césped seco, 6 no tocar), sacada de la ortofoto del IGN (PNOA) por color y rematada con las sendas de OpenStreetMap.
+#   5 césped seco, 6 no tocar, 7 tierra con hojas), sacada de la ortofoto del IGN (PNOA) por color y rematada con las sendas de OpenStreetMap.
 #   La foto solo decide qué es cada cosa: en el juego el suelo se dibuja aparte.
 # · castro_monte.json: copas que faltan (posición, radio, alto y especie), hileras de plátanos, setos y escaleras.
 # uso: python3 castro5_hornear.py orto.jpg osm.json arboles.json carpeta_salida
@@ -41,6 +41,8 @@ for i in way:
 cl[monte == 0] = 0
 # parterres de flores del recinto alto (Street View)
 for x, z, r in ((86.10, 28.02, .03), (86.03, 28.13, .026), (85.93, 28.24, .024), (86.13, 28.18, .022)): cv2.ellipse(cl, tuple(px([[x, z]])[0].tolist()), (int(r * P * 1.7), int(r * P * .7)), 25, 0, 360, 4, -1)
+# parque infantil de tráfico y su entorno: tierra con hojas secas de los plátanos, no césped (Street View)
+tr = pol([[88.0, 28.5], [88.2, 28.12], [88.55, 28.18], [88.8, 28.35], [89.2, 28.7], [89.2, 29.05], [89.05, 29.4], [88.58, 29.06], [88.36, 28.88], [87.98, 28.62]]); cl[(tr == 1) & np.isin(cl, (0, 5))] = 7
 cv2.imwrite(os.path.join(OUT, 'castro_suelo.png'), cl, [cv2.IMWRITE_PNG_COMPRESSION, 9])
 # ----- copas que faltan -----
 cov = np.zeros((H, W), np.uint8)
@@ -82,9 +84,9 @@ esp = ['fr', 'pi', 'ab', 'ce', 'eu', 'ma', 'pa']
 J = dict(o=[X0, Z0, W / P, H / P], esp=esp, a=[c for x, z, r, h, e in L for c in (round((x - X0) * 1000), round((z - Z0) * 1000), round(r * 1000), round(h * 1000), esp.index(e))],
          fil=f3(FIL), sen=sen, esc=[f3(way[i]) for i in ESC if i in way], set=SET, dep=f3(way['122633554'][:-1]), monte=MONTE)
 json.dump(J, open(os.path.join(OUT, 'castro_monte.json'), 'w'), separators=(',', ':'))
-from collections import Counter; print(len(L), Counter(q[4] for q in L), 'plátanos', len(FIL), 'esc', len(J['esc']), 'setos', len(SET), {i: round(float((cl == i).mean()), 3) for i in range(7)})
+from collections import Counter; print(len(L), Counter(q[4] for q in L), 'plátanos', len(FIL), 'esc', len(J['esc']), 'setos', len(SET), {i: round(float((cl == i).mean()), 3) for i in range(8)})
 if len(sys.argv) > 5:
-    PAL = np.array([[90, 160, 110], [150, 200, 220], [50, 80, 90], [160, 160, 160], [60, 60, 230], [100, 170, 170], [40, 40, 40]], np.uint8); v = cv2.addWeighted(PAL[cl], .75, im, .25, 0)
+    PAL = np.array([[90, 160, 110], [150, 200, 220], [50, 80, 90], [160, 160, 160], [60, 60, 230], [100, 170, 170], [40, 40, 40], [120, 160, 200]], np.uint8); v = cv2.addWeighted(PAL[cl], .75, im, .25, 0)
     for x, z, r, h, e in L: cv2.circle(v, tuple(px([[x, z]])[0].tolist()), int(r * P), {'ce': (255, 0, 120), 'ab': (255, 120, 0), 'pi': (60, 200, 60), 'fr': (0, 220, 255), 'eu': (200, 200, 0), 'ma': (0, 0, 255), 'pa': (255, 255, 255)}[e], 2)
     for q in FIL: cv2.circle(v, tuple(px([q])[0].tolist()), 6, (0, 140, 255), -1)
     cv2.imwrite(sys.argv[5], v)
