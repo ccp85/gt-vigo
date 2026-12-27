@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GT Vigo">
 <title>GT Vigo · Móvil</title>
-<script>/* edit_proporcion.py */(function(){var m=/[?&]proporcion=([\d.]+)/.exec(location.search),k=m?+m[1]:1;if(k===1&&m)k=.72;k=Math.max(.5,Math.min(1,k||.72));window.__PRO={pide:!!m,on:!!m,act:false,k:k,h:1}})();</script>
+<script>/* edit_proporcion.py */(function(){var m=/[?&]proporcion=([\d.]+)/.exec(location.search),k=m?+m[1]:1;if(k===1&&m)k=.72;k=Math.max(.5,Math.min(1,k||.72));window.__PRO={pide:!!m,on:!!m,act:false,k:k,h:1,b:/[?&]bordillo=0/.test(location.search)?0:.0105}})();</script>
 <script>/* edit_escala.py */(function(){var a=/[?&]escala=antes/.test(location.search);window.ESC_PJ=a?1:.68;window.ESC_VEH=a?1:.8;window.ESC_GENTE=a?1:.8*.68})();</script>
 <script id="gtvAnalitica">
 // Analíticas con GoatCounter (gtvigo.goatcounter.com): sin cookies, no necesita aviso de cookies.
@@ -27143,6 +27143,8 @@ setInterval(()=>{try{if(!PRG.G)return;const p=driving?[P.x,P.y]:[ctl.target.x,ct
 //  2) COCHES Y PERSONAS: k veces más estrechos y cortos en el mundo; con la altura ya corregida salen k veces más pequeños, sin deformarse.
 //  3) CÁMARA CERCANA (tipo GTA): baja y pegada a la espalda, en coche, moto y a pie; se acerca sola si hay un edificio detrás. Con la C se
 //     pasa a la cámara alta de siempre y, en coche, a la vista interior.
+//  4) BORDILLOS: en el modelo la acera queda siempre 0,015 por encima de la calzada (60 cm de los de altura). Al cargar cada zona, calzada y
+//     marcas suben PRO.b y el bordillo queda en 18 cm. Va antes de los cantos (calles.js) y de los módulos, que miden el suelo con rayos.
 // Solo con ?proporcion=1 (k = 0,72) o ?proporcion=0.65 (otro valor, de 0,5 a 1). La tecla K o el botón cambian entre antes y ahora sin recargar.
 // En carrera, reparto, surf y demás minijuegos con cámara propia no actúa. Estado en window.__PRO (lo crea edit_proporcion.py en la cabecera).
 const PRO=window.__PRO,_proI=new THREE.Matrix4();
@@ -27153,6 +27155,16 @@ function proMatriz(c){if(!PRO.act)return;const k=PRO.k,W=c.matrixWorld,e=W.eleme
  e[12]=x;e[13]=y*k;e[14]=z;W.premultiply(_proI.makeScale(1,1/k,1));c.matrixWorldInverse.copy(W).invert()}
 function proCamara(){const c=pcam;if(c.userData.pro)return;c.userData.pro=1;const u=c.updateMatrixWorld,w=c.updateWorldMatrix;
  c.updateMatrixWorld=function(...a){u.apply(this,a);proMatriz(this)};c.updateWorldMatrix=function(...a){w.apply(this,a);proMatriz(this)}}
+function proCalzada(root){if(!PRO.pide||!PRO.b)return;root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&/^(calzada|lineas|gvpintura|ap9v_)/.test(o.name)&&!o.userData.proB){o.position.y+=PRO.b;o.userData.proB=PRO.b}});root.updateMatrixWorld(true)}
+// lo que estaba puesto a la altura vieja de la calzada: coches de los aparcamientos y piezas sueltas del modelo. Solo sube lo que está sobre ella
+const _proG=new Map();function proSobre(x,z){const k=Math.round(x*50)+','+Math.round(z*50);let r=_proG.get(k);if(r===undefined){r=0;if(cell(x,z).t===2){let a=-9,b=-9;for(const o of GROUND){const q=o.userData.bbw;if(!q||x<q.min.x||x>q.max.x||z<q.min.z||z>q.max.z)continue;_proO.set(x,q.max.y+1,z);RC.set(_proO,_proV.set(0,-1,0));RC.far=q.max.y-q.min.y+2;const h=RC.intersectObject(o,false)[0];if(!h)continue;if(o.userData.proB)a=Math.max(a,h.point.y);else b=Math.max(b,h.point.y)}if(a>-9&&a>=b-.001)r=a}_proG.set(k,r)}return r}
+const _proL=[];let _proN=-1;
+function proLevanta(){if(!PRO.b||!driving)return;const M=new THREE.Matrix4(),w=new THREE.Vector3();
+ for(const A of APC.AS){if(A.proB)continue;A.proB=1;const T=new Set();for(const o of A.c){const g=proSobre(o.x,o.z);if(!g||g-o.M[13]<.003||g-o.M[13]>.013)continue;o.M[13]+=PRO.b;M.fromArray(o.M);if(!o.h){o.im.setMatrixAt(o.i,M);T.add(o.im)}if(!o.q){o.so.setMatrixAt(o.i,M);T.add(o.so)}}for(const i of T){i.instanceMatrix.needsUpdate=true}A.x=null}
+ if(ZROOTS.length!==_proN){_proN=ZROOTS.length;_proG.clear();scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.proV&&(/^piezas_\d/.test(o.name)||o.parent&&/^(prazaEspana|granvia_bulevar|osRedeiros|praza_espana_borde)$/.test(o.parent.name))){o.userData.proV=1;_proL.push(o)}})}
+ const t=performance.now();while(_proL.length&&performance.now()-t<6){const o=_proL[0],p=o.geometry.attributes.position,e=o.matrixWorld.elements;let i=o.userData.proI||0;if(!p||p.isInterleavedBufferAttribute&&!p.data||Math.abs(e[1])+Math.abs(e[9])>1e-4||!e[5]){_proL.shift();continue}
+  for(;i<p.count;i++){if((i&63)===0&&performance.now()-t>6)break;w.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);const g=proSobre(w.x,w.z);if(g&&w.y>g-.03&&w.y<g+1){p.setY(i,p.getY(i)+PRO.b/e[5]);o.userData.proU=1}}
+  o.userData.proI=i;if(i>=p.count){if(o.userData.proU){if(p.isInterleavedBufferAttribute)p.data.needsUpdate=true;else p.needsUpdate=true}_proL.shift()}}}
 // el vehículo del jugador y la persona, en cada fotograma (el juego les pone su escala justo antes)
 function proJugador(){if(!PRO.pide)return;for(const o of[car,persona,moto,heli])if(o)o.scale.x=o.scale.z=o.scale.y*PRO.h;if(sombraPie.visible)sombraPie.scale.setScalar(PRO.h)}
 function proCabina(g){if(PRO.pide)g.scale.y=g.scale.x/PRO.h}
@@ -27177,7 +27189,7 @@ function proResto(){const h=PRO.h;for(const L of[TRAF,APARC])for(const c of L)if
  const mu=(A,o,r)=>{for(const i of[0,1,2,8,9,10])A[o+i]*=r};
  for(const o of scene.children){if(!o.isInstancedMesh||!/^(aparcados_|campa_(silueta|mancha))/.test(o.name))continue;const a=o.userData.pro||1;if(a===h)continue;const A=o.instanceMatrix.array;for(let i=0;i<o.count;i++)mu(A,i*16,h/a);o.instanceMatrix.needsUpdate=true;o.userData.pro=h}
  for(const A of APC.AS){const a=A.pro||1;if(a===h)continue;for(const o of A.c)mu(o.M,0,h/a);A.pro=h;A.x=null}}
-function proTick(){try{if(typeof pcam==='undefined'||!scene)return;proCamara();const a=proAct();if(a!==PRO.act){PRO.act=a;PRO.h=a?PRO.k:1;camInit=false;PRO.c=null}if(typeof ARF!=='undefined'&&ARF.cam)proEspejo(ARF.cam);proResto()}catch(e){PRO.err=String(e)}}
+function proTick(){try{if(typeof pcam==='undefined'||!scene)return;proCamara();const a=proAct();if(a!==PRO.act){PRO.act=a;PRO.h=a?PRO.k:1;camInit=false;PRO.c=null}proLevanta();if(typeof ARF!=='undefined'&&ARF.cam)proEspejo(ARF.cam);proResto()}catch(e){PRO.err=String(e)}}
 if(PRO.pide){setInterval(proTick,250);const b=document.createElement('button');b.id='bPro';const pon=PRO.pon=()=>{b.textContent=PRO.on?'📐 Proporción: NUEVA (K)':'📐 Proporción: ANTES (K)';b.style.background=PRO.on?'#1b8a48':'#444a55'};
  b.style.cssText='position:fixed;left:16px;top:216px;z-index:60;border:0;border-radius:18px;padding:8px 14px;font:600 13px system-ui,sans-serif;color:#fff;cursor:pointer;opacity:.92';
  const cam_=()=>{PRO.on=!PRO.on;pon();proTick();b.blur()};b.onclick=cam_;addEventListener('keydown',e=>{if(e.code==='KeyK'&&!e.repeat&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))cam_()});pon();document.body.appendChild(b)}
@@ -27957,7 +27969,7 @@ function cargaZona(id,NP,k,N){try{gtvEv('zona/'+id,'Zona '+id)}catch(e){}return 
   const root=g.scene;root.name=id;try{await ensZona(root,id)}catch(e){console.warn('ensanche',e);ENS.err=String(e)}await lineasRectas(root,id);try{gvMarcas(root,id)}catch(e){console.warn('gvMarcas',e)}mk('lineas');
   // el modelo viene sin normales (pesa la mitad): se rehacen aquí, planas como antes, para que luces y sombras sean iguales
   root.traverse(o=>{if(o.isMesh&&!o.geometry.attributes.normal){for(const m of [].concat(o.material)){if(m&&!m.flatShading){m.flatShading=true;m.needsUpdate=true}}}});mk('normales');
-  await instancias(id,root);mk('instancias');try{if(!await ap9vZona(root))await ap9lAlisa(root)}catch(e){console.warn('ap9',e)}mk('ap9liso');try{await lineasPosa(root)}catch(e){console.warn('lineasPosa',e)}mk('lineasPosa');ZROOTS.push({root,b:new THREE.Box3().setFromObject(root)});
+  await instancias(id,root);mk('instancias');try{if(!await ap9vZona(root))await ap9lAlisa(root)}catch(e){console.warn('ap9',e)}mk('ap9liso');try{await lineasPosa(root)}catch(e){console.warn('lineasPosa',e)}mk('lineasPosa');proCalzada(root);ZROOTS.push({root,b:new THREE.Box3().setFromObject(root)});
   root.updateMatrixWorld(true);root.traverse(o=>{if(o.isMesh&&/^labio/.test(o.name))labioSinMar(o);if(o.isMesh&&/^zocalo/.test(o.name))zocaloSinMar(o)});mk('labio');
   root.traverse(o=>{if(!o.isMesh)return;o.castShadow=!/agua|zocalo/.test(o.name);o.receiveShadow=!/agua|zocalo/.test(o.name);
     const m=o.material;if(m){m.roughness=.85;m.metalness=0;if(/^(playa|playita)/.test(o.name))m.color.set('#f4dfb6');{const t=/fachada_\w+_([0-9a-f]{6})$/.exec(m.name||'');if(t)m.color.set('#'+t[1]).multiplyScalar(1.08);if(/^fachada/.test(m.name||'')&&m.map)fachadaViva(m);if(/^#/.test(m.name||'')&&/^edificios/.test(o.name))tejadoReal(m)}{const sm=/^(calzada|carril|puente)/.test(o.name)?1:/^(aceras|acera|paseo|muelle|plaza)/.test(o.name)?.8:/^tierra/.test(o.name)?.4:0;if(sm)for(const mm of [].concat(o.material))mojado(mm,sm)}if(/^verde/.test(o.name))for(const mm of [].concat(o.material))cesped(mm);if(/^(calzada|puente)/.test(o.name))for(const mm of [].concat(o.material))if(mm&&mm.name==='calzada')asfaltoReal(mm);if(/^lineas/.test(o.name))for(const mm of [].concat(o.material)){marcaVial(mm);mojado(mm,.9)}if(/agua/.test(o.name)){texturaCosta();aguaSamil(m);WATERS.push(m);water=m;o.position.y+=.03}

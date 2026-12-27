@@ -7,7 +7,7 @@ JS = open(os.path.join(D, 'proporcion.js'), encoding='utf8').read().strip('\n') 
 INI = '// ---------- Proporción de la ciudad (proporcion.js)'
 FIN = '// ---------- fin de proporcion.js\n'
 CAB = ("<script>/* edit_proporcion.py */(function(){var m=/[?&]proporcion=([\\d.]+)/.exec(location.search),k=m?+m[1]:1;if(k===1&&m)k=.72;"
-       "k=Math.max(.5,Math.min(1,k||.72));window.__PRO={pide:!!m,on:!!m,act:false,k:k,h:1}})();</script>\n")
+       "k=Math.max(.5,Math.min(1,k||.72));window.__PRO={pide:!!m,on:!!m,act:false,k:k,h:1,b:/[?&]bordillo=0/.test(location.search)?0:.0105}})();</script>\n")
 CAM = [('car.scale.setScalar(.6*(RACE.on?1:VSC));', 'car.scale.setScalar(.6*(RACE.on?1:VSC));proJugador();'),
        ('(src.userData.vsc?src.scale.x/VSC:src.scale.x)', '(src.userData.vsc?src.scale.y/VSC:src.scale.y)'),
        ('CAB.g.scale.setScalar(S*CAB.K);', 'CAB.g.scale.setScalar(S*CAB.K);proCabina(CAB.g);'),
@@ -21,6 +21,8 @@ CAM += [('const N=ARF.n,cw=ARF.cw.setFromMatrixPosition(cam.matrixWorld),P0=ARF.
         ("pcam.fov=(cv.clientWidth<cv.clientHeight?72:60)+10*Math.min(1,Math.abs(P.v));pcam.updateProjectionMatrix();document.getElementById('vel')",
          "pcam.fov=(cv.clientWidth<cv.clientHeight?72:60)+10*Math.min(1,Math.abs(P.v));pcam.updateProjectionMatrix();if(__PRO.pide)proCam(dt,gy);document.getElementById('vel')"),
         ("CAMC?'🎥 Cámara pegada al coche':'🎥 Cámara de persecución'", "CAMC?(__PRO.act?'🎥 Cámara alta':'🎥 Cámara pegada al coche'):__PRO.act?'🎥 Cámara cercana':'🎥 Cámara de persecución'")]
+# bordillos bajos: la calzada sube al cargar cada zona
+CAM += [("console.warn('lineasPosa',e)}mk('lineasPosa');", "console.warn('lineasPosa',e)}mk('lineasPosa');proCalzada(root);")]
 for f in FILES:
     s = open(f, encoding='utf8').read()
     if INI in s:
@@ -28,7 +30,9 @@ for f in FILES:
     else:
         k = 'function subePaso(){'; assert s.count(k) == 1, f
         s = s.replace(k, JS + k)
-    if '<script>/* edit_proporcion.py */' not in s:
+    if '<script>/* edit_proporcion.py */' in s:
+        i = s.index('<script>/* edit_proporcion.py */'); s = s[:i] + s[s.index('</script>\n', i) + 10:]
+    if True:
         i = s.index('<script'); s = s[:i] + CAB + s[i:]
     for x, y in CAM:
         if y in s: continue
