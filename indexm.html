@@ -35880,7 +35880,7 @@ const CANCIONES=[
   if(!intro&&s%2===0)musNota('sawtooth',mf(r_-12+(s%4===2?7:0)),t,sm*1.7,.11,Q.duck);              // baixo: raíz e quinta
   if(s===0&&b%2===0){musNota('sawtooth',mf(50),t,sm*32,.03,Q.gai,-4);musNota('sawtooth',mf(57),t,sm*32,.024,Q.gai,4)}   // ronco da gaita
   if(b>=2&&s%2===0){const G=GAITA[b%4][s/2];if(G){musNota('square',mf(G),t,sm*1.9,.042,Q.gai);musNota('sawtooth',mf(G),t,sm*1.9,.028,Q.gai,8)}}}}];
-function radioGuarda(){try{localStorage.setItem(window.SOLO_NAVIDAD?'gtvigo_nav_radio':'gtvigo_radio',RADIO.on?String(RADIO.i):'off')}catch(e){}const b=document.getElementById('bRadio');if(b)b.classList.toggle('off',!RADIO.on)}
+function radioGuarda(){try{const S_=CANCIONES[RADIO.i];if(S_)localStorage.setItem(window.SOLO_NAVIDAD?'gtvigo_nav_radio_cancion':'gtvigo_radio_cancion',S_.f||S_.nom);localStorage.setItem(window.SOLO_NAVIDAD?'gtvigo_nav_radio':'gtvigo_radio',RADIO.on?String(RADIO.i):'off')}catch(e){}const b=document.getElementById('bRadio');if(b)b.classList.toggle('off',!RADIO.on)}
 const VIGO3=CANCIONES.slice(0,3);
 // villancicos con arreglo arcade (chiptune): melodía de onda cuadrada con eco, arpegios rápidos, bajo de triángulo y batería de ruido
 function villancico(nom,bpm,spb,pick,mel,ch){let tot=0;const EV=new Map();{let p=0;for(const[n,l]of mel){if(n)EV.set(p,[n,l]);p+=l}tot=p}
@@ -35953,9 +35953,9 @@ function radioMp3(S,ct){const Q=RADIO;
  if(!Q.au){Q.au=new Audio();Q.au.preload='auto';Q.au.playsInline=true;Q.auErr=0;
   Q.auSrc=AC.createMediaElementSource(Q.au);Q.auG=AC.createGain();Q.auG.gain.value=window.SOLO_NAVIDAD?1.15:2.3;Q.auSrc.connect(Q.auG);Q.auG.connect(Q.g);
   Q.au.addEventListener('playing',()=>{Q.auErr=0});
-  Q.au.addEventListener('ended',()=>{const S_=CANCIONES[Q.i];if(!S_||!S_.mp3||S_.f!==Q.auF)return;Q.i=(Q.i+1)%CANCIONES.length;Q.run=false;radioGuarda();radioAviso();radioPanelPinta()});
+  Q.au.addEventListener('ended',()=>{const S_=CANCIONES[Q.i];if(!S_||!S_.mp3||S_.f!==Q.auF)return;Q.i=radioAzar();Q.run=false;radioGuarda();radioAviso();radioPanelPinta()});
   Q.au.addEventListener('error',()=>{const S_=CANCIONES[Q.i];if(!S_||!S_.mp3)return;Q.auF=null;
-   if(++Q.auErr>=4){emisoraPon(((Q.e||0)+1)%EMISORAS.length,0,true);return}Q.i=(Q.i+1)%CANCIONES.length;Q.run=false;radioGuarda()})}
+   if(++Q.auErr>=4){emisoraPon(((Q.e||0)+1)%EMISORAS.length,0,true);return}Q.i=radioAzar();Q.run=false;radioGuarda()})}
  if(Q.auF!==S.f){Q.auF=S.f;Q.au.src=S.f;Q.run=false}
  if(!Q.run){Q.run=true;Q.g.gain.cancelScheduledValues(ct);Q.g.gain.setTargetAtTime(.42,ct,.4);if(!Q.dicho){Q.dicho=1;setTimeout(radioAviso,2500)}}
  if(Q.au.ended)return;
@@ -35967,7 +35967,16 @@ function radioMp3Para(){const Q=RADIO;if(Q.au&&!Q.au.paused)Q.au.pause()}
 const EMISORAS=[{nom:'🎶 Vigo Nadal',c:SUNO}];   // edit_radiomundo.py: la radio de Navidad también en el mundo abierto
 function emisoraPon(e,i,callado){RADIO.e=Math.max(0,Math.min(EMISORAS.length-1,e|0));CANCIONES.length=0;CANCIONES.push(...EMISORAS[RADIO.e].c);RADIO.i=Math.max(0,(i|0)%CANCIONES.length);RADIO.on=true;RADIO.run=false;
  try{localStorage.setItem(window.SOLO_NAVIDAD?'gtvigo_nav_emisora':'gtvigo_emisora',String(RADIO.e))}catch(_){}radioGuarda();if(!callado)radioAviso();radioPanelPinta()}
-{let e=0;try{e=window.SOLO_NAVIDAD?0:(+localStorage.getItem('gtvigo_emisora')||0)}catch(_){}const on=RADIO.on;emisoraPon(e,RADIO.i,true);RADIO.on=on}
+// ---------- radio al azar y con memoria (edit_radioazar.py)
+function radioAzar(){const Q=RADIO,n=CANCIONES.length;if(n<2)return 0;
+ let B=(Q.bolsa||[]).filter(k=>k<n&&k!==Q.i);
+ if(!B.length){B=[...Array(n).keys()].filter(k=>k!==Q.i);for(let a=B.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[B[a],B[b]]=[B[b],B[a]]}}
+ Q.bolsa=B;return B.pop()}
+{const K=window.SOLO_NAVIDAD?'gtvigo_nav_':'gtvigo_',on=RADIO.on;let e=0,off=false,f=null;
+ try{e=window.SOLO_NAVIDAD?0:(+localStorage.getItem('gtvigo_emisora')||0);off=localStorage.getItem(K+'radio')==='off';f=localStorage.getItem(K+'radio_cancion')}catch(_){}
+ const L=EMISORAS[Math.max(0,Math.min(EMISORAS.length-1,e|0))].c,i=f?L.findIndex(c=>(c.f||c.nom)===f):-1;
+ emisoraPon(e,i>=0?i:Math.floor(Math.random()*L.length),true);RADIO.on=on;if(off)radioGuarda()}
+// ---------- fin de la radio al azar
 function radioPanelPinta(){const P_=document.getElementById('radioPanel');if(!P_||P_.hidden)return;const E=EMISORAS[RADIO.e];
  P_.querySelector('.em').innerHTML=EMISORAS.map((x,k)=>`<button data-e="${k}" class="${k===RADIO.e?'sel':''}">${x.nom}</button>`).join('');
  P_.querySelector('.ca').innerHTML=E.c.map((x,k)=>`<button data-i="${k}" class="${RADIO.on&&k===RADIO.i?'sel':''}">${RADIO.on&&k===RADIO.i?'🔊':'▶'} ${x.nom}</button>`).join('')+`<button data-off="1" class="${RADIO.on?'':'sel'}">⏻ Apagar la radio</button>`;
@@ -35981,7 +35990,7 @@ function radioOSD(){let el=document.getElementById('radioOSD');if(!el){el=docume
  el.style.opacity='1';el.style.transform='translateX(0)';clearTimeout(radioOSD.t);radioOSD.t=setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(20px)'},3500)}
 function radioPanel(abre){const P_=document.getElementById('radioPanel');if(!P_)return;P_.hidden=abre===undefined?!P_.hidden:!abre;radioPanelPinta()}
 function radioAviso(){radioOSD();try{mostrar(RADIO.on?(EMISORAS[RADIO.e||0].nom+' · ')+(RADIO.i+1)+'/'+CANCIONES.length+' · «'+CANCIONES[RADIO.i].nom+'» · M cambia':'📻 Radio apagada · M para encenderla')}catch(e){}}
-function radioSig(){setTimeout(radioPanelPinta,0);if(RADIO.on&&RADIO.i>=CANCIONES.length-1){emisoraPon(((RADIO.e||0)+1)%EMISORAS.length,0);return}if(!RADIO.on){RADIO.on=true;RADIO.i=0}else if(RADIO.i>=CANCIONES.length-1)RADIO.on=false;else RADIO.i++;RADIO.run=false;
+function radioSig(){setTimeout(radioPanelPinta,0);if(!RADIO.on)RADIO.on=true;else RADIO.i=radioAzar();RADIO.run=false;
  if(!RADIO.on&&RADIO.g)RADIO.g.gain.setTargetAtTime(0,AC.currentTime,.1);radioGuarda();radioAviso()}
 function radioTick(){if(!AC||!master)return;radNodos();if(!RADIO.g)return;const ct=AC.currentTime,play=RADIO.on&&driving&&MODO!=='pie'&&MODO!=='nado'&&(!RACE.on||!!window.SOLO_NAVIDAD)&&soundOn;
  if(!play){radioMp3Para();if(RADIO.run){RADIO.run=false;RADIO.g.gain.setTargetAtTime(0,ct,.3)}return}
