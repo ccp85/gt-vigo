@@ -8,11 +8,11 @@
 //  · Mientras no carga la textura (o si falla) se ven los de siempre. No actúa en el móvil (LITE). Se quita con ?arboles=0.
 // Unidad: radio de copa 1 y la misma altura que los modelos de antes (la instancia escala r,h,r).
 const ARR={on:!window.LITE&&!/[?&]arboles=0/.test(location.search),ok:false,mat:null,esp:{},cola:[],cerca:{},t:0,RC:.95,NC:180,n:0,K:{},setoM:new Set(),setoT:[],nS:0,su:[],suK:new Set(),suN:0};window.__ARR=ARR;
-function arrGeo(tipo,niv){let s_={fr:4243,pi:9091,eu:15013,ab:6151,pa:7919,ma:3571,se:6607,wa:5231}[tipo];const R=()=>{s_=(s_*16807)%2147483647;return s_/2147483647},V=(x,y,z)=>new THREE.Vector3(x,y,z);
- const H={fr:3.1,pi:3.1,eu:8.4,ab:4,pa:2.5,ma:2.2,se:1,wa:2.5}[tipo],TOP=tipo==='fr'?1.38:1,pos=[],nor=[],uv=[],col=[],hoj=[];
+function arrGeo(tipo,niv){let s_={fr:4243,pi:9091,eu:15013,ab:6151,pa:7919,ma:3571,se:6607,wa:5231,ce:8111}[tipo];const R=()=>{s_=(s_*16807)%2147483647;return s_/2147483647},V=(x,y,z)=>new THREE.Vector3(x,y,z);
+ const H={fr:3.1,pi:3.1,eu:8.4,ab:4,pa:2.5,ma:2.2,se:1,wa:2.5,ce:3}[tipo],TOP=tipo==='fr'?1.38:1,pos=[],nor=[],uv=[],col=[],hoj=[];
  const v=(p,n,u,w,c,h)=>{pos.push(p.x,p.y/H*TOP,p.z);const k=Math.hypot(n.x,n.y*H/TOP,n.z)||1;nor.push(n.x/k,n.y*H/TOP/k,n.z/k);uv.push(u,1-w);col.push(c,c,c);hoj.push(h)};
  // tubo con corteza (tira vertical del atlas)
- const cort={fr:0,pi:1,eu:2,ab:0,pa:1,ma:0,wa:1}[tipo]*.125,tubo=(pts,rs,ld)=>{let L=0;const A=pts.map((p,i)=>{const d=(i<pts.length-1?pts[i+1].clone().sub(p):p.clone().sub(pts[i-1])).normalize(),a=Math.abs(d.y)>.95?V(1,0,0):V(0,1,0),x=a.clone().cross(d).normalize(),y=d.clone().cross(x);if(i)L+=p.distanceTo(pts[i-1]);
+ const cort={fr:0,pi:1,eu:2,ab:0,pa:1,ma:0,wa:1,ce:0}[tipo]*.125,tubo=(pts,rs,ld)=>{let L=0;const A=pts.map((p,i)=>{const d=(i<pts.length-1?pts[i+1].clone().sub(p):p.clone().sub(pts[i-1])).normalize(),a=Math.abs(d.y)>.95?V(1,0,0):V(0,1,0),x=a.clone().cross(d).normalize(),y=d.clone().cross(x);if(i)L+=p.distanceTo(pts[i-1]);
    return{l:L,k:[...Array(ld+1)].map((_,j)=>{const t=j/ld*Math.PI*2,n=x.clone().multiplyScalar(Math.cos(t)).addScaledVector(y,Math.sin(t));return[p.clone().addScaledVector(n,rs[i]),n,cort+.004+j/ld*.117]})}});
   const vv=l=>.504+.49*Math.min(1,l/Math.max(L,2.2));
   for(let i=0;i<A.length-1;i++)for(let j=0;j<ld;j++){const a=A[i].k[j],b=A[i].k[j+1],c=A[i+1].k[j],d=A[i+1].k[j+1],va=vv(A[i].l),vb=vv(A[i+1].l);
@@ -59,6 +59,11 @@ function arrGeo(tipo,niv){let s_={fr:4243,pi:9091,eu:15013,ab:6151,pa:7919,ma:35
  else if(tipo==='ma'){const C=V(0,1.08,0),n=niv?30:170;   // copa sola, hasta el suelo: camelias y matas redondas (el tronco lo pone cada zona)
   for(let k=0;k<n;k++){const yy=1-(k+.5)/n*1.9,q=Math.sqrt(Math.max(0,1-yy*yy)),a=k*2.39996,d=V(Math.cos(a)*q,yy,Math.sin(a)*q),l=1+.13*Math.sin(a*3+yy*4),f=(niv?.42:.5+.22*R())*l,p=C.clone().add(V(d.x*f,d.y*f*1.05,d.z*f)),ao=.5+.28*(yy+1)/2+.24*R();
    lam(p,d.clone().add(V((R()-.5)*.9,(R()-.5)*.7+.15,(R()-.5)*.9)),R()*6.28,niv?.8:.5,k%2,ao,d.clone().setY(d.y+.2).normalize())}}
+ else if(tipo==='ce'){const tr=[V(0,-.05,0),V(.02,.7,.01),V(-.02,1.7,.02),V(.02,2.5,0),V(.05,2.93,.02)];tubo(tr,[.13,.09,.065,.035,.01],niv?4:8);const N=niv?7:11;let g=R()*6;   // cedro: ramas gruesas casi horizontales y verde en bandejas planas, con aire entre piso y piso
+  const plano=(p,d,w,tile,c,cai)=>{const x=V(-d.z,0,d.x).normalize(),b=p.clone().addScaledVector(d,-w*.3),tp=b.clone().addScaledVector(d,w).add(V(0,-cai,0)),u0=(tile%4)*.25,v0=(tile>>2)*.25,nn=V(d.x*.35,1,d.z*.35).normalize(),Q=(a,k)=>v((k?tp:b).clone().addScaledVector(x,a*w*.5).add(V(0,-Math.abs(a)*w*.08,0)),nn,u0+.003+(a*.5+.5)*.244,v0+(k?.003:.247),c*(k?1:.75),1);for(const[a,e]of(niv?[[-1,1]]:[[-1,0],[0,1]])){Q(a,0);Q(e,0);Q(a,1);Q(e,0);Q(e,1);Q(a,1)}};
+  for(let i=0;i<N;i++){const t=i/(N-1),y=.5+2.32*Math.pow(t,.95),l=(t<.25?.82+t*.7:1.02*Math.pow(1-(t-.25)/.75,.75)+.14),n=niv?5:(i<N-2?6:5);g+=1.1;for(let k=0;k<n;k++){const a=g+k/n*6.283+(R()-.5)*.6,L=l*(.72+.4*R()),d=V(Math.cos(a),0,Math.sin(a)),o=V(.01,y+(R()-.5)*.09,.01),e=o.clone().addScaledVector(d,L*.86).add(V(0,.05+.08*R(),0));tubo(niv?[o,e]:curva(o,e,.05),niv?[.026,.008]:[.042,.026,.008],niv?3:4);
+    const m=niv?2:6;for(let q=0;q<m;q++){const f=.26+.76*(q+.5)/m,p=o.clone().lerp(e,f),lado=(q&1?1:-1)*(.35+.5*R())*(1-f*.35),dd=V(d.x-d.z*lado,0,d.z+d.x*lado).normalize(),w=(niv?.98:.66)*(.75+.4*R())*(.6+.5*l),ao=Math.min(1,.5+.34*f+.2*t)*(.88+.22*R());plano(p.clone().add(V(0,.015,0)),dd,w,3+(i+k+q)%3,ao,.04+.05*R());if(!niv)plano(p.clone().add(V(0,-.03,0)),V(dd.x+dd.z*.8,0,dd.z-dd.x*.8).normalize(),w*.85,3+(i+k+q+1)%3,ao*.78,.05)}}}
+  for(let k=0;k<(niv?2:5);k++)lam(V(.04,2.72,.02),V((R()-.5)*1.1,.9,(R()-.5)*1.1),R()*6.28,niv?.5:.36,3+k%3,1,V(R()-.5,1,R()-.5).normalize())}
  else if(tipo==='ab'){tubo([V(0,-.05,0),V(.02,1.6,.01),V(0,3.85,0)],[.09,.06,.012],niv?4:7);const N=niv?6:13;let g=R()*6;   // abeto y ciprés: pisos de ramas que caen, cada vez más cortas
   for(let i=0;i<N;i++){const t=i/(N-1),y=.42+3.2*Math.pow(t,.92),l=.95*Math.pow(1-t,.85)+.1,n=niv?(i<4?5:3):Math.round(11-6*t);g+=.7;for(let k=0;k<n;k++){const a=g+k/n*6.283+(R()-.5)*.35,L=l*(.82+.3*R()),d=V(Math.cos(a),-.22+.35*t,Math.sin(a)),o=V(0,y+(R()-.5)*.1,0),nn=V(Math.cos(a),.45,Math.sin(a)).normalize(),ao=.6+.3*t+.12*R();
     lam(o.clone().addScaledVector(d,L*(niv?.2:.42)),d,R()*6.28,L*(niv?.95:.72),3+(i+k)%3,ao,nn);if(!niv&&L>.3)lam(o.clone().addScaledVector(d,L*.1),V(d.x,.1,d.z),R()*6.28,L*.7,3+(i+k+1)%3,ao*.62,nn)}}
@@ -92,7 +97,7 @@ function arrMat(tc,ta){const m=new THREE.MeshStandardMaterial({map:tc,alphaMap:t
  return m}
 function arrIni(){if(!ARR.on||ARR.ini)return;ARR.ini=1;const L=new THREE.TextureLoader();
  Promise.all([L.loadAsync('arbol_color.jpg'),L.loadAsync('arbol_alfa.png')]).then(([c,a])=>{for(const t of[c,a]){t.anisotropy=4;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping}c.colorSpace=THREE.SRGBColorSpace;
-  for(const e of['fr','pi','eu'])ARR.esp[e]=[0,1,2].map(n=>arrGeo(e,n));{const a0=arrGeo('ab',0),a1=arrGeo('ab',1);ARR.esp.ab=[a0,a1,a1]}for(const e of['pa','ma','se','wa']){const a0=arrGeo(e,0),a1=arrGeo(e,1);ARR.esp[e]=[a0,a1,a1]}ARR.mat=arrMat(c,a);ARR.ok=true;const q=ARR.cola;ARR.cola=[];for(const f of q)try{f()}catch(e){console.warn('árbol',e)}}).catch(e=>{ARR.on=false;ARR.cola=[];console.warn('árboles realistas: se quedan los de siempre',e)})}
+  for(const e of['fr','pi','eu'])ARR.esp[e]=[0,1,2].map(n=>arrGeo(e,n));{const a0=arrGeo('ab',0),a1=arrGeo('ab',1);ARR.esp.ab=[a0,a1,a1]}for(const e of['pa','ma','se','wa','ce']){const a0=arrGeo(e,0),a1=arrGeo(e,1);ARR.esp[e]=[a0,a1,a1]}ARR.mat=arrMat(c,a);ARR.ok=true;const q=ARR.cola;ARR.cola=[];for(const f of q)try{f()}catch(e){console.warn('árbol',e)}}).catch(e=>{ARR.on=false;ARR.cola=[];console.warn('árboles realistas: se quedan los de siempre',e)})}
 // el tinte de cada árbol pasa a ser un matiz suave sobre el color real de las hojas
 const _arC=new THREE.Color();
 function arrTinte(im,n){if(!im.instanceColor)return;const a=im.instanceColor.array;for(let i=0;i<n*3;i+=3){const l=(a[i]*.3+a[i+1]*.55+a[i+2]*.15)||1,b=Math.min(1.22,Math.max(.78,.72+l*1.9));for(let k=0;k<3;k++){const m=a[i+k]/l;a[i+k]=b*[1.05,.92,.98][k]*(1+(Math.min(1.5,Math.max(.5,m))-1)*.22)}}im.instanceColor.needsUpdate=true}
@@ -112,7 +117,7 @@ function arrLod(t){const m=t.m,e=arrConv(m);if(!e)return false;const d=driving?M
 // los más cercanos, uno a uno, con el modelo completo: se esconden en su trozo y se dibujan en copas_cerca
 ARR.trz=[];const _arM=new THREE.Matrix4(),_arK=1e-5;
 function arrCerca(){if(ARR.setoT.length&&ARR.ok&&performance.now()>ARR.setoT[0]){ARR.setoT.shift();arrSetos()}if(ARR.su.length&&(ARR.ok||!ARR.on))arrSuelta();if(!ARR.ok)return;const Tz=ARR.trz;ARR.trz=[];const S=ARR.U,dia=1-(typeof CIELO!=='undefined'&&CIELO.nf||0);S.dir.value.copy(sun.position).sub(sun.target.position).normalize();S.col.value.copy(sun.color).multiplyScalar(Math.min(3,sun.intensity)*.3*dia*dia*(1-.75*((window.TIEMPO&&TIEMPO.W&&TIEMPO.W.cov)||0)));
- const L={fr:[],pi:[],eu:[],ab:[],pa:[],ma:[],wa:[]},RC=ARR.RC;if(driving&&!window.__ARBOLES_CERCA_OFF)for(const t of Tz){const m=t.m,e=m.userData.arr,w=m.matrixWorld.elements,a=m.instanceMatrix.array,n=m.count;for(let i=0;i<n;i++){const o=i*16,x=a[o+12]*w[0]+a[o+14]*w[8]+w[12],z=a[o+12]*w[2]+a[o+14]*w[10]+w[14],dx=x-P.x,dz=z-P.y;if(dx<RC&&dx>-RC&&dz<RC&&dz>-RC){const d=dx*dx+dz*dz;if(d<RC*RC&&a[o+5]!==0)L[e].push([d,m,i])}}}
+ const L={fr:[],pi:[],eu:[],ab:[],pa:[],ma:[],wa:[],ce:[]},RC=ARR.RC;if(driving&&!window.__ARBOLES_CERCA_OFF)for(const t of Tz){const m=t.m,e=m.userData.arr,w=m.matrixWorld.elements,a=m.instanceMatrix.array,n=m.count;for(let i=0;i<n;i++){const o=i*16,x=a[o+12]*w[0]+a[o+14]*w[8]+w[12],z=a[o+12]*w[2]+a[o+14]*w[10]+w[14],dx=x-P.x,dz=z-P.y;if(dx<RC&&dx>-RC&&dz<RC&&dz>-RC){const d=dx*dx+dz*dz;if(d<RC*RC&&a[o+5]!==0)L[e].push([d,m,i])}}}
  for(const e in L){let C=ARR.cerca[e];const l=L[e];if(!C){if(!l.length)continue;const im=new THREE.InstancedMesh(ARR.esp[e][0],ARR.mat,ARR.NC);im.name='copas_cerca';im.userData.cha=1;im.userData.noLote=true;im.userData.arrB=1;im.frustumCulled=false;im.castShadow=im.receiveShadow=true;im.setColorAt(0,_arC.setRGB(1,1,1));im.count=0;scene.add(im);C=ARR.cerca[e]={im,S:new Map()}}
   const NC=Math.round(ARR.NC*Math.max(.35,window.QF?window.QF():1));if(l.length>NC){l.sort((a,b)=>a[0]-b[0]);l.length=NC}
   const N=new Map();for(const[,m,i]of l){const k=m.id+':'+i;N.set(k,C.S.get(k)||{m,i,M:null})}
@@ -132,9 +137,9 @@ function arrPar(G,it,ic){if(!ARR.on)return;const f=()=>{const ico=ic.geometry.ty
    im.castShadow=ic.castShadow;im.receiveShadow=true;G.add(im);TROZOS.push({m:im,x:sx/L.length,y:sz/L.length});arrConv(im)}
   G.remove(it,ic)};ARR.ok?f():ARR.cola.push(f)}
 // árbol suelto para los módulos de cada barrio: arbPon(x, altura del suelo, z, radio de copa, alto total, especie, color) → true si lo planta
-// (en el móvil o con ?arboles=0 devuelve false y el módulo hace el suyo de siempre). Especies: fr pi eu ab, pa = palmera, ma = mata o camelia sin tronco
+// (en el móvil o con ?arboles=0 devuelve false y el módulo hace el suyo de siempre). Especies: fr pi eu ab, pa = palmera, ma = mata o camelia sin tronco, ce = cedro
 function arbPon(x,y,z,r,h,e='fr',col=null){if(!ARR.on||!(r>0)||!(h>0)||y==null)return false;const k=x.toFixed(3)+','+z.toFixed(3);if(ARR.suK.has(k))return true;ARR.suK.add(k);ARR.su.push([x,y,z,r,h,e,col]);return true}
-const ARB_COL={fr:[0x4f7d3a,0x5c8a3f,0x47703a],pi:[0x356b30],eu:[0x5f7f5a],ab:[0x2f5a30],pa:[0x5d7f3a],wa:[0x5a7a3c,0x66853f],ma:[0x2f5a2c,0x335f2f]};
+const ARB_COL={fr:[0x4f7d3a,0x5c8a3f,0x47703a],pi:[0x356b30],eu:[0x5f7f5a],ab:[0x2f5a30],pa:[0x5d7f3a],wa:[0x5a7a3c,0x66853f],ma:[0x2f5a2c,0x335f2f],ce:[0x3f6350,0x4a6d58]};
 function arrSuelta(){if(ARR.su.length!==ARR.suN){ARR.suN=ARR.su.length;return}   // espera a que el módulo acabe de plantar
  const K=new Map();for(const a of ARR.su){const k=a[5]+Math.floor(a[0]/3)+','+Math.floor(a[2]/3);if(!K.has(k))K.set(k,[]);K.get(k).push(a)}ARR.su=[];ARR.suN=0;
  const M=new THREE.Matrix4(),q=new THREE.Quaternion(),V=new THREE.Vector3(),S=new THREE.Vector3(),mt=ARR.ok?ARR.mat:new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.9});
