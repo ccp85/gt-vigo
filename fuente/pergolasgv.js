@@ -12,7 +12,7 @@
 const PGV={on:!window.__PGV_OFF&&!/[?&]pergolasgv=0/.test(location.search),n:{}};window.__PGV=PGV;
 // tramos de t (a lo largo de RAMPA_P) con pérgola, y tramos de paseo entre cruce y cruce
 const PGV_T=[[1.74,2.5],[2.82,3.74],[4.2,4.32],[4.4,4.8],[4.88,4.98],[5.29,6.18],[6.44,6.8]],PGV_S=[[-.05,2.53],[2.785,3.765],[4.165,5.01],[5.26,6.21],[6.405,6.87]];
-const PGV_C=[[1.55,0xe07b26],[1.95,0xe9a21c],[2.3,0xe3bb1f],[2.75,0xb4c92c],[3.05,0x93c23a],[3.3,0x36a56a],[3.6,0x2aa69a],[3.9,0x5b4fae],[4.18,0x5c53b4],[4.4,0x3563bd],[4.6,0x2f7fcd],[4.8,0x3aa0cf],[4.98,0x3db3bd],[5.35,0x2fa58c],[5.6,0x3fae5c],[5.85,0xa9c832],[6.15,0xd6c22a],[6.45,0xe9a92a],[6.8,0xe08a2c]];
+const PGV_C=[[1.55,0xe07b26],[1.95,0xe9a21c],[2.3,0xe3bb1f],[2.75,0xb4c92c],[3.05,0x93c23a],[3.3,0x36a56a],[3.6,0x2aa69a],[3.9,0x5b4fae],[4.18,0x5c53b4],[4.4,0x3563bd],[4.6,0x2f7fcd],[4.8,0x3aa0cf],[4.98,0x3db3bd],[5.35,0x2fa58c],[5.6,0x3fae5c],[5.85,0xa9c832],[6.12,0xdcb82a],[6.4,0xe08a2c],[6.55,0xcf5c2c],[6.68,0xb23a3a],[6.8,0x99355c]];
 // formas clave del pórtico: [desplazamiento lateral (+ = acera de El Corte Inglés), altura, avance a lo largo], de un pie al otro
 const PGV_K=[[[.036,0,0],[.0345,.060,0],[.008,.068,0],[-.0345,.064,0],[-.036,0,0]],[[.0365,0,-.004],[.038,.020,0],[-.010,.100,.018],[-.0345,.064,.008],[-.036,0,0]],[[.036,0,0],[.0345,.067,.002],[0,.062,0],[-.0345,.073,-.002],[-.036,0,0]],[[.036,0,0],[.0345,.062,.008],[.010,.098,.018],[-.038,.021,0],[-.0365,0,-.004]]];
 // sitios (t) de los setos altos con luces de Navidad de corteluces.js, en el parterre del lado de El Corte Inglés

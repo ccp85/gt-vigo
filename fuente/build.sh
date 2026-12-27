@@ -238,3 +238,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Pérgolas y parterres de la Gran Vía y El Corte Inglés con relieve: al final, en las siete páginas: python3 fuente/edit_corteingles.py && python3 fuente/edit_corteluces.py && python3 fuente/edit_pergolasgv.py (los tres se pueden repetir; ?pergolasgv=0 y ?corteingles=0 comparan)
 
 # Gran Vía enfrente de El Corte Inglés: al final, después de edit_pergolasgv.py, en las siete páginas: python3 fuente/edit_gvenfrente.py (se puede repetir; ?gvenfrente=0 compara)
+
+# Gran Vía al norte de Ecuador: al final, después de edit_gvenfrente.py, en las siete páginas: python3 fuente/edit_gvnorte.py (se puede repetir; ?gvnorte=0 compara)
