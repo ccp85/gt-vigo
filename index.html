@@ -6327,9 +6327,9 @@ function aguaReflejo(){if(!window.LITE&&!/[?&]reflejo60=1/.test(location.search)
  if(!ARF.rt){ARF.rt=new THREE.WebGLRenderTarget(w,hh,{type:THREE.HalfFloatType});ARF.rt.texture.generateMipmaps=false;URF.uRf.value=ARF.rt.texture}
  else if(ARF.rt.width!==w||ARF.rt.height!==hh)ARF.rt.setSize(w,hh);
  // cámara reflejada (como THREE.Reflector, con plano horizontal a la altura del agua)
- const N=ARF.n,cw=ARF.cw.setFromMatrixPosition(cam.matrixWorld),P0=ARF.o.set(cw.x,h,cw.z);
+ const N=ARF.n,cw=ARF.cw.setFromMatrixPosition(cam.matrixWorld);if(__PRO.act)cw.y*=__PRO.k;const P0=ARF.o.set(cw.x,__PRO.act?h*__PRO.k:h,cw.z);
  const vw=ARF.vw.subVectors(P0,cw).reflect(N).negate().add(P0);
- ARF.rm.extractRotation(cam.matrixWorld);const lk=ARF.lk.set(0,0,-1).applyMatrix4(ARF.rm).add(cw);
+ if(__PRO.act)ARF.rm.makeRotationFromQuaternion(cam.quaternion);else ARF.rm.extractRotation(cam.matrixWorld);const lk=ARF.lk.set(0,0,-1).applyMatrix4(ARF.rm).add(cw);
  const tg=ARF.tg.subVectors(P0,lk).reflect(N).negate().add(P0);
  vc.position.copy(vw);vc.up.set(0,1,0).applyMatrix4(ARF.rm).reflect(N);vc.lookAt(tg);
  vc.fov=cam.fov;vc.aspect=cam.aspect;vc.zoom=cam.zoom;vc.near=cam.near;vc.far=cam.far;
@@ -29141,30 +29141,48 @@ setInterval(()=>{try{if(!PRG.G)return;const p=driving?[P.x,P.y]:[ctl.target.x,ct
 // PRUEBA. El plano va a 0,0139 u por metro y las alturas (edificios, personas, coches) a 0,025: todo está estirado 1,8 veces hacia arriba y las
 // calles parecen estrechas. En vez de rehacer alturas, se corrige al dibujar: la cámara ve el mundo con la altura multiplicada por k. El mapa,
 // los choques, los rayos y los módulos siguen con sus medidas de siempre.
-//  1) CÁMARA: matrixWorld de pcam = S⁻¹·T(S·p)·R, con S = escala (1, k, 1). Se acerca k veces en horizontal al jugador, así el coche y la persona
-//     se ven igual de grandes en pantalla y es la calle la que se ensancha.
+//  1) VISTA: matrixWorld de pcam = S⁻¹·T(S·p)·R, con S = escala (1, k, 1). Se acerca k veces en horizontal al jugador, así el coche y la persona
+//     se ven igual de grandes en pantalla y es la calle la que se ensancha. La inversa es exacta: valen el TAA, los rótulos y los rayos.
 //  2) COCHES Y PERSONAS: k veces más estrechos y cortos en el mundo; con la altura ya corregida salen k veces más pequeños, sin deformarse.
+//  3) CÁMARA CERCANA (tipo GTA): baja y pegada a la espalda, en coche, moto y a pie; se acerca sola si hay un edificio detrás. Con la C se
+//     pasa a la cámara alta de siempre y, en coche, a la vista interior.
 // Solo con ?proporcion=1 (k = 0,72) o ?proporcion=0.65 (otro valor, de 0,5 a 1). La tecla K o el botón cambian entre antes y ahora sin recargar.
-// En carrera, surf y demás minijuegos con cámara propia no actúa. Estado en window.__PRO (lo crea edit_proporcion.py en la cabecera).
+// En carrera, reparto, surf y demás minijuegos con cámara propia no actúa. Estado en window.__PRO (lo crea edit_proporcion.py en la cabecera).
 const PRO=window.__PRO,_proI=new THREE.Matrix4();
-function proAct(){try{return PRO.on&&driving&&!RACE.on&&!(typeof SG!=='undefined'&&SG.on)&&!/\b(surfg|basket|golf|carrera)\b/.test(document.body.className)}catch(e){return false}}
+function proAct(){try{return PRO.on&&driving&&!RACE.on&&!REP.on&&!window.__TRAILER&&!(typeof SG!=='undefined'&&SG.on)&&!/\b(surfg|basket|golf|carrera)\b/.test(document.body.className)}catch(e){return false}}
 function proMatriz(c){if(!PRO.act)return;const k=PRO.k,W=c.matrixWorld,e=W.elements;let x=e[12],y=e[13],z=e[14];
- // en la cabina propia (CAB) la cámara no se mueve: el salpicadero se escala alrededor de los ojos
- const cab=typeof CAB!=='undefined'&&CAB.g&&CAB.g.visible;if(!cab){const d=Math.hypot(x-P.x,z-P.y);if(d<4){x=P.x+(x-P.x)*k;z=P.y+(z-P.y)*k}}
+ // vista interior: los ojos salen del coche ya estrechado, así que no se acercan otra vez
+ if(!proDentro()){const d=Math.hypot(x-P.x,z-P.y);if(d<4){x=P.x+(x-P.x)*k;z=P.y+(z-P.y)*k}}
  e[12]=x;e[13]=y*k;e[14]=z;W.premultiply(_proI.makeScale(1,1/k,1));c.matrixWorldInverse.copy(W).invert()}
 function proCamara(){const c=pcam;if(c.userData.pro)return;c.userData.pro=1;const u=c.updateMatrixWorld,w=c.updateWorldMatrix;
  c.updateMatrixWorld=function(...a){u.apply(this,a);proMatriz(this)};c.updateWorldMatrix=function(...a){w.apply(this,a);proMatriz(this)}}
 // el vehículo del jugador y la persona, en cada fotograma (el juego les pone su escala justo antes)
-function proJugador(){if(!PRO.pide)return;for(const o of[car,persona,moto,heli])if(o)o.scale.x=o.scale.z=o.scale.y*PRO.h}
-function proCabina(g){if(PRO.pide)g.scale.x=g.scale.z=g.scale.y*PRO.h}
+function proJugador(){if(!PRO.pide)return;for(const o of[car,persona,moto,heli])if(o)o.scale.x=o.scale.z=o.scale.y*PRO.h;if(sombraPie.visible)sombraPie.scale.setScalar(PRO.h)}
+function proCabina(g){if(PRO.pide)g.scale.y=g.scale.x/PRO.h}
+function proDentro(){return CAMC===3&&(CAB.on||typeof MPV!=='undefined'&&!!MPV.on)}
+// reflejo del mar: la misma corrección para la cámara reflejada (la llama aguaReflejo)
+function proEspejo(c){if(!c.userData.pro){c.userData.pro=1;const u=c.updateMatrixWorld;c.updateMatrixWorld=function(...a){u.apply(this,a);if(PRO.act){this.matrixWorld.premultiply(_proI.makeScale(1,1/PRO.k,1));this.matrixWorldInverse.copy(this.matrixWorld).invert()}}}}
+// CÁMARA CERCANA. d: detrás, h: alto, l: al hombro, m: alto al que mira, f: ángulo; en coche se aleja al correr
+const _proV=new THREE.Vector3(),_proO=new THREE.Vector3();
+// sitio libre entre la cabeza y la cámara: huellas de los edificios (CPS) o celdas, y las paredes de verdad (OBST) con un rayo
+function proLibre(gy,dx,dy,dz){const L=Math.hypot(dx,dz)||1e-6;let r=1;for(let q=1;q<=12;q++){const s=q/12*(L+.03)/L,x=P.x+dx*s,y=P.y+dz*s,qf=CPS.en(x,y),t=qf===undefined?cell(x,y).t:0;if(qf||t===3||t===6||t===-1){r=Math.min(r,(s*L-.035)/L);break}}
+ if(window.OBST){_proO.set(P.x,gy+.045,P.y);_proV.set(dx,dy-.045,dz);const l=_proV.length();_proV.divideScalar(l);RC.set(_proO,_proV);RC.far=l+.02;const h=RC.intersectObjects(window.OBST,false)[0];if(h)r=Math.min(r,(h.distance-.02)/l)}
+ return Math.max(.12,r)}
+function proCam(dt,gy){const pie=MODO==='pie',C=PRO.c;if(!PRO.act||CAMC===1||CAMC===2||!(pie||MODO==='coche'||MODO==='motoc')||P.tun||P.ferry){PRO.c=null;return}
+ const v=Math.min(1,Math.abs(P.v)),mo=!pie&&(MODO==='motoc'||car.userData.tipo==='moto'),d0=pie?.095:mo?.1+.04*v:.115+.06*v,h0=pie?.058:mo?.056+.01*v:.052+.018*v,l=pie?.02:0;
+ const c=C&&Math.hypot(P.x-C.x,P.y-C.z)<.4?C:PRO.c={a:P.a,r:1,y:gy,n:0,q:1};c.x=P.x;c.z=P.y;
+ const da=Math.atan2(Math.sin(P.a-c.a),Math.cos(P.a-c.a));c.a+=da*Math.min(1,dt*(pie?9:6.5));c.y+=(gy-c.y)*Math.min(1,dt*12);if(Math.abs(gy-c.y)>.05)c.y=gy;
+ const cx=Math.cos(c.a),cz=-Math.sin(c.a),ox=-cx*d0-cz*l,oz=-cz*d0+cx*l;if(c.n++%2===0)c.q=proLibre(gy,ox,h0,oz);c.r+=(c.q-c.r)*Math.min(1,dt*(c.q<c.r?18:3));
+ const r=c.r,j=Math.max(0,1-r*1.15),up=j*(pie?.045:.06),m=.3+(.045-.3)*j;pcam.up.set(0,1,0);pcam.position.set(P.x+ox*r,c.y+h0+up,P.y+oz*r);
+ _proV.set(P.x+cx*m-cz*l*r,c.y+(pie?.046:.036)-.018*j,P.y+cz*m+cx*l*r);pcam.lookAt(_proV);const alta=cv.clientWidth<cv.clientHeight?12:0;pcam.fov=(pie?52:55)+alta+9*v;pcam.updateProjectionMatrix()}
 // tráfico, vehículos que dejas y coches aparcados
 function proResto(){const h=PRO.h;for(const L of[TRAF,APARC])for(const c of L)if(c.g&&c.g.scale.x!==c.g.scale.y*h)c.g.scale.x=c.g.scale.z=c.g.scale.y*h;
  const mu=(A,o,r)=>{for(const i of[0,1,2,8,9,10])A[o+i]*=r};
  for(const o of scene.children){if(!o.isInstancedMesh||!/^(aparcados_|campa_(silueta|mancha))/.test(o.name))continue;const a=o.userData.pro||1;if(a===h)continue;const A=o.instanceMatrix.array;for(let i=0;i<o.count;i++)mu(A,i*16,h/a);o.instanceMatrix.needsUpdate=true;o.userData.pro=h}
  for(const A of APC.AS){const a=A.pro||1;if(a===h)continue;for(const o of A.c)mu(o.M,0,h/a);A.pro=h;A.x=null}}
-function proTick(){try{if(typeof pcam==='undefined'||!scene)return;proCamara();const a=proAct();if(a!==PRO.act){PRO.act=a;PRO.h=a?PRO.k:1}proResto()}catch(e){PRO.err=String(e)}}
+function proTick(){try{if(typeof pcam==='undefined'||!scene)return;proCamara();const a=proAct();if(a!==PRO.act){PRO.act=a;PRO.h=a?PRO.k:1;camInit=false;PRO.c=null}if(typeof ARF!=='undefined'&&ARF.cam)proEspejo(ARF.cam);proResto()}catch(e){PRO.err=String(e)}}
 if(PRO.pide){setInterval(proTick,250);const b=document.createElement('button');b.id='bPro';const pon=PRO.pon=()=>{b.textContent=PRO.on?'📐 Proporción: NUEVA (K)':'📐 Proporción: ANTES (K)';b.style.background=PRO.on?'#1b8a48':'#444a55'};
- b.style.cssText='position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:60;border:0;border-radius:18px;padding:8px 14px;font:600 13px system-ui,sans-serif;color:#fff;cursor:pointer;opacity:.92';
+ b.style.cssText='position:fixed;left:16px;top:216px;z-index:60;border:0;border-radius:18px;padding:8px 14px;font:600 13px system-ui,sans-serif;color:#fff;cursor:pointer;opacity:.92';
  const cam_=()=>{PRO.on=!PRO.on;pon();proTick();b.blur()};b.onclick=cam_;addEventListener('keydown',e=>{if(e.code==='KeyK'&&!e.repeat&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))cam_()});pon();document.body.appendChild(b)}
 // ---------- fin de proporcion.js
 function subePaso(){const tA=performance.now(),bud=window.__PCA?.on?110:driving&&!window.LITE?5:12;while(SUBE.cola.length&&performance.now()-tA<bud)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,window.__PCA?.on?0:30)}
@@ -32884,7 +32902,7 @@ function mpvCuadro(kmh){const{c,g,t}=MPV.cu,W=c.width,H=c.height,m=kmh<1?0:Math.
   // retrovisores: la imagen de cabina.js
   if(MPV.me.length){qy.setFromAxisAngle(Y,P.a);cabEspejo(MPV.eye,qy);const E=CAB.espMat;for(const m of MPV.me){if(m.material.map!==E.map){m.material.map=E.map;m.material.needsUpdate=true}m.material.color.copy(E.color)}}}}
 // ---------- fin de motopov.js
-function camCambia(){if(MODO==='nado'){nviCambia();return}CAMC=CAMC===0?1:CAMC===1&&cabOK()?3:0;try{localStorage.setItem('gtvigo_cam',CAMC)}catch(e){}if(CAMC!==3)cabOff();camInit=false;window.CD=undefined;const t_=CAMC===3?(mpvMoto()?'🎥 Primera persona':'🎥 Vista interior'):CAMC?'🎥 Cámara pegada al coche':'🎥 Cámara de persecución';if(RACE.on)aviso(t_,1.1,'peq');else mostrar(t_)}
+function camCambia(){if(MODO==='nado'){nviCambia();return}CAMC=CAMC===0?1:CAMC===1&&cabOK()?3:0;try{localStorage.setItem('gtvigo_cam',CAMC)}catch(e){}if(CAMC!==3)cabOff();camInit=false;window.CD=undefined;const t_=CAMC===3?(mpvMoto()?'🎥 Primera persona':'🎥 Vista interior'):CAMC?(__PRO.act?'🎥 Cámara alta':'🎥 Cámara pegada al coche'):__PRO.act?'🎥 Cámara cercana':'🎥 Cámara de persecución';if(RACE.on)aviso(t_,1.1,'peq');else mostrar(t_)}
 document.getElementById('bCam').onclick=camCambia;addEventListener('keydown',e=>{if(driving&&e.code==='KeyC'&&!e.repeat)camCambia()});
 // ---------- Choques con otros coches: sí / no (choques.js)
 // Botón en la barra de conducción (y tecla O). Por defecto "sí" (dic 2026; antes atravesabas el tráfico);
@@ -33141,11 +33159,11 @@ function updateCar(dt){if(MR.on){mrUpdate(dt);return}if(GJ.on){gjUpdate(dt);retu
   window.CAMF=window.CAMF??dd;CAMF+=(dd-CAMF)*Math.min(1,dt*(dd<CAMF?16:2.5));if(CAMF<dist){hgt+=(dist-CAMF)*(PIE?.5:.8);dist=CAMF}}
  // reparto: cámara siempre detrás de la carroza y sobre la calzada (nunca dentro de un edificio); si la calle se acaba detrás, se acerca y sube
  if(((REP.on&&REP.red)||(RACE.on&&RACE.nav))&&MODO==='coche'){let dd=.36;for(let q=1;q<=14;q++){const s_=q/14*.36;{const t_=cell(P.x-dx*s_,P.y-dz*s_).t;if(t_!==3&&t_!==6&&t_!==-1)continue}{dd=Math.max(.1,s_-.04);break}}REP.cd=REP.cd??dd;REP.cd+=(dd-REP.cd)*Math.min(1,dt*(dd<REP.cd?16:2.5));dist=REP.cd;hgt=.26+(.36-dist)*1.1}
- if(CAMC===3&&cabOK()){cabCam(dt,gy);hudAccion(dt);document.getElementById('vel').firstChild.nodeValue=Math.round(Math.abs(P.v)*125);return}cabOff();const camC=CAMC===1&&!PIE&&!MOTO;if(CAMC===2){camCenital(dt,gy,Math.min(1,Math.abs(P.v)),PIE?.55:.9);hudAccion(dt);const kmh=Math.round(Math.abs(P.v)*125);document.getElementById('vel').firstChild.nodeValue=kmh;return}const want=camC?new THREE.Vector3(P.x-dx*.17,gy+.075,P.y-dz*.17):new THREE.Vector3(P.x-dx*dist,gy+hgt,P.y-dz*dist);
+ if(CAMC===3&&cabOK()){cabCam(dt,gy);hudAccion(dt);document.getElementById('vel').firstChild.nodeValue=Math.round(Math.abs(P.v)*125);return}cabOff();const camC=CAMC===1&&!PIE&&!MOTO&&!__PRO.act;if(CAMC===2){camCenital(dt,gy,Math.min(1,Math.abs(P.v)),PIE?.55:.9);hudAccion(dt);const kmh=Math.round(Math.abs(P.v)*125);document.getElementById('vel').firstChild.nodeValue=kmh;return}const want=camC?new THREE.Vector3(P.x-dx*.17,gy+.075,P.y-dz*.17):new THREE.Vector3(P.x-dx*dist,gy+hgt,P.y-dz*dist);
  if(!camInit){pcam.position.copy(want);camInit=true}else pcam.position.lerp(want,Math.min(1,dt*(camC||(((REP.on&&REP.red)||(RACE.on&&RACE.nav))&&MODO==='coche')?14:6)));
  {const t_=cell(pcam.position.x,pcam.position.z).t;if(t_===3||t_===6||t_===-1)pcam.position.lerp(want,Math.min(1,dt*20))}if(REP.on&&REP.shake>0){REP.shake-=dt;const k_=REP.shake*.03;pcam.position.x+=(Math.random()-.5)*k_;pcam.position.y+=(Math.random()-.5)*k_;pcam.position.z+=(Math.random()-.5)*k_}
  if(camC)look.set(P.x+dx*.6,gy+.035,P.y+dz*.6);else look.set(P.x+dx*(PIE?.15:MOTOC?.12:.3),gy+(PIE?.03:MOTOC?.026:0),P.y+dz*(PIE?.15:MOTOC?.12:.3));pcam.lookAt(look);hudAccion(dt);
- const kmh=Math.round(Math.abs(P.v)*125);pcam.fov=(cv.clientWidth<cv.clientHeight?72:60)+10*Math.min(1,Math.abs(P.v));pcam.updateProjectionMatrix();document.getElementById('vel').firstChild.nodeValue=kmh}
+ const kmh=Math.round(Math.abs(P.v)*125);pcam.fov=(cv.clientWidth<cv.clientHeight?72:60)+10*Math.min(1,Math.abs(P.v));pcam.updateProjectionMatrix();if(__PRO.pide)proCam(dt,gy);document.getElementById('vel').firstChild.nodeValue=kmh}
 // ---------- nombres de calles: aparecen en el centro al entrar en una calle importante
 let CALLES=null;const CGRID=new Map();
 PRIMERA.then(()=>fetch('vigo_calles.json')).then(r=>r.json()).then(L=>{CALLES=L;L.forEach(([n,c,ps],idx)=>{for(const p of ps)for(let i=0;i+3<p.length;i+=2){const ax=p[i],ay=p[i+1],bx=p[i+2],by=p[i+3];

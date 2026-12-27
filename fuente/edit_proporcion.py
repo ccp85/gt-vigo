@@ -13,6 +13,14 @@ CAM = [('car.scale.setScalar(.6*(RACE.on?1:VSC));', 'car.scale.setScalar(.6*(RAC
        ('CAB.g.scale.setScalar(S*CAB.K);', 'CAB.g.scale.setScalar(S*CAB.K);proCabina(CAB.g);'),
        ('MB.compose(V.set(x,z,y),q,S1.set(esc,esc,esc));', 'MB.compose(V.set(x,z,y),q,S1.set(esc*__PRO.h,esc,esc*__PRO.h));'),
        ('MB.compose(V.set(s.x,s.z,s.y),q,SC.set(e,e,e));', 'MB.compose(V.set(s.x,s.z,s.y),q,SC.set(e*__PRO.h,e,e*__PRO.h));')]
+# reflejo del mar con la vista corregida, cámara cercana y cámara alta con la C
+CAM += [('const N=ARF.n,cw=ARF.cw.setFromMatrixPosition(cam.matrixWorld),P0=ARF.o.set(cw.x,h,cw.z);',
+         'const N=ARF.n,cw=ARF.cw.setFromMatrixPosition(cam.matrixWorld);if(__PRO.act)cw.y*=__PRO.k;const P0=ARF.o.set(cw.x,__PRO.act?h*__PRO.k:h,cw.z);'),
+        ('ARF.rm.extractRotation(cam.matrixWorld);const lk=', 'if(__PRO.act)ARF.rm.makeRotationFromQuaternion(cam.quaternion);else ARF.rm.extractRotation(cam.matrixWorld);const lk='),
+        ('const camC=CAMC===1&&!PIE&&!MOTO;', 'const camC=CAMC===1&&!PIE&&!MOTO&&!__PRO.act;'),
+        ("pcam.fov=(cv.clientWidth<cv.clientHeight?72:60)+10*Math.min(1,Math.abs(P.v));pcam.updateProjectionMatrix();document.getElementById('vel')",
+         "pcam.fov=(cv.clientWidth<cv.clientHeight?72:60)+10*Math.min(1,Math.abs(P.v));pcam.updateProjectionMatrix();if(__PRO.pide)proCam(dt,gy);document.getElementById('vel')"),
+        ("CAMC?'🎥 Cámara pegada al coche':'🎥 Cámara de persecución'", "CAMC?(__PRO.act?'🎥 Cámara alta':'🎥 Cámara pegada al coche'):__PRO.act?'🎥 Cámara cercana':'🎥 Cámara de persecución'")]
 for f in FILES:
     s = open(f, encoding='utf8').read()
     if INI in s:
