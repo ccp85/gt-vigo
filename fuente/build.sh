@@ -249,3 +249,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 
 # Rúa de Bolivia: al final, después de edit_nicaragua.py y edit_beiramar.py, en las siete páginas: python3 fuente/edit_bolivia.py (se puede repetir; ?bolivia=0 compara)
 # Rúa Simón Bolívar y Rúa do Padre Don Rúa: detrás de edit_bolivia.py, en las siete páginas: python3 fuente/edit_simonbolivar.py (se puede repetir; ?simonbolivar=0 compara)
+
+# Gran Vía de Venezuela a España: al final, después de edit_gvurzaiz.py, edit_nicaragua.py y edit_bolivia.py, en las siete páginas: python3 fuente/edit_gvsur.py (se puede repetir; ?gvsur=0 compara)
