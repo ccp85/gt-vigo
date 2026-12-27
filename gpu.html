@@ -23334,7 +23334,11 @@ function cpsHaz(L){const t0=performance.now(),{X0,Z0,E}=CPS,W=Math.round((CPS.X1
 //  2 colas: fachadas y colisiones de esas zonas, vacías del todo;
 //  3 montaje: los módulos que se montan solos con temporizador (chalet, plazas, tejados…) han terminado: la escena deja de crecer;
 //  4 vuelta: la cámara gira en redondo, tapada, para que la tarjeta gráfica prepare ya todos los materiales, y la imagen va seguida.
+// Se entra en cuanto acaba lo pesado (dic 2026): quedan piezas sueltas que se montan de una en una, una por segundo, con el ordenador casi
+// parado; antes se esperaba a la última (medio minuto) y ahora terminan mientras se anda por la casa. Lo pesado ha acabado cuando no hay
+// zonas ni obras a medias, quedan 3 piezas o menos en las colas y la página lleva 2,5 s sin apenas trabajo (PCA.oc, de 0 a 1).
 // En las fases 1 a 3 casi no se dibuja (PCA.mudo) y las colas trabajan con más tiempo por paso: así carga antes.
+// Empezada la vuelta ya no se vuelve a ese modo aunque llegue alguna pieza (se quedaba a 2 imágenes por segundo hasta el final).
 // Mientras tapa, las teclas no llegan al juego. Las frases se cambian aquí abajo. Fondo: img/carga.jpg.
 // Navidad (PCA.rep): la abre empezarReparto con pcaAbre(true). Todo se prepara con la carroza quieta en Porta do Sol; después sale el
 // trineo a la ría, se prepara también esa vista y, al quitarse la pantalla, empieza a volar. Mientras tapa, el minijuego está parado.
@@ -23377,11 +23381,13 @@ function pcaZonas(){const G=window.LITE&&window.GAMA_BAJA;if(INTRO.on)return ZME
 const pcaPiezas=()=>{let n=0;scene.traverse(o=>{if(o.isMesh)n++});return n};
 // obras que se hacen a trozos y no cambian la escena hasta el final (tejados y detalles del centro, puerto, Gran Vía)
 function pcaObras(){let n=0;for(const f of[()=>CTR.hecha&&!CTR.lista&&!CTR.err,()=>TC.hecha&&!TC.lista&&!TC.err,()=>GVT.hecha&&!GVT.lista&&!GVT.err,()=>PTO.hecha&&!PTO.lista&&!PTO.err,()=>GVE.ini&&!GVE.hecha&&!GVF.car,()=>!window.__ADC_OFF&&ADC.cerca&&!ADC.ok&&!ADC.err])try{if(f())n++}catch(e){}return n}
-// imagen por imagen, la cámara mira a 8 lados y arriba/abajo: primero solo lo de cerca, luego más lejos y al final todo. Tras cada
+// imagen por imagen, la cámara mira a todos los lados: primero solo lo de cerca, luego más lejos y al final todo. Tras cada
 // lado espera a que la tarjeta gráfica acabe: si se le pide todo de golpe se queda bloqueada, y Chrome la reinicia (pantalla azul)
 const pcaGpu=async()=>{try{const q=R.backend&&R.backend.device&&R.backend.device.queue;if(q&&q.onSubmittedWorkDone)await Promise.race([q.onSubmittedWorkDone(),new Promise(r=>setTimeout(r,20000))])}catch(e){}};
-async function pcaVuelta(id){const vive=()=>PCA.on&&id===PCA.n,cu=()=>new Promise(r=>requestAnimationFrame(r)),antes=window.__CAMV;await nvfPrepara();const tv=performance.now();try{nadPrepara(pcam.position)}catch(e){console.warn('nadador',e)}try{const L_=R.backend&&R.backend.device?[1.2,3.5,10,0]:[0];for(let j=0;j<L_.length*8&&vive()&&performance.now()-tv<(L_.length>1?90000:15000);j++){const k=j%8,a=k*Math.PI/4,c=pcam.position;PCA.v=(j+1)/L_.length;
-  window.__CAMV={p:[c.x,c.y,c.z],l:[c.x+Math.cos(a),c.y+(k%2?-.25:.05),c.z+Math.sin(a)],f:75,r:L_[j>>3]};const f0=PCA.f;let n=0;while(vive()&&PCA.f<f0+2&&n++<200)await cu();if(L_.length>1){if(window.__CMG)await __CMG.espera();await pcaGpu()}}}finally{window.__CAMV=antes||null;try{nadPreparado()}catch(e){}}
+async function pcaVuelta(id){const vive=()=>PCA.on&&id===PCA.n,cu=()=>new Promise(r=>requestAnimationFrame(r)),antes=window.__CAMV;await nvfPrepara();const tv=performance.now();try{nadPrepara(pcam.position)}catch(e){console.warn('nadador',e)}try{const L_=R.backend&&R.backend.device?[1.2,3.5,10,0]:[0],hf=2*Math.atan(Math.tan(110*Math.PI/360)*Math.max(.4,(cv.clientWidth||1)/(cv.clientHeight||1))),nl=Math.max(3,Math.min(8,Math.ceil(2*Math.PI/(hf*.9)))),V_=[];
+  // con la vista muy abierta (110 grados), los lados justos para dar la vuelta entera
+  for(const r of L_)for(let k=0;k<nl;k++)V_.push([r,k*2*Math.PI/nl]);for(let j=0;j<V_.length&&vive()&&performance.now()-tv<(L_.length>1?90000:15000);j++){const[r_,a]=V_[j],c=pcam.position;PCA.v=(j+1)/V_.length*8;
+  window.__CAMV={p:[c.x,c.y,c.z],l:[c.x+Math.cos(a),c.y-.1,c.z+Math.sin(a)],f:110,r:r_};const f0=PCA.f;let n=0;while(vive()&&PCA.f<f0+2&&n++<200)await cu();if(L_.length>1){if(window.__CMG)await __CMG.espera();await pcaGpu()}}}finally{window.__CAMV=antes||null;try{nadPreparado()}catch(e){}}
  // las sombras fijas se hicieron cuando aún faltaban piezas por preparar: otra vez
  if(window.__CMG&&__CMG.n&&R.shadowMap.enabled){R.shadowMap.needsUpdate=true;if(window.__SUNF)__SUNF.shadow.needsUpdate=true}
  await pcaGpu()}
@@ -23413,14 +23419,15 @@ body.pca #iGo{z-index:99991!important}
  let tF=0;const frase=()=>{if(PCA.acaba||id!==PCA.n)return;X.replaceChildren(rep?pcaGira(PCA.navCon,PCA.datos,pcaBaraja(PCA.nav)[0]):pcaGira(matchMedia('(pointer:coarse)').matches?PCA.consejos:PCA.consejos.concat(PCA.teclas),PCA.datos,pcaBaraja(PCA.carga)[0]))};PCA.acaba=false;frase();
  // imagen seguida: tiempo desde el último parón
  let tp=t0,ult=t0,med=0;const cuadro=()=>{if(!PCA.on||id!==PCA.n)return;const n=performance.now(),d=n-ult;ult=n;med=med?med*.9+d*.1:d;if(d>Math.max(120,med*2.2))tp=n;requestAnimationFrame(cuadro)};requestAnimationFrame(cuadro);
- let p=0,qM=1,tM=0,tD=0,nZ=0,fase=1,nP=-1,tP=0,tE=0,vuelta=0,av='',tA=t0;
+ let p=0,qM=1,tM=0,tD=0,nZ=0,fase=1,nP=-1,tP=0,tE=0,vuelta=0,av='',tA=t0,tv2=0,ps=0,oc=[];
  const acaba=()=>{PCA.mudo=false;PCA.acaba=true;clearTimeout(tF);barra.style.transform='scaleX(1)';num.textContent='100%';el.classList.add('fin');
   const casa=!rep&&!!CHA.S;PCA.ms=Math.round(performance.now()-t0);
   pon(rep?PCA.finNav:casa?PCA.finCasa:PCA.fin,()=>setTimeout(()=>{PCA.on=false;document.body.classList.remove('pca');el.classList.add('fuera');setTimeout(()=>el.remove(),1000);
    if(rep){REP.pcaHecha=true;if(INTRO.on){aviso((REP.spec&&REP.spec.t!=='sleigh'?'👑 '+REP.spec.corto:'🎅 Papá Noel')+' llega a Vigo',2.4,'cuenta');setTimeout(()=>{if(INTRO.on&&!INTRO.anim)mostrar('◀ ▶ guía a los renos · ⤒ Q / ⤓ Z altura · recoge los regalos que flotan sobre la ría')},2500)}}
    // el aviso de los controles, que salía mientras cargaba
-   if(casa)setTimeout(()=>{if(CHA.S&&CHA.S.f===1)chaDi((document.body.classList.contains('pad')?'Joystick':matchMedia('(pointer:coarse)').matches?'▲ ▼ ◀ ▶':'Flechas o WASD')+' para andar · baja las escaleras: el coche está en el garaje',5)},900)},2000))};
+   if(casa)setTimeout(()=>{if(CHA.S&&CHA.S.f===1)chaDi((document.body.classList.contains('pad')?'Joystick':matchMedia('(pointer:coarse)').matches?'▲ ▼ ◀ ▶':'Flechas o WASD')+' para andar · baja las escaleras: el coche está en el garaje',5)},900)},rep?2000:900))};
  const paso=()=>{if(id!==PCA.n||!PCA.on)return;const n=performance.now();
+  if(ps)oc.push([n,Math.max(0,n-ps-210)]);ps=n;while(oc.length&&n-oc[0][0]>2500)oc.shift();PCA.oc=n-t0<4000?1:Math.min(1,oc.reduce((q,o)=>q+o[1],0)/2500);
   // si se abre una carrera o se vuelve al menú, fuera
   if(RACE.on||(rep?!REP.on&&!REP.cargando:REP.on||(n-t0>1000&&!document.getElementById('selz').hidden))){PCA.on=false;PCA.acaba=true;clearTimeout(tF);document.body.classList.remove('pca');el.remove();return}
   const lo=document.getElementById('load'),mont=!primera&&lo.hidden;let q;
@@ -23428,18 +23435,18 @@ body.pca #iGo{z-index:99991!important}
    if(d===100)q=.5+.1*(1-Math.exp(-(n-(tD=tD||n))/9000));
    if(/^(No se pudo|Error)/.test(lo.textContent)&&!lo.hidden){clearTimeout(tF);X.textContent=lo.textContent;tF=setTimeout(frase,4000)}}
   else{tM=tM||n;const juega=rep?REP.on&&!REP.cargando:driving||(n-tM>8000);try{gestionarZonas(9)}catch(e){}
-   const Z=pcaZonas(),falta=Z.filter(z=>!ZEST[z.id]||typeof ZEST[z.id]==='string').length,cola=SUBE.cola.length+BVHQ.length;nZ=Math.max(nZ,falta);qM=Math.max(qM,cola);
+   const Z=pcaZonas(),falta=Z.filter(z=>!ZEST[z.id]||typeof ZEST[z.id]==='string').length,col_=SUBE.cola.length+BVHQ.length,cola=!rep&&col_<4?0:col_;nZ=Math.max(nZ,falta);qM=Math.max(qM,cola);
    const quieto=n-ult>120?0:n-tp;
-   if(!juega||falta||cola){fase=falta?1:2;nP=-1;tE=0;if(vuelta<2)PCA.mudo=true}
+   if(!juega||falta||cola){fase=falta?1:2;nP=-1;tE=0;if(vuelta<(rep?2:1))PCA.mudo=true}
    else if(!vuelta){fase=3;tE=tE||n;if(n-tP>700){tP=n;const c=pcaPiezas();if(c!==nP){nP=c;PCA.tq=n}}
-    const ob=pcaObras();if(ob)PCA.tq=n;PCA.ob=ob;if((n-PCA.tq>4200)||n-tE>60000){vuelta=1;PCA.mudo=false;pcaVuelta(id).then(async()=>{if(rep&&PCA.intro&&id===PCA.n){PCA.intro=false;introInicio();const f0=PCA.f,tq=performance.now();while(PCA.on&&PCA.f<f0+3&&performance.now()-tq<8000)await new Promise(r=>setTimeout(r,30));await pcaVuelta(id)}vuelta=2;tp=performance.now()})}}
+    const ob=pcaObras();if(ob)PCA.tq=n;PCA.ob=ob;if((n-PCA.tq>4200)||n-tE>60000||(!rep&&!ob&&n-tE>2500&&PCA.oc<.2)){vuelta=1;PCA.mudo=false;pcaVuelta(id).then(async()=>{if(rep&&PCA.intro&&id===PCA.n){PCA.intro=false;introInicio();const f0=PCA.f,tq=performance.now();while(PCA.on&&PCA.f<f0+3&&performance.now()-tq<8000)await new Promise(r=>setTimeout(r,30));await pcaVuelta(id)}vuelta=2;tv2=tp=performance.now()})}}
    else fase=4;
    const ac=(PCA.ob||0)+'|'+(TC.quedan||0)+'|'+falta+'|'+cola+'|'+fase+'|'+nP+'|'+(PCA.v||0)+'|'+(window.__CMG?__CMG.n:0)+'|'+Object.values(ZEST).filter(v=>v==='cargando').length;if(ac!==av){av=ac;tA=n}
    // hueco de cada zona: avanza poco a poco mientras se monta
    const zq=nZ?(nZ-falta+(falta?.8*(1-Math.exp(-(n-tA)/12000)):0))/nZ:1;
    q=fase===1?.45+.35*zq:fase===2?.8+.08*(1-cola/qM):fase===3?.88+.05*Math.min(1,(n-tE)/6000):.93+.06*(vuelta<2?(PCA.v||0)/9:1);
    PCA.d={fase,falta,cola,obras:PCA.ob||0,piezas:nP,quieto:Math.round(quieto),ms:Math.round(n-tM)};
-   if((fase===4&&vuelta===2&&quieto>1200)||(vuelta===2&&n-tA>12000)||n-tA>PCA.ATASCO||n-tM>PCA.MAXI){acaba();return}}
+   if((fase===4&&vuelta===2&&(quieto>(rep?1200:500)||(!rep&&n-tv2>2500)))||(vuelta===2&&n-tA>12000)||n-tA>PCA.ATASCO||n-tM>PCA.MAXI){acaba();return}}
   p=Math.max(p,Math.min(.99,q));barra.style.transform='scaleX('+p+')';num.textContent=Math.round(p*100)+'%';setTimeout(paso,200)};paso();return true}
 // la carga de la carrera también las lleva
 {const v=document.getElementById('rPrep'),r=v&&v.firstElementChild;if(r)new MutationObserver(()=>{const g=r.querySelector('.pcaG');if(g)g.remove();
