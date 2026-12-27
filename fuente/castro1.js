@@ -46,7 +46,7 @@ function c1Crea(){const t0=performance.now(),LT=!!window.LITE,D=C1D,G=new THREE.
    const Y=p=>plano!=null?plano:gy(p[0],p[1])+h;// orden para que la cara mire arriba
    raw(mat,[a[0],Y(a),a[1],c[0],Y(c),c[1],b[0],Y(b),b[1]],[a[0]*uvk,a[1]*uvk,c[0]*uvk,c[1]*uvk,b[0]*uvk,b[1]*uvk])};
   for(const[i,j,k]of tris){const a=[all[i].x,all[i].y],b=[all[j].x,all[j].y],c=[all[k].x,all[k].y];const cr=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(cr>0)emit(a,b,c,0);else emit(a,c,b,0)}};
- const cinta=(pts,w,mat,h=.003,cerr=false,uvk=1/m(2))=>{const P=cerr?pts.concat([pts[0]]):pts;let acc=0;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/.012)),nx=-(b[1]-a[1])/L*w/2,ny=(b[0]-a[0])/L*w/2;
+ const cinta=(pts,w,mat,h=.003,cerr=false,uvk=1/m(2))=>{const P=cerr?pts.concat([pts[0]]):pts;let acc=0;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!(L>0))continue;const n=Math.max(1,Math.ceil(L/.012)),nx=-(b[1]-a[1])/L*w/2,ny=(b[0]-a[0])/L*w/2;
    for(let k=0;k<n;k++){const p=[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n],q=[a[0]+(b[0]-a[0])*(k+1)/n,a[1]+(b[1]-a[1])*(k+1)/n];const A=[p[0]+nx,p[1]+ny],B=[p[0]-nx,p[1]-ny],C=[q[0]-nx,q[1]-ny],Dd=[q[0]+nx,q[1]+ny];const u0=acc*uvk,u1=(acc+L/n)*uvk;acc+=L/n;
     const Y=r=>gy(r[0],r[1])+h;raw(mat,[A[0],Y(A),A[1],C[0],Y(C),C[1],B[0],Y(B),B[1],A[0],Y(A),A[1],Dd[0],Y(Dd),Dd[1],C[0],Y(C),C[1]],[0,u0,1,u1,1,u0,0,u0,0,u1,1,u1])}}};
  // ===== 1) suelo de sauló del recinto alto con los céspedes, el estanque y la Polvoreira como huecos =====

@@ -86,4 +86,4 @@ function postRender(){postInit();if(!POST.comp){R.render(scene,pcam);return}
   if(!salto)U.uRep.value.multiplyMatrices(POST.vpAnt,pcam.matrixWorld);
   POST.vpAnt=(POST.vpAnt||new THREE.Matrix4()).multiplyMatrices(pcam.projectionMatrix,pcam.matrixWorldInverse);
   POST.pAnt=(POST.pAnt||new THREE.Vector3()).copy(pcam.position);POST.dAnt=(POST.dAnt||new THREE.Vector3()).copy(_poD)}
- try{POST.comp.render();POST.seg=0}catch(e){if(window.__GCA&&__GCA.sana)__GCA.sana();POST.seg=(POST.seg||0)+1;if(POST.seg<30){if(POST.seg===1)console.error('imagen saltada',e);return}postFallo(e);R.render(scene,pcam)}}
+ try{POST.comp.render();POST.seg=0}catch(e){if(window.__GCA&&__GCA.sana)__GCA.sana(e);POST.seg=(POST.seg||0)+1;if(POST.seg<30){if(POST.seg===1)console.error('imagen saltada',e);return}postFallo(e);R.render(scene,pcam)}}
