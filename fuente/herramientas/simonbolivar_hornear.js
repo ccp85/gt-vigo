@@ -1,0 +1,15 @@
+// Sitios de la calle de Padre Don Rúa (tramo PR) para SBV_D de simonbolivar.js, con el formato de urzaizcolon_datos.json. Se evalúa dentro del
+// módulo del juego (webgl.html), con el centro cargado y simonbolivar.js puesto (SBV_D vacío). s a lo largo de SBV_L, lado 1 norte y -1 sur; se aparca solo al norte.
+(()=>{const m=v=>Math.round(v*1000),su=(x,z)=>sueloRap(x,z)??groundY(x,z),PU=[],cal=/^(calzada|lineas|puente|elipti)/,pl=(a,b,p)=>{const R=[];for(let s=a;s<=b+1e-6;s+=p)R.push(s);return R},D={F:[],J:[],O:[],L:[],P:[],B:[],f:[],E:[],R:[]};let T=0;for(let i=1;i<SBV_L.length;i++)T+=Math.hypot(SBV_L[i][0]-SBV_L[i-1][0],SBV_L[i][1]-SBV_L[i-1][1]);
+// borde de la calzada a cada lado: la calle no tiene el ancho constante
+const borde=(l,s)=>{const[x,z,tx,tz]=vblEn(SBV_L,s);for(let d=.02;d<.2;d+=.003)if(!cal.test(vblSuelo(x+tz*l*d,z-tx*l*d)||''))return d;return null};
+const pon=(k,l,s,lar,r)=>{for(const ds of[0,.02,-.02,.04,-.04])for(const dd of[.011,.016,.021]){const b=borde(l,s+ds);if(b==null)continue;const[x,z,tx,tz]=vblEn(SBV_L,s+ds),d=b+dd,X=x+tz*l*d,Z=z-tx*l*d,g=sueloRap(X,Z);if(g==null||cal.test(vblSuelo(X,Z)||''))continue;
+  if([[.006,0],[-.006,0],[0,.006],[0,-.006]].some(([a,b])=>cal.test(vblSuelo(X+a,Z+b)||'')))continue;if(pgbEdif(X,Z)>g+.03||PU.some(o=>Math.hypot(o[0]-X,o[1]-Z)<r+o[2]))continue;
+  PU.push([X,Z,r]);const ry=-Math.atan2(tz,tx),nx=tz*l,nz=-tx*l,lz=Math.sign(nx*Math.sin(ry)+nz*Math.cos(ry))||1;D[k].push(m(X),m(g),m(Z),m(ry),lz,m(lar));if(k==='F')for(let j=0;j<5;j++)for(let i=0;i<5;i++){const y=su(X+(i/2-1)*.23,Z+(j/2-1)*.23);D.f.push(m(Math.abs(y-g)>.05?g:y))}return}};
+for(const s of pl(.24,T-.2,.36))pon('F',1,s,.02,.016);for(const s of pl(.42,T-.2,.4))pon('F',-1,s,.02,.016);for(const l of[1,-1])for(const s of pl(.2,T-.12,.12))pon('L',l,s,.02,.024);
+for(const[,,x0,z0,x1,z1,b]of SBV_F){if(!b)continue;const L=Math.hypot(x1-x0,z1-z0),t=[(x1-x0)/L,(z1-z0)/L],n=[-t[1],t[0]];for(let u=.012;u<L-.008;u+=.021){const X=x0+t[0]*u+n[0]*.002,Z=z0+t[1]*u+n[1]*.002,y=su(X+n[0]*.01,Z+n[1]*.01),y2=su(X+n[0]*.07,Z+n[1]*.07);if(uzcH(Math.round(X*12),Math.round(Z*12),5)<.25)continue;D.E.push(m(X),m(Z),m(y),m(Math.abs(y2-y)>.03?y:y2),m(n[0]),m(n[1]))}}
+const C=[],A=[],r4=v=>Math.round(v*1e4)/1e4,W=[];let k=0;for(let s=.05;s<T;s+=.1)W.push([+s.toFixed(2),r4(borde(1,s)),r4(borde(-1,s))]);
+for(const l of[1])for(let s=.3;s<T-.22;s+=.094+.014*uzcH(k,3,1)){k++;const b=borde(l,s);if(b==null||b<.045||uzcH(k,7,2)<.2)continue;const d=b-.0165,[x,z,tx,tz]=vblEn(SBV_L,s),X=x+tz*l*d,Z=z-tx*l*d,y=su(X,Z);if([[.034,0],[-.034,0],[0,.011],[0,-.011]].some(([u,v])=>!/^calzada/.test(vblSuelo(X+tx*u+tz*l*v,Z+tz*u-tx*l*v)||'')))continue;
+ const y1=su(X+tx*.03,Z+tz*.03),y0=su(X-tx*.03,Z-tz*.03);C.push([r4(X),r4(Z),r4(y),r4(-Math.atan2(tz,tx)+(uzcH(k,5,3)-.5)*.05),r4((y1-y0)/.06),.84,[0,0,1,2,0,1,3,0,1,4][uzcH(k,9,4)*10|0],uzcH(k,11,5)*8|0])}
+for(let s=.28;s<T-.2;s+=.062){const b=borde(1,s);if(b==null||b<.045)continue;const[x,z,tx,tz]=vblEn(SBV_L,s),d=b-.031,X=x+tz*d,Z=z-tx*d;A.push([X,Z,Math.max(su(X+tx*.012,Z+tz*.012),su(X-tx*.012,Z-tz*.012)),-Math.atan2(tz,tx)].map(r4))}
+return JSON.stringify({PR:D,C,A,W})})()
