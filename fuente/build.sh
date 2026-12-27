@@ -232,3 +232,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Monte do Castro, segunda vuelta: al final, en las siete páginas: python3 fuente/edit_arbolreal.py && python3 fuente/edit_castro5.py (se puede repetir; ?castro5=0 compara; datos con herramientas/castro5_hornear.py)
 
 # Rúa Nicaragua: al final, después de edit_progreso.py, en las siete páginas: python3 fuente/edit_nicaragua.py (se puede repetir; ?nicaragua=0 compara; sitios con herramientas/nicaragua_hornear.js)
+
+# Gente de Navidad que anda, y peatones solo por aceras y pasos pintados: al final, en las siete páginas: python3 fuente/edit_gentenavidad.py (se puede repetir; ?gentenav=0 compara)

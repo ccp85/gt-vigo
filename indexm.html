@@ -15492,7 +15492,7 @@ function gvMarcas(root,id){if(id!=='centro'||window.__GVD_OFF)return;
  // zonas donde se quitan las marcas horneadas (polígonos en x,z)
  const QUITA=[];const quita=(c,s0,a0,a1,bi=-5.5)=>{const w=gvdAncho(c,sDe(c,s0,(a0+a1)/2));QUITA.push([gvdPt(c,s0,a0,bi),gvdPt(c,s0,a1,bi),gvdPt(c,s0,a1,w+.6),gvdPt(c,s0,a0,w+.6)])};
  // piezas
- const cuadros=(c,s0,a)=>{const w=gvdAncho(c,sDe(c,s0,a));const n=Math.max(1,Math.floor((w-.3)/.9));const pad=(w-n*.9+.45)/2;for(let k=0;k<n;k++){const b=pad+k*.9;R4(c,s0,0,a-.225,a+.225,b,b+.45)}};
+ const cuadros=(c,s0,a)=>{const w=gvdAncho(c,sDe(c,s0,a));(window.__CEB_L=window.__CEB_L||[]).push([gvdPt(c,s0,a,0),gvdPt(c,s0,a,w)]);const n=Math.max(1,Math.floor((w-.3)/.9));const pad=(w-n*.9+.45)/2;for(let k=0;k<n;k++){const b=pad+k*.9;R4(c,s0,0,a-.225,a+.225,b,b+.45)}};
  const dientes=(c,s0,a,sg)=>{const w=gvdAncho(c,sDe(c,s0,a));const n=Math.max(1,Math.floor(w/1.15)),pad=(w-n*1.15)/2+.575;for(let k=0;k<n;k++){const b=pad+k*1.15;T3(c,s0,0,[a,b-.45,a,b+.45,a+sg*1.3,b])}};
  const flecha=(c,s0,a,b,der)=>{SG(c,s0,0,a,b,a+3.3,b,.16);T3(c,s0,0,[a+3.2,b-.36,a+3.2,b+.36,a+4.9,b]);
   if(der){SG(c,s0,0,a+1.2,b,a+2.3,b+.55,.16);const ta=.89,tb=.45;T3(c,s0,0,[a+2.3-tb*.34,b+.55+ta*.34,a+2.3+tb*.34,b+.55-ta*.34,a+2.3+ta*1.25,b+.55+tb*1.25])}};
@@ -19663,7 +19663,7 @@ function pvPre(dt){if(!pvOn())return;const H=PV.H,C=.04;H.clear();
  PV.n.esperan=es;PV.n.apartados=ap;PV.n.charlando=ch}
 // ¿lo que tiene delante (~2 m) es un paso de cebra?
 function pvAntesPaso(q){if(!q.r||q.offL==null)return false;const s=Math.max(0,Math.min(q.r.L,q.s+q.dir*.028));const[x,y,a]=posRuta(q.r,s);
- const c=cell(x+Math.sin(a)*q.side*q.offL,y+Math.cos(a)*q.side*q.offL);return c.t===2&&!!c.c}
+ const px=x+Math.sin(a)*q.side*q.offL,py=y+Math.cos(a)*q.side*q.offL;return !gnAcera(px,py)&&gnCruza(q,px,py)}
 // semáforo del cruce más cercano: rojo o ámbar para quien va en su sentido
 function pvRojo(q){if(typeof SEMA==='undefined'||!SEMA.grid)return false;const fx=Math.cos(q.a),fy=-Math.sin(q.a),k0=Math.floor(q.x/.5),k1=Math.floor(q.y/.5);let b=null,bd=.34;
  for(let a=-1;a<=1;a++)for(let c_=-1;c_<=1;c_++){const L=SEMA.grid.get((k0+a)+','+(k1+c_));if(!L)continue;for(const c of L){const d=Math.hypot(c.x-q.x,c.y-q.y);if(d<bd){bd=d;b=c}}}
@@ -19681,7 +19681,7 @@ function pvVel(q,dt){if(!pvOn()||q.gt==null){q.vEf=q.v;return 1}
 // desplazamiento lateral sobre la acera (solo si se sigue pisando acera o zona peatonal)
 function pvLat(q,x,y,sd,cd,off,dt){q.nx=sd;q.ny=cd;q.offL=off+(q.oxs||0);if(!pvOn()||q.gt==null)return 0;
  if(q.cruza){q.sepS=(q.sepS||0)*Math.max(0,1-dt*5);return 0}
- const ok=v=>{const t=cell(x+sd*(q.offL+v),y+cd*(q.offL+v)).t;return t===1||t===5};
+ const ok=v=>gnAcera(x+sd*(q.offL+v),y+cd*(q.offL+v));
  let T=q.sepT||0;if(T&&!ok(T))T=0;q.sepS=(q.sepS||0)+(T-(q.sepS||0))*Math.min(1,dt*3);if(q.sepS&&!ok(q.sepS))q.sepS=0;return q.sepS}
 // hacia dónde mira: a quien le habla, al escaparate, o por donde va (girando suave)
 function pvAng(q,ang,dt){if(!pvOn()||q.gt==null)return ang;let t=ang;const rx=q.caido>0||q.esq>0||q.enfT>0;
@@ -27726,6 +27726,80 @@ function nicSingulares(){const t0=performance.now(),LT=!!window.LITE,M=nicMats()
  if(!LT)for(const[a,b]of[[.225,.36],[.83,1.0]])for(let s=a;s<b;s+=.036)mesa(E,1,s,.0835);
  gvfMonta(G,PARTS,CH);NIC.G=G;NIC.ms.sing=Math.round(performance.now()-t0);try{EDR.clear()}catch(e){}}
 // ---------- fin de nicaragua.js
+// ---------- Gente de Navidad y aceras de verdad (gentenavidad.js)
+//  1) GENTE: las figuras de cono y bola del mercadillo de Vialia, Príncipe y Porta do Sol se cambian por peatones como los de las aceras, que
+//     andan. Son un grupo aparte dentro de PEA (q.gn): caminan libres por la zona, rodean puestos y adornos y se apartan del coche.
+//  2) ACERAS: el mapa de celdas es de 3,6 m, así que un peatón «en la acera» podía ir por la calzada. gnAcera mira la malla del suelo que pisa.
+//  3) PASOS DE CEBRA: el mapa guardaba los pasos viejos y casi ninguno coincide con los pintados. Los de ahora salen de las bandas pintadas al
+//     cargar cada zona (lineasrectas.js) y de los de cuadros de Gran Vía (granviademarcas.js). Solo se cruza por ellos, y por dentro.
+// Vale para esta gente y para los peatones de siempre. ?gentenav=0 lo quita; estado en window.__GN.
+var GN={on:!/[?&]gentenav=0/.test(location.search),Z:[],ZH:new Map(),bi:0,li:0,sup:new Map(),ng:-1,S:null,O:null,OH:null,hi:true,pu:[],objs:null,t0:0,N:0,n:{pasos:0,anda:0,cruzan:0}};window.__GN=GN;let PEA_N0=0;
+const GN_O=new THREE.Vector3(),GN_D=new THREE.Vector3(0,-1,0),GN_RC=new THREE.Raycaster();
+// ---- pasos pintados: bandas seguidas y paralelas = un paso {x,z centro; u dirección de la calle; n la de cruzar; l y e medias medidas}
+function gnMete(x,z,ux,uz,nx,nz,l,e){const Z={x,z,ux,uz,nx,nz,l,e};GN.Z.push(Z);const m=.09;for(let a=-l-m;a<=l+m+.05;a+=.05)for(let b=-e-m;b<=e+m+.05;b+=.05){const k=Math.floor((x+ux*a+nx*b)/.1)+','+Math.floor((z+uz*a+nz*b)/.1);let L=GN.ZH.get(k);if(!L)GN.ZH.set(k,L=[]);if(L[L.length-1]!==Z&&!L.includes(Z))L.push(Z)}}
+function gnCebras(){const B=window.__CEB_B||[];if(GN.bi<B.length){let C=null;const cierra=()=>{if(C&&C.n>=3){const a=C.p,b=C.q,d=Math.hypot(b[0]-a[0],b[1]-a[1])||1;gnMete((a[0]+b[0])/2,(a[1]+b[1])/2,a[2],a[3],(b[0]-a[0])/d,(b[1]-a[1])/d,.0273,d/2+.0046)}C=null};
+  for(;GN.bi<B.length;GN.bi++){const r=B[GN.bi];if(C){const q=C.q,dx=r[0]-q[0],dz=r[1]-q[1],d=Math.hypot(dx,dz);if(d>.012&&d<.024&&Math.abs(r[2]*q[2]+r[3]*q[3])>.99&&Math.abs(dx*r[2]+dz*r[3])<.25*d){C.q=r;C.n++;continue}cierra()}C={p:r,q:r,n:1}}cierra()}
+ const L=window.__CEB_L||[];for(;GN.li+1<L.length;GN.li+=2){const[a,b]=L[GN.li],[c,d]=L[GN.li+1];const m=[(a[0]+c[0])/2,(a[1]+c[1])/2],k=[(b[0]+d[0])/2,(b[1]+d[1])/2],e=Math.hypot(k[0]-m[0],k[1]-m[1])||1,l=Math.hypot(c[0]-a[0],c[1]-a[1])||1;gnMete((m[0]+k[0])/2,(m[1]+k[1])/2,(c[0]-a[0])/l,(c[1]-a[1])/l,(k[0]-m[0])/e,(k[1]-m[1])/e,l/2,e/2)}
+ GN.n.pasos=GN.Z.length}
+// paso de cebra en (x,z), con un margen a lo largo de la calle (mu) y al cruzar (me)
+function gnPaso(x,z,mu=0,me=.02){const L=GN.ZH.get(Math.floor(x/.1)+','+Math.floor(z/.1));if(!L)return null;for(const Z of L){const a=x-Z.x,b=z-Z.z;if(Math.abs(a*Z.ux+b*Z.uz)<=Z.l+mu&&Math.abs(a*Z.nx+b*Z.nz)<=Z.e+me)return Z}return null}
+// (la hierba solo vale en los caminos peatonales de los parques, rutas «P»: GN.hi)
+// ---- qué se pisa: 0 calzada, 1 acera o plaza, 2 hierba, 3 no se sabe. Se mira con un rayo y se guarda por cuadros de 0,01 (~70 cm)
+function gnSuelo(x,z){if(GN.ng!==GROUND.length||GN.sup.size>60000){GN.ng=GROUND.length;GN.sup.clear()}const k=Math.round(x*100)*131072+Math.round(z*100);let r=GN.sup.get(k);if(r!==undefined)return r;r=3;
+ GN_O.set(x,9,z);GN_RC.set(GN_O,GN_D);GN_RC.far=12;const h=GN_RC.intersectObjects(enPunto(GROUND,x,z),false),m=groundMap(x,z);let b=null,bd=1e9;for(const q of h){const d=Math.abs(q.point.y-m);if(q.point.y<=m+.06&&(!b||q.point.y>b.point.y)||!b){b=q;bd=d}}
+ if(b){const n=b.object.name||'';r=/^(calzada|lineas|carril)/.test(n)?0:/^(verde|cesped)/.test(n)?2:1}GN.sup.set(k,r);return r}
+function gnAcera(x,y){const t=cell(x,y).t;if(t!==1&&t!==5&&t!==2)return false;if(!GN.on)return t!==2;const s=gnSuelo(x,y);return t===2?s===1:s===2?GN.hi:s!==0}
+function gnPisa(x,y){if(gnAcera(x,y))return true;if(!GN.on||!GN.Z.length){const c=cell(x,y);return c.t===2&&c.c}return !!gnPaso(x,y,.004,.05)}
+// el peatón de ruta que va a cruzar: ¿hay un paso pintado aquí mismo? Lo guarda en q.gz para llevarlo por dentro de las bandas
+function gnCruza(q,x,y){if(!GN.on||!GN.Z.length)return cell(x,y).c;const Z=gnPaso(x,y,.035,.05);if(Z)q.gz=Z;return !!Z}
+// empuja al que cruza (o está a punto) hacia dentro del paso
+function gnCentra(q,dt){if(!GN.on)return;let T=0;const Z=q.cruza?q.gz:null;if(Z){const u=(q.x-Z.x)*Z.ux+(q.y-Z.z)*Z.uz,m=Z.l*.7;T=Math.max(-m,Math.min(m,u))-u}q.gc=(q.gc||0)+(T-(q.gc||0))*Math.min(1,dt*6);if(!Z&&Math.abs(q.gc)<.0005)q.gc=0;
+ if(q.gc){const z=Z||q.gz;if(z){const x=q.x+z.ux*q.gc,y=q.y+z.uz*q.gc;if(gnPisa(x,y)){q.x=x;q.y=y}else if(!Z)q.gc=0}}}
+// ---- gente de Navidad
+// la llama navMundo en lugar de crear las figuras: pu son los puestos del mercadillo y objs, todos los adornos
+function gnDecora(pu,objs){GN.pu=pu.map(p=>[p[0],p[1]]);GN.objs=objs;GN.O=null;GN.S=null;GN.t0=performance.now()}
+function gnObst(){const O=GN.pu.map(p=>[p[0],p[1],.075]),b=new THREE.Box3();for(const o of GN.objs||[]){if(!o||o.isInstancedMesh||o.isPoints||o.isLight||o.isSprite)continue;try{b.setFromObject(o)}catch(e){continue}if(!isFinite(b.min.x))continue;const w=b.max.x-b.min.x,d=b.max.z-b.min.z,x=(b.min.x+b.max.x)/2,z=(b.min.z+b.max.z)/2;if(Math.max(w,d)>.6||Math.max(w,d)<.004||b.max.y-b.min.y<.02||b.min.y>groundMap(x,z)+.035)continue;O.push([x,z,Math.max(w,d)*.45+.008])}
+ GN.O=O;GN.OH=new Map();for(const q of O){const r=q[2];for(let i=Math.floor((q[0]-r)/.2);i<=Math.floor((q[0]+r)/.2);i++)for(let j=Math.floor((q[1]-r)/.2);j<=Math.floor((q[1]+r)/.2);j++){const k=i+','+j;if(!GN.OH.has(k))GN.OH.set(k,[]);GN.OH.get(k).push(q)}}}
+function gnEstorbo(x,y){const L=GN.OH&&GN.OH.get(Math.floor(x/.2)+','+Math.floor(y/.2));if(L)for(const q of L)if(Math.hypot(q[0]-x,q[1]-y)<q[2])return true;return false}
+function gnLibre(x,y){return gnAcera(x,y)&&gnSuelo(x,y)!==2&&!gnEstorbo(x,y)}
+// sitios donde aparecen: la explanada de Vialia y las aceras de Príncipe y Porta do Sol
+function gnSitios(){const S=[];for(let x=106.1;x<110.5;x+=.07)for(let y=14.8;y<18.5;y+=.07)if(cell(x,y).t===1&&Math.hypot(x-108.3,y-16.6)>.3)S.push([x,y]);
+ const P_=[];if(CALLES)for(const[nm,,ls]of CALLES)if(nm==='Rúa do Príncipe'||nm==='Porta do Sol')for(const l of ls)for(let i=0;i+3<l.length;i+=2){const ax=l[i],ay=l[i+1],L=Math.hypot(l[i+2]-ax,l[i+3]-ay);if(L<1e-6)continue;const tx=(l[i+2]-ax)/L,ty=(l[i+3]-ay)/L;for(let s=0;s<L;s+=.04)for(let q=-.15;q<=.151;q+=.03){const x=ax+tx*s-ty*q,y=ay+ty*s+tx*q,t=cell(x,y).t;if(t===1||t===5||t===2)P_.push([x,y])}}
+ GN.S=[S,P_].filter(q=>q.length)}
+function gnActiva(){return GN.on&&NAV.on&&!!GN.objs&&!RACE.on&&performance.now()-GN.t0>2500}
+function gnColoca(q){for(let k=0;k<8;k++){const L=GN.S[Math.random()*GN.S.length|0],p=L[Math.random()*L.length|0],x=p[0]+(Math.random()-.5)*.03,y=p[1]+(Math.random()-.5)*.03,d=Math.hypot(x-F.x,y-F.y);if(d>F.Rp*.62||d<(driving?.35:0)||!gnLibre(x,y))continue;
+  if(PEA.some(o=>o!==q&&Math.abs(o.x-x)<.02&&Math.abs(o.y-y)<.02))continue;q.x=x;q.y=y;if(driving&&!GN.ini&&d<1.6&&pdVisto(q)){q.x=1e5;continue}
+  Object.assign(q,{bx:x,by:y,a:Math.random()*6.283,ta:null,tw:0,cr:null,z:null,ex:0,ey:0,caido:0,esq:0,enfT:0,tilt:0,charla:0,pausa:0,espera:0,mal:0,cruza:false,dA:null});q.ta=q.a;return true}q.x=1e5;return false}
+function gnGira(q,x,y){const s=q.sd||(q.sd=Math.random()<.5?1:-1);for(const d of[.35,.7,1.05,1.5,2,2.6,3.14])for(const g of[s,-s]){const a=q.a+g*d,c=Math.cos(a),n=-Math.sin(a);if(gnLibre(x+c*.014,y+n*.014)&&gnLibre(x+c*.032,y+n*.032)){q.sd=g;return a}}return null}
+function gnMueve(q,i,dt){const k=i-PEA_N0;if(!gnActiva()||k>=GN.N*QF*DENS.p){if(q.x<1e4||q.nuevo!==false){q.x=1e5;q.nuevo=false;PEA_G.hide(i)}return}
+ if(!GN.S){gnSitios();gnObst()}if(!GN.S.length)return;pvIni(q,i);
+ if(q.x>1e4||Math.hypot(q.x-F.x,q.y-F.y)>F.Rp*.7){if(!gnColoca(q)){PEA_G.hide(i);return}}
+ q.x=q.bx;q.y=q.by;const vr=peaReacciona(q,dt);let x=q.bx,y=q.by,v=0;
+ if(!(q.caido>0||q.esq>0||q.enfT>0)){
+  const hx=()=>Math.cos(q.a),hy=()=>-Math.sin(q.a);
+  if(q.pausa>0){q.pausa-=dt}
+  else if(q.cr){// cruzando: recto y por dentro de las bandas
+   const Z=q.cr,sg=q.cs,u=(x-Z.x)*Z.ux+(y-Z.z)*Z.uz,n=((x-Z.x)*Z.nx+(y-Z.z)*Z.nz)*sg,k_=Math.max(-.6,Math.min(.6,-(u-Math.max(-Z.l*.6,Math.min(Z.l*.6,u)))*40));q.ta=Math.atan2(-(Z.nz*sg+Z.uz*k_),Z.nx*sg+Z.ux*k_);
+   if(n<-Z.e+.01&&q.espera>=0&&q.espera<14&&pvRojo({x,y,a:q.ta})){q.espera+=dt;v=0}else{q.cruza=n>-Z.e-.01&&n<Z.e+.01;v=q.v*1.6}
+   q.ct+=dt;if(n>Z.e-.004&&gnLibre(x,y)||q.ct>30){q.cr=null;q.cruza=false;q.espera=0;q.tw=4}}
+  else{v=q.v*PV_GAIT[q.gt][0];const p=d=>gnLibre(x+hx()*d,y+hy()*d);q.tw-=dt;
+   if(!p(.014)||!p(.032)){// delante no hay acera: cruzar por un paso, si lo hay, o darse la vuelta
+    const Z=q.gc_>0?null:gnPaso(x+hx()*.035,y+hy()*.035,.02,.05);let cz=false;if(Z&&!gnEstorbo(x+hx()*.03,y+hy()*.03)){const d=hx()*Z.nx+hy()*Z.nz,sg=Math.sign(d)||1;if(Math.abs(d)>.45&&((x-Z.x)*Z.nx+(y-Z.z)*Z.nz)*sg<0&&Math.random()<.7&&(gnLibre(Z.x+Z.nx*sg*(Z.e+.015),Z.z+Z.nz*sg*(Z.e+.015))||gnLibre(Z.x+Z.nx*sg*(Z.e+.035),Z.z+Z.nz*sg*(Z.e+.035)))){q.cr=Z;q.cs=sg;q.ct=0;q.espera=0;cz=true;GN.n.cruzan++}else q.gc_=3}
+    if(!cz){const a=gnGira(q,x,y);if(a==null){q.ta=q.a+3.1;q.mal+=dt}else{q.ta=a;q.mal=Math.max(0,q.mal-dt)}v*=.5}}
+   else if(q.tw<=0){q.tw=3+Math.random()*7;q.ta=q.a+(Math.random()-.5)*.8;if(Math.random()<.16){q.pausa=1.5+Math.random()*4;q.pzAng=q.a+(Math.random()-.5)*2}}
+   if(q.gc_>0)q.gc_-=dt;
+   for(let j=0;j<PEA.length;j++){const o=PEA[j];if(o===q||o.x>1e4)continue;const dx=o.x-x,dy=o.y-y;if(Math.abs(dx)>.03||Math.abs(dy)>.03)continue;const al=dx*hx()+dy*hy(),la=dx*-hy()+dy*hx();if(al>0&&al<.028&&Math.abs(la)<.012){q.ta+=(la>0?1:-1)*dt*2.4;if(al<.013)v*=.35}}}
+  let da=(q.ta??q.a)-q.a;da=Math.atan2(Math.sin(da),Math.cos(da));q.a+=Math.max(-dt*4,Math.min(dt*4,da));if(Math.abs(da)>.9)v*=.25;
+  if(v>0){const nx=x+hx()*v*dt,ny=y+hy()*v*dt;if(q.cr?(gnPaso(nx,ny,.006,.06)||gnLibre(nx,ny)):gnLibre(nx,ny)){q.bx=nx;q.by=ny}else{v=0;q.mal+=dt}}
+  if(q.mal>2.5&&(!driving||!pdVisto(q))){q.x=1e5;PEA_G.hide(i);return}if(q.mal>8){q.x=1e5;PEA_G.hide(i);return}}
+ q.vEf=v;q.x=q.bx+(q.ex||0);q.y=q.by+(q.ey||0);if((q.ex||q.ey)&&!gnPisa(q.x,q.y)){q.ex=q.ey=0;q.x=q.bx;q.y=q.by}
+ if(!(q.caido>0||q.esq>0)&&(q.ex||q.ey)&&gnLibre(q.x,q.y)){q.bx=q.x;q.by=q.y;q.ex=q.ey=0}
+ q.nuevo=false;let ang=q.a;if(vr!=null)ang=vr;if(q.z===null||(i+frameN)%4===0)q.z=sueloPea(q.x,q.y);const corre=q.esq>0||q.enfT>0,bob=Math.abs(Math.sin(performance.now()/160+q.ph))*.0025;
+ PEA_G.set(i,q.x,q.z+(q.caido>0?0:bob*.6*pvBob(q)),q.y,pvAng(q,ang,dt),q.caido>0?0:pvSw(q,corre,false,dt),q.esc||(q.esc=.92+((i*37)%17)/100),(q.tilt||0)+pvLean(q))}
+// cuántos: la reserva se crea con los peatones (crearPeatones)
+function gnReserva(){return !GN||!GN.on?0:(GN.N=window.LITE?14:matchMedia('(pointer:coarse)').matches?30:70)}
+setInterval(()=>{try{gnCebras();let a=0;for(let i=PEA_N0;i<PEA.length;i++)if(PEA[i].x<1e4)a++;GN.n.anda=a;GN.ini=performance.now()-GN.t0<6000}catch(e){GN.err=String(e)}},1000);
+// ---------- fin de gentenavidad.js
 function subePaso(){const tA=performance.now(),bud=window.__PCA?.on?110:driving&&!window.LITE?5:12;while(SUBE.cola.length&&performance.now()-tA<bud)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,window.__PCA?.on?0:30)}
 function subeUno(){
  // primero el edificio más cercano a donde estás
@@ -28273,7 +28347,7 @@ function decodifica(buf){const dv=new DataView(buf);if(dv.getUint32(0,true)!==MA
  const ox=dv.getFloat32(12,true),oy=dv.getFloat32(16,true),oz=dv.getFloat32(20,true);
  const pos=new Float32Array(nR*12+nK*9),idx=new Uint32Array(nR*6+nK*3);let o=24,p=0,q=0;
  for(let r=0;r<nR;r++){const ax=dv.getInt32(o,true)*1e-5,az=dv.getInt32(o+4,true)*1e-5,ay=dv.getInt16(o+8,true)*1e-4,dx=dv.getInt16(o+10,true)*1e-5,dz=dv.getInt16(o+12,true)*1e-5,by=dv.getInt16(o+14,true)*1e-4,w=dv.getUint16(o+16,true)*1e-6;o+=18;
-  const l=Math.hypot(dx,dz)||1e-9,nx=-dz/l*w/2,nz=dx/l*w/2,v=p/3;
+  const l=Math.hypot(dx,dz)||1e-9;if(w>.0089&&w<.0093&&l>.05&&l<.06)(window.__CEB_B=window.__CEB_B||[]).push([ox+ax+dx/2,oz+az+dz/2,dx/l,dz/l]);const nx=-dz/l*w/2,nz=dx/l*w/2,v=p/3;
   pos[p++]=ox+ax+nx;pos[p++]=oy+ay;pos[p++]=oz+az+nz; pos[p++]=ox+ax+dx+nx;pos[p++]=oy+by;pos[p++]=oz+az+dz+nz;
   pos[p++]=ox+ax+dx-nx;pos[p++]=oy+by;pos[p++]=oz+az+dz-nz; pos[p++]=ox+ax-nx;pos[p++]=oy+ay;pos[p++]=oz+az-nz;
   // con la cara hacia arriba (sentido antihorario visto desde arriba)
@@ -30449,7 +30523,7 @@ function choqueTrafico(){const ca0=Math.cos(P.a),sa0=-Math.sin(P.a);let vx=ca0*P
   else if(!c.pitado){c.pitado=true;c.tb2=2;claxon(c.x,c.y,c.tipo,1)}}}
 // peatones: esquivan si vas hacia ellos, se caen si los rozas, y luego protestan
 // dónde puede pisar un peatón: acera, zona peatonal o paso de cebra (edit_peatones)
-const peaPisa=(x,y)=>{const c=cell(x,y);return c.t===1||c.t===5||(c.t===2&&c.c)};
+const peaPisa=(x,y)=>gnPisa(x,y);
 // suelo del peatón: con puentes encima elige la superficie más cercana a la del mapa, no el tablero
 const RCpea=new THREE.Raycaster();
 function sueloPea(x,y){if(!GROUND.length)return groundY(x,y);_o.set(x,9,y);RCpea.set(_o,_dn);RCpea.far=12;const h=RCpea.intersectObjects(GROUND,false);if(!h.length)return groundY(x,y);const m=groundMap(x,y);let b=null,bd=1e9,alto=-1e9;for(const k of h){const z=oriSuelo(k,x,y),d=Math.abs(z-m);if(d<bd){bd=d;b=z}if(z<=m+.06&&z>alto)alto=z}/*edit_aceras*/return alto>-1e9?Math.max(alto,b):b}
@@ -30776,28 +30850,28 @@ function geoPublico(){const S=.0465/1.78,HIP=.92;
 const PEA=[];window.PEA=PEA;let PEA_G=null;const PCOL=[0xe0553a,0x2c347f,0x3d8a55,0xe8c547,0xf4f4f2,0x9b59d0,0x5d7fb0,0x2b2f3a,0xd98a4a];
 function crearPeatones(){const N0=window.LITE?14:matchMedia('(pointer:coarse)').matches?40:64,N=Math.round(N0*(window.LITE?1.7:matchMedia('(pointer:coarse)').matches?1.4:1.5));window.__VC.fo=N0/N;   // más gente para el centro (edit_vidacentro.py)
 
- PEA_G=crearGente(N,'peatones');for(const m of PEA_G.all)scene.add(m);PEA_G.vis(false);
- for(let i=0;i<N;i++){PEA.push({r:null,s:0,dir:1,v:.025+Math.random()*.015,side:Math.random()<.5?1:-1,x:1e5,y:1e5,a:0,z:0,ph:Math.random()*6,hu:0})}}
+ PEA_G=crearGente(N+gnReserva(),'peatones');for(const m of PEA_G.all)scene.add(m);PEA_G.vis(false);
+ for(let i=0;i<N;i++){PEA.push({r:null,s:0,dir:1,v:.025+Math.random()*.015,side:Math.random()<.5?1:-1,x:1e5,y:1e5,a:0,z:0,ph:Math.random()*6,hu:0})}PEA_N0=N;for(let i=0;i<GN.N;i++)PEA.push({gn:1,r:null,s:0,dir:1,v:.02+Math.random()*.014,side:1,x:1e5,y:1e5,a:0,z:0,ph:Math.random()*6,hu:0})}
 const _M=new THREE.Matrix4(),_Q=new THREE.Quaternion(),_V=new THREE.Vector3(),_S=new THREE.Vector3(1,1,1),_Y=new THREE.Vector3(0,1,0);let frameN=0;
 function updatePeatones(dt){vcTick(dt);if(!PEA_G)return;const vis=F.vida&&!(driving&&MODO==='heli'&&P.z-groundY(P.x,P.y)>.5);PEA_G.vis(vis);if(!vis)return;
  const ANCH={T:.21,P:.16,S:.14,E:.11,m:.065,s:.035},ACW={T:.03,P:.09,S:.08,E:.06,m:.04,s:.025};pvPre(dt);pdTick(dt);
- for(let i=0;i<PEA.length;i++){const q=PEA[i];
+ for(let i=0;i<PEA.length;i++){const q=PEA[i];if(q.gn){gnMueve(q,i,dt);continue}GN.hi=!q.r||q.r.c==='P';
   if(!q.r||Math.hypot(q.x-F.x,q.y-F.y)>F.Rp){if(!recolocar(q,CERCA_P,driving?.8:0,F.Rp*.9)){q.x=1e5;PEA_G.hide(i);continue}const[x0,y0]=posRuta(q.r,q.s);q.x=x0;q.y=y0;q.hu=0;q.z=null;q.ox=undefined;q.oxs=undefined;q.ex=q.ey=0;q.caido=0;q.esq=0;q.tilt=0;q.nuevo=true;q.vx=null}
-  if(i>=PEA.length*QF*DENS.p*(window.__VC.en?1:window.__VC.fo)){if(q.x<1e4){q.x=1e5;q.r=null;PEA_G.hide(i)}continue}
+  if(i>=(PEA_N0||PEA.length)*QF*DENS.p*(window.__VC.en?1:window.__VC.fo)){if(q.x<1e4){q.x=1e5;q.r=null;PEA_G.hide(i)}continue}
   const dp=Math.hypot(q.x-P.x,q.y-P.y),huye=driving&&MODO!=='pie'&&MODO!=='heli'&&dp<.16&&Math.abs(P.v)>.08;
   if(huye)q.hu=Math.min(.08,q.hu+dt*.5);else q.hu=Math.max(0,q.hu-dt*.05);
   q.s+=q.dir*(huye||q.esq>0||q.caido>0?0:q.v*(q.cruza?2.5:1)*pvVel(q,dt))*dt;if(q.s>q.r.L||q.s<0)siguiente(q,true);
   const[x,y,a]=posRuta(q.r,q.s);const off=(ANCH[q.r.c]||.07)+(ACW[q.r.c]||.03)*.5+q.hu;let ang=a+(q.dir<0?Math.PI:0);
   let ox=q.ox??0,ok=false;const sd=Math.sin(a)*q.side,cd=Math.cos(a)*q.side;
-  {const t=cell(x+sd*(off+ox),y+cd*(off+ox)).t;ok=t===1||t===5}
-  if(!ok)for(let ex=0;ex<=.24;ex+=.02){const t=cell(x+sd*(off+ex),y+cd*(off+ex)).t;if(t===1||t===5){ox=ex;ok=true;break}if(t===3||t===0)break}
+  ok=gnAcera(x+sd*(off+ox),y+cd*(off+ox));if(!ok&&gnCruza(q,x+sd*off,y+cd*off))q.gp=1;else q.gp=0;
+  if(!ok&&!q.gp)for(let ex=0;ex<=.24;ex+=.02){const px=x+sd*(off+ex),py=y+cd*(off+ex);if(gnAcera(px,py)){if(q.nuevo||Math.abs(ex-(q.oxs||0))<.05){ox=ex;ok=true}break}const t=cell(px,py).t;if(t===3||t===0)break}
   if(ok){q.cruza=false;q.mal=0}
   else{const cz=cell(x+sd*off,y+cd*off);
-   if(cz.c||cz.t===1||cz.t===5){q.cruza=true}                       // cruza por el paso de cebra
+   if(GN.on?q.gp:(cz.c||cz.t===1||cz.t===5)){q.cruza=true}                       // cruza por el paso de cebra
    else{q.cruza=false;q.dir=-q.dir;q.s+=q.dir*.02;q.mal=(q.mal||0)+.25;pdRebote(q);if(q.mal<=1.5){if(q.nuevo)PEA_G.hide(i);continue}}}   // calzada sin paso: se da la vuelta
   if(q.mal>1.5){q.r=null;q.mal=0;q.x=1e5;PEA_G.hide(i);continue}
-  if(q.cruza){ox=0;q.oxs=0}q.oxs=(q.oxs??ox)+(ox-(q.oxs??ox))*Math.min(1,dt*4);q.ox=ox;if(!q.cruza){const tc=cell(x+sd*(off+q.oxs),y+cd*(off+q.oxs)).t;if(tc!==1&&tc!==5)q.oxs=ox}
-  {const ls_=pvLat(q,x,y,sd,cd,off,dt);q.x=x+sd*(off+q.oxs+ls_);q.y=y+cd*(off+q.oxs+ls_)}q.a=ang;
+  if(q.cruza){ox=0;q.oxs=0}q.oxs=(q.oxs??ox)+(ox-(q.oxs??ox))*Math.min(1,dt*4);q.ox=ox;if(!q.cruza){if(!gnAcera(x+sd*(off+q.oxs),y+cd*(off+q.oxs)))q.oxs=ox}
+  {const ls_=pvLat(q,x,y,sd,cd,off,dt);q.x=x+sd*(off+q.oxs+ls_);q.y=y+cd*(off+q.oxs+ls_)}gnCentra(q,dt);q.a=ang;
   {const vr=peaReacciona(q,dt);q.x+=q.ex||0;q.y+=q.ey||0;if(vr!=null)ang=vr}
   if(!peaPisa(q.x,q.y)){if(q.ex||q.ey){q.x-=q.ex||0;q.y-=q.ey||0;q.ex=q.ey=0;q.esq=0}if(!peaPisa(q.x,q.y)){if(q.vx!=null&&!q.nuevo&&(q.mal||0)<1.5){q.x=q.vx;q.y=q.vy;q.dir=-q.dir;q.s+=q.dir*.02;q.mal=(q.mal||0)+.25;q.cruza=false;ang=q.va}else{q.r=null;q.x=1e5;q.vx=null;PEA_G.hide(i);continue}}}q.vx=q.x;q.vy=q.y;q.va=ang;   // nunca por agua ni calzada (solo cruzando por el paso de cebra) (edit_peatones)
   q.nuevo=false;   // nunca por la calzada fuera del paso de cebra
@@ -37808,23 +37882,7 @@ function navMundo(objs){nvfLuces(true);NAV.on=true;NAV.refl=[];try{cliCrea(objs)
     if(k%2===0){for(let q=0;q<3;q++){const p=L(-.025+q*.025,.078,-.03);du.position.set(p[0],p[1],p[2]);du.rotation.set(0,a+q,0);du.updateMatrix();caj.setMatrixAt(a_,du.matrix);caj.setColorAt(a_,cc2.set(CR[(k+q)%5]));a_++}}
     else{const p=L(0,.078,-.03);du.position.set(p[0],p[1],p[2]);du.rotation.set(0,0,0);du.updateMatrix();olla.setMatrixAt(b_,du.matrix);du.position.y+=.012;du.updateMatrix();fue.setMatrixAt(b_,du.matrix);b_++}});
    caj.count=a_;olla.count=fue.count=b_;for(const m of[caj,olla,fue,cartel])pon(m)}
-  // gente: en la explanada, alrededor de los puestos, y llenando la calle del Príncipe
-  const G=[];const lejosPuesto=(x,y)=>pu.every(p=>Math.hypot(p[0]-x,p[1]-y)>.075);
-  for(let x=X0;x<X1;x+=.05)for(let y=Y0;y<Y1;y+=.05){const px=x+(Math.random()-.5)*.04,py=y+(Math.random()-.5)*.04;if(Math.random()<.45&&cell(px,py).t===1&&libre(px,py,.012)&&Math.hypot(px-NX,py-NY)>.2&&lejosPuesto(px,py))G.push([px,py])}
-  if(G.length>650)G.length=650;
-  {const GW=G.splice(0,Math.min(330,Math.floor(G.length*.6))),M_=GW.length,ROP=[0xc4161f,0x1f3f8a,0x2a2b30,0x1f8a3c,0xf2c230,0x7a2a8a,0xe8e2d4,0x8a4a22,0x3a8ac4,0xd9622b],PI_=[0xf0c8a8,0xe0b090,0xc68e6a,0x8a5a3a];
-   const wb=new THREE.InstancedMesh(new THREE.CylinderGeometry(.0062,.0085,.026,6).translate(0,.013,0),new THREE.MeshStandardMaterial({roughness:.8}),M_),wc=new THREE.InstancedMesh(new THREE.SphereGeometry(.0056,8,6).translate(0,.0315,0),new THREE.MeshStandardMaterial({roughness:.7}),M_);
-   const W_=GW.map(([x,y],k)=>{wb.setColorAt(k,cc2.set(ROP[k%ROP.length]));wc.setColorAt(k,cc2.set(PI_[k%PI_.length]));return{x,y,tx:x,ty:y,sp:.012+Math.random()*.012,ph:Math.random()*6.28,a:0}});
-   for(const m of[wb,wc]){m.frustumCulled=false;pon(m)}NAV.paseo={W:W_,P:GW.concat(G.slice(0,200)),wb,wc,du:new THREE.Object3D()}}
-  if(CALLES)for(const[nm,c,ls]of CALLES){if(nm!=='Rúa do Príncipe'&&nm!=='Porta do Sol')continue;for(const l of ls){for(let i=0;i+3<l.length;i+=2){const ax=l[i],ay=l[i+1],bx=l[i+2],by=l[i+3],L=Math.hypot(bx-ax,by-ay);if(L<1e-6)continue;const nx=-(by-ay)/L,ny=(bx-ax)/L;
-   for(let s=0;s<L;s+=.022)for(let q=0;q<3;q++){const lat=(Math.random()<.5?-1:1)*(.095+Math.random()*.05),x=ax+(bx-ax)*s/L+nx*lat+(Math.random()-.5)*.01,y=ay+(by-ay)*s/L+ny*lat;const t=cell(x,y).t;if(t!==3&&t!==0&&t!==-1&&Math.random()<.8)G.push([x,y])}}}}
-  const N=G.length,ROPA=[0xc4161f,0x1f3f8a,0x2a2b30,0x1f8a3c,0xf2c230,0x7a2a8a,0xe8e2d4,0x8a4a22,0x3a8ac4,0xd9622b],PIEL=[0xf0c8a8,0xe0b090,0xc68e6a,0x8a5a3a,0x5a3a26];
-  const ab=new THREE.InstancedMesh(new THREE.CylinderGeometry(.0062,.0085,.026,6).translate(0,.013,0),new THREE.MeshStandardMaterial({roughness:.8}),N),
-   ca=new THREE.InstancedMesh(new THREE.SphereGeometry(.0056,8,6).translate(0,.0315,0),new THREE.MeshStandardMaterial({roughness:.7}),N),
-   go=new THREE.InstancedMesh(new THREE.ConeGeometry(.0058,.013,6).translate(0,.042,0),new THREE.MeshStandardMaterial({color:0xd51f1f,roughness:.7}),N);let ng=0;
-  G.forEach(([x,y],k)=>{const s=.9+Math.random()*.3;du.position.set(x,groundMap(x,y),y);du.rotation.set(0,Math.random()*6.28,0);du.scale.set(s,s,s);du.updateMatrix();ab.setMatrixAt(k,du.matrix);ca.setMatrixAt(k,du.matrix);
-   ab.setColorAt(k,cc2.set(ROPA[Math.floor(Math.random()*ROPA.length)]));ca.setColorAt(k,cc2.set(PIEL[Math.floor(Math.random()*PIEL.length)]));if(Math.random()<.3)go.setMatrixAt(ng++,du.matrix)});
-  go.count=ng;for(const m of[ab,ca,go])pon(m);NAV.gente=N}
+  gnDecora(pu,objs);/* gentenavidad.js */NAV.gente=0}
  // 11. figuras de la Navidad de Vigo: bosque de luz en Porta do Sol, renos y trineos de luz en Príncipe, bola de nieve con oso polar,
  //     globo con Papá Noel, Casa de Papá Noel en Policarpo Sanz, muñeco de nieve gigante y Estrella Polar en García Barbón, bola gigante de Urzáiz, mercado de la Alameda
  {const sitio=(x,y,r=.04)=>{for(let k=0;k<60;k++){const a=k*2.4,d=k*.01,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d,t=cell(px,py).t;if((t===1||t===5)&&libre(px,py,r))return[px,py]}return[x,y]};
