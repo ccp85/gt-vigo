@@ -244,3 +244,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Gran Vía con Urzáiz y Praza dos Redeiros: al final, después de edit_gvnorte.py, en las siete páginas: python3 fuente/edit_gvurzaiz.py (se puede repetir; ?gvurzaiz=0 compara)
 # Avenida de Beiramar: al final, después de edit_gvenfrente.py, en las siete páginas: python3 fuente/edit_beiramar.py (se puede repetir; ?beiramar=0 compara)
 # Beiramar oeste (Rúa da Coruña - Bouzas): después de edit_beiramar.py, en las siete páginas: python3 fuente/edit_beiramaroeste.py (se puede repetir; ?beiramaroeste=0 compara)
+
+# Rúa de Bolivia: al final, después de edit_nicaragua.py y edit_beiramar.py, en las siete páginas: python3 fuente/edit_bolivia.py (se puede repetir; ?bolivia=0 compara)
