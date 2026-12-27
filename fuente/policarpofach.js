@@ -86,7 +86,7 @@ function psfCrea(S,FI=PSF_F,nom='policarpo_fachadas'){const t0=performance.now()
  for(const[lado,s0,s1,dist,alto,est]of FI){const E=PSF_E[est],di0=dist[0]??dist,di1=dist[1]??dist,A=vblEn(S.L,s0),Z=vblEn(S.L,s1),ex=A[3]*lado,ez=-A[2]*lado,fx=Z[3]*lado,fz=-Z[2]*lado;let a=[A[0]+ex*di0,A[1]+ez*di0],b=[Z[0]+fx*di1,Z[1]+fz*di1];
   // normal hacia la calle y sentido u = (nz,-nx)
   let nx=-(ex+fx)/2,nz=-(ez+fz)/2;{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);let px=-dz/l,pz=dx/l;if(px*nx+pz*nz<0){px=-px;pz=-pz}nx=px;nz=pz;if(dx*nz-dz*nx<0)[a,b]=[b,a]}
-  const rx=nz,rz=-nx,L=Math.hypot(b[0]-a[0],b[1]-a[1]),su=u=>{const g=sueloRap(a[0]+rx*u+nx*.02,a[1]+rz*u+nz*.02);return g==null?groundY(a[0]+rx*u,a[1]+rz*u):g},g0=su(.004),g1=su(L-.004),yb=Math.max(g0,g1),ym=Math.min(g0,g1)-.01,HB=.102,n=Math.max(1,Math.round((alto-HB)/.075)),fh=(alto-HB)/n,top=yb+alto;
+  const rx=nz,rz=-nx,L=Math.hypot(b[0]-a[0],b[1]-a[1]),su=u=>{const g=(S.su||sueloRap)(a[0]+rx*u+nx*.02,a[1]+rz*u+nz*.02);return g==null?groundY(a[0]+rx*u,a[1]+rz*u):g},g0=su(.004),g1=su(L-.004),yb=Math.max(g0,g1),ym=Math.min(g0,g1)-.01,HB=.102,n=Math.max(1,Math.round((alto-HB)/.075)),fh=(alto-HB)/n,top=yb+alto;
   let sd=Math.round(s0*997)+lado*31+77;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;rn();
   // ---- piezas: u a lo largo (desde a), y altura, v hacia la calle
   const Q=(m,P,N,U,ex)=>{const q=bol(m),k=q.p.length/3;for(let i=0;i<4;i++){const[u,y,v]=P[i];q.p.push(a[0]+rx*u+nx*v,y,a[1]+rz*u+nz*v);q.n.push(...N);q.u.push(...U[i]);if(ex){if(ex.c)q.c.push(...ex.c);if(ex.d){q.d.push(...ex.d);q.m.push(...ex.m)}}}q.i.push(k,k+1,k+2,k,k+2,k+3)},N0=[nx,0,nz],

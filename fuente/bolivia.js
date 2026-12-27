@@ -182,8 +182,9 @@ function bovTejas(){const TR=[],par=new Map(),fd=k=>{while(par.get(k)!==k)k=par.
   for(const T of[[c[0],c[1],R1],[c[0],R1,R0],[c[1],c[2],R1],[c[2],c[3],R0],[c[2],R0,R1],[c[3],c[0],R0]]){const ny=(T[1][2]-T[0][2])*(T[2][0]-T[0][0])-(T[1][0]-T[0][0])*(T[2][2]-T[0][2]);for(const k of ny>0?T:[T[0],T[2],T[1]]){Q.push(...k);U.push((k[0]*.95+k[2]*.3)/.11,(k[2]*.95-k[0]*.3)/.11)}}}
  BOV.n.tejas=Q.length/9;if(!Q.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(Q,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.computeVertexNormals();const o=new THREE.Mesh(g,nicMats().TJ1);o.name='bolivia_tejas';o.receiveShadow=true;Object.assign(o.userData,{gvf:1,noLote:true});BOV.G.add(o)}
 // ---------- la lámina de los bajos
-let BOV_M=null;
-function bovMats(B){if(BOV_M)return BOV_M;let s=83;const LT=!!window.LITE,rn=()=>(s=(s*16807)%2147483647)/2147483647,W=2048,HF=200,PX=B.map(b=>Math.max(150,Math.min(W-8,Math.round(Math.hypot(b[3]-b[1],b[4]-b[2])/.0139*46)))),UV=[];let x0=0,f=0;PX.forEach((w,i)=>{if(x0+w>W){x0=0;f++}UV.push([x0,f,w]);x0+=w+6});const H=(f+1)*HF,
+let BOV_M=null;const bovMats=B=>BOV_M||(BOV_M=bovLamina(B,BOV_B,BOV.n));
+// B: [clave, x0, z0, x1, z1, …] de cada bajo; DEF: sus descripciones (también la usa simonbolivar.js)
+function bovLamina(B,DEF,NN){let s=83;const LT=!!window.LITE,rn=()=>(s=(s*16807)%2147483647)/2147483647,W=2048,HF=200,PX=B.map(b=>Math.max(150,Math.min(W-8,Math.round(Math.hypot(b[3]-b[1],b[4]-b[2])/.0139*46)))),UV=[];let x0=0,f=0;PX.forEach((w,i)=>{if(x0+w>W){x0=0;f++}UV.push([x0,f,w]);x0+=w+6});const H=(f+1)*HF,
   liz=(k,dib)=>{const c=document.createElement('canvas');c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.scale(k,k);dib(x);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t},
   osc=(c,k)=>{const n=parseInt(c.slice(1),16);return`rgb(${[16,8,0].map(q=>Math.max(0,Math.min(255,(n>>q&255)*k|0))).join()})`},R=(x,c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},
   // firma inventada de letras gordas
@@ -207,10 +208,10 @@ function bovMats(B){if(BOV_M)return BOV_M;let s=83;const LT=!!window.LITE,rn=()=
    else if(t==='T'){R(x,b,X1,Y+16,w1,42);letr(x,a,X1,Y+16,w1,42,c);const y=Y+60,h=yb-y;R(x,'#5c5a38',X1,y,w1,h);x.fillStyle='#e2b32a';for(let q=X1;q<X1+w1;q+=9)x.fillRect(q,y,4.4,h);for(const v of[0,.45,.94])x.fillRect(X1,y+h*v,w1,6);for(let i=0;i<=4;i++)R(x,'#c8cac8',X1+i*(w1-5)/4,y,5,h);R(x,'#f2efe4',X1+w1*.3,y+18,w1*.1,38);R(x,'#f2efe4',X1+w1*.66,y+20,w1*.09,30)}
    else if(t==='B'&&a===1)graf(x,X1,yb-74,w1,42)},
   vidrio=(x,X,Y,w,h)=>{x.fillStyle='rgba(150,176,192,.24)';x.fillRect(X,Y,w,h);x.fillStyle='rgba(255,255,255,.16)';x.beginPath();x.moveTo(X+w*.1,Y+h);x.lineTo(X+w*.34,Y);x.lineTo(X+w*.48,Y);x.lineTo(X+w*.24,Y+h);x.fill()},
-  todo=luz=>x=>{if(luz)R(x,'#000',0,0,W,H);B.forEach((q,i)=>{const b=BOV_B[q[0]],[X,j,w]=UV[i],Y=j*HF;s=83+i*977;x.save();x.beginPath();x.rect(X,Y,w,HF);x.clip();if(!luz)muro(x,b,X,Y,w);const tt=b.e.reduce((a,e)=>a+e[1],0);let u=X+4;for(const e of b.e){const v=(w-8)*e[1]/tt;hueco(x,e,u,Y,v,luz);u+=v}
+  todo=luz=>x=>{if(luz)R(x,'#000',0,0,W,H);B.forEach((q,i)=>{const b=DEF[q[0]],[X,j,w]=UV[i],Y=j*HF;s=83+i*977;x.save();x.beginPath();x.rect(X,Y,w,HF);x.clip();if(!luz)muro(x,b,X,Y,w);const tt=b.e.reduce((a,e)=>a+e[1],0);let u=X+4;for(const e of b.e){const v=(w-8)*e[1]/tt;hueco(x,e,u,Y,v,luz);u+=v}
     if(!luz&&b.r)for(const k of[.02,.44])for(let y=0;y<9;y++)R(x,y&1?'#f2f0ea':'#b8322a',X+w*k,Y+44+y*17,8,17);if(!luz&&b.g)for(const k of[.1,.55])graf(x,X+w*k,Y+HF-40,w*.3,30);x.restore()})};
- const map=liz(LT?.5:1,todo(0)),em=liz(LT?.25:.5,todo(1));BOV.n.lam=[W,H];
- return BOV_M={UV:UV.map(([X,j,w])=>[X/W,1-(j+1)*HF/H,(X+w)/W,1-j*HF/H]),BAJ:new THREE.MeshStandardMaterial({map,emissive:0xffffff,emissiveMap:em,emissiveIntensity:0,roughness:.75,side:THREE.DoubleSide}),
+ const map=liz(LT?.5:1,todo(0)),em=liz(LT?.25:.5,todo(1));NN.lam=[W,H];
+ return{UV:UV.map(([X,j,w])=>[X/W,1-(j+1)*HF/H,(X+w)/W,1-j*HF/H]),BAJ:new THREE.MeshStandardMaterial({map,emissive:0xffffff,emissiveMap:em,emissiveIntensity:0,roughness:.75,side:THREE.DoubleSide}),
   CHA:new THREE.MeshStandardMaterial({color:0xcfcabb,roughness:.55,metalness:.15,side:THREE.DoubleSide}),VEH:new THREE.MeshStandardMaterial({color:0x4b6a5c,roughness:.6}),INO:new THREE.MeshStandardMaterial({color:0xb9bcbd,roughness:.35,metalness:.6,side:THREE.DoubleSide})}}
 // ---------- lo suyo
 function bovSingulares(){const t0=performance.now(),LT=!!window.LITE,BJ=bovBajos(),B=bovMats(BJ),M=nicMats(),GM=gvfMats(),G=new THREE.Group();G.name='bolivia_singulares';const PARTS=new Map(),CH=[],add=(m,g)=>{if(!PARTS.has(m))PARTS.set(m,[]);PARTS.get(m).push(g)},su=(x,z)=>sueloRap(x,z)??groundY(x,z),mas=(k,v=1)=>{BOV.n[k]=(BOV.n[k]||0)+v};

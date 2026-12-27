@@ -12,7 +12,8 @@
 // · lado este: el edificio moderno de esquina (bajos de piedra oscura y cristal, balcones con jardineras), la casa antigua
 //   de sillería de cuatro plantas (puerta de arco verde, ventanas de arco arriba, alero y tejado, bar con terraza y
 //   floristería) y los bloques beis de forja negra.
-// En el GPS y el minimapa este tramo se llamaba «Rúa Simón Bolívar»: ahora es la Rúa Padre Don Rúa (vigo_calles.json).
+// OJO: el tramo donde se montó esto es en realidad la Rúa Simón Bolívar (OpenStreetMap y Street View). Desde dic 2026 sus fachadas las pone
+// simonbolivar.js, que quita estas pieles; de aquí quedan la calzada, las aceras, los árboles y las farolas. Padre Don Rúa está en su sitio real.
 const PDR={hecha:0,GUIA:[[93.25,25.21],[93.15,25.42],[93.05,25.64],[92.88,25.95],[92.72,26.27],[92.62,26.38]]};window.__PDR=PDR;
 function pdrChk(){if(PDR.hecha||!MAPA||!MI)return;for(const[x,z]of PDR.GUIA)if(sueloRap(x,z)==null)return;
  let n=0,nb=0;scene.traverse(o=>{if(!o.isMesh||!/^edificios/.test(o.name))return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const bb=o.userData.bbpd||(o.userData.bbpd=g.boundingBox.clone().applyMatrix4(o.matrixWorld));if(bb.max.x>92.2&&bb.min.x<93.7&&bb.max.z>25&&bb.min.z<26.6){n++;if(g.boundsTree)nb++}});
@@ -95,15 +96,17 @@ function pdrCrea(){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group
  // perpendicular de cada muestra (hacia la derecha subiendo)
  const NR=EJP.map((e,i)=>{const a=EJP[Math.max(0,i-1)],b=EJP[Math.min(EJP.length-1,i+1)],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[-(b[1]-a[1])/L,(b[0]-a[0])/L]});
  const tiraV=(o0,o1,mat,fy,uvk=1/m(3),h=.0012)=>{let acc=0;for(let i=0;i<EJP.length-1;i++){const p=EJP[i],q=EJP[i+1],L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L<1e-6)continue;
-   const P=(c,n,o)=>{const x=c[0]+n[0]*o,z=c[1]+n[1]*o;return[x,fy(x,z)+h,z]};const a0=o0(i),a1=o1(i),b0=o0(i+1),b1=o1(i+1);
+   const P=(c,n,o)=>{const x=c[0]+n[0]*o,z=c[1]+n[1]*o;return[x,fy(x,z,c,n,o)+h,z]};const a0=o0(i),a1=o1(i),b0=o0(i+1),b1=o1(i+1);
    const A=P(p,NR[i],a0),B=P(p,NR[i],a1),C=P(q,NR[i+1],b1),D=P(q,NR[i+1],b0),u0=acc*uvk,u1=(acc+L)*uvk;acc+=L;quad(mat,A,B,C,D,[a0*uvk,u0],[a1*uvk,u0],[b1*uvk,u1],[b0*uvk,u1])}};
  const yAce=(x,z)=>hCal(x,z)+m(.15);
+ // junto a la pared no hay calzada debajo y la acera se hundía hasta la tierra: el borde de fuera va a la altura del bordillo
+ const yAcF=(x,z,c,n,o)=>{const k=Math.sign(o)*CALw/2;return Math.abs(o)<=CALw/2+1e-6?yAce(x,z):Math.max(yAce(c[0]+n[0]*k,c[1]+n[1]*k),hAce(x,z)+.0012)};
  const tira=(pts,off0,off1,mat,fy,uvk=1/m(3),h=.0012)=>{let acc=0;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-6)continue;const n=Math.max(1,Math.ceil(L/.006)),rx=-(b[1]-a[1])/L,rz=(b[0]-a[0])/L;
   for(let k=0;k<n;k++){const p=[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n],q=[a[0]+(b[0]-a[0])*(k+1)/n,a[1]+(b[1]-a[1])*(k+1)/n];const P=(c,o)=>{const x=c[0]+rx*o,z=c[1]+rz*o;return[x,fy(x,z)+h,z]};
    const A=P(p,off0),B=P(p,off1),C=P(q,off1),D=P(q,off0),u0=acc*uvk,u1=(acc+L/n)*uvk;acc+=L/n;quad(mat,A,B,C,D,[off0*uvk,u0],[off1*uvk,u0],[off1*uvk,u1],[off0*uvk,u1])}}};
  tiraV(()=>-CALw/2,()=>CALw/2,ASF,hCal);
  for(const sd of[1,-1]){const D=DW[sd>0?0:1];// (en el lado izquierdo se invierte el orden para que las caras miren arriba)
-  if(sd>0)tiraV(()=>CALw/2,i=>D[i]+m(.4),ACE,yAce,1/m(3),.0013);else tiraV(i=>-(D[i]+m(.4)),()=>-CALw/2,ACE2,yAce,1/m(3),.0013);
+  if(sd>0)tiraV(()=>CALw/2,i=>D[i]+m(.4),ACE,yAcF,1/m(3),.0013);else tiraV(i=>-(D[i]+m(.4)),()=>-CALw/2,ACE2,yAcF,1/m(3),.0013);
   // bordillo de granito: cara vertical y canto
   for(let i=0;i<EJP.length-1;i++){const o=sd*CALw/2,p=EJP[i],q=EJP[i+1],P=[p[0]+NR[i][0]*o,p[1]+NR[i][1]*o],Q=[q[0]+NR[i+1][0]*o,q[1]+NR[i+1][1]*o];
    const yp=hCal(...P),yq=hCal(...Q);if(sd<0)raw(GRAC,[P[0],yp,P[1],Q[0],yq+m(.15),Q[1],P[0],yp+m(.15),P[1],P[0],yp,P[1],Q[0],yq,Q[1],Q[0],yq+m(.15),Q[1]],[0,0,1,1,0,1,0,0,1,0,1,1]);
@@ -193,5 +196,5 @@ function pdrCrea(){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group
   for(const L_ of[con,sin]){if(!L_.length)continue;const mm=new THREE.Mesh(mergeGeometries(L_),mat);mm.name='padre_don_rua';mm.castShadow=!LT;mm.receiveShadow=true;G.add(mm);if(sol)try{colaBVH(mm)}catch(e){}
    if(mat===LUZ)mm.onBeforeRender=()=>{const nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0;LUZ.emissiveIntensity=.05+nf*2.6}}}
  scene.add(G);PDR.G=G;PDR.n={tramos_fachada:nF,balcones:nBal,galerias:nGal,arboles:nA,muestras:MU.length};PDR.ms=Math.round(performance.now()-t0)}
-setTimeout(()=>{try{if(typeof DESTINOS!=='undefined'&&!DESTINOS.some(d=>/Padre Don Rúa/.test(d[0])))DESTINOS.push(["🌳 Rúa Padre Don Rúa",93.05,25.62])}catch(e){}},0);
+setTimeout(()=>{try{if(typeof DESTINOS!=='undefined'&&!DESTINOS.some(d=>/Padre Don Rúa/.test(d[0])))DESTINOS.push(["🌳 Rúa Padre Don Rúa",93.87,26.2],["🌳 Rúa Simón Bolívar",93.05,25.62])}catch(e){}},0);
 // ---------- fin de padredonrua.js
