@@ -14,10 +14,10 @@ const BMR={hecha:0,t:0,err:null,oc:0,vis:new WeakSet()};window.__BMR=BMR;
 try{if(new URLSearchParams(location.search).get('beiramar')==='0')window.__BMR_OFF=true}catch(e){}
 const BMR_S0=12.9735,BMR_L=[[81.257,19.797],[80.243,20.289],[79.688,20.703],[79.570,20.838],[79.382,21.154],[78.985,21.983],[78.056,24.146],[77.782,24.723],[77.555,25.281],[77.459,25.414],[75.704,29.060],[73.294,33.722],[73.084,34.072],[72.629,34.725]];
 const BMR_D=(()=>{const D=[BMR_S0];for(let i=1;i<BMR_L.length;i++)D.push(D[i-1]+Math.hypot(BMR_L[i][0]-BMR_L[i-1][0],BMR_L[i][1]-BMR_L[i-1][1]));return D})();
-// ejes de la avenida: el primero, este tramo; beiramaroeste.js suma el suyo, que empieza en s = 50
+// ejes: el primero, este tramo; beiramaroeste.js suma el suyo, que empieza en s = 50, y torrecedeira.js el de su calle, en s = 100
 const BMR_EJ=[{L:BMR_L,D:BMR_D}];
 // punto a s del eje y o hacia tierra (negativo, hacia el mar), con la dirección de la avenida
-function bmrEn(s,o){const E=BMR_EJ[s>=49.5?1:0],L=E.L,D=E.D;let i=1;while(i<L.length-1&&D[i]<s)i++;const a=L[i-1],b=L[i],l=D[i]-D[i-1],tx=(b[0]-a[0])/l,tz=(b[1]-a[1])/l,u=s-D[i-1];return[a[0]+tx*u+tz*o,a[1]+tz*u-tx*o,tx,tz]}
+function bmrEn(s,o){const E=BMR_EJ[s>=99.5?2:s>=49.5?1:0],L=E.L,D=E.D;let i=1;while(i<L.length-1&&D[i]<s)i++;const a=L[i-1],b=L[i],l=D[i]-D[i-1],tx=(b[0]-a[0])/l,tz=(b[1]-a[1])/l,u=s-D[i-1];return[a[0]+tx*u+tz*o,a[1]+tz*u-tx*o,tx,tz]}
 function bmrSO(x,z,k=0){const L=BMR_EJ[k].L,D=BMR_EJ[k].D;let bd=1e9,r=null;for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],l=D[i]-D[i-1],tx=(b[0]-a[0])/l,tz=(b[1]-a[1])/l,px=x-a[0],pz=z-a[1];let u=px*tx+pz*tz;const o=px*tz-pz*tx;if(i>1)u=Math.max(0,u);if(i<L.length-1)u=Math.min(l,u);const d=Math.hypot(px-tx*u,pz-tz*u);if(d<bd){bd=d;r=[D[i-1]+u,o]}}return r}
 // lo que se rehace, en [s,o]
 const BMR_Q=[[[15.22,.38],[15.98,.38],[15.98,.66],[15.22,.66]],[[16,.3],[19.22,.3],[19.22,.6],[16,.6]],[[19.6,.25],[20.04,.25],[20.04,.8],[19.6,.8]],[[20.08,.3],[21.87,.3],[21.87,1.13],[20.08,.9]],[[21.93,.3],[25.63,.3],[25.63,1.14],[21.93,1.14]],[[25.69,.3],[27.35,.3],[27.35,1.13],[25.69,1.13]],[[27.42,.3],[29.45,.3],[29.45,1.1],[27.42,1.13]],[[29.56,.3],[31.95,.3],[31.95,1.15],[29.56,1.06]],
