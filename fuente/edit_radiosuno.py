@@ -1,4 +1,4 @@
-import sys,os,json
+import sys,os,json,re
 # ================= RADIO SUNO: canciones propias de Navidad (hechas con Suno) en el reparto de Navidad =================
 # Nueva emisora «🎶 Vigo Nadal» con las canciones de la carpeta musica/ (mp3 de verdad, no sintetizadas).
 # Solo en Navidad (window.SOLO_NAVIDAD: nav.html y navm.html) y es la primera emisora, así que el reparto arranca con ellas.
@@ -6,7 +6,8 @@ import sys,os,json
 # Las canciones suenan con un <audio> conectado a la radio (RADIO.g): se callan andando, nadando o buceando, igual que el resto.
 # Al acabar una pasa sola a la siguiente; M / Ⓨ y el panel 📻 funcionan igual. Si un mp3 no carga, salta al siguiente.
 # Va al final de build.sh (después de edit_radionavidad.py) y toca las cinco páginas (fuera de Navidad no cambia nada).
-# Para añadir canciones: copiar el mp3 a musica/ (96 kbps estéreo basta) y añadir una línea a SUNO.
+# Para añadir canciones: copiar el mp3 a musica/ (96 kbps estéreo basta), añadir una línea a SUNO (mejor al final) y
+# volver a ejecutar este script desde la raíz: si la página ya tiene la radio, solo cambia la lista de canciones.
 SUNO=[
  ('Vigo en Navidad','vigo-en-navidad.mp3'),
  ('Merry Christmas, Vigo','merry-christmas-vigo.mp3'),
@@ -35,6 +36,18 @@ SUNO=[
  ('Vigo en Navidad III','vigo-en-navidad-2.mp3'),
  ('Pixelated Carol','pixelated-carol.mp3'),
  ('Canción sorpresa','untitled.mp3'),
+ # segunda tanda (27 dic 2026)
+ ('Vigo Se Enciende II','vigo-se-enciende-1.mp3'),
+ ('Vigo Encendida','vigo-encendida.mp3'),
+ ('Vigo Abre el Telón','vigo-abre-el-telon.mp3'),
+ ('Vigo, Light the Winter Sky','vigo-light-the-winter-sky.mp3'),
+ ('Vigo in December','vigo-in-december.mp3'),
+ ('Vigo Lit','vigo-lit.mp3'),
+ ('Vigo','vigo.mp3'),
+ ('Vigo at Christmas','vigo-at-christmas.mp3'),
+ ('Three Kings on the Way','three-kings-on-the-way.mp3'),
+ ('Vigo Lights Up II','vigo-lights-up-1.mp3'),
+ ('Vigo Light Up','vigo-light-up.mp3'),
 ]
 if os.path.isdir('musica'):
     for _,a in SUNO: assert os.path.exists('musica/'+a),a
@@ -60,9 +73,14 @@ function radioMp3Para(){const Q=RADIO;if(Q.au&&!Q.au.paused)Q.au.pause()}
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{const Q=RADIO,S=CANCIONES[Q.i];if(Q.au&&Q.au.paused&&Q.run&&S&&S.mp3)Q.au.play().catch(()=>{})},{capture:true,passive:true}));
 """
 
-for f in (sys.argv[1:] or [x for x in ['index.html','indexm.html','gp.html','nav.html','navm.html'] if os.path.exists(x)]):
+for f in (sys.argv[1:] or [x for x in ['index.html','webgl.html','gpu.html','indexm.html','gp.html','nav.html','navm.html'] if os.path.exists(x)]):
     s=open(f,encoding='utf-8').read()
-    if 'radioMp3(' in s: print('ya estaba',f); continue
+    if 'radioMp3(' in s:   # ya tiene la radio: solo se pone la lista nueva
+        t,n=re.subn(r'const SUNO=\[.*?\]\.map\(',lambda m:'const SUNO='+LISTA+'.map(',s)
+        assert n==1,(f,n)
+        if t==s: print('ya estaba',f)
+        else: open(f,'w',encoding='utf-8').write(t); print('actualizado',f,len(SUNO),'canciones')
+        continue
     def r(a,b,n=1):
         global s
         assert s.count(a)==n,(f,s.count(a),a[:90]); s=s.replace(a,b)
