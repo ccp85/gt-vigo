@@ -1,13 +1,13 @@
-# Proporción de la ciudad (proporcion.js), PRUEBA: en las cuatro páginas del mundo abierto; va al final de la cadena. Repetible: si ya
-# está, solo cambia el bloque. Sin ?proporcion en la dirección no cambia nada.
+# Proporción de la ciudad y cámara cercana (proporcion.js): en las cuatro páginas del mundo abierto; va al final de la cadena. Repetible: si ya
+# está, solo cambia el bloque. Puesto para todos desde el 27-12-2026; ?proporcion=0 vuelve a lo de antes.
 import sys, os
 D = os.path.dirname(os.path.abspath(__file__))
 FILES = sys.argv[1:] or ['index.html', 'webgl.html', 'indexm.html', 'gpu.html']
 JS = open(os.path.join(D, 'proporcion.js'), encoding='utf8').read().strip('\n') + '\n'
 INI = '// ---------- Proporción de la ciudad (proporcion.js)'
 FIN = '// ---------- fin de proporcion.js\n'
-CAB = ("<script>/* edit_proporcion.py */(function(){var m=/[?&]proporcion=([\\d.]+)/.exec(location.search),k=m?+m[1]:1;if(k===1&&m)k=.72;"
-       "k=Math.max(.5,Math.min(1,k||.72));window.__PRO={pide:!!m,on:!!m,act:false,k:k,h:1,b:/[?&]bordillo=0/.test(location.search)?0:.0105}})();</script>\n")
+CAB = ("<script>/* edit_proporcion.py */(function(){var m=/[?&]proporcion=([\\d.]+)/.exec(location.search),v=m?+m[1]:1,si=v>0,k=v===1||!si?.72:Math.max(.5,Math.min(1,v||.72));"
+       "window.__PRO={pide:si,on:si,boton:!!m,act:false,k:k,h:1,b:/[?&]bordillo=0/.test(location.search)?0:.0105}})();</script>\n")
 CAM = [('car.scale.setScalar(.6*(RACE.on?1:VSC));', 'car.scale.setScalar(.6*(RACE.on?1:VSC));proJugador();'),
        ('(src.userData.vsc?src.scale.x/VSC:src.scale.x)', '(src.userData.vsc?src.scale.y/VSC:src.scale.y)'),
        ('CAB.g.scale.setScalar(S*CAB.K);', 'CAB.g.scale.setScalar(S*CAB.K);proCabina(CAB.g);'),

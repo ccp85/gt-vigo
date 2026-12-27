@@ -15,10 +15,12 @@ for(const id in PLAN){const Q=PLAN[id],L=NIC_S.find(s=>s.id===id).L,D={F:[],J:[]
 // C: coches aparcados en línea [x,z,suelo,giro,cuesta,escala,tipo,color], como vigo_aparcados.json; lejos de cruces, pasos y contenedores
 {const LIN=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&/linea/.test(o.name)&&o.parent)LIN.push(o)});const rc=new THREE.Raycaster(),pas=(L,s)=>{let n=0;for(let d=-.058;d<=.058;d+=.004){const[x,z,tx,tz]=vblEn(L,s);rc.set(new THREE.Vector3(x+tz*d,3,z-tx*d),new THREE.Vector3(0,-1,0));if(LIN.some(o=>rc.intersectObject(o,false).length))n++}return n>=9},
  Z={},C=[],cal=/^calzada/,CON=[['NW',-1,2.05,2.12],['NE',-1,.2,.24],['NX',-1,.7,.77],['NW',1,1.43,1.47]];
- for(const S of NIC_S){const T=S.id==='NW'?3.42:S.id==='NE'?1.7:1.36;Z[S.id]=[];for(let s=.04;s<T;s+=.01)if(pas(S.L,s))Z[S.id].push(s)}
+ for(const S of NIC_S){if(S.solo)continue;const T=S.id==='NW'?3.42:S.id==='NE'?1.7:1.36;Z[S.id]=[];for(let s=.04;s<T;s+=.01)if(pas(S.L,s))Z[S.id].push(s)}
  const PL=[['NW',1,.16,1.04],['NW',-1,.12,.92],['NW',1,1.54,3.38],['NW',-1,1.74,3.2],['NE',1,.14,.98],['NE',-1,.33,.94],['NE',1,1.3,1.62],['NE',-1,1.3,1.6],['NX',1,.33,1.3],['NX',-1,.24,1.05]];let k=0;
  for(const[id,l,a,b]of PL){const L=NIC_S.find(s=>s.id===id).L;for(let s=a;s<=b;s+=.092+.014*uzcH(k,3,1)){k++;if(uzcH(k,7,2)<.2)continue;if(Z[id].some(z=>Math.abs(z-s)<.062)||CON.some(q=>q[0]===id&&q[1]===l&&s>q[2]-.065&&s<q[3]+.065))continue;const[x,z,tx,tz]=vblEn(L,s),X=x+tz*l*.0465,W_=z-tx*l*.0465,y=su(X,W_);
-   if([[0,0],[.036,0],[-.036,0],[0,.011],[0,-.011]].some(([u,v])=>!cal.test(vblSuelo(X+tx*u+tz*l*v,W_+tz*u-tx*l*v)||'')))continue;if((APN.J||[]).some(q=>Math.hypot(q[0]-X,q[1]-W_)<.095))continue;
+   if([[0,0],[.036,0],[-.036,0],[0,.011],[0,-.011]].some(([u,v])=>!cal.test(vblSuelo(X+tx*u+tz*l*v,W_+tz*u-tx*l*v)||'')))continue;if((APN.J||[]).some(q=>!(NIC_D.C||[]).includes(q)&&Math.hypot(q[0]-X,q[1]-W_)<.095))continue;
    const y1=su(X+tx*.03,W_+tz*.03),y0=su(X-tx*.03,W_-tz*.03),r4=v=>Math.round(v*1e4)/1e4;C.push([r4(X),r4(W_),r4(y),r4(-Math.atan2(tz,tx)+(uzcH(k,5,3)-.5)*.05),r4((y1-y0)/.06),.84,[0,0,1,2,0,1,3,0,1,4][uzcH(k,9,4)*10|0],uzcH(k,11,5)*8|0])}}
- OUT.C=C;OUT.Z=Z}
+ // A: líneas azules de aparcamiento [x,z,suelo,giro], a los dos lados, donde no hay cruce ni paso
+ const A=[],CR={NW:[[.09,1.06],[1.5,3.4]],NE:[[.12,1.02],[1.27,1.66]],NX:[[.27,1.34]]};for(const S of NIC_S)if(CR[S.id])for(const[a,b]of CR[S.id])for(const l of[1,-1])for(let s=a;s<b;s+=.062){if(Z[S.id].some(z=>Math.abs(z-s)<.028))continue;const[x,z,tx,tz]=vblEn(S.L,s),X=x+tz*l*.0335,W_=z-tx*l*.0335;if(!cal.test(vblSuelo(X,W_)||''))continue;A.push([X,W_,Math.max(su(X+tx*.012,W_+tz*.012),su(X-tx*.012,W_-tz*.012)),-Math.atan2(tz,tx)].map(v=>Math.round(v*1e4)/1e4))}
+ OUT.C=C;OUT.Z=Z;OUT.A=A}
 return JSON.stringify(OUT)})()

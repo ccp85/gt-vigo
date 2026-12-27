@@ -227,7 +227,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # y después, en las siete páginas: python3 fuente/edit_navvallas.py (reparto de Navidad con las calles de la ruta valladas y rebotes; lee navvallas.js; va después de edit_mundofluido.py; se puede repetir; ?navvallas=0 compara)
 
 # Rúa do Progreso y Ronda de Don Bosco: después de edit_urzaizcolon.py, edit_urzcolonfach.py y edit_lepantofach.py, en las siete páginas: python3 fuente/edit_progreso.py (se puede repetir; ?progreso=0 compara)
-# PRUEBA de proporción y cámara cercana: al final de todo, en index, webgl, indexm y gpu: python3 fuente/edit_proporcion.py (se puede repetir; solo actúa con ?proporcion=1)
+# Proporción y cámara cercana: al final de todo, en index, webgl, indexm y gpu: python3 fuente/edit_proporcion.py (se puede repetir; puesto para todos; ?proporcion=0 lo quita)
 
 # Monte do Castro, segunda vuelta: al final, en las siete páginas: python3 fuente/edit_arbolreal.py && python3 fuente/edit_castro5.py (se puede repetir; ?castro5=0 compara; datos con herramientas/castro5_hornear.py)
 
