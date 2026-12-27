@@ -246,6 +246,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Beiramar oeste (Rúa da Coruña - Bouzas): después de edit_beiramar.py, en las siete páginas: python3 fuente/edit_beiramaroeste.py (se puede repetir; ?beiramaroeste=0 compara)
 # Rúa do Conde de Torrecedeira: después de edit_beiramaroeste.py, en las siete páginas: python3 fuente/edit_torrecedeira.py (se puede repetir; ?torrecedeira=0 compara)
 # Jacinto Benavente, Marqués de Valterra y Tomás Alonso: después de edit_torrecedeira.py, en las siete páginas: python3 fuente/edit_benavente.py (se puede repetir; ?benavente=0 compara)
+# Tomás A. Alonso hasta Bouzas: después de edit_benavente.py, en las siete páginas: python3 fuente/edit_tomasalonso.py (se puede repetir; ?tomasalonso=0 compara)
 
 # Rúa de Bolivia: al final, después de edit_nicaragua.py y edit_beiramar.py, en las siete páginas: python3 fuente/edit_bolivia.py (se puede repetir; ?bolivia=0 compara)
 # Rúa Simón Bolívar y Rúa do Padre Don Rúa: detrás de edit_bolivia.py, en las siete páginas: python3 fuente/edit_simonbolivar.py (se puede repetir; ?simonbolivar=0 compara)
