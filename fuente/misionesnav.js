@@ -30,6 +30,14 @@ function mnvLarga(x,y,tx,ty){const G=gpsGrafo();if(!G)return null;const N=G.X.le
  if(prev[b]<0)return null;const o=[];for(let u=b;u>=0;u=prev[u]){o.push(u);if(u===a)break}o.reverse();
  return o.map((u,k)=>{const p=o[Math.max(0,k-1)],q=o[Math.min(o.length-1,k+1)];let dx=G.X[q]-G.X[p],dy=G.Y[q]-G.Y[p];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;for(const s of[.05,.03,0]){const X=G.X[u]-dy*s,Y=G.Y[u]+dx*s;if(!s||mnvLibre(X,Y))return[X,Y]}})}
 function mnvLuces(x,y,tx,ty){const a=LUZ.ruta[LUZ.i];if(!a||Math.hypot(a.x-tx,a.y-ty)>.01)return null;const d=Math.hypot(tx-x,ty-y);let r=null;
+ // Praza de España: siempre girando en el sentido de la rotonda. Hasta el último arco sigue un poco el aro, y luego se completa la
+ // vuelta hasta la boca de Gran Vía (la ruta más corta mandaba dar media vuelta)
+ const mu=LUZ.ruta.findIndex(q=>q.tipo==='munecos'),nx_=LUZ.ruta[mu+1];
+ if(mu>0&&nx_&&LUZ.i>=mu-1&&LUZ.i<=mu+1){const C=[93.72,30.14],r0=Math.hypot(x-C[0],y-C[1]);if(r0<.45){const u=Math.atan2(y-C[1],x-C[0]),V=2*Math.PI,ult=LUZ.i===mu-1;
+   let g=(u-(ult?Math.atan2(a.y-C[1],a.x-C[0]):Math.atan2(nx_.y-C[1],nx_.x-C[0])+.12))%V;if(g<0)g+=V;
+   if(ult?g<5:g>.35&&g<5.9){const o=[[x,y]],fin=ult?g+1.9:g;for(let q=.12;q<fin;q+=.12){const R=r0+(.285-r0)*Math.min(1,q/.6);o.push([C[0]+Math.cos(u-q)*R,C[1]+Math.sin(u-q)*R])}
+    if(ult){if(o.length>3)return o}
+    else{const e=o[o.length-1],f=mnvCorta(e[0],e[1],nx_.x,nx_.y);if(f){for(let i=1;i<f.length;i++)o.push(f[i]);const s=LUZ.ruta[mu+2],c=s&&mnvCorta(nx_.x,nx_.y,s.x,s.y);if(c)for(let i=1,l=0;i<c.length&&l<.5;i++){l+=Math.hypot(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1]);o.push(c[i])}return o}}}}}
  if(a.tipo==='munecos'&&LUZ.ruta[LUZ.i+1]){const n=LUZ.ruta[LUZ.i+1];return mnvCorta(x,y,n.x,n.y)}   // están en la isleta: basta con dar la vuelta
  if(d<3)r=mnvCorta(x,y,tx,ty);
  if(!r){r=mnvLarga(x,y,tx,ty);if(r){let k=r.length-1;while(k>0&&Math.hypot(r[k][0]-tx,r[k][1]-ty)<.9)k--;const f=mnvCorta(r[k][0],r[k][1],tx,ty);if(f)r=r.slice(0,k).concat(f)}}

@@ -20973,7 +20973,7 @@ function pesColor(gx,gz){if(window.__PES_OFF||gx<91.9||gx>96.1||gz<27.7||gz>32.6
 const PES_GAS=[[93.262,30.508],[93.304,30.552],[92.97,31.19],[93.03,31.243],[92.964,31.392],[92.578,31.009]],   // marquesina y tienda
  PES_FORE=[[93.29,30.475],[93.345,30.545],[93.0,31.42],[92.93,31.41],[92.53,31.01],[92.545,30.96]],   // explanada de la gasolinera
  PES_MURO=[[92.955,29.165],[93.384,29.768],[93.288,29.905],[93.228,30.036],[92.463,30.062],[92.43,30.01]],   // muro del jardín del chalé
- PES_SOLAR=[[94.28,29.972],[94.986,29.557],[95.03,29.872],[94.943,30.33],[94.85,30.537],[94.43,30.474],[94.183,30.349],[94.286,30.13]],
+ PES_SOLAR=[[94.28,29.972],[94.986,29.557],[95.03,29.872],[94.925,30.3],[94.84,30.425],[94.44,30.415],[94.215,30.335],[94.286,30.13]],
  PES_PLAT=[[94.49,28.9],[94.64,28.945],[94.814,29.14],[94.886,29.318],[94.1,29.787],[94.09,29.735],[94.18,29.66]],   // jardín de los plátanos
  PES_SUR=[[93.62,30.909],[93.737,30.909],[93.906,31.4],[93.8,31.44],[93.586,31.5],[93.377,31.507]];
 const pesArco=(a0,a1,r,n)=>{const P=[];for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;P.push([PES.C[0]+Math.cos(a)*r,PES.C[1]+Math.sin(a)*r])}return P};
@@ -33044,6 +33044,16 @@ const REP_KREC='gtvigo_reparto_records';const repModoC=h=>h===undefined?!REP.hel
 function repRecords(h){try{const a=JSON.parse(localStorage.getItem(repModoC(h)?'gtvigo_reparto_puntos':REP_KREC)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function repGuardar(nombre,n,m=0,g=0){const a=repRecords();a.push({n:nombre.slice(0,18),r:n,m,g,f:Date.now()});a.sort((p,q)=>q.r-p.r||(q.m||0)-(p.m||0)||p.f-q.f);const top=a.slice(0,10);try{localStorage.setItem(repModoC()?'gtvigo_reparto_puntos':REP_KREC,JSON.stringify(top));localStorage.setItem('gtvigo_nombre',nombre)}catch(e){}return top}
 // --- decoración navideña del centro (posiciones reales del mundo, sin circuito)
+// ---------- adornos que se deshacen cerca de la cámara (edit_camaraluces.py)
+const NCC={value:0};
+function ncc(m){if(!m||m._ncc)return m;m._ncc=1;const p=m.onBeforeCompile,k=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;
+ m.onBeforeCompile=(sh,r)=>{if(p)p(sh,r);sh.uniforms.uNcc=NCC;
+  sh.vertexShader=sh.vertexShader.replace('void main() {','varying float vNcc;\nvoid main() {').replace('#include <project_vertex>','#include <project_vertex>\nvNcc=-mvPosition.z;');
+  sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float uNcc;varying float vNcc;\nvoid main() {\nif(uNcc>.5){float k_=smoothstep(.14,.36,vNcc);if(k_<.999&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=k_)discard;}')};
+ m.customProgramCacheKey=()=>(k?k():'')+'ncc';m.needsUpdate=true;return m}
+function nccNavidad(objs){try{if(LVN.m)for(const k of['cab','tub','hal'])ncc(LVN.m[k].material);if(NAV.angeles)for(const o of NAV.angeles.ms)ncc(o.material);
+ const g=NAV.regaloG;if(g){ncc(g.caja.material);ncc(g.oro);ncc(g.leds.material)}for(const o of objs)if(o.material&&o.material.map&&o.material.map===NAV.texPancarta)ncc(o.material)}catch(e){console.error('camaraluces',e)}}
+// ---------- fin de camaraluces
 function navMundo(objs){nvfLuces(true);NAV.on=true;NAV.refl=[];try{cliCrea(objs)}catch(e){console.error('corteluces',e)}try{staCrea(objs)}catch(e){console.error('santaluces',e)}try{aslCrea(objs)}catch(e){console.error('arbolsol',e)}try{lvnCrea(objs)}catch(e){console.error('villancico',e)}const P_=[],C_=[],A_=[],cc=new THREE.Color();const H_=[],HC_=[],HA_=[];const halo=(x,y,z,col,sz)=>{H_.push(x,y,z);cc.set(col);HC_.push(cc.r,cc.g,cc.b);HA_.push(Math.random()*6.28,sz)};
  const luz=(x,y,z,col,ph=Math.random()*6.28,sp=2+Math.random()*3,sz=.012)=>{P_.push(x,y,z);cc.set(col);C_.push(cc.r,cc.g,cc.b);A_.push(ph,sp,sz)};
  const libre=(x,y,r)=>{for(let a=0;a<8;a++){const t=cell(x+Math.cos(a*.785)*r,y+Math.sin(a*.785)*r).t;if(t===3||t===0||t===-1)return false}return true};
@@ -33314,7 +33324,7 @@ function repMarca(){const g=new THREE.Group();const S=.075;
  const col=new THREE.Mesh(new THREE.CylinderGeometry(.06,.09,3.2,20,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false,toneMapped:false}));col.position.y=1.6;
  const flecha=new THREE.Mesh(new THREE.ConeGeometry(.06,.12,4).rotateX(Math.PI),new THREE.MeshBasicMaterial({color:0x1f7bff,toneMapped:false}));flecha.position.y=.36;const fb=new THREE.Mesh(new THREE.ConeGeometry(.072,.14,4).rotateX(Math.PI),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false,side:THREE.BackSide}));flecha.add(fb);
  const aro=new THREE.Mesh(new THREE.RingGeometry(.17,.23,40),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false,toneMapped:false}));aro.rotation.x=-Math.PI/2;
- const G=new THREE.Group();G.add(g,col,aro,flecha);G.userData={g,aro,flecha};G.visible=false;scene.add(G);return G}
+ const G=new THREE.Group();G.add(g,col,aro,flecha);G.userData={g,aro,flecha,col};G.visible=false;scene.add(G);return G}
 // flecha grande azul arriba: apunta por dónde sigue la ruta (unos 25 m por delante) y avisa del próximo giro
 function repFlecha(dt){const el=document.getElementById('nFlecha');if(!GPS.on||!GPS.pts||REP.fin){el.hidden=true;return}el.hidden=false;
  const A=GPS.acc,s0=A[GPS.idx],tot=A[A.length-1];let j=GPS.idx;while(j<A.length-1&&A[j]<s0+.35)j++;const q=GPS.pts[j];
@@ -33508,7 +33518,7 @@ function luzArco(d){let tx=d[3]||1,ty=d[4]||0;const L=Math.hypot(tx,ty)||1;tx/=L
  for(const sg of[1,-1])for(let q=1;q<=5;q++){const gg=sg>0?gA:gB;B.push([x+nx*w*sg,h0-(h0-gg)*q/6,y+ny*w*sg,.55+q*.1])}
  const bm=new THREE.InstancedMesh(LUZ_G.bom,new THREE.MeshBasicMaterial({color:0xffffff}),B.length);B.forEach((b,i)=>{_lm.makeTranslation(b[0],b[1],b[2]);bm.setMatrixAt(i,_lm);bm.setColorAt(i,LUZ_OFF)});bm.instanceColor.needsUpdate=true;bm.computeBoundingSphere();G.add(bm);
  const est=new THREE.Mesh(LUZ_G.est,new THREE.MeshBasicMaterial({color:LUZ_OFF.clone()}));est.position.set(x,cy,y);G.add(est);
- scene.add(G);REP.objs.push(G);const a={g:G,bm,B,est,x,y,w,tx,ty,nom:'Arco de luces · '+(d[0]||'calle'),lit:false,t:0};LUZ.arcos.push(a);try{luzSuelo(a)}catch(e){console.error(e)}return a}
+ G.traverse(o=>{if(o.isMesh)ncc(o.material)});scene.add(G);REP.objs.push(G);const a={g:G,bm,B,est,x,y,w,tx,ty,nom:'Arco de luces · '+(d[0]||'calle'),lit:false,t:0};LUZ.arcos.push(a);try{luzSuelo(a)}catch(e){console.error(e)}return a}
 const LUZ_AV=/Gran Vía|Urz[aá]iz|García Barbón|Colón|Policarpo Sanz|Príncipe|Porta do Sol|Rosalía de Castro|Areal|Elduayen|Marqués de Valladares|Velázquez Moreno|Venezuela|Camelias|Lepanto|Praza de Compostela/i;
 // noche y ciudad apagada durante la misión; luces de los arcos encendidos
 function lucesNoche(on){if(on){if(LUZ.hPrev===undefined)LUZ.hPrev=CIELO.h;LUZ.ilum=0;LUZ.obj=0;LUZ.flash=0;LUZ.noche=true;
@@ -33778,6 +33788,14 @@ function mnvLarga(x,y,tx,ty){const G=gpsGrafo();if(!G)return null;const N=G.X.le
  if(prev[b]<0)return null;const o=[];for(let u=b;u>=0;u=prev[u]){o.push(u);if(u===a)break}o.reverse();
  return o.map((u,k)=>{const p=o[Math.max(0,k-1)],q=o[Math.min(o.length-1,k+1)];let dx=G.X[q]-G.X[p],dy=G.Y[q]-G.Y[p];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;for(const s of[.05,.03,0]){const X=G.X[u]-dy*s,Y=G.Y[u]+dx*s;if(!s||mnvLibre(X,Y))return[X,Y]}})}
 function mnvLuces(x,y,tx,ty){const a=LUZ.ruta[LUZ.i];if(!a||Math.hypot(a.x-tx,a.y-ty)>.01)return null;const d=Math.hypot(tx-x,ty-y);let r=null;
+ // Praza de España: siempre girando en el sentido de la rotonda. Hasta el último arco sigue un poco el aro, y luego se completa la
+ // vuelta hasta la boca de Gran Vía (la ruta más corta mandaba dar media vuelta)
+ const mu=LUZ.ruta.findIndex(q=>q.tipo==='munecos'),nx_=LUZ.ruta[mu+1];
+ if(mu>0&&nx_&&LUZ.i>=mu-1&&LUZ.i<=mu+1){const C=[93.72,30.14],r0=Math.hypot(x-C[0],y-C[1]);if(r0<.45){const u=Math.atan2(y-C[1],x-C[0]),V=2*Math.PI,ult=LUZ.i===mu-1;
+   let g=(u-(ult?Math.atan2(a.y-C[1],a.x-C[0]):Math.atan2(nx_.y-C[1],nx_.x-C[0])+.12))%V;if(g<0)g+=V;
+   if(ult?g<5:g>.35&&g<5.9){const o=[[x,y]],fin=ult?g+1.9:g;for(let q=.12;q<fin;q+=.12){const R=r0+(.285-r0)*Math.min(1,q/.6);o.push([C[0]+Math.cos(u-q)*R,C[1]+Math.sin(u-q)*R])}
+    if(ult){if(o.length>3)return o}
+    else{const e=o[o.length-1],f=mnvCorta(e[0],e[1],nx_.x,nx_.y);if(f){for(let i=1;i<f.length;i++)o.push(f[i]);const s=LUZ.ruta[mu+2],c=s&&mnvCorta(nx_.x,nx_.y,s.x,s.y);if(c)for(let i=1,l=0;i<c.length&&l<.5;i++){l+=Math.hypot(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1]);o.push(c[i])}return o}}}}}
  if(a.tipo==='munecos'&&LUZ.ruta[LUZ.i+1]){const n=LUZ.ruta[LUZ.i+1];return mnvCorta(x,y,n.x,n.y)}   // están en la isleta: basta con dar la vuelta
  if(d<3)r=mnvCorta(x,y,tx,ty);
  if(!r){r=mnvLarga(x,y,tx,ty);if(r){let k=r.length-1;while(k>0&&Math.hypot(r[k][0]-tx,r[k][1]-ty)<.9)k--;const f=mnvCorta(r[k][0],r[k][1],tx,ty);if(f)r=r.slice(0,k).concat(f)}}
@@ -35363,15 +35381,15 @@ function repArcade(){const pool=repPool().filter(d=>d.length>4&&repEnZona(d[1],d
  for(const o of O){const g=new THREE.Group();g.position.set(o.x,groundY(o.x,o.y),o.y);g.rotation.y=o.a;const c_=new THREE.Mesh(new THREE.BoxGeometry(.05,.03,.035),MAD);c_.position.y=.024;g.add(c_);for(const z of[-.02,.02]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.004,10),new THREE.MeshStandardMaterial({color:0x222222}));w.rotation.x=Math.PI/2;w.position.set(-.012,.011,z);g.add(w)}
   const t_=new THREE.Mesh(new THREE.ConeGeometry(.04,.02,4),TOL);t_.rotation.y=Math.PI/4;t_.position.y=.068;g.add(t_);const p_=new THREE.Mesh(new THREE.CylinderGeometry(.002,.002,.03,4),MAD);p_.position.y=.05;g.add(p_);const f_=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),BR);f_.position.set(.012,.043,0);g.add(f_);scene.add(g);REP.objs.push(g)}
  REP.obst=O;REP.arc={C,R,mc,rc,lz,du,T,txt};repArcadeTick(0)}
-function repArcadeTick(dt){const A=REP.arc;if(!A)return;const du=A.du,t=NAV.uT.value,cs=Math.cos(P.a),sn=-Math.sin(P.a);let ch=false;
- A.C.forEach((c,i)=>{if(!c.on){c.t-=dt;if(c.t<=0){c.on=true;c.x=c.x0;c.y=c.y0}}const dd=Math.hypot(c.x-P.x,c.y-P.y);if(c.on&&dd<.17){const k_=Math.min(1,dt*10);c.x+=(P.x-c.x)*k_;c.y+=(P.y-c.y)*k_}
+function repArcadeTick(dt){/* edit_heliregalos.py */const A=REP.arc;if(!A)return;const alto=MODO==='heli'&&P.z-groundY(P.x,P.y)>.25;const du=A.du,t=NAV.uT.value,cs=Math.cos(P.a),sn=-Math.sin(P.a);let ch=false;
+ A.C.forEach((c,i)=>{if(!c.on){c.t-=dt;if(c.t<=0){c.on=true;c.x=c.x0;c.y=c.y0}}const dd=alto?9:Math.hypot(c.x-P.x,c.y-P.y);if(c.on&&dd<.17){const k_=Math.min(1,dt*10);c.x+=(P.x-c.x)*k_;c.y+=(P.y-c.y)*k_}
   if(c.on&&dd<.05){c.on=false;c.t=25;REP.combo=(t-(REP.lc||-9)<1.3)?(REP.combo||0)+1:1;REP.lc=t;const b=REP.combo>=10&&REP.combo%10===0?5:0;REP.mon+=1+b;REP.pts=(REP.pts||0)+10*(1+b);ch=true;if(b)repPop('🔥 RACHA x'+REP.combo+' +'+(1+b)+' 🪙');if(!REP.sT||t-REP.sT>.07){REP.sT=t;try{sonMoneda()}catch(e){}}}
   if(c.f===undefined||Math.abs(c.x-P.x)+Math.abs(c.y-P.y)<2.5||c.f!==c.on){c.f=c.on;du.position.set(c.x,c.z+Math.sin(t*3+i)*.006,c.y);du.rotation.set(0,t*3+i*.3,0);du.scale.setScalar(c.on?1:0.0001);du.updateMatrix();A.mc.setMatrixAt(i,du.matrix)}});A.mc.instanceMatrix.needsUpdate=true;
- A.R.forEach((c,i)=>{if(!c.on){c.t-=dt;if(c.t<=0)c.on=true}if(c.on&&Math.hypot(c.x-P.x,c.y-P.y)<.1){if((REP.carga||0)<REP.cap){c.on=false;c.t=18;REP.carga++;repPila();ch=true;try{sonCaja()}catch(e){}repPop(REP.carga>=REP.cap?'🎒 ¡Saco lleno!':'🎁 '+REP.carga+'/'+REP.cap)}else if(!REP.llT||t-REP.llT>2){REP.llT=t;repPop('🎒 ¡Saco lleno! Entrégalos','aviso')}}
+ A.R.forEach((c,i)=>{if(!c.on){c.t-=dt;if(c.t<=0)c.on=true}if(c.on&&!alto&&Math.hypot(c.x-P.x,c.y-P.y)<.1){if((REP.carga||0)<REP.cap){c.on=false;c.t=18;REP.carga++;repPila();ch=true;try{sonCaja()}catch(e){}repPop(REP.carga>=REP.cap?'🎒 ¡Saco lleno!':'🎁 '+REP.carga+'/'+REP.cap)}else if(!REP.llT||t-REP.llT>2){REP.llT=t;repPop('🎒 ¡Saco lleno! Entrégalos','aviso')}}
   const s=c.on?1:0.0001;du.position.set(c.x,c.z+Math.sin(t*2.5+i)*.012,c.y);du.rotation.set(0,t*1.5+i,0);du.scale.setScalar(s);du.updateMatrix();A.rc.setMatrixAt(i,du.matrix);A.lz.setMatrixAt(i*2,du.matrix);du.rotation.y+=Math.PI/2;du.updateMatrix();A.lz.setMatrixAt(i*2+1,du.matrix)});
  A.rc.instanceMatrix.needsUpdate=A.lz.instanceMatrix.needsUpdate=true;
- if(A.T){A.txt.offset.y-=dt*2;for(const c of A.T)if(Math.hypot(c.x-P.x,c.y-P.y)<.08&&(!REP.tT||t-REP.tT>.8)){REP.tT=t;REP.boost=Math.max(REP.boost,REP.turD||1.4);aviso('⚡ ¡TURBO!',.7,'peq');try{sonCaja()}catch(e){}}}
- if(REP.obst)for(const o of REP.obst)if(Math.hypot(o.x-P.x,o.y-P.y)<.07&&(!REP.oT||t-REP.oT>1.2)){REP.oT=t;P.v*=.3;REP.boost=0;REP.mul=1;REP.ct=0;REP.shake=.7;try{golpe()}catch(e){}if(REP.fase==='entregar'&&REP.dest&&!LUZ.on&&REP.t>0){REP.t=Math.max(0,REP.t-5);repPop('💥 -5 s de bonus','aviso')}else repPop('💥 ¡Cuidado!','aviso');ch=true}
+ if(A.T){A.txt.offset.y-=dt*2;for(const c of A.T)if(!alto&&Math.hypot(c.x-P.x,c.y-P.y)<.08&&(!REP.tT||t-REP.tT>.8)){REP.tT=t;REP.boost=Math.max(REP.boost,REP.turD||1.4);aviso('⚡ ¡TURBO!',.7,'peq');try{sonCaja()}catch(e){}}}
+ if(REP.obst)for(const o of REP.obst)if(!alto&&Math.hypot(o.x-P.x,o.y-P.y)<.07&&(!REP.oT||t-REP.oT>1.2)){REP.oT=t;P.v*=.3;REP.boost=0;REP.mul=1;REP.ct=0;REP.shake=.7;try{golpe()}catch(e){}if(REP.fase==='entregar'&&REP.dest&&!LUZ.on&&REP.t>0){REP.t=Math.max(0,REP.t-5);repPop('💥 -5 s de bonus','aviso')}else repPop('💥 ¡Cuidado!','aviso');ch=true}
  if(REP.boost>0){REP.boost-=dt;P.v=Math.min(P.v+2.2*dt,1.55)}if(ch)repHud()}
 function repSiguiente(){if(REP.heli){const d=repTejado();REP.dest=d;if(!d){REP.reint=1;repHud();return}repAire(d);REP.ult.push([d[1],d[2]]);if(REP.ult.length>5)REP.ult.shift();repChimenea(d);REP.marca.position.set(d[1],d[3]+.09,d[2]);REP.marca.visible=true;repHud();return}
  const d=repElegir();REP.dest=d;REP.ult.push([d[1],d[2]]);if(REP.ult.length>5)REP.ult.shift();
@@ -35389,14 +35407,14 @@ async function empezarReparto(){if(REP.on||REP.cargando)return;REP.cargando=true
  if(!AC)setSnd(true);else if(soundOn)AC.resume();
  REP.heli=!!sel.veh;setDrive(true,REP.heli?'heli':'coche');gpsParar();document.body.classList.add('rep');
  vestirCoche(mkVehiculo(spec.t,spec.col[sel.col%spec.col.length]),spec.t);REP.spec=spec;if(REP.heli)heliVestir(spec,sel.col);
- navQuitar();REP.objs=[];navMundo(REP.objs);if(!REP.marca)REP.marca=repMarca();
+ navQuitar();REP.objs=[];navMundo(REP.objs);nccNavidad(REP.objs);if(!REP.marca)REP.marca=repMarca();
  REP.dest=null;REP.ult=[];REP.ent=0;REP.mon=0;REP.aire=null;REP.boost=0;REP.arc=null;REP.fin=false;REP.guardado=false;REP.on=true;REP.pool=null;REP.red=null;GPSF=null;REP.nEnt=0;REP.mis=null;REP.puerto=null;REP.fase='entregar';if(!REP.heli){P.x=90.78;P.y=18.04;P.a=Math.PI;P.v=0;const ra=REP_RASGO[sel.c]||REP_RASGO[0];Object.assign(REP,{cap:1,turD:ra.tur,cmb:ra.cmb,giro:ra.giro,t:REP_T0,pts:0,carga:0,mul:1,ct:0,ultMin:true,shake:0});CIELO.h=NAV_H0;repCircuito();repArcade();repPila()}
  document.getElementById('nFin').hidden=true;if((REP.red&&!REP.heli)){REP.rad=REP_R0;if(window.MIS0!=null){REP.nEnt=window.MIS0;REP.rad=Math.max(REP.rad,16);setTimeout(()=>{if(REP.on)repMisionNueva(false)},300)}else if(PCA.on&&PCA.rep)PCA.intro=true;else introInicio()}else{repSiguiente();aviso('🎄 ¡A repartir!',1.4,'cuenta');if(!REP.heli)setTimeout(()=>{if(REP.on&&!REP.fin)mostrar('▲ acelera · ◀ ▶ gira · sigue el GPS y lleva el regalo a la marca dorada')},1600)}
  }finally{REP.cargando=false}}
 function repEntrega(){if((REP.red&&!REP.heli)&&!repPuntua())return;const d=REP.dest;REP.dest=null;if(!(REP.red&&!REP.heli))REP.ent++;
  sonCaja();setTimeout(sonMoneda,150);setTimeout(sonJoJo,260);if(!(REP.red&&!REP.heli)){const rec=repRecords()[0];aviso(rec&&REP.ent===rec.r+1?'🏆 ¡Nuevo récord! '+REP.ent:'🎁 ¡Entregado! · '+REP.ent,1.1,'peq')}
  // el regalo sale disparado hacia la puerta
- {const g=REP.marca.userData.g.clone();const H=REP.heli,zA=H?P.z+.1:car.position.y+.05,zB=H?d[3]+.1:zA;g.position.set(P.x,zA,P.y);scene.add(g);let t=0;const tx=d[1]+(H?.11:0),ty=d[2];const vuela=()=>{t+=.04;g.position.x+=(tx-g.position.x)*.15;g.position.z+=(ty-g.position.z)*.15;const k=Math.min(1,t);g.position.y=zA+(zB-zA)*k+Math.sin(k*Math.PI)*.12-(H&&t>1?(t-1)*.4:0);if(H&&t>1)g.scale.setScalar(Math.max(.01,1-(t-1)*4));g.rotation.y+=.3;if(t<1.3)requestAnimationFrame(vuela);else scene.remove(g)};vuela()}
+ {const g=REP.marca.userData.g.clone();g.visible=true;const H=REP.heli,zA=H?P.z+.1:car.position.y+.05,zB=H?d[3]+.1:zA;g.position.set(P.x,zA,P.y);scene.add(g);let t=0;const tx=d[1]+(H?.11:0),ty=d[2];const vuela=()=>{t+=.04;g.position.x+=(tx-g.position.x)*.15;g.position.z+=(ty-g.position.z)*.15;const k=Math.min(1,t);g.position.y=zA+(zB-zA)*k+Math.sin(k*Math.PI)*.12-(H&&t>1?(t-1)*.4:0);if(H&&t>1)g.scale.setScalar(Math.max(.01,1-(t-1)*4));g.rotation.y+=.3;if(t<1.3)requestAnimationFrame(vuela);else scene.remove(g)};vuela()}
  if(REP.heli&&REP.chim){REP.chim.userData.haz.visible=false;REP.chim.userData.humo=1.6}
  gpsParar();REP.marca.visible=false;setTimeout(()=>{if(REP.on&&!REP.fin)repSiguiente()},400)}
 function repLista(top,marca){return top.length?'<ol>'+top.map((e,i)=>`<li class="${e===marca?'yo':''}"><span>${i+1}. ${e.n.replace(/[<>&"]/g,'')}</span><b>${e.g!==undefined?'⭐ '+e.r+' · 🎁 '+e.g:'🎁 '+e.r+(e.m?' · 🪙 '+e.m:'')}</b></li>`).join('')+'</ol>':'<p class="vacio">Aún no hay récords. ¡Sé el primero!</p>'}
@@ -35426,7 +35444,8 @@ function repTick(dt){if(!REP.on)return;navNoche(dt);navTick(dt);
  if(REP.chim&&REP.chim.userData.humo>0){const u=REP.chim.userData;u.humo-=dt;u.bolas.forEach((b,i)=>{const k=((1.6-u.humo)*1.2+i/5)%1;b.visible=u.humo>0;b.position.y=.08+k*.25;b.scale.setScalar(.6+k*1.6);b.material.opacity=.55*(1-k)})}
  if(REP.chim&&REP.chim.userData.haz.visible)REP.chim.userData.haz.material.opacity=.4+.12*Math.sin(NAV.uT.value*3);
  {const el=document.getElementById('nCalle'),tx=(REP.on&&calleAct)?'🛣 '+calleAct:'';if(el.textContent!==tx)el.textContent=tx;el.hidden=!tx}
- const m=REP.marca;if(m&&m.visible){m.userData.flecha.position.y=.36+Math.abs(Math.sin(NAV.uT.value*4))*.06;m.userData.flecha.rotation.y+=dt*2;m.userData.g.rotation.y+=dt*1.6;m.userData.g.position.y=.08+Math.sin(NAV.uT.value*3)*.015;const s=1+.15*Math.sin(NAV.uT.value*4);m.userData.aro.scale.set(s,s,s)}
+ NCC.value=MODO==='coche'?1:0;const m=REP.marca;if(m&&m.visible){m.userData.flecha.position.y=.36+Math.abs(Math.sin(NAV.uT.value*4))*.06;m.userData.flecha.rotation.y+=dt*2;m.userData.g.rotation.y+=dt*1.6;m.userData.g.position.y=.08+Math.sin(NAV.uT.value*3)*.015;const s=1+.15*Math.sin(NAV.uT.value*4);m.userData.aro.scale.set(s,s,s);
+  const D_=MODO==='heli'?Math.hypot(m.position.x-P.x,m.position.z-P.y):9,k_=Math.max(0,Math.min(1,(D_-.5)/1));m.userData.col.material.opacity=.42*k_;m.userData.col.visible=k_>.01;m.userData.flecha.visible=D_>.7;m.userData.g.visible=D_>.4;m.userData.aro.material.opacity=.35+.45*k_;{const h_=REP.chim&&REP.chim.userData.haz;if(h_){h_.material.opacity=.45*k_;h_.visible=k_>.01}}}
  if(REP.fin)return;
  const d=REP.dest;if(REP.heli){if(!d){REP.reint=(REP.reint||1)-dt;if(REP.reint<=0)repSiguiente()}else if(HELI.posado&&!HELI.suelo&&Math.hypot(d[1]-P.x,d[2]-P.y)<.32)repEntrega()}
  else if(REP.red)repMision(dt);
