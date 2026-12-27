@@ -240,3 +240,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Gran Vía enfrente de El Corte Inglés: al final, después de edit_pergolasgv.py, en las siete páginas: python3 fuente/edit_gvenfrente.py (se puede repetir; ?gvenfrente=0 compara)
 
 # Gran Vía al norte de Ecuador: al final, después de edit_gvenfrente.py, en las siete páginas: python3 fuente/edit_gvnorte.py (se puede repetir; ?gvnorte=0 compara)
+
+# Gran Vía con Urzáiz y Praza dos Redeiros: al final, después de edit_gvnorte.py, en las siete páginas: python3 fuente/edit_gvurzaiz.py (se puede repetir; ?gvurzaiz=0 compara)
