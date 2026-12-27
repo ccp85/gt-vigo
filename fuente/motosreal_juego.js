@@ -1,4 +1,5 @@
 // ---------- motos realistas en el juego (motosreal_juego.js)
+// noLote: el agrupador de piezas quietas (lotes_pc) no la junta al estar parada (dejaba trozos blancos sueltos al arrancar).
 // La moto que conduces lleva las piezas separadas (ruedas, dirección, freno, piloto) y se anima en motoTick: ruedas que giran según la
 // velocidad, manillar con manos que gira, luz de freno y morro que se hunde al frenar. Las del tráfico son las mismas seis motos con
 // menos polígonos, en una malla por material y compartiendo geometría. Con window.__MOTOS_VIEJAS=true (antes de cargar) vuelven las de antes.
@@ -19,7 +20,7 @@ function motoJuego(i=0,pil=true,col=null){const X=window.GTV_MOTOS,c=X.partes(TH
   if(!(r.mat==='P'||r.mat==='N')||p==='pm')geo.type='CylinderGeometry';
   let mt=M[r.mat];if(cond&&r.mat==='P'){mt=mPil.get('P')||M.P.clone();mPil.set('P',mt);REFLEJAN.add(mt)}
   const m=new THREE.Mesh(geo,mt);m.name=cond?'conductor':r.mat==='P'?'carroceria':'moto_'+r.mat;m.castShadow='PNML'.includes(r.mat);if(r.mat==='V')m.renderOrder=3;
-  const k=p==='pm'?'di':p==='pi'?'':p;m.userData.mp={k,f:r.mat==='B'?1:0,n:cond?1:0};if(k==='rd'||k==='rt'){m.userData.mp.b=[c[k][0]*f,c[k][1]*f];m.position.set(c[k][0]*f,c[k][1]*f,0)}if(k==='rd'||k==='di')m.userData.mp.e=[c.eje.x*f,c.eje.y*f,c.eje.a];g.add(m)}
+  const k=p==='pm'?'di':p==='pi'?'':p;m.userData.mp={k,f:r.mat==='B'?1:0,n:cond?1:0};m.userData.noLote=1;if(k==='rd'||k==='rt'){m.userData.mp.b=[c[k][0]*f,c[k][1]*f];m.position.set(c[k][0]*f,c[k][1]*f,0)}if(k==='rd'||k==='di')m.userData.mp.e=[c.eje.x*f,c.eje.y*f,c.eje.a];g.add(m)}
  g.add(manchaSombra(.034,.122));const h=hazFaros(.05);h.scale.set(1.1,1,.7);g.add(h);g.scale.setScalar(.6);g.userData.tipo='moto';g.userData.moto=i;return g}
 // las del tráfico: geometría compartida
 function motoTrafico(col){const X=window.GTV_MOTOS,C=motoTrafico.C||(motoTrafico.C={g:[],m:[]}),i=(Math.random()*X.n)|0,f=motosM(),g=new THREE.Group();

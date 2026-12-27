@@ -56,8 +56,8 @@ function taller(THREE,q){
   const bor=[];for(let i=0;i<nu;i++)bor.push(i*w);for(let j=0;j<nv;j++)bor.push(nu*w+j);for(let i=nu;i>0;i--)bor.push(i*w+nv);for(let j=nv;j>0;j--)bor.push(j);
   const z=P.length/3;for(const k of bor){const p=R[k],n=N[k];P.push(p.x,p.y,p.z,p.x-n.x*g,p.y-n.y*g,p.z-n.z*g)}
   for(let k=0;k<bor.length;k++){const a=z+k*2,c=z+((k+1)%bor.length)*2;I.push(a,c,a+1,c,c+1,a+1)}
-  // canto orientado como el resto
-  const m=K.malla(P,I);return m};
+  // canto orientado como el resto; uv = lugar en la plancha (lo usan los cristales en primera persona)
+  const m=K.malla(P,I);{const U=new Float32Array(P.length/3*2),n=(q,k)=>{U[q*2]=(k/w|0)/nu;U[q*2+1]=(k%w)/nv};for(let k=0;k<T;k++){n(k,k);n(T+k,k)}bor.forEach((k,e)=>{n(z+e*2,k);n(z+e*2+1,k)});m.setAttribute('uv',new THREE.BufferAttribute(U,2))}return m};
  // barrido por un camino con radios [ancho z, grueso] en cada punto
  K.barrido=(C,W,o={})=>{const n=seg(o.n||(C.length-1)*6,3),m=seg(o.m||14,6),P=[],I=[],e=2/(o.e||2),Q=[];for(let i=0;i<=n;i++)Q.push(V(...cr(C,i/n)));
   for(let i=0;i<=n;i++){const t=Q[Math.min(n,i+1)].clone().sub(Q[Math.max(0,i-1)]).normalize(),b=V(0,0,1).addScaledVector(t,-t.z);if(b.lengthSq()<1e-4)b.set(1,0,0).addScaledVector(t,-t.x);b.normalize();const k=b.clone().cross(t),w=cr(W,i/n);
@@ -143,12 +143,14 @@ function mandos(K,H,o={}){const {fino}=K,D={p:'di'};
  // H: camino de medio manillar desde el centro hasta la punta [x,y,z]
  const n=H.length,a=H[n-2],b=H[n-1],t=(k,dx=0,dy=0)=>[a[0]+(b[0]-a[0])*k+dx,a[1]+(b[1]-a[1])*k+dy,a[2]+(b[2]-a[2])*k];
  K.pon(K.tubo(H,o.r||.0125,{m:12}),'M',o.col||NEGRO,{...D,dos:1});
- K.pon(K.barrido([t(.12),t(.2),t(.9),t(.97)],[[.0175,.0175],[.0165,.0165],[.0165,.0165],[.019,.019]],{n:9,m:14}),'N',0x1b1b1d,{...D,dos:1});
+ // en primera persona (motopov.js) los puños, manetas, piñas y manos van aparte, con más detalle y movimiento
+ K.man={a,b,r:o.r||.0125,col:o.col||NEGRO,maneta:o.maneta,contra:o.contra||ALU};const pv=K.pov;
+ if(!pv)K.pon(K.barrido([t(.12),t(.2),t(.9),t(.97)],[[.0175,.0175],[.0165,.0165],[.0165,.0165],[.019,.019]],{n:9,m:14}),'N',0x1b1b1d,{...D,dos:1});
  K.pon(K.cil(t(.97),t(1.09),.016,.013,14),'M',o.contra||ALU,{...D,dos:1});
- K.pon(K.caja(.034,.04,.05,.01).applyMatrix4(K.pos(...t(-.02,.004,.002))),'N',0x202124,{...D,dos:1});
- if(fino){K.pon(K.caja(.006,.008,.012,.002).applyMatrix4(K.pos(...t(-.02,-.016,.01))),'L',0xc42a1c,{...D});K.pon(K.caja(.006,.008,.012,.002).applyMatrix4(K.pos(...t(-.02,-.016,-.006))),'L',0xd8d8d2,{...D,dos:1})}
- K.pon(K.barrido([t(-.02,.04,.004),t(.3,.062,-.004),t(.75,.058,-.012),t(.98,.045,-.016)],[[.004,.008],[.004,.009],[.004,.007],[.006,.006]],{m:8,n:10}),'M',o.maneta||0x2a2c31,{...D,dos:1});
- K.pon(K.cil(t(-.1,.035,.0),t(-.1,.035,.045),.016,.016,14),'N',0x33343a,D);K.pon(K.cil(t(-.1,.035,.045),t(-.1,.035,.052),.017,.017,14),'M',NEGRO,D);
+ if(!pv)K.pon(K.caja(.034,.04,.05,.01).applyMatrix4(K.pos(...t(-.02,.004,.002))),'N',0x202124,{...D,dos:1});
+ if(fino&&!pv){K.pon(K.caja(.006,.008,.012,.002).applyMatrix4(K.pos(...t(-.02,-.016,.01))),'L',0xc42a1c,{...D});K.pon(K.caja(.006,.008,.012,.002).applyMatrix4(K.pos(...t(-.02,-.016,-.006))),'L',0xd8d8d2,{...D,dos:1})}
+ if(!pv)K.pon(K.barrido([t(-.02,.04,.004),t(.3,.062,-.004),t(.75,.058,-.012),t(.98,.045,-.016)],[[.004,.008],[.004,.009],[.004,.007],[.006,.006]],{m:8,n:10}),'M',o.maneta||0x2a2c31,{...D,dos:1});
+ if(!pv)K.pon(K.cil(t(-.1,.035,.0),t(-.1,.035,.045),.016,.016,14),'N',0x33343a,D);if(!pv)K.pon(K.cil(t(-.1,.035,.045),t(-.1,.035,.052),.017,.017,14),'M',NEGRO,D);
  if(o.espejo){const[x,y,z]=o.espejo,s=t(-.12);K.esp={x,y,z,ry:.18,rz:.06,dx:o.redondo?-.0105:-.0075,w:o.redondo?.047:.061,h:o.redondo?.047:.032,p:'di'};K.pon(K.tubo([s,[s[0]*.6+x*.4+.02,s[1]*.4+y*.6,s[2]*.6+z*.4],[x+.012,y-.02,z-.03],[x+.012,y,z]],.0055,{m:7,n:10}),'M',o.colE||NEGRO,{...D,dos:1});
   const E=o.redondo?K.torno([[.001,-.02],[.03,-.016],[.05,-.004],[.053,.006],[.05,.008]],26):K.cuerpo([[-.004,0,.066,.036,.034,3],[.006,0,.07,.04,.036,3],[.022,0,.045,.024,.022,2.5],[.03,0,.01,.006,.006]],{n:3,m:24});
   if(o.redondo){E.rotateY(PI/2);E.rotateY(PI)}K.pon(E,o.redondo?'M':'N',o.redondo?CROMO:0x1b1c1f,{...D,m:K.pos(x,y,z,0,.18,.06),dos:1});
@@ -208,7 +210,7 @@ function silencioso(K,C,W,o={}){// camino con radios: cuerpo del silenciador con
 function matricula(K,x,y,o={}){K.pon(K.barrido([o.de||[x+.17,y+.16,0],[x+.09,y+.13,0],[x+.015,y+.05,0]],[[.03,.012],[.022,.008],[.05,.006]],{e:3,m:10,n:8}),'N',0x191a1d);K.pon(K.caja(.005,.125,.175,.002,K.pos(x,y,0,0,0,-.3)),'N',0x191a1d);
  calca(K,.165,.115,K.pos(x-.005,y,0,0,-PI/2,0).premultiply(K.pos(0,0,0)).multiply(new K.THREE.Matrix4().makeRotationX(.3)),'mat','');K.pon(K.caja(.012,.012,.05,.003,K.pos(x+.014,y+.07,0)),'N',0x111214);if(o.inter!==false)inter(K,x+.06,y+.085,.14,'',PI)}
 // ---- cuadro digital: caja, pantalla y visera
-function cuadro(K,x,y,inc,w=.15,h=.085,p='di'){const m=K.pos(x,y,0,0,0,inc);K.cua={m,w,h,p};K.pon(K.caja(h+.018,.024,w+.018,.008).applyMatrix4(m),'N',0x141518,{p});const g=new K.THREE.PlaneGeometry(w,h),U=g.attributes.uv.array,[a,b,c,d]=UV.cua;for(let i=0;i<U.length;i+=2){U[i]=a+U[i]*(c-a);U[i+1]=b+U[i+1]*(d-b)}
+function cuadro(K,x,y,inc,w=.15,h=.085,p='di'){const m=K.pos(x,y,0,0,0,inc);K.cua={m,w,h,p};if(K.pov)return;K.pon(K.caja(h+.018,.024,w+.018,.008).applyMatrix4(m),'N',0x141518,{p});const g=new K.THREE.PlaneGeometry(w,h),U=g.attributes.uv.array,[a,b,c,d]=UV.cua;for(let i=0;i<U.length;i+=2){U[i]=a+U[i]*(c-a);U[i+1]=b+U[i+1]*(d-b)}
  g.rotateX(-PI/2);g.rotateY(-PI/2);g.translate(0,.0132,0);g.applyMatrix4(m);K.pon(g,'A',0xffffff,{p})}
 // ================= motorista =================
 // cadera, hombro, mano, rodilla y tobillo en metros (z derecha); casco del color de la moto
@@ -491,11 +493,14 @@ const MOTOS=[
  K.pon(K.caja(.27,.016,.09,.007,K.pos(.0,.29,.31)),'M',GRAF,{dos:1});K.pon(K.caja(.25,.008,.075,.003,K.pos(.0,.30,.31)),'N',0x141415,{dos:1});
  if(pil)piloto(K,{hip:[-.29,.93],hom:[-.18,1.45],mano:[.215,1.08,.33],rod:[.16,.80,.255],tob:[-.03,.375,.29],pie:.0,mira:-.04,chaq:0x4c1220,chaq2:0x1a1a1d,joroba:.02})}];
 // ================= montaje =================
-// piezas ya juntas por grupo y material; se guardan para no volver a calcularlas
-function partes(THREE,i,q,pil){const k=i+'|'+q+'|'+(pil==='pov'?2:pil?1:0);let c=CACHE.get(k);if(c)return c;const K=taller(THREE,q);K.pov=pil==='pov';MOTOS[i](K,pil);const R=[];
+// une lo que hay en un taller: una entrada por grupo y material
+function junta(K){const R=[];
  for(const e of K.G.values()){let n=0;for(const l of e.L)n+=l[0].length/3;const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),U=new Float32Array(n*2);let o=0;for(const l of e.L){P.set(l[0],o*3);N.set(l[1],o*3);C.set(l[2],o*3);U.set(l[3],o*2);o+=l[0].length/3}R.push({part:e.part,mat:e.mat,n,P,N,C,U})}
+ return R}
+// piezas ya juntas por grupo y material; se guardan para no volver a calcularlas
+function partes(THREE,i,q,pil){const k=i+'|'+q+'|'+(pil==='pov'?2:pil?1:0);let c=CACHE.get(k);if(c)return c;const K=taller(THREE,q);K.pov=pil==='pov';MOTOS[i](K,pil);const R=junta(K);
  const EJ=[[.725,.298,-.695,.312],[.72,.30,-.70,.318],[.665,.232,-.60,.232],[.93,.335,-.74,.325],[.77,.345,-.735,.335],[.85,.325,-.83,.33]][i];
- c={R,eje:K.eje||{x:.45,y:.85,a:.42},rd:[EJ[0],EJ[1]],rt:[EJ[2],EJ[3]],pose:K.pose,cua:K.cua,esp:K.esp};CACHE.set(k,c);return c}
+ c={R,eje:K.eje||{x:.45,y:.85,a:.42},rd:[EJ[0],EJ[1]],rt:[EJ[2],EJ[3]],pose:K.pose,cua:K.cua,esp:K.esp,man:K.man};CACHE.set(k,c);return c}
 const geoDe=(THREE,r,f=1,dx=0,dy=0)=>{const g=new THREE.BufferGeometry(),P=new Float32Array(r.P.length);for(let i=0;i<P.length;i+=3){P[i]=r.P[i]*f+dx;P[i+1]=r.P[i+1]*f+dy;P[i+2]=r.P[i+2]*f}
  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(r.N,3));if('LMN'.includes(r.mat))g.setAttribute('color',new THREE.BufferAttribute(r.C,3));if(r.mat==='A')g.setAttribute('uv',new THREE.BufferAttribute(r.U,2));return g};
 // textura de calcas: nombre, matrícula, cuadro digital y dorsal
@@ -517,5 +522,5 @@ function grupo(THREE,T,i,o={}){const c=partes(THREE,i,o.q??1,!!o.piloto),M=mater
  for(const k of['rd','rt']){const w=new THREE.Group();w.position.set(c[k][0]*ESC,c[k][1]*ESC,0);w.name=k;g.add(w);W.push(w)}
  for(const r of c.R){const m=new THREE.Mesh(geoDe(THREE,r,ESC),M[r.mat]);m.name=r.mat==='P'?'carroceria':'moto_'+r.mat;(r.part==='rd'?W[0]:r.part==='rt'?W[1]:g).add(m)}
  g.userData.wheels=W;return g}
-return{n:MOTOS.length,partes,geoDe,materiales,grupo,ESC,COLP}})();
+return{n:MOTOS.length,taller,junta,partes,geoDe,materiales,grupo,ESC,COLP}})();
 // ---------- fin de motosreal.js
