@@ -29972,8 +29972,8 @@ const GVS_Z=gvenZona([...['O1','O2','O3','E1','E2'].map(k=>[gvsP(k,.002,-.045),g
  [GVS_S,[94,28.547],gvsP('O3',.194),gvsP('O3',.194,.15)],[gvsP('E3',.002,-.045),gvsP('E3',.505,-.045),[94.706,28.82],GVS_Z_,[94.93,28.8],gvsP('E3',.16,.15),gvsP('E3',.001,.15)]],
  [[1],[1],[1],[1],[1],[1,2,3],[3,4],[1,2],[1,2,3]],GVS);
 function gvsChk(){if(window.__GVS_OFF||GVS.hecha)return;const ahora=performance.now();if(ahora-GVS.t<900)return;GVS.t=ahora;if(!GVU.hecha&&!window.__GVU_OFF)return;if(typeof MAPA==='undefined'||!MAPA)return;
- // después de las fachadas de Bolivia y Nicaragua, si van a salir
- if((GVS.esp=(GVS.esp||0)+1)<45&&!window.LITE&&((typeof NIC!=='undefined'&&!window.__NIC_OFF&&!NIC.err&&!NIC.F.GV)||(typeof BOV!=='undefined'&&!window.__BOV_OFF&&!BOV.err&&!BOV.F)))return;
+ // después de las fachadas de Bolivia, Nicaragua y Venezuela (vzfachadas.js busca las casas que aquí se esconden), si van a salir
+ if((GVS.esp=(GVS.esp||0)+1)<45&&!window.LITE&&((typeof NIC!=='undefined'&&!window.__NIC_OFF&&!NIC.err&&!NIC.F.GV)||(typeof VZF!=='undefined'&&!window.__VZF_OFF&&!VZF.err&&!VZF.G)||(typeof BOV!=='undefined'&&!window.__BOV_OFF&&!BOV.err&&!BOV.F)))return;
  for(const k in GVS_L)for(const f of[.05,.95]){const p=gvsP(k,gvsLon(k)*f,-.05);if(sueloRap(p[0],p[1])==null)return}GVS.hecha=1;try{gvsCeldas()}catch(e){GVS.err='celdas '+e}setTimeout(async ()=>{try{await tzMonta(()=>gvsCrea())}catch(e){console.warn('gvsur',e);GVS.err=String(e)+' '+String(e.stack).slice(0,600)}},1700)}
 setInterval(()=>{try{gvsChk()}catch(e){}},2000);
 // los paños de Gran Vía de nicaragua.js (van en su propio grupo) y los dos de bolivia.js
