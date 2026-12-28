@@ -14,7 +14,7 @@ CAMBIOS = [
  (" if(objetivo.k==='traf'){", " if(objetivo.k==='apc'){cgtSubeCoche(objetivo);return}\n if(objetivo.k==='traf'){"),
  # nadando o en el agua: el aviso se puede tocar y el botón dice «Subir»
  ("MODO==='pie'&&(objetivo||palasCerca())", "(MODO==='pie'||(objetivo&&objetivo.k==='barco'))&&(objetivo||palasCerca())"),
- ("MODO==='pie'?(objetivo?'Subir':'—'):'Bajar'", "MODO==='pie'?(objetivo?'Subir':'—'):objetivo&&objetivo.k==='barco'?'Subir':'Bajar'"),
+ ("'—'):'Bajar'", "'—'):objetivo&&objetivo.k==='barco'?'Subir':'Bajar'"),
  # cascos de vigo_extras.json
  ("trocear(qm2Filtra(j.cascos),HULL", "trocear(window.__CASCOS=qm2Filtra(j.cascos),HULL"),
  # portacontenedores de Guixar: dónde está y cuánto mide
