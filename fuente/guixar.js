@@ -162,7 +162,7 @@ function gxCrea(root){const t0=performance.now(),LT=!!window.LITE,D=GXD,G=new TH
    for(const a of[-L2+m(4),L2-m(8)]){const p=P(a,0);add(cub(m(2),m(1),Bh*.6),BLG,p[0],yA+m(16.8),p[1],ryS)}
    // amarras al muelle
    for(const a of[-L2+m(10),-L2+m(40),L2-m(40),L2-m(14)]){const p=P(a,-B2),qq=P(a+(a>0?m(18):-m(18)),-B2-m(14));viga([p[0],yA+m(15),p[1]],[qq[0],yq(qq[0],qq[1])+m(.8),qq[1]],m(.12),NEG,3)}
-   GX.barco=1}}
+   GX.barco={x:q0[0],y:q0[1],a:ryS,L:Lh,B:Bh,h:yA+m(44)}}}
  // =========================================================== 3) pórticos de patio (RTG) sobre las filas de contenedores
  for(const[x,z]of D.rtg){const y=yq(x,z),Hs=m(21),sp=m(12),ln=m(4.5);// x local = a lo largo de la fila (-nw), la luz cruza las filas (q)
   const P=(a,b)=>[x-nw[0]*a+qd[0]*b,z-nw[1]*a+qd[1]*b];
