@@ -142,7 +142,9 @@ async function eliCrea(){const[cx,cz]=ELI.C,A=ELI.A,B=ELI.B,m=1/64,G=new THREE.G
  await tzCede();const bs=bh.map((_,i)=>{let a=0;for(let k=-3;k<=3;k++)a+=bh[(i+k+NB)%NB];return a/7});
  // el frente norte se levanta hasta la cota de los lados este y oeste: allí la plaza llega a las casas y solo se abre en el mirador
  {const g=d=>bs[Math.round(d/360*NB)%NB],yE=g(352),yM=yE+.005,sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
-  for(let i=0;i<NB;i++){const d=i/NB*360;if(d<=236||d>=351)continue;bs[i]=Math.max(bs[i],d<300?bs[i]+(yM-bs[i])*sm((d-236)/60):yM+(yE-yM)*(d-300)/51)}}
+  for(let i=0;i<NB;i++){const d=i/NB*360;if(d<=236||d>=351)continue;bs[i]=Math.max(bs[i],d<300?bs[i]+(yM-bs[i])*sm((d-236)/60):yM+(yE-yM)*(d-300)/51)}
+  // el sur también: bajo las tres torres inventadas (plazafach.js) no había acera y el borde se medía en la tierra, 1,5 m por debajo de la calle
+  const s0=g(28),s1=g(135);for(let i=0;i<NB;i++){const d=i/NB*360;if(d>28&&d<135)bs[i]=Math.max(bs[i],s0+(s1-s0)*(d-28)/107)}}
  let pl=[y00,0,0];await tzCede();{let n=0,sx=0,sz=0,sy=0,sxx=0,szz=0,sxz=0,sxy=0,szy=0;await tzCede();for(let i=0;i<NB;i++){await tzCede();const t=i/NB*Math.PI*2,x=A*Math.cos(t),z=B*Math.sin(t),y=bs[i];n++;sx+=x;sz+=z;sy+=y;sxx+=x*x;szz+=z*z;sxz+=x*z;sxy+=x*y;szy+=z*y}
   await tzCede();const M=[[n,sx,sz],[sx,sxx,sxz],[sz,sxz,szz]],v=[sy,sxy,szy],det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
   const D0=det(M);if(Math.abs(D0)>1e-12)pl=[0,1,2].map(c=>det(M.map((r,i)=>r.map((e,j)=>j===c?v[i]:e)))/D0)}
@@ -150,7 +152,7 @@ async function eliCrea(){const[cx,cz]=ELI.C,A=ELI.A,B=ELI.B,m=1/64,G=new THREE.G
  const Y=(x,z)=>{const u=(x-cx)/A,w=(z-cz)/B,s2=Math.min(1.1,u*u+w*w),t=(Math.atan2(w,u)+Math.PI*2)%(Math.PI*2),f=t/(Math.PI*2)*NB,i0=Math.floor(f)%NB,i1=(i0+1)%NB,fr=f-Math.floor(f);
   const bt=bs[i0]*(1-fr)+bs[i1]*fr,pb=plano(cx+A*1.04*u/Math.sqrt(Math.max(s2,1e-9)),cz+B*1.04*w/Math.sqrt(Math.max(s2,1e-9)));return plano(x,z)+Math.min(1,s2/1.08)*(bt-pb)-.0012};
  await tzCede();ELI.Y=Y;
- const YE=t=>Y(cx+A*1.04*Math.cos(t),cz+B*1.04*Math.sin(t))+.0016,tDe=(x,z)=>(Math.atan2((z-cz)/B,(x-cx)/A)+Math.PI*2)%(Math.PI*2);
+ const YE=t=>Y(cx+A*1.04*Math.cos(t),cz+B*1.04*Math.sin(t))+.0016,tDe=(x,z)=>(Math.atan2((z-cz)/B,(x-cx)/A)+Math.PI*2)%(Math.PI*2);ELI.YE=(x,z)=>YE(tDe(x,z));
  // entrada de abajo, en coordenadas (u,k): k sube de Simón Bolívar a la plaza (k=0, la fachada de las tiendas) y u va de la
  // pared del oeste (u=-W/2) a la del este (uE, que se va cerrando). La explanada queda a la altura de la acera de Bolivia; de
  // ahí suben la escalinata a la galería (Yg) y las dos escaleras laterales al mirador (Yt), a la cota de la plaza
@@ -243,14 +245,14 @@ async function eliCrea(){const[cx,cz]=ELI.C,A=ELI.A,B=ELI.B,m=1/64,G=new THREE.G
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();pon(k,g)};
  for(let j=0;j<3;j++)tira('losa',ELI.NORTE[j],ELI.NORTE[j+1],22,.36);
  // soportal de piedra con tiendas al pie de esas casas: tapa la planta que queda a ras de la losa
- {const H=.07,LT=[];ELI.SOP=[];
-  for(const pts of[[[91.99,26.702],[92.06,26.7],[92.1,26.7],[92.19,26.707],[92.29,26.72],[92.352,26.7335]],[[92.563,26.822],[92.59,26.842],[92.662,26.906],[92.69,26.94],[92.717,26.982]]]){
+ {const H=.098;ELI.SOP=[];   // hasta la cornisa de los bajos de plazafach.js
+  for(const pts of[[[91.99,26.702],[92.06,26.7],[92.1,26.7],[92.19,26.707],[92.29,26.72],[92.352,26.7335]],[[92.563,26.822],[92.59,26.842],[92.662,26.906],[92.69,26.94],[92.717,26.982]]].slice(0,window.LITE?2:1)){   // en el ordenador, la casa del este lleva sus bajos (plazafach.js)
    const ac=[0];for(let i=1;i<pts.length;i++)ac.push(ac[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const Lt=ac[ac.length-1],N=Math.max(2,Math.round(Lt/.05));
    const en=l=>{let i=1;while(i<ac.length-1&&ac[i]<l)i++;const f=(l-ac[i-1])/(ac[i]-ac[i-1]);return[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f]};
    for(let i=0;i<=N;i++){await tzCede();const a=en(Lt*i/N),b=en(Lt*Math.min(N,i+1)/N),q=i<N?b:en(Lt*(N-1)/N),sg=i<N?1:-1,dx=(q[0]-a[0])*sg,dz=(q[1]-a[1])*sg,l=Math.hypot(dx,dz),e=[dx/l,dz/l],nn=[-e[1],e[0]],ry=ang(e[0],e[1]),y=YE(tDe(a[0],a[1])),y2=YE(tDe(q[0],q[1])),yt=Math.max(y,y2)+H;
     caja('gran',a[0]+nn[0]*.02,(y+yt)/2-.004,a[1]+nn[1]*.02,.009,yt-y+.008,.009,ry);caja('granO',a[0]+nn[0]*.02,y+.003,a[1]+nn[1]*.02,.0105,.008,.0105,ry);
     if(i===N)break;const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,ym=(y+y2)/2,c=(o)=>[mx+nn[0]*o,mz+nn[1]*o];ELI.SOP.push([a[0],a[1],e[0],e[1],l,ym-.01,yt+.012]);
-    let[x,z]=c(.005);caja('escaparate',x,ym+.024,z,l,.056,.002,ry);[x,z]=c(.0068);for(const f of[-.5,-.17,.17,.5])caja('oscuro',x+e[0]*l*f*.96,ym+.024,z+e[1]*l*f*.96,.0012,.056,.0016,ry);caja('granO',x,ym+.0015,z,l,.007,.003,ry);
+    let[x,z]=c(.005);caja('escaparate',x,ym+(H-.018)/2-.002,z,l,H-.014,.002,ry);[x,z]=c(.0068);for(const f of[-.5,-.17,.17,.5])caja('oscuro',x+e[0]*l*f*.96,ym+(H-.018)/2-.002,z+e[1]*l*f*.96,.0012,H-.014,.0016,ry);caja('granO',x,ym+.0015,z,l,.007,.003,ry);
     [x,z]=c(.02);caja('gran',x,yt-.007,z,l+.004,.014,.0085,ry);[x,z]=c(.0125);caja('gran',x,yt+.002,z,l+.006,.0045,.0275,ry);
     if(i%2===0){const g=new THREE.PlaneGeometry(l*.72,.0078);g.rotateY(Math.atan2(nn[0],nn[1]));[x,z]=c(.0246);g.translate(x,yt-.007,z);pon(['tiendaA','tiendaB','tiendaC'][(i/2)%3],g)}}}}
  await tzCede();
