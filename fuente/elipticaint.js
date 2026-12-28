@@ -11,6 +11,8 @@ const EINT={hecho:0,listo:0,err:null,cam:[],G:null,luz:null,dentro:null};
 function eintChk(){if(EINT.hecho||typeof ELI==='undefined'||!ELI.listo||!ELI.PAB||!ELI.ESC)return;
  const[cx,cz]=ELI.C;if(typeof P==='undefined'||Math.hypot(P.x-cx,P.y-cz)>1.1)return;EINT.hecho=1;
  setTimeout(async ()=>{try{await tzMonta(()=>eintCrea())}catch(e){console.warn('eliptica interior',e);EINT.err=String(e&&e.stack||e)}},300)}
+// se mira aparte de subeZonas: la llamada de allí se perdió en un cambio y el interior no se montaba nunca
+{const t=setInterval(()=>{if(EINT.hecho){clearInterval(t);return}try{eintChk()}catch(e){console.warn('eliptica interior',e)}},1500)}
 // ---------- texturas (las del visor, sin logotipos ni marcas)
 function eintTexMarmol(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#d7d2c9';x.fillRect(0,0,512,512);
  for(let i=0;i<512;i+=64)for(let j=0;j<512;j+=64){x.fillStyle=((i+j)/64)%2===0?'rgba(255,255,255,0.08)':'rgba(105,98,90,0.06)';x.fillRect(i,j,64,64);x.strokeStyle='rgba(120,114,106,0.22)';x.lineWidth=1;x.strokeRect(i,j,64,64)}
@@ -48,8 +50,8 @@ function eintTexTiendas(){const c=document.createElement('canvas');c.width=1024;
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;return t}
 // ---------- construcción del interior (en metros, como en el visor) y colocación bajo la plaza
 async function eintCrea(){const[cx,cz]=ELI.C,PB=ELI.PAB,E=ELI.ESC,m=1/64;
- // alturas: planta 1 = galería de Simón Bolívar; planta 2 = suelo del pabellón; techo plano por debajo de la plaza
- const Y1w=E.Yg,Y2w=PB.y,Y0w=Y1w-4.5*m;let ymin=1e9;await tzCede();for(let i=0;i<=24;i++){await tzCede();for(let j=0;j<=12;j++){await tzCede();const x=cx-.29+.58*i/24,z=cz-.22+.44*j/12;if(((x-cx)/.2734)**2+((z-cz)/.2109)**2<=1.02)ymin=Math.min(ymin,ELI.Y(x,z)+.0012)}}
+ // alturas: planta 1 = explanada de Simón Bolívar; planta 2 = suelo del pabellón; techo plano por debajo de la plaza
+ const Y1w=E.Yp,Y2w=PB.y,Y0w=Y1w-4.5*m;let ymin=1e9;await tzCede();for(let i=0;i<=24;i++){await tzCede();for(let j=0;j<=12;j++){await tzCede();const x=cx-.29+.58*i/24,z=cz-.22+.44*j/12;if(((x-cx)/.2734)**2+((z-cz)/.2109)**2<=1.02)ymin=Math.min(ymin,ELI.Y(x,z)+.0012)}}
  await tzCede();const Yc=Math.min(ymin,Y2w)-.004,Y_P1=4.5,Y_P2=(Y2w-Y0w)/m,Y_CEIL=(Yc-Y0w)/m;await tzCede();EINT.Y0=Y0w;await tzCede();EINT.Yc=Yc;await tzCede();EINT.Y_P2=Y_P2;await tzCede();EINT.Y_CEIL=Y_CEIL;
  // pabellón en coordenadas del interior (x local = z del mundo; z local = -x del mundo)
  const PBX=PB.b/m,PBZ=PB.a/m,enPab=(x,z,ins)=>(x/(PBX-(ins||0)))**2+(z/(PBZ-(ins||0)))**2<=1;
@@ -166,7 +168,7 @@ async function eintCrea(){const[cx,cz]=ELI.C,PB=ELI.PAB,E=ELI.ESC,m=1/64;
  await tzCede();EINT.cam=W.children.slice();await tzCede();EINT.rot=T.matrixWorld;
  // ---- pasillo de Simón Bolívar (coordenadas del mundo): de la puerta del centro comercial a la pared del atrio en la planta 1
  await tzCede();{const D=E.d,n=E.n,F=E.F,at=(u,k)=>[F[0]+n[0]*u+D[0]*k,F[1]+n[1]*u+D[1]*k],[d1,d0]=E.puerta||[-.072,-.034],um=(d0+d1)/2,ancho=Math.abs(d0-d1);
-  const A=at(um,E.kG-.006),Bp=at(um,.2),Cp=[cx+(EW[0]-cx)*.94,cz+(EW[1]-cz)*.94],yS=E.Yg,yT=E.Yg+.033;await tzCede();EINT.pasillo=[A,Bp,Cp];
+  const A=at(um,E.kP+.008),Bp=at(um,.2),Cp=[cx+(EW[0]-cx)*.94,cz+(EW[1]-cz)*.94],yS=E.Yp,yT=E.Yp+.033;await tzCede();EINT.pasillo=[A,Bp,Cp];
   const gr=new THREE.Group();await tzCede();gr.userData.eli=1;const tex=eintTexTiendas();
   const mSuelo=new THREE.MeshStandardMaterial({map:(()=>{const t=eintTexMarmol();t.repeat.set(2,6);return t})(),roughness:.3}),mTecho=new THREE.MeshStandardMaterial({color:0xf1efea,roughness:.8});
   const mPared=new THREE.MeshStandardMaterial({map:tex,roughness:.5,side:THREE.DoubleSide}),mFoco=matFoco;
@@ -177,15 +179,15 @@ async function eintCrea(){const[cx,cz]=ELI.C,PB=ELI.PAB,E=ELI.ESC,m=1/64;
    for(let f=.1;f<1;f+=.2){const fo=new THREE.Mesh(new THREE.CylinderGeometry(.0018,.0018,.0006,8),mFoco);fo.position.set(a[0]+dx*f,yT-.0004,a[1]+dz*f);gr.add(fo)}
    const c=new THREE.Mesh(new THREE.BoxGeometry(w*.95,.004,L+w*.7),matDebug);c.position.set(cxm,yS-.002,czm);c.rotation.y=ry;c.visible=false;c.userData={esCaminable:true,nombreZona:'Pasillo de Simón Bolívar',tipoCaminable:'suelo'};gr.add(c);EINT.cam.push(c)};
   await tzCede();tramo(A,Bp,ancho,ancho);await tzCede();tramo(Bp,Cp,.05,.05);await tzCede();scene.add(gr);await tzCede();gr.updateMatrixWorld(true);await tzCede();EINT.gPas=gr}
- await tzCede();EINT.listo=1}
+ await tzCede();EINT.listo=1;if(ELI.tapa)ELI.tapa.visible=false}
 // ---------- modo interior: entrar por las puertas, caminar, escaleras mecánicas y cámara
 const _eiRC=new THREE.Raycaster(),_eiO=new THREE.Vector3(),_eiD=new THREE.Vector3(0,-1,0);
 function eintSuelo(x,z,y){const m=1/64;_eiO.set(x,y+2.2*m,z);_eiRC.set(_eiO,_eiD);_eiRC.far=6*m;const hs=_eiRC.intersectObjects(EINT.cam,false);let best=null;
  for(const h of hs){const hy=h.point.y;if(hy<=y+1.15*m&&hy>=y-1.5*m&&(!best||hy>best.point.y))best=h}return best}
 function eintEntrada(){if(!EINT.listo||typeof MODO==='undefined'||MODO!=='pie'||!driving)return null;const E=ELI.ESC,PB=ELI.PAB,[cx,cz]=ELI.C,fx=Math.cos(P.a),fy=-Math.sin(P.a);
- // puerta de abajo: desde la galería, andando hacia dentro
+ // puerta de abajo: desde la explanada, andando hacia dentro
  {const dx=P.x-E.F[0],dz=P.y-E.F[1],u=dx*E.n[0]+dz*E.n[1],k=dx*E.d[0]+dz*E.d[1],[d1,d0]=E.puerta||[-.072,-.034];
-  if(u>d1+.003&&u<d0-.003&&k>E.kG-.008&&k<E.kG+.004&&fx*E.d[0]+fy*E.d[1]>.3&&P.gy!=null&&Math.abs(P.gy-E.Yg)<.01)return{x:P.x+E.d[0]*.006,z:P.y+E.d[1]*.006,y:E.Yg}}
+  if(u>d1+.003&&u<d0-.003&&k>E.kP-.008&&k<E.kP+.004&&fx*E.d[0]+fy*E.d[1]>.3&&P.gy!=null&&Math.abs(P.gy-E.Yp)<.01)return{x:P.x+E.d[0]*.006,z:P.y+E.d[1]*.006,y:E.Yp}}
  // puerta de arriba: la del pabellón de la plaza, andando hacia el oeste
  if(P.x>PB.xd-.002&&P.x<PB.xd+.014&&Math.abs(P.y-cz)<PB.zw*.9&&fx<-.3)return{x:PB.xd-.006,z:P.y,y:PB.y};return null}
 function eintTick(dt){if(!EINT.listo)return false;const m=1/64;
@@ -197,9 +199,9 @@ function eintTick(dt){if(!EINT.listo)return false;const m=1/64;
  let dx=fx*vel*2.6*m*dt,dz=fy*vel*2.6*m*dt;
  const hA=eintSuelo(P.x,P.y,S.y);if(hA&&hA.object.userData.tipoCaminable==='mecanica'){dx+=-hA.object.userData.dirMecanica*1.45*m*dt}
  if(dx||dz){let nx=P.x+dx,nz=P.y+dz,h=eintSuelo(nx,nz,S.y);
-  // salidas (se miran antes de deslizar por el borde): de vuelta a la galería o a la plaza por la puerta del pabellón
+  // salidas (se miran antes de deslizar por el borde): de vuelta a la explanada o a la plaza por la puerta del pabellón
   if(!h){const E=ELI.ESC,PB=ELI.PAB,ddx=nx-E.F[0],ddz=nz-E.F[1],k=ddx*E.d[0]+ddz*E.d[1],u=ddx*E.n[0]+ddz*E.n[1],[d1,d0]=E.puerta||[-.072,-.034];
-   let sal=null;if(k<E.kG-.004&&u>d1-.004&&u<d0+.004&&Math.abs(S.y-E.Yg)<.01)sal={x:nx,z:nz,gy:E.Yg};
+   let sal=null;if(k<E.kP-.004&&u>d1-.004&&u<d0+.004&&Math.abs(S.y-E.Yp)<.01)sal={x:nx,z:nz,gy:E.Yp};
    else if(nx>PB.xd+.002&&Math.abs(nz-ELI.C[1])<PB.zw&&Math.abs(S.y-PB.y)<.012)sal={x:nx+.004,z:nz,gy:null};
    if(sal){P.x=sal.x;P.y=sal.z;P.gy=sal.gy;P._sx=P.x;P._sy=P.y;EINT.dentro=null;if(EINT.luz)EINT.luz.visible=false;camInit=false;veh.rotation.set(0,P.a,0);return false}
    h=eintSuelo(nx,P.y,S.y);if(h)nz=P.y;else{h=eintSuelo(P.x,nz,S.y);if(h)nx=P.x}}
@@ -207,7 +209,7 @@ function eintTick(dt){if(!EINT.listo)return false;const m=1/64;
  veh.position.set(P.x,S.y,P.y);veh.rotation.set(0,P.a,0);
  // cámara corta, por debajo del techo y sin salirse de lo caminable
  let dist=4.6*m;for(let k=0;k<3;k++){if(eintSuelo(P.x-fx*dist,P.y-fy*dist,S.y))break;dist*=.75}
- const xc=P.x-fx*dist,zc=P.y-fy*dist;let techo=S.y+3.5*m;if(/Pasillo/.test(S.zona||''))techo=Math.min(techo,ELI.ESC.Yg+.031);{const PB=ELI.PAB,[cx,cz]=ELI.C;const enP=((xc-cx)/PB.a)**2+((zc-cz)/PB.b)**2<1;if(!enP&&S.y<EINT.Yc)techo=Math.min(techo,EINT.Yc-.006);if(enP)techo=Math.max(techo,S.y+1.4*m)}
+ const xc=P.x-fx*dist,zc=P.y-fy*dist;let techo=S.y+3.5*m;if(/Pasillo/.test(S.zona||''))techo=Math.min(techo,ELI.ESC.Yp+.031);{const PB=ELI.PAB,[cx,cz]=ELI.C;const enP=((xc-cx)/PB.a)**2+((zc-cz)/PB.b)**2<1;if(!enP&&S.y<EINT.Yc)techo=Math.min(techo,EINT.Yc-.006);if(enP)techo=Math.max(techo,S.y+1.4*m)}
  const want=new THREE.Vector3(xc,Math.min(S.y+3.1*m,techo-.25*m),zc);if(!camInit){pcam.position.copy(want);camInit=true}else pcam.position.lerp(want,Math.min(1,dt*10));
  look.set(P.x+fx*.03,S.y+1.7*m,P.y+fy*.03);pcam.lookAt(look);pcam.fov=62;pcam.updateProjectionMatrix();
  if(EINT.luz)EINT.luz.position.set(P.x,S.y+3*m,P.y);
