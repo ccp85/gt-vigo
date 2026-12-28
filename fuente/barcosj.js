@@ -34,6 +34,8 @@ const BCJ_T={
  ro:{n:'el barco de coches',vmax:.5,acc:.24},
  gra:{n:'el granelero',vmax:.45,acc:.2},
  con:{n:'el portacontenedores',vmax:.45,acc:.2},
+ barco:{n:'el barco',vmax:.52,acc:.5},
+ moto:{n:'la moto de agua',vmax:.95,acc:1.1},
  crucero:{n:'el trasatlántico',vmax:.55,acc:.22}};
 const bcjAl=n=>n.startsWith('el ')?'al '+n.slice(3):'a '+n;
 const _bcjE=new THREE.Euler(),_bcjQ=new THREE.Quaternion(),_bcjV=new THREE.Vector3(),_bcjS=new THREE.Vector3(),_bcjM=new THREE.Matrix4(),_bcjZ=new THREE.Matrix4().makeScale(0,0,0);
@@ -100,11 +102,13 @@ function bcjCandidatos(px,py,R){const out=[],cerca=(x,y)=>Math.abs(x-px)<R&&Math
    if(BY.carINV)scene.traverse(m=>{if(!m.isMesh||m.material!==BY.carINV||!m.geometry)return;const pos=m.geometry.attributes.position;for(let i=0;i<pos.count;i++)pos.setXYZ(i,0,-50,0);pos.needsUpdate=true;
     m.geometry.computeBoundingBox();m.geometry.computeBoundingSphere();if(m.geometry.boundsTree&&m.geometry.computeBoundsTree)try{m.geometry.computeBoundsTree()}catch(e){}});
    return{obj:CA,wy:-.03}}});
- const QM=window.__QM2;if(QM&&QM.G&&QM.G.visible&&!QM.G.userData.bcjFuera&&cerca(QM.cx,QM.cy))
+ const QM=window.__QM2;if(QM&&QM.G&&(QM.G.visible||(typeof BUC!=='undefined'&&BUC.oculta&&BUC.oculta.includes(QM.G)))&&!QM.G.userData.bcjFuera&&cerca(QM.cx,QM.cy))
   out.push({x:QM.cx,y:QM.cy,a:bcjYaw(QM.G),L:QM.L,B:.36,tipo:'crucero',tomar:()=>{QM.G.userData.bcjFuera=1;const g=QM.G.clone(true);QM.G.visible=false;return{obj:g,wy:QM.G.position.y}}});
  // los que ya has llevado y dejaste amarrados
  for(const v of APARC){if(v.tipo!=='moto'||!v.barco||!cerca(v.x,v.y))continue;
   out.push({x:v.x,y:v.y,a:v.a,L:v.barco.L,B:v.barco.B,tipo:v.barco.tipo,spec:v.barco,tomar:()=>{const i=APARC.indexOf(v);if(i>=0)APARC.splice(i,1);return{obj:v.g,wy:-.03}}})}
+ // motos de agua, ferris y los barcos de las demás zonas (cogertodo.js)
+ if(typeof cgtBarcos==='function')try{for(const c of cgtBarcos(px,py,R))out.push(c)}catch(e){if(!CGT.err){CGT.err=String(e)+' '+String(e.stack).slice(0,300);console.warn('cogertodo',e)}}
  return out}
 // aplasta la gamela fondeada que coges dentro de la malla de su porto (todas las gamelas de una tanda son una sola malla)
 function bcjAplasta(p){const ca=Math.cos(p.a),sa=Math.sin(p.a),inv=new THREE.Matrix4();
@@ -119,7 +123,7 @@ function bcjQuitaBoya(G,x,y,a,L){const ca=Math.cos(-a),sa=Math.sin(-a),bl=L/2+.0
   if(ch)pos.needsUpdate=true})}
 // el barco más cercano a tu alcance (a pie, nadando o desde la moto de agua)
 function bcjBusca(){if(BCJS.off&&!APARC.some(v=>v.barco))return null;try{bcjPrepara()}catch(e){if(!BCJS.err){BCJS.err=String(e);console.warn('barcosj',e)}}
- const alc=MODO==='pie'?.11:MODO==='nado'?.05:.06;let best=null,bd=alc;
+ const alc=MODO==='pie'?.11:MODO==='nado'?.1:.06;let best=null,bd=alc;
  for(const c of bcjCandidatos(P.x,P.y,3.2)){if(BCJS.off&&!c.spec)continue;const d=bcjDist(P.x,P.y,c.x,c.y,c.a,c.L,c.B);if(d<bd){bd=d;best=c}}
  if(!best)return null;const n=(best.spec&&best.spec.n)||(BCJ_T[best.tipo]||BCJ_T.lancha).n;
  return{k:'barco',c:best,d:bd,txt:(MODO==='moto'?'⚓ Cambiar ':'⚓ Subir ')+bcjAl(n)}}
@@ -132,10 +136,12 @@ function bcjViste(obj,spec,wy){vestirMoto(false);for(const c of MOTO_ORIG)c.visi
 function bcjAparcaActual(x,y,a){if(BCJS.g){const g=BCJS.g,sp=BCJS.spec;moto.remove(g);BCJS.g=null;BCJS.spec=null;window.__BCJ=null;g.position.set(x,-.03,y);g.rotation.set(0,a,0);scene.add(g);APARC.push({tipo:'moto',g,x,y,a,barco:sp});vestirMoto(false);return}
  const ln=!!P.lancha,g=ln?mkLanchaM(false,false):mkMoto(false);scene.add(g);g.position.set(x,-.03,y);g.rotation.y=a;APARC.push({tipo:'moto',g,x,y,a,lancha:ln});vestirMoto(false)}
 function bcjSube(o){const c=o&&o.c;if(!c)return;
+ if(MODO==='nado'&&BUC.libre){nadoFin();camInit=false}   // al bucear el mundo de arriba está escondido: vuelve antes de tocar nada
  if(MODO==='moto'){const ox=P.x,oy=P.y;bcjAparcaActual(ox,oy,P.a)}
- let r;try{r=c.tomar()}catch(e){console.warn('barcosj tomar',e);mostrar('No se puede coger este barco');return}if(!r||!r.obj)return;
+ if(typeof cgtSube==='function'&&cgtSube(c))return;
+ let r;try{r=c.tomar()}catch(e){console.warn('barcosj tomar',e);r=null}if(!r||!r.obj){mostrar('No se puede coger este barco');if(MODO==='nado')nadoEntra(P.x,P.y);return}
  const obj=r.obj;if(obj.parent)obj.parent.remove(obj);obj.position.set(0,0,0);obj.rotation.set(0,0,0);
- let spec=c.spec;if(!spec){const D=bcjMide(obj);spec=bcjSpec(c.tipo,D.L,D.B)}
+ let spec=c.spec;if(!spec){const D=r.L?r:bcjMide(obj);spec=bcjSpec(c.tipo,D.L,D.B)}
  bcjViste(obj,spec,r.wy);Object.assign(P,{x:c.x,y:c.y,a:c.a,v:0});BCJS.x=c.x;BCJS.y=c.y;BCJS.a=c.a;cambiarModo('moto');BCJS.cog++;
  try{gtvEv('barco/'+spec.tipo,'Coger barco '+spec.tipo)}catch(e){}mostrar('⚓ ¡Al timón d'+(spec.n.startsWith('el ')?'el '+spec.n.slice(3):'e '+spec.n)+'!')}
 // bajar a tierra desde un barco: se queda amarrado donde lo dejas

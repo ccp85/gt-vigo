@@ -108,7 +108,7 @@ function mrConstruir(){if(MR.G)return;const T=mrPista(),tx=mrTexturas(),G=new TH
   const cart=new THREE.Mesh(new THREE.PlaneGeometry(.22,.042),new THREE.MeshBasicMaterial({map:tx.cartel('🌊 MOTOS DE AGUA','#0b6fb8','#21b3c9'),side:THREE.DoubleSide}));cart.position.set(x1-.03,y1+.12,z);cart.rotation.y=Math.PI/2;G.add(cart);
   for(const sd of[-1,1]){const c=new THREE.Mesh(new THREE.BoxGeometry(.006,.12,.006),mb);c.position.set(x1-.03,y1+.05,z+sd*.1);G.add(c)}
   // motos de agua amarradas al pontón (decoración)
-  for(let i=0;i<3;i++){try{const m=mkMoto(false,i?MR_RIV[i].c:null);m.position.set(xp-.06+i*.06,MR_WY-.004,z+.24);m.rotation.y=-Math.PI/2;if(i)m.traverse(q=>{if(q.isMesh&&q.material&&q.material.color&&q.material.color.getHex()===0xe0553a){q.material=q.material.clone();q.material.color.setHex(MR_RIV[i].c)}});G.add(m)}catch(e){}}}
+  for(let i=0;i<3;i++){try{const m=mkMoto(false,i?MR_RIV[i].c:null);m.position.set(xp-.06+i*.06,MR_WY-.004,z+.24);m.rotation.y=-Math.PI/2;m.name='moto_ponton';m.traverse(q=>{q.userData.noLote=true});if(i)m.traverse(q=>{if(q.isMesh&&q.material&&q.material.color&&q.material.color.getHex()===0xe0553a){q.material=q.material.clone();q.material.color.setHex(MR_RIV[i].c)}});G.add(m)}catch(e){}}}
  // estela (espuma) de las motos
  {const n=lite?220:480,im=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:tx.espuma,transparent:true,opacity:.5,depthWrite:false,fog:true}),n);im.frustumCulled=false;
   const M=new THREE.Matrix4().makeScale(0,0,0);for(let i=0;i<n;i++)im.setMatrixAt(i,M);G.add(im);MR.est={im,n,P:Array.from({length:n},()=>({t:9,x:0,z:0,a:0,s:0})),k:0}}

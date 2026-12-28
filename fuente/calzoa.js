@@ -125,7 +125,7 @@ async function calCrea(){const LT=!!window.LITE,G=new THREE.Group();await tzCede
   await tzCede();{const casco=(len,anch,alt)=>{const g=new THREE.BoxGeometry(len,alt,anch,6,1,2);const p=g.attributes.position;for(let k=0;k<p.count;k++){const f=Math.abs(p.getX(k))/(len/2),y=p.getY(k);p.setZ(k,p.getZ(k)*(1-Math.pow(f,2.2)*.85)*(y<0?.75:1));p.setY(k,y+(f>.6?(f-.6)*alt*.9:0))}g.computeVertexNormals();return g};
    const BOYA=M(0xe8572e,{roughness:.6});let puestas=0;
    await tzCede();for(let k=0;k<120&&puestas<(LT?10:18);k++){await tzCede();const u=-1.1+rn()*3.3,v=-.18-rn()*1.15;if(!fuera(u,v))continue;const[x,z]=W(u,v);if(LJ.some(([lx,lz,R])=>Math.hypot(x-lx,z-lz)<R+.03))continue;
-    const len=.045+rn()*.02,ry=rn()*6.28,cm=BCOL[(rn()*BCOL.length)|0],Y=-.022;add(casco(len,.015+len*.12,.009),cm,x,Y,z,ry);add(cub(len*.8,.0012,.003),MADO,x,Y+.005,z,ry);add(cub(.003,.0013,.014),MADO,x,Y+.0055,z,ry);
+    const len=.045+rn()*.02,ry=rn()*6.28,cm=BCOL[(rn()*BCOL.length)|0],Y=-.022;(CALZ.fond=CALZ.fond||[]).push([x,z,ry,len]);add(casco(len,.015+len*.12,.009),cm,x,Y,z,ry);add(cub(len*.8,.0012,.003),MADO,x,Y+.005,z,ry);add(cub(.003,.0013,.014),MADO,x,Y+.0055,z,ry);
     if(rn()<.5)add(cub(.006,.005,.006),BLA2,x-Math.cos(ry)*len*.42,Y+.006,z+Math.sin(ry)*len*.42,ry);  // motor fueraborda
     add(new THREE.SphereGeometry(.0035,6,4),BOYA,x+Math.cos(ry)*len*.9,Y-.001,z-Math.sin(ry)*len*.9);puestas++}
    await tzCede();for(let k=0;k<6;k++){await tzCede();const u=-.9+rn()*1.1,[x,z]=W(u,-.05-rn()*.05),ry=ANG+(rn()-.5)*.8,len=.035+rn()*.015;add(casco(len,.014,.008),BCOL[(rn()*BCOL.length)|0],x,Math.max(gy(x,z),-.028)+.006,z,ry,0,(rn()-.5)*.25)}
