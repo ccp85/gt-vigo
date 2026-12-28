@@ -259,3 +259,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Montajes a trozos: al final de todo, en las siete páginas: python3 fuente/edit_montatrozos.py y luego node fuente/herramientas/trocear.mjs (ver su cabecera; se puede repetir; ?montatrozos=0 compara)
 
 # Valadares: al final de todo, después de edit_montatrozos.py, en las siete páginas: python3 fuente/edit_valadares.py (se puede repetir; ?valadares=0 compara; datos con herramientas/valadares_hornear.py)
+# Monte Alba e O Cepudo: después de edit_valadares.py, en las siete páginas: python3 fuente/edit_montealba.py (se puede repetir; ?montealba=0 compara; datos con herramientas/montealba_hornear.py)
