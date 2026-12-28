@@ -8,7 +8,7 @@
 // Isleta medida en vigo_mapa.png (celdas tipo 3): centro [93.717,30.15], radio ~0,155 u. 1 u = 64 m.
 const PZE={C:[93.717,30.15],R:.152,RD:[96.845,23.0],plaza:0,red:0,G:null,GR:null};window.__PZE=PZE;
 function pzeChk(){if(typeof sueloRap!=='function')return;
- if(!PZE.plaza&&sueloRap(PZE.C[0],PZE.C[1])!=null&&sueloRap(PZE.C[0]+.1,PZE.C[1])!=null){PZE.plaza=1;setTimeout(()=>{try{pzePlaza()}catch(e){console.warn('espana',e);PZE.err=String(e);PZE.plaza=0}},600)}
+ if(!PZE.plaza&&sueloRap(PZE.C[0],PZE.C[1])!=null&&sueloRap(PZE.C[0]+.1,PZE.C[1])!=null){PZE.plaza=1;setTimeout(async ()=>{try{await tzMonta(()=>pzePlaza())}catch(e){console.warn('espana',e);PZE.err=String(e);PZE.plaza=0}},600)}
  if(!PZE.red&&sueloRap(PZE.RD[0],PZE.RD[1])!=null){PZE.red=1;setTimeout(()=>{try{pzeRedeiros()}catch(e){console.warn('redeiros',e);PZE.errR=String(e);PZE.red=0}},700)}}
 // material de bronce compartido: de noche lo calientan los proyectores
 const PZE_BRONCE=new THREE.MeshStandardMaterial({color:0x868c7b,roughness:.5,metalness:.15});
@@ -67,7 +67,7 @@ function pzeRedeiro(v){const P=[];
 function pzeNavidad(){let n=0;scene.traverse(o=>{if(o.isMesh||o.userData.pzeN||!o.children.length||Math.abs(o.position.x-93.72)>.17||Math.abs(o.position.z-30.14)>.17||o===PZE.G)return;const x=o.position.x-93.72,z=o.position.z-30.14,r=Math.hypot(x,z);
   if(r<.002){o.visible=false}else if(Math.abs(r-.16)<.002){const a=Math.atan2(z,x)+.24;o.position.x=PZE.C[0]+Math.cos(a)*.13;o.position.z=PZE.C[1]+Math.sin(a)*.13;o.position.y+=.01;o.scale.setScalar(.42)}else return;
   o.userData.pzeN=1;o.traverse(q=>{q.userData.pze=1});o.updateMatrix();o.updateMatrixWorld(true);n++});return n}
-function pzePlaza(){const[cx,cz]=PZE.C,R=PZE.R,LT=!!window.LITE,G=new THREE.Group();G.name='prazaEspana';PZE.G=G;
+async function pzePlaza(){const[cx,cz]=PZE.C,R=PZE.R,LT=!!window.LITE,G=new THREE.Group();await tzCede();G.name='prazaEspana';await tzCede();PZE.G=G;
  let y0=sueloRap(cx,cz);if(y0==null)y0=groundY(cx,cz);let rs=29;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
  const sh=o=>{o.castShadow=!LT;o.receiveShadow=true;o.userData.pze=1;G.add(o);return o};
  const tx=(f,n=256)=>{const c=document.createElement('canvas');c.width=c.height=n;f(c.getContext('2d'),n);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
@@ -75,49 +75,49 @@ function pzePlaza(){const[cx,cz]=PZE.C,R=PZE.R,LT=!!window.LITE,G=new THREE.Grou
  const cesT=tx((x,n)=>{x.fillStyle='#5b8a36';x.fillRect(0,0,n,n);motas(x,n,2600,['#4b7a2c','#6a9a40','#54822f','#7aa84c'],.6,2)}),
   setT=tx((x,n)=>{x.fillStyle='#4a4a2c';x.fillRect(0,0,n,n);motas(x,n,2600,['#5d5a34','#3c4526','#6e4a3c','#7d5648','#55602f'],1.5,4);motas(x,n,520,['#c98f94','#dcb4b2','#a8646c'],1,2.3)}),
   florT=tx((x,n)=>{x.fillStyle='#2f5a26';x.fillRect(0,0,n,n);motas(x,n,900,['#3f6d30','#264c20'],2,5);motas(x,n,700,['#c9182b','#e02a3a','#a81224'],3,6.5)});
- cesT.repeat.set(4,4);const GRAN=new THREE.MeshStandardMaterial({color:0xa9a498,roughness:.9}),CES=new THREE.MeshStandardMaterial({map:cesT,roughness:1}),SET=new THREE.MeshStandardMaterial({map:setT,roughness:1}),FLO=new THREE.MeshStandardMaterial({map:florT,roughness:.9});
+ await tzCede();cesT.repeat.set(4,4);const GRAN=new THREE.MeshStandardMaterial({color:0xa9a498,roughness:.9}),CES=new THREE.MeshStandardMaterial({map:cesT,roughness:1}),SET=new THREE.MeshStandardMaterial({map:setT,roughness:1}),FLO=new THREE.MeshStandardMaterial({map:florT,roughness:.9});
  // bordillo de granito en piezas y césped algo abombado hasta los macizos
- {const P=[],n=44;for(let i=0;i<n;i++){const a=(i+.5)/n*6.2832,g=new THREE.BoxGeometry(.0075,.0145,R*6.2832/n*.965);g.translate(R-.0038,.0045,0);g.rotateY(-a);g.translate(cx,y0,cz);P.push(pzeNI(g))}sh(new THREE.Mesh(mergeGeometries(P),GRAN));
-  const g=new THREE.RingGeometry(.02,R-.006,64,6);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const r=Math.hypot(p.getX(i),p.getZ(i))/R;p.setY(i,.01+.014*(1-r*r))}g.computeVertexNormals();g.translate(cx,y0,cz);sh(new THREE.Mesh(g,CES))}
+ await tzCede();{const P=[],n=44;await tzCede();for(let i=0;i<n;i++){await tzCede();const a=(i+.5)/n*6.2832,g=new THREE.BoxGeometry(.0075,.0145,R*6.2832/n*.965);g.translate(R-.0038,.0045,0);g.rotateY(-a);g.translate(cx,y0,cz);P.push(pzeNI(g))}await tzCede();sh(new THREE.Mesh(mergeGeometries(P),GRAN));
+  const g=new THREE.RingGeometry(.02,R-.006,64,6);await tzCede();g.rotateX(-Math.PI/2);const p=g.attributes.position;await tzCede();for(let i=0;i<p.count;i++){await tzCede();const r=Math.hypot(p.getX(i),p.getZ(i))/R;p.setY(i,.01+.014*(1-r*r))}await tzCede();g.computeVertexNormals();await tzCede();g.translate(cx,y0,cz);await tzCede();sh(new THREE.Mesh(g,CES))}
  // macizos de arbustos rojizos en flor, redondeados, y rodales de flor roja entre ellos
- {const S=[],F=[],bulto=(L,a,r,sx,sy,sz,y)=>{const g=new THREE.SphereGeometry(1,LT?12:22,LT?7:12,0,6.2832,0,1.75),p=g.attributes.position,o=rn()*9;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),k=1+.07*Math.sin(x*7+o)*Math.cos(z*6+o)+.045*Math.sin(x*17+z*13+o);p.setXYZ(i,x*k,p.getY(i)*k,z*k)}
+ await tzCede();{const S=[],F=[],bulto=(L,a,r,sx,sy,sz,y)=>{const g=new THREE.SphereGeometry(1,LT?12:22,LT?7:12,0,6.2832,0,1.75),p=g.attributes.position,o=rn()*9;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),k=1+.07*Math.sin(x*7+o)*Math.cos(z*6+o)+.045*Math.sin(x*17+z*13+o);p.setXYZ(i,x*k,p.getY(i)*k,z*k)}
     const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*3,uv.getY(i)*1.2);g.scale(sx,sy,sz);g.computeVertexNormals();g.rotateY(-a);g.translate(cx+Math.cos(a)*r,y0+y,cz+Math.sin(a)*r);L.push(g)};
-  for(let i=0;i<8;i++){const a=i/8*6.2832+.25;bulto(S,a,.084+(i%2)*.004,.021,.026+rn()*.007,.03,.017);bulto(F,a+.3927,.106,.013,.0075,.02,.016)}
-  sh(new THREE.Mesh(mergeGeometries(S),SET));sh(new THREE.Mesh(mergeGeometries(F),FLO))}
+  await tzCede();for(let i=0;i<8;i++){await tzCede();const a=i/8*6.2832+.25;bulto(S,a,.084+(i%2)*.004,.021,.026+rn()*.007,.03,.017);bulto(F,a+.3927,.106,.013,.0075,.02,.016)}
+  await tzCede();sh(new THREE.Mesh(mergeGeometries(S),SET));await tzCede();sh(new THREE.Mesh(mergeGeometries(F),FLO))}
  // charco de la fuente al pie de la roca
- {const a=new THREE.CircleGeometry(.05,40);a.rotateX(-Math.PI/2);a.translate(cx,y0+.0265,cz);const m=new THREE.Mesh(a,new THREE.MeshStandardMaterial({color:0x2c4a50,roughness:.08,metalness:.2}));m.receiveShadow=true;m.userData.pze=1;G.add(m);
-  const t=new THREE.TorusGeometry(.051,.004,6,40);t.rotateX(Math.PI/2);t.translate(cx,y0+.026,cz);sh(new THREE.Mesh(t,GRAN))}
+ await tzCede();{const a=new THREE.CircleGeometry(.05,40);await tzCede();a.rotateX(-Math.PI/2);await tzCede();a.translate(cx,y0+.0265,cz);const m=new THREE.Mesh(a,new THREE.MeshStandardMaterial({color:0x2c4a50,roughness:.08,metalness:.2}));await tzCede();m.receiveShadow=true;await tzCede();m.userData.pze=1;await tzCede();G.add(m);
+  const t=new THREE.TorusGeometry(.051,.004,6,40);await tzCede();t.rotateX(Math.PI/2);await tzCede();t.translate(cx,y0+.026,cz);await tzCede();sh(new THREE.Mesh(t,GRAN))}
  // la cinta de roca de bronce: nace en el centro, sale hacia el oeste por el norte y vuelve por el sur hasta lo alto, al sureste.
  // Está calada, hecha de lascas sueltas con huecos, como la de verdad. u = 1 m (más que el del mapa: escala de las personas)
- const u=.0225,base=y0+.02,suave=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},hel=s=>({a:.35-s*5.85,r:.006+.058*suave(s/.42),h:u*(1.1+7.1*s)});PZE.hel=hel;
- {const P=[],g0=new THREE.IcosahedronGeometry(1,LT?0:1),q=new THREE.Quaternion(),lasca=(x,y,z,s,nx,ny,nz)=>{const g=g0.clone(),p=g.attributes.position,o=rn()*50;for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),k=1+.32*Math.sin(X*4.1+o)*Math.sin(Y*3.7+o*1.7)*Math.cos(Z*4.3+o)+.12*Math.sin(X*9+Z*8+o);p.setXYZ(i,X*k,Y*k*.42,Z*k)}
+ await tzCede();const u=.0225,base=y0+.02,suave=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},hel=s=>({a:.35-s*5.85,r:.006+.058*suave(s/.42),h:u*(1.1+7.1*s)});await tzCede();PZE.hel=hel;
+ await tzCede();{const P=[],g0=new THREE.IcosahedronGeometry(1,LT?0:1),q=new THREE.Quaternion(),lasca=(x,y,z,s,nx,ny,nz)=>{const g=g0.clone(),p=g.attributes.position,o=rn()*50;for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),k=1+.32*Math.sin(X*4.1+o)*Math.sin(Y*3.7+o*1.7)*Math.cos(Z*4.3+o)+.12*Math.sin(X*9+Z*8+o);p.setXYZ(i,X*k,Y*k*.42,Z*k)}
     g.scale(s*(.8+rn()*.6),s,s*(.8+rn()*.6));g.applyQuaternion(q.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(nx,ny,nz).normalize()));g.translate(x,y,z);P.push(pzeNI(g))};
-  const N=LT?46:92,M=LT?6:9;for(let i=0;i<=N;i++){const s=i/N,e=hel(s),an=u*(1.25-.35*s),al=u*(.72-.2*s);for(let k=0;k<M;k++){if(rn()<.27)continue;const t=(k+rn()*.7)/M*6.2832,c=Math.cos(t),w=Math.sin(t),r=e.r+c*an;
+  const N=LT?46:92,M=LT?6:9;await tzCede();for(let i=0;i<=N;i++){await tzCede();const s=i/N,e=hel(s),an=u*(1.25-.35*s),al=u*(.72-.2*s);await tzCede();for(let k=0;k<M;k++){await tzCede();if(rn()<.27)continue;const t=(k+rn()*.7)/M*6.2832,c=Math.cos(t),w=Math.sin(t),r=e.r+c*an;
     lasca(cx+Math.cos(e.a)*r+(rn()-.5)*.004,base+e.h-al+w*al,cz+Math.sin(e.a)*r+(rn()-.5)*.004,u*(.3+rn()*.17),Math.cos(e.a)*c,w*1.3,Math.sin(e.a)*c)}}
-  for(let i=0;i<(LT?30:70);i++){const t=rn()*6.2832,h=rn(),r=u*(1.05-.25*h+.5*Math.pow(1-h,3));lasca(cx+Math.cos(t)*r,base-.004+h*u*2.6,cz+Math.sin(t)*r,u*(.34+rn()*.2),Math.cos(t),.25,Math.sin(t))}
-  const rg=mergeGeometries(P);rg.computeVertexNormals();sh(new THREE.Mesh(rg,PZE_ROCA))}
+  await tzCede();for(let i=0;i<(LT?30:70);i++){await tzCede();const t=rn()*6.2832,h=rn(),r=u*(1.05-.25*h+.5*Math.pow(1-h,3));lasca(cx+Math.cos(t)*r,base-.004+h*u*2.6,cz+Math.sin(t)*r,u*(.34+rn()*.2),Math.cos(t),.25,Math.sin(t))}
+  await tzCede();const rg=mergeGeometries(P);await tzCede();rg.computeVertexNormals();await tzCede();sh(new THREE.Mesh(rg,PZE_ROCA))}
  // agua: chorros que caen desde lo bajo de la cinta al charco
- {const at=tx((x,n)=>{x.clearRect(0,0,n,n);for(let i=0;i<150;i++){x.fillStyle=`rgba(255,255,255,${.25+rn()*.6})`;x.fillRect(rn()*n,rn()*n,1+rn()*3,14+rn()*46)}},128);const M=new THREE.MeshStandardMaterial({map:at,roughness:.2,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide,color:0xeaf6ff,emissive:0x1a2a32}),P=[];
-  for(const[s,w]of[[.17,.012],[.26,.016],[.33,.009]]){const e=hel(s),h=e.h-u*.7,g=new THREE.CylinderGeometry(w*.35,w*.6,h,10,1,true);const x=cx+Math.cos(e.a)*(e.r*.8+.008),z=cz+Math.sin(e.a)*(e.r*.8+.008);g.translate(x,base+h/2,z);P.push(pzeNI2(g))}
-  const cas=new THREE.Mesh(mergeGeometries(P),M);cas.renderOrder=2;cas.userData.pze=1;G.add(cas);cas.onBeforeRender=()=>{at.offset.y=(performance.now()/1000*1.3)%1;pzeNoche()}}
+ await tzCede();{const at=tx((x,n)=>{x.clearRect(0,0,n,n);for(let i=0;i<150;i++){x.fillStyle=`rgba(255,255,255,${.25+rn()*.6})`;x.fillRect(rn()*n,rn()*n,1+rn()*3,14+rn()*46)}},128);const M=new THREE.MeshStandardMaterial({map:at,roughness:.2,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide,color:0xeaf6ff,emissive:0x1a2a32}),P=[];
+  await tzCede();for(const[s,w]of[[.17,.012],[.26,.016],[.33,.009]]){await tzCede();const e=hel(s),h=e.h-u*.7,g=new THREE.CylinderGeometry(w*.35,w*.6,h,10,1,true);const x=cx+Math.cos(e.a)*(e.r*.8+.008),z=cz+Math.sin(e.a)*(e.r*.8+.008);g.translate(x,base+h/2,z);P.push(pzeNI2(g))}
+  await tzCede();const cas=new THREE.Mesh(mergeGeometries(P),M);await tzCede();cas.renderOrder=2;await tzCede();cas.userData.pze=1;await tzCede();G.add(cas);await tzCede();cas.onBeforeRender=()=>{at.offset.y=(performance.now()/1000*1.3)%1;pzeNoche()}}
  // los cinco caballos: uno encabritado al pie, tres subiendo y el último, arriba del todo, levantado de manos
- [[.13,.62,.022,.8],[.36,.34,0,1],[.6,.24,0,1],[.79,.3,0,1],[.955,.98,0,1]].forEach(([s,ca,ex,k0],i)=>{const e=hel(s),d=hel(Math.min(1,s+.02)),m=new THREE.Mesh(pzeCaballo(i),PZE_BRONCE),r=e.r+ex;
+ await tzCede();[[.13,.62,.022,.8],[.36,.34,0,1],[.6,.24,0,1],[.79,.3,0,1],[.955,.98,0,1]].forEach(([s,ca,ex,k0],i)=>{const e=hel(s),d=hel(Math.min(1,s+.02)),m=new THREE.Mesh(pzeCaballo(i),PZE_BRONCE),r=e.r+ex;
   const px=cx+Math.cos(e.a)*r,pz=cz+Math.sin(e.a)*r,dx=Math.sin(e.a),dz=-Math.cos(e.a);m.position.set(px-dx*u*.9,base+(i?hel(Math.max(0,s-.04)).h-u*.1:.004),pz-dz*u*.9);m.rotation.order='YXZ';m.rotation.y=Math.atan2(-dz,dx);m.rotation.z=ca;
   const k=.078*k0;m.scale.set(k,k,k);sh(m)});
  // proyectores (de noche) y las señales azules de rotonda
- {const cuerpo=new THREE.MeshStandardMaterial({color:0x34373c,roughness:.5,metalness:.6}),lente=new THREE.MeshStandardMaterial({color:0xfff1d0,emissive:0xffd28a,emissiveIntensity:.2,roughness:.3});PZE.lente=lente;const A=[],B=[];
-  for(let i=0;i<8;i++){const a=i/8*6.2832+.64,x=cx+Math.cos(a)*.122,z=cz+Math.sin(a)*.122,b=new THREE.BoxGeometry(.007,.006,.007);b.translate(x,y0+.018,z);A.push(pzeNI(b));const l=new THREE.CircleGeometry(.003,10);l.rotateX(-Math.PI/2);l.translate(x,y0+.0215,z);B.push(pzeNI(l))}
-  sh(new THREE.Mesh(mergeGeometries(A),cuerpo));sh(new THREE.Mesh(mergeGeometries(B),lente));
+ await tzCede();{const cuerpo=new THREE.MeshStandardMaterial({color:0x34373c,roughness:.5,metalness:.6}),lente=new THREE.MeshStandardMaterial({color:0xfff1d0,emissive:0xffd28a,emissiveIntensity:.2,roughness:.3});await tzCede();PZE.lente=lente;const A=[],B=[];
+  await tzCede();for(let i=0;i<8;i++){await tzCede();const a=i/8*6.2832+.64,x=cx+Math.cos(a)*.122,z=cz+Math.sin(a)*.122,b=new THREE.BoxGeometry(.007,.006,.007);b.translate(x,y0+.018,z);A.push(pzeNI(b));const l=new THREE.CircleGeometry(.003,10);l.rotateX(-Math.PI/2);l.translate(x,y0+.0215,z);B.push(pzeNI(l))}
+  await tzCede();sh(new THREE.Mesh(mergeGeometries(A),cuerpo));await tzCede();sh(new THREE.Mesh(mergeGeometries(B),lente));
   const st=tx((x,n)=>{x.fillStyle='#0f55a8';x.fillRect(0,0,n,n);x.strokeStyle='#fff';x.lineWidth=n*.035;x.beginPath();x.arc(n/2,n/2,n*.45,0,7);x.stroke();x.lineWidth=n*.085;for(let k=0;k<3;k++){const a=k*2.0944;x.beginPath();x.arc(n/2,n/2,n*.25,a+1.55,a+.25,true);x.stroke();
      x.save();x.translate(n/2+Math.cos(a+.2)*n*.25,n/2+Math.sin(a+.2)*n*.25);x.rotate(a+.2);x.fillStyle='#fff';x.beginPath();x.moveTo(-n*.1,0);x.lineTo(n*.1,0);x.lineTo(0,-n*.13);x.fill();x.restore()}},128);
-  const SM=new THREE.MeshStandardMaterial({map:st,roughness:.5}),PO=[],SE=[];for(let i=0;i<4;i++){const a=i*1.5708+.55,x=cx+Math.cos(a)*(R-.016),z=cz+Math.sin(a)*(R-.016);const p=new THREE.CylinderGeometry(.0009,.0009,.05,6);p.translate(x,y0+.034,z);PO.push(pzeNI(p));
-   const c=new THREE.CircleGeometry(.0095,24);c.translate(0,0,.0012);c.rotateY(Math.PI/2-a);c.translate(x,y0+.058,z);SE.push(c)}sh(new THREE.Mesh(mergeGeometries(PO),GRAN));sh(new THREE.Mesh(mergeGeometries(SE),SM))}
- scene.add(G);G.updateMatrixWorld(true);
+  const SM=new THREE.MeshStandardMaterial({map:st,roughness:.5}),PO=[],SE=[];await tzCede();for(let i=0;i<4;i++){await tzCede();const a=i*1.5708+.55,x=cx+Math.cos(a)*(R-.016),z=cz+Math.sin(a)*(R-.016);const p=new THREE.CylinderGeometry(.0009,.0009,.05,6);p.translate(x,y0+.034,z);PO.push(pzeNI(p));
+   const c=new THREE.CircleGeometry(.0095,24);c.translate(0,0,.0012);c.rotateY(Math.PI/2-a);c.translate(x,y0+.058,z);SE.push(c)}await tzCede();sh(new THREE.Mesh(mergeGeometries(PO),GRAN));await tzCede();sh(new THREE.Mesh(mergeGeometries(SE),SM))}
+ await tzCede();scene.add(G);await tzCede();G.updateMatrixWorld(true);
  // quita lo que hubiera en la isleta (árbol o pieza genérica) y vuelve a mirar cuando cargan más piezas de la zona
- G.traverse(o=>{o.userData.noLote=true});try{pzeNavidad()}catch(e){}PZE.oc=pzeOculta(cx,cz,R-.003,G);for(const t of[9000,20000,40000])setTimeout(()=>{try{pzeNavidad()}catch(e){}},t);setTimeout(()=>{try{pzeNavidad()}catch(e){}PZE.oc+=pzeOculta(cx,cz,R-.003,G)},4000);
+ await tzCede();await tzPara(G,o=>{o.userData.noLote=true});await tzCede();try{pzeNavidad()}catch(e){}await tzCede();PZE.oc=pzeOculta(cx,cz,R-.003,G);await tzCede();for(const t of[9000,20000,40000]){await tzCede();setTimeout(()=>{try{pzeNavidad()}catch(e){}},t);}await tzCede();setTimeout(()=>{try{pzeNavidad()}catch(e){}PZE.oc+=pzeOculta(cx,cz,R-.003,G)},4000);
  // colisión: un cilindro alrededor de la roca y los macizos (el coche no atraviesa el monumento)
- {const g=new THREE.CylinderGeometry(.075,.1,.2,14);g.translate(cx,y0+.1,cz);const c=new THREE.Mesh(g,new THREE.MeshBasicMaterial());c.visible=false;c.name='prazaEspana_choque';c.userData.pze=1;c.userData.noLote=true;G.add(c);c.updateMatrixWorld(true);try{colaBVH(c,false)}catch(e){}}
- PZE.listo=1}
+ await tzCede();{const g=new THREE.CylinderGeometry(.075,.1,.2,14);await tzCede();g.translate(cx,y0+.1,cz);const c=new THREE.Mesh(g,new THREE.MeshBasicMaterial());await tzCede();c.visible=false;await tzCede();c.name='prazaEspana_choque';await tzCede();c.userData.pze=1;await tzCede();c.userData.noLote=true;await tzCede();G.add(c);await tzCede();c.updateMatrixWorld(true);await tzCede();try{colaBVH(c,false)}catch(e){}}
+ await tzCede();PZE.listo=1}
 const pzeNI2=g=>g.index?g.toNonIndexed():g;
 function pzeRedeiros(){const[cx,cz]=PZE.RD,G=new THREE.Group();G.name='osRedeiros';PZE.GR=G;
  // eje del bulevar en este tramo (de Praza de España hacia Urzáiz)

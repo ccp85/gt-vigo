@@ -13,8 +13,8 @@ const C1D={"U":[[86.1703,26.6292],[85.9719,27.3089],[85.9479,27.3591],[85.866,27
 const C1={hecha:0};window.__C1=C1;
 // las murallas de castro.js se levantan con estos polígonos (se cambian antes de que se construyan)
 CST.U=C1D.U;CST.L=C1D.L;CST.X=C1D.X;CST.PU=[C1D.P['Porta Norte'],C1D.P['Porta Sur'],C1D.P.poterna].filter(Boolean);
-function c1Chk(){if(C1.hecha||typeof CST==='undefined'||!CST.G)return;C1.hecha=1;setTimeout(()=>{try{c1Crea()}catch(e){console.warn('castro1',e);C1.err=String(e)+' '+String(e.stack).slice(0,600)}},600)}
-function c1Crea(){const t0=performance.now(),LT=!!window.LITE,D=C1D,G=new THREE.Group();G.name='castro_zona1';
+function c1Chk(){if(C1.hecha||typeof CST==='undefined'||!CST.G)return;C1.hecha=1;setTimeout(async ()=>{try{await tzMonta(()=>c1Crea())}catch(e){console.warn('castro1',e);C1.err=String(e)+' '+String(e.stack).slice(0,600)}},600)}
+async function c1Crea(){const t0=performance.now(),LT=!!window.LITE,D=C1D,G=new THREE.Group();await tzCede();G.name='castro_zona1';
  const K=.0139,m=v=>v*K;
  const T=(x,y)=>cell(x,y).t,gy=(x,z)=>{const v=sueloRap(x,z);return v==null?groundY(x,z):v};
  let rs=1719;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
@@ -22,20 +22,20 @@ function c1Crea(){const t0=performance.now(),LT=!!window.LITE,D=C1D,G=new THREE.
  const lienzo=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
  let s2=23;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647;
  const grano=(base,var_,n,a=.5)=>lienzo(128,128,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<n;i++){const g=(r2()-.5)*var_;x.fillStyle=`rgba(${g>0?255:0},${g>0?255:0},${g>0?255:0},${Math.abs(g)*a})`;x.fillRect(r2()*w,r2()*h,1+r2()*2,1+r2()*2)}});
- const tSAU=grano('#d2bf98',.6,2600,.35),tAGU=grano('#4f6b48',.35,900,.25);
+ await tzCede();const tSAU=grano('#d2bf98',.6,2600,.35),tAGU=grano('#4f6b48',.35,900,.25);
  const tPIE=lienzo(256,256,(x,w,h)=>{x.fillStyle='#8f877a';x.fillRect(0,0,w,h);for(let j=0;j<8;j++){let i=-r2()*40;while(i<w){const ww=34+r2()*30,l=150+r2()*55|0;x.fillStyle=`rgb(${l+8},${l+2},${l-8})`;x.fillRect(i+1.5,j*32+1.5,ww-3,29);i+=ww}}});
  const SAU=M(0xffffff,{map:tSAU,roughness:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
   AGU=new THREE.MeshStandardMaterial({color:0x6f8f86,map:tAGU,roughness:.06,metalness:.25,emissive:0x0b2420,emissiveIntensity:.25,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),
   GRA=M(0xffffff,{map:tPIE,roughness:.95}),GRAL=M(0xb7b0a2,{roughness:.9}),GRAO=M(0x8a8376,{roughness:.95}),NEG=M(0x111214,{roughness:1}),
   BRO=M(0x6b5338,{metalness:.65,roughness:.45}),HIE=M(0x2a2d33,{metalness:.55,roughness:.45}),MAD=M(0x8a6040,{roughness:.9}),
   TEJ=M(0xcfcac2,{roughness:.8}),PAN=M(0x2d4a63,{roughness:.6}),PANB=M(0xe9e4d6,{roughness:.7}),SETO=arbSeto(M(0x2f6b2c,{roughness:1}));
- const PARTS=new Map(),SOLID=new Map();
+ await tzCede();const PARTS=new Map(),SOLID=new Map();
  const prep=(g,keepUV)=>{g=g.index?g.toNonIndexed():g.clone();if(!keepUV&&g.attributes.uv)g.deleteAttribute('uv');if(g.attributes.uv1)g.deleteAttribute('uv1');if(!g.attributes.normal)g.computeVertexNormals();return g};
  const add=(geo,mat,x,y,z,ry=0,solid=false)=>{const g=prep(geo,!!mat.map);if(ry)g.rotateY(ry);g.translate(x,y,z);const P_=solid?SOLID:PARTS;if(!P_.has(mat))P_.set(mat,[]);P_.get(mat).push(g)};
  const cil=(a,b,h,s=8)=>new THREE.CylinderGeometry(a,b,h,s),cub=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
  const RAW=new Map(),raw=(mat,arr,uv)=>{if(!RAW.has(mat))RAW.set(mat,{p:[],u:[]});const R=RAW.get(mat);R.p.push(...arr);R.u.push(...uv)};
  const dentroP=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
- const dSeg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1;let u=((x-a[0])*dx+(y-a[1])*dy)/l;u=Math.max(0,Math.min(1,u));return Math.hypot(a[0]+dx*u-x,a[1]+dy*u-y)};
+ await tzCede();const dSeg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1;let u=((x-a[0])*dx+(y-a[1])*dy)/l;u=Math.max(0,Math.min(1,u));return Math.hypot(a[0]+dx*u-x,a[1]+dy*u-y)};
  const segMasCerca=(P,x,y,cerr)=>{let best=null,bd=9;const n=cerr?P.length:P.length-1;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%P.length],d=dSeg(x,y,a,b);if(d<bd){bd=d;best=[a,b]}}return[best,bd]};
  // superficie pegada al terreno: triangula el polígono (con agujeros) y parte los triángulos hasta ~2 m
  const manto=(contorno,agujeros,mat,h=.003,max=.03,uvk=1/m(3),plano=null)=>{const v2=p=>new THREE.Vector2(p[0],p[1]);const C=contorno.map(v2),H=agujeros.map(a=>a.map(v2));
@@ -46,59 +46,59 @@ function c1Crea(){const t0=performance.now(),LT=!!window.LITE,D=C1D,G=new THREE.
    const Y=p=>plano!=null?plano:gy(p[0],p[1])+h;// orden para que la cara mire arriba
    raw(mat,[a[0],Y(a),a[1],c[0],Y(c),c[1],b[0],Y(b),b[1]],[a[0]*uvk,a[1]*uvk,c[0]*uvk,c[1]*uvk,b[0]*uvk,b[1]*uvk])};
   for(const[i,j,k]of tris){const a=[all[i].x,all[i].y],b=[all[j].x,all[j].y],c=[all[k].x,all[k].y];const cr=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(cr>0)emit(a,b,c,0);else emit(a,c,b,0)}};
- const cinta=(pts,w,mat,h=.003,cerr=false,uvk=1/m(2))=>{const P=cerr?pts.concat([pts[0]]):pts;let acc=0;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!(L>0))continue;const n=Math.max(1,Math.ceil(L/.012)),nx=-(b[1]-a[1])/L*w/2,ny=(b[0]-a[0])/L*w/2;
+ await tzCede();const cinta=(pts,w,mat,h=.003,cerr=false,uvk=1/m(2))=>{const P=cerr?pts.concat([pts[0]]):pts;let acc=0;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!(L>0))continue;const n=Math.max(1,Math.ceil(L/.012)),nx=-(b[1]-a[1])/L*w/2,ny=(b[0]-a[0])/L*w/2;
    for(let k=0;k<n;k++){const p=[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n],q=[a[0]+(b[0]-a[0])*(k+1)/n,a[1]+(b[1]-a[1])*(k+1)/n];const A=[p[0]+nx,p[1]+ny],B=[p[0]-nx,p[1]-ny],C=[q[0]-nx,q[1]-ny],Dd=[q[0]+nx,q[1]+ny];const u0=acc*uvk,u1=(acc+L/n)*uvk;acc+=L/n;
     const Y=r=>gy(r[0],r[1])+h;raw(mat,[A[0],Y(A),A[1],C[0],Y(C),C[1],B[0],Y(B),B[1],A[0],Y(A),A[1],Dd[0],Y(Dd),Dd[1],C[0],Y(C),C[1]],[0,u0,1,u1,1,u0,0,u0,0,u1,1,u1])}}};
  // ===== 1) suelo de sauló del recinto alto con los céspedes, el estanque y la Polvoreira como huecos =====
- const enc=(P,o)=>{let cx=0,cy=0;for(const p of P){cx+=p[0];cy+=p[1]}cx/=P.length;cy/=P.length;return P.map(p=>{const dx=p[0]-cx,dy=p[1]-cy,l=Math.hypot(dx,dy)||1;return[p[0]-dx/l*o,p[1]-dy/l*o]})};
- {const huecos=[...D.cesped,enc(D.estanque,-m(1.2)),D.polvoreira].filter(h=>h&&h.length>2);try{manto(enc(D.U,.026),huecos,SAU,.0026)}catch(e){C1.errSau=String(e)}}
+ await tzCede();const enc=(P,o)=>{let cx=0,cy=0;for(const p of P){cx+=p[0];cy+=p[1]}cx/=P.length;cy/=P.length;return P.map(p=>{const dx=p[0]-cx,dy=p[1]-cy,l=Math.hypot(dx,dy)||1;return[p[0]-dx/l*o,p[1]-dy/l*o]})};
+ await tzCede();{const huecos=[...D.cesped,enc(D.estanque,-m(1.2)),D.polvoreira].filter(h=>h&&h.length>2);await tzCede();try{manto(enc(D.U,.026),huecos,SAU,.0026)}catch(e){C1.errSau=String(e)}}
  // ===== 2) estanque central y monumento al Empuxe Vigués =====
- {const E=D.estanque;let zmin=9;for(const p of E)zmin=Math.min(zmin,gy(p[0],p[1]));const zA=zmin-.002;manto(E,[],AGU,0,.03,1/m(6),zA);
-  cinta(E,m(.7),GRAL,.004,true);// bordillo de granito
-  C1.estanque=zA}
- if(D.P.empuje){const[x,y]=D.P.empuje,z=gy(x,y),a=Math.atan2(27.86-y,85.99-x);// la proa mira al centro del estanque
-  add(cub(m(4.2),m(.6),m(2.4)),GRAO,x,z+m(.3),y,-a,true);
-  const sh=new THREE.Shape();sh.moveTo(-m(2),0);sh.lineTo(m(1.2),0);sh.lineTo(m(2.4),m(1.1));sh.lineTo(-m(2.2),m(1.3));sh.lineTo(-m(2),0);const casco=new THREE.ExtrudeGeometry(sh,{depth:m(1.6),bevelEnabled:false});casco.translate(0,0,-m(.8));add(casco,GRA,x,z+m(.6),y,-a);
-  for(let k=-1;k<=1;k++){const fx=x+Math.cos(a)*k*m(.9)-Math.sin(a)*m(.1),fy=y+Math.sin(a)*k*m(.9)+Math.cos(a)*m(.1),fz=z+m(1.9);
+ await tzCede();{const E=D.estanque;let zmin=9;await tzCede();for(const p of E){await tzCede();zmin=Math.min(zmin,gy(p[0],p[1]));}await tzCede();const zA=zmin-.002;await tzCede();manto(E,[],AGU,0,.03,1/m(6),zA);
+  await tzCede();cinta(E,m(.7),GRAL,.004,true);// bordillo de granito
+  await tzCede();C1.estanque=zA}
+ await tzCede();if(D.P.empuje){const[x,y]=D.P.empuje,z=gy(x,y),a=Math.atan2(27.86-y,85.99-x);// la proa mira al centro del estanque
+  await tzCede();add(cub(m(4.2),m(.6),m(2.4)),GRAO,x,z+m(.3),y,-a,true);
+  const sh=new THREE.Shape();await tzCede();sh.moveTo(-m(2),0);await tzCede();sh.lineTo(m(1.2),0);await tzCede();sh.lineTo(m(2.4),m(1.1));await tzCede();sh.lineTo(-m(2.2),m(1.3));await tzCede();sh.lineTo(-m(2),0);const casco=new THREE.ExtrudeGeometry(sh,{depth:m(1.6),bevelEnabled:false});await tzCede();casco.translate(0,0,-m(.8));await tzCede();add(casco,GRA,x,z+m(.6),y,-a);
+  await tzCede();for(let k=-1;k<=1;k++){await tzCede();const fx=x+Math.cos(a)*k*m(.9)-Math.sin(a)*m(.1),fy=y+Math.sin(a)*k*m(.9)+Math.cos(a)*m(.1),fz=z+m(1.9);
    add(cil(m(.2),m(.24),m(1.2),8),GRA,fx,fz+m(.6),fy);add(new THREE.SphereGeometry(m(.19),8,6),GRA,fx,fz+m(1.4),fy);
-   for(const s of[-1,1])add(cil(m(.07),m(.07),m(.9),6),GRA,fx+Math.cos(a)*s*m(.22),fz+m(1.65),fy+Math.sin(a)*s*m(.22))}
-  const esc=new THREE.CylinderGeometry(m(.9),m(.9),m(.22),6);esc.rotateX(Math.PI/2);esc.scale(1,1.25,1);add(esc,GRA,x,z+m(4.4),y,-a+Math.PI/2);C1.empuje=1}
+   await tzCede();for(const s of[-1,1]){await tzCede();add(cil(m(.07),m(.07),m(.9),6),GRA,fx+Math.cos(a)*s*m(.22),fz+m(1.65),fy+Math.sin(a)*s*m(.22))}}
+  await tzCede();const esc=new THREE.CylinderGeometry(m(.9),m(.9),m(.22),6);await tzCede();esc.rotateX(Math.PI/2);await tzCede();esc.scale(1,1.25,1);await tzCede();add(esc,GRA,x,z+m(4.4),y,-a+Math.PI/2);await tzCede();C1.empuje=1}
  // ===== 3) Polvoreira: almacén de pólvora de granito (si el catastro no trae ya el edificio) =====
- {const P=D.polvoreira;let cx=0,cy=0;for(const p of P){cx+=p[0];cy+=p[1]}cx/=P.length;cy/=P.length;
-  if(T(cx,cy)!==4){let z=9;for(const p of P)z=Math.min(z,gy(p[0],p[1]));const sh=new THREE.Shape(P.map(p=>new THREE.Vector2(p[0]-cx,p[1]-cy)));const H=m(4.2);
-   const g=new THREE.ExtrudeGeometry(sh,{depth:H+.02,bevelEnabled:false});g.rotateX(Math.PI/2);g.translate(0,H,0);add(g,GRA,cx,z-.02,cy,0,true);
-   let L=0,ia=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>L){L=l;ia=i}}const a=P[ia],b=P[(ia+1)%P.length],ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
-   let W=0;for(const p of P)W=Math.max(W,Math.abs(-(p[0]-cx)*Math.sin(ang)+(p[1]-cy)*Math.cos(ang)));W*=1.05;// tejado a dos aguas, claro como en la foto aérea
-   const tsh=new THREE.Shape();tsh.moveTo(-W,0);tsh.lineTo(W,0);tsh.lineTo(0,W*.45);tsh.lineTo(-W,0);const tj=new THREE.ExtrudeGeometry(tsh,{depth:L*1.04,bevelEnabled:false});tj.translate(0,0,-L*.52);tj.rotateY(Math.PI/2);add(tj,TEJ,cx,z+H,cy,-ang);
-   add(cub(m(1.2),m(2),m(.1)),MAD,a[0]+(b[0]-a[0])/2-Math.sin(ang)*m(.05),z+m(1),a[1]+(b[1]-a[1])/2+Math.cos(ang)*m(.05),-ang);C1.polvoreira='nueva'}else C1.polvoreira='catastro'}
+ await tzCede();{const P=D.polvoreira;let cx=0,cy=0;await tzCede();for(const p of P){cx+=p[0];cy+=p[1]}await tzCede();cx/=P.length;await tzCede();cy/=P.length;
+  if(T(cx,cy)!==4){let z=9;await tzCede();for(const p of P){await tzCede();z=Math.min(z,gy(p[0],p[1]));}await tzCede();const sh=new THREE.Shape(P.map(p=>new THREE.Vector2(p[0]-cx,p[1]-cy)));const H=m(4.2);
+   const g=new THREE.ExtrudeGeometry(sh,{depth:H+.02,bevelEnabled:false});await tzCede();g.rotateX(Math.PI/2);await tzCede();g.translate(0,H,0);await tzCede();add(g,GRA,cx,z-.02,cy,0,true);
+   let L=0,ia=0;await tzCede();for(let i=0;i<P.length;i++){await tzCede();const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>L){L=l;ia=i}}await tzCede();const a=P[ia],b=P[(ia+1)%P.length],ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+   let W=0;await tzCede();for(const p of P){await tzCede();W=Math.max(W,Math.abs(-(p[0]-cx)*Math.sin(ang)+(p[1]-cy)*Math.cos(ang)));}await tzCede();W*=1.05;// tejado a dos aguas, claro como en la foto aérea
+   const tsh=new THREE.Shape();await tzCede();tsh.moveTo(-W,0);await tzCede();tsh.lineTo(W,0);await tzCede();tsh.lineTo(0,W*.45);await tzCede();tsh.lineTo(-W,0);const tj=new THREE.ExtrudeGeometry(tsh,{depth:L*1.04,bevelEnabled:false});await tzCede();tj.translate(0,0,-L*.52);await tzCede();tj.rotateY(Math.PI/2);await tzCede();add(tj,TEJ,cx,z+H,cy,-ang);
+   await tzCede();add(cub(m(1.2),m(2),m(.1)),MAD,a[0]+(b[0]-a[0])/2-Math.sin(ang)*m(.05),z+m(1),a[1]+(b[1]-a[1])/2+Math.cos(ang)*m(.05),-ang);await tzCede();C1.polvoreira='nueva'}else C1.polvoreira='catastro'}
  // ===== 4) muretes de la plaza norte =====
- for(const P of D.muretes)for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/.015));const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
-  for(let k=0;k<n;k++){const x=a[0]+(b[0]-a[0])*(k+.5)/n,y=a[1]+(b[1]-a[1])*(k+.5)/n,z=gy(x,y);add(cub(L/n+.001,m(1.3),m(.6)),GRA,x,z+m(.55),y,-ang,true);add(cub(L/n+.001,m(.12),m(.75)),GRAL,x,z+m(1.25),y,-ang)}}
+ await tzCede();for(const P of D.muretes){await tzCede();for(let i=0;i<P.length-1;i++){await tzCede();const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/.015));const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  await tzCede();for(let k=0;k<n;k++){const x=a[0]+(b[0]-a[0])*(k+.5)/n,y=a[1]+(b[1]-a[1])*(k+.5)/n,z=gy(x,y);add(cub(L/n+.001,m(1.3),m(.6)),GRA,x,z+m(.55),y,-ang,true);add(cub(L/n+.001,m(.12),m(.75)),GRAL,x,z+m(1.25),y,-ang)}}}
  // ===== 5) cruceiro, Muller pensando, Lugar da Memoria, placa de 1719 =====
- if(D.P.cruceiro){const[x,y]=D.P.cruceiro,z=gy(x,y);for(let k=0;k<3;k++)add(cub(m(2.6-k*.7),m(.28),m(2.6-k*.7)),GRAO,x,z+m(.14+k*.28),y,0,true);const zb=z+m(.84);
-  add(cub(m(.6),m(.5),m(.6)),GRA,x,zb+m(.25),y);add(cil(m(.16),m(.19),m(3.4),8),GRA,x,zb+m(.5+1.7),y);add(cub(m(.5),m(.3),m(.5)),GRA,x,zb+m(4.05),y);
-  add(cub(m(.16),m(1.3),m(.16)),GRA,x,zb+m(4.85),y);add(cub(m(.8),m(.16),m(.16)),GRA,x,zb+m(4.95),y)}
- if(D.P.muller){const[x,y]=D.P.muller,z=gy(x,y),a=rn()*6;add(cub(m(1.4),m(.5),m(.7)),GRAO,x,z+m(.25),y,-a,true);// figura sentada de bronce, pensando, con la mano en la barbilla
+ await tzCede();if(D.P.cruceiro){const[x,y]=D.P.cruceiro,z=gy(x,y);await tzCede();for(let k=0;k<3;k++){await tzCede();add(cub(m(2.6-k*.7),m(.28),m(2.6-k*.7)),GRAO,x,z+m(.14+k*.28),y,0,true);}await tzCede();const zb=z+m(.84);
+  await tzCede();add(cub(m(.6),m(.5),m(.6)),GRA,x,zb+m(.25),y);await tzCede();add(cil(m(.16),m(.19),m(3.4),8),GRA,x,zb+m(.5+1.7),y);await tzCede();add(cub(m(.5),m(.3),m(.5)),GRA,x,zb+m(4.05),y);
+  await tzCede();add(cub(m(.16),m(1.3),m(.16)),GRA,x,zb+m(4.85),y);await tzCede();add(cub(m(.8),m(.16),m(.16)),GRA,x,zb+m(4.95),y)}
+ if(D.P.muller){const[x,y]=D.P.muller,z=gy(x,y),a=rn()*6;await tzCede();add(cub(m(1.4),m(.5),m(.7)),GRAO,x,z+m(.25),y,-a,true);// figura sentada de bronce, pensando, con la mano en la barbilla
   const f=(g,dx,dy,dz)=>add(g,BRO,x+Math.cos(a)*dx-Math.sin(a)*dz,z+dy,y+Math.sin(a)*dx+Math.cos(a)*dz,-a);
-  f(new THREE.CapsuleGeometry(m(.17),m(.45),4,8),0,m(1.05),0);f(new THREE.SphereGeometry(m(.13),10,8),m(.06),m(1.55),0);
-  const mus=new THREE.CapsuleGeometry(m(.09),m(.4),4,8);mus.rotateX(Math.PI/2);for(const s of[-.1,.1])f(mus.clone(),s*m(1),m(.62),m(.25));
-  for(const s of[-.1,.1])f(cil(m(.07),m(.06),m(.48),6),s*m(1),m(.25)+m(.0),m(.48));
-  const br=new THREE.CapsuleGeometry(m(.05),m(.38),4,6);br.rotateX(-.9);f(br,m(.12),m(1.15),m(.2))}
- if(D.P.memoria){const[x,y]=D.P.memoria,z=gy(x,y);add(cub(m(1.2),m(.25),m(.6)),GRAO,x,z+m(.12),y,.4,true);add(cub(m(.8),m(1.9),m(.25)),GRA,x,z+m(1.2),y,.4);add(cub(m(.5),m(.35),m(.02)),BRO,x+Math.sin(.4)*m(.13),z+m(1.5),y+Math.cos(.4)*m(.13),.4)}
- if(D.P.asedio){const[x,y]=D.P.asedio,z=gy(x,y);add(cub(m(.9),m(1.1),m(.35)),GRA,x,z+m(.55),y,0,true);add(cub(m(.6),m(.4),m(.03)),BRO,x,z+m(.85),y+m(.19))}
+  await tzCede();f(new THREE.CapsuleGeometry(m(.17),m(.45),4,8),0,m(1.05),0);await tzCede();f(new THREE.SphereGeometry(m(.13),10,8),m(.06),m(1.55),0);
+  const mus=new THREE.CapsuleGeometry(m(.09),m(.4),4,8);await tzCede();mus.rotateX(Math.PI/2);await tzCede();for(const s of[-.1,.1]){await tzCede();f(mus.clone(),s*m(1),m(.62),m(.25));}
+  await tzCede();for(const s of[-.1,.1]){await tzCede();f(cil(m(.07),m(.06),m(.48),6),s*m(1),m(.25)+m(.0),m(.48));}
+  await tzCede();const br=new THREE.CapsuleGeometry(m(.05),m(.38),4,6);await tzCede();br.rotateX(-.9);await tzCede();f(br,m(.12),m(1.15),m(.2))}
+ await tzCede();if(D.P.memoria){const[x,y]=D.P.memoria,z=gy(x,y);await tzCede();add(cub(m(1.2),m(.25),m(.6)),GRAO,x,z+m(.12),y,.4,true);await tzCede();add(cub(m(.8),m(1.9),m(.25)),GRA,x,z+m(1.2),y,.4);await tzCede();add(cub(m(.5),m(.35),m(.02)),BRO,x+Math.sin(.4)*m(.13),z+m(1.5),y+Math.cos(.4)*m(.13),.4)}
+ if(D.P.asedio){const[x,y]=D.P.asedio,z=gy(x,y);await tzCede();add(cub(m(.9),m(1.1),m(.35)),GRA,x,z+m(.55),y,0,true);await tzCede();add(cub(m(.6),m(.4),m(.03)),BRO,x,z+m(.85),y+m(.19))}
  // ===== 6) paneles de información (los de los barcos ingleses del asedio, el de la fortaleza...) =====
- for(const[x,y]of D.info){if(T(x,y)===4)continue;const z=gy(x,y),a=rn()*6;add(cil(m(.05),m(.05),m(1),6),HIE,x,z+m(.5),y);const p=cub(m(.9),m(.6),m(.04));p.rotateX(-.6);add(p,PAN,x,z+m(1.05),y,-a);const q=cub(m(.8),m(.5),m(.01));q.rotateX(-.6);add(q,PANB,x+Math.sin(a)*0,z+m(1.07),y+m(.005),-a)}
+ await tzCede();for(const[x,y]of D.info){await tzCede();if(T(x,y)===4)continue;const z=gy(x,y),a=rn()*6;add(cil(m(.05),m(.05),m(1),6),HIE,x,z+m(.5),y);const p=cub(m(.9),m(.6),m(.04));p.rotateX(-.6);add(p,PAN,x,z+m(1.05),y,-a);const q=cub(m(.8),m(.5),m(.01));q.rotateX(-.6);add(q,PANB,x+Math.sin(a)*0,z+m(1.07),y+m(.005),-a)}
  // ===== 7) miradores: catalejo de monedas y bancos =====
- for(const[x0,y0]of D.miradores){let x=x0,y=y0;const z=gy(x,y);add(cil(m(.08),m(.1),m(1.2),8),HIE,x,z+m(.6),y,0,true);const tub=cil(m(.1),m(.13),m(.55),10);tub.rotateZ(Math.PI/2-.15);add(tub,HIE,x,z+m(1.3),y,rn()*6);add(cub(m(.3),m(.25),m(.25)),HIE,x,z+m(1.25),y)}
- const banco=(x,y,a)=>{const z=gy(x,y);add(cub(m(1.8),m(.06),m(.45)),MAD,x,z+m(.45),y,-a);add(cub(m(1.8),m(.35),m(.05)),MAD,x-Math.sin(a)*m(.22),z+m(.72),y+Math.cos(a)*m(.22),-a);for(const s of[-1,1])add(cub(m(.06),m(.45),m(.5)),HIE,x+Math.cos(a)*s*m(.75),z+m(.22),y+Math.sin(a)*s*m(.75),-a,true)};
- for(const[x,y]of D.bancos)banco(x,y,rn()*6);
+ await tzCede();for(const[x0,y0]of D.miradores){await tzCede();let x=x0,y=y0;const z=gy(x,y);add(cil(m(.08),m(.1),m(1.2),8),HIE,x,z+m(.6),y,0,true);const tub=cil(m(.1),m(.13),m(.55),10);tub.rotateZ(Math.PI/2-.15);add(tub,HIE,x,z+m(1.3),y,rn()*6);add(cub(m(.3),m(.25),m(.25)),HIE,x,z+m(1.25),y)}
+ await tzCede();const banco=(x,y,a)=>{const z=gy(x,y);add(cub(m(1.8),m(.06),m(.45)),MAD,x,z+m(.45),y,-a);add(cub(m(1.8),m(.35),m(.05)),MAD,x-Math.sin(a)*m(.22),z+m(.72),y+Math.cos(a)*m(.22),-a);for(const s of[-1,1])add(cub(m(.06),m(.45),m(.5)),HIE,x+Math.cos(a)*s*m(.75),z+m(.22),y+Math.sin(a)*s*m(.75),-a,true)};
+ await tzCede();for(const[x,y]of D.bancos)banco(x,y,rn()*6);
  // ===== 8) arcos de granito en las puertas y la boca de las galerías =====
- const arco=(x,y,ang,luz,H,prof)=>{const z=gy(x,y);for(const s of[-1,1])add(cub(m(1),H,prof),GRA,x+Math.cos(ang)*s*(luz/2+m(.5)),z+H/2,y+Math.sin(ang)*s*(luz/2+m(.5)),-ang,true);
+ await tzCede();const arco=(x,y,ang,luz,H,prof)=>{const z=gy(x,y);for(const s of[-1,1])add(cub(m(1),H,prof),GRA,x+Math.cos(ang)*s*(luz/2+m(.5)),z+H/2,y+Math.sin(ang)*s*(luz/2+m(.5)),-ang,true);
   const ar=new THREE.TorusGeometry(luz/2+m(.25),m(.25),5,12,Math.PI);ar.scale(1,1,prof/m(.5));add(ar,GRA,x,z+H,y,-ang);add(cub(luz+m(2),m(.8),prof),GRA,x,z+H+luz/2+m(.6),y,-ang)};
- for(const[nm,P,cerr]of[['Porta Norte',D.U,true],['Porta Sur',D.U,true],['poterna',D.L,false]]){const p=D.P[nm];if(!p)continue;const[s]=segMasCerca(P,p[0],p[1],cerr);if(!s)continue;const ang=Math.atan2(s[1][1]-s[0][1],s[1][0]-s[0][0]);arco(p[0],p[1],ang,m(3.4),m(3),m(2))}
- if(D.P.galerias){const[x,y]=D.P.galerias;const[s]=segMasCerca(D.U,x,y,true);const ang=Math.atan2(s[1][1]-s[0][1],s[1][0]-s[0][0]),z=gy(x,y);arco(x,y,ang,m(2),m(1.8),m(1.4));add(cub(m(2),m(2.4),m(1.2)),NEG,x,z+m(1.2),y,-ang)}
+ await tzCede();for(const[nm,P,cerr]of[['Porta Norte',D.U,true],['Porta Sur',D.U,true],['poterna',D.L,false]]){await tzCede();const p=D.P[nm];if(!p)continue;const[s]=segMasCerca(P,p[0],p[1],cerr);if(!s)continue;const ang=Math.atan2(s[1][1]-s[0][1],s[1][0]-s[0][0]);arco(p[0],p[1],ang,m(3.4),m(3),m(2))}
+ await tzCede();if(D.P.galerias){const[x,y]=D.P.galerias;const[s]=segMasCerca(D.U,x,y,true);const ang=Math.atan2(s[1][1]-s[0][1],s[1][0]-s[0][0]),z=gy(x,y);await tzCede();arco(x,y,ang,m(2),m(1.8),m(1.4));await tzCede();add(cub(m(2),m(2.4),m(1.2)),NEG,x,z+m(1.2),y,-ang)}
  // ===== juntar =====
- for(const[mat,R]of RAW){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(R.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(R.u,2));g.computeVertexNormals();const mm=new THREE.Mesh(g,mat);mm.receiveShadow=true;G.add(mm)}
- for(const[P_,sol]of[[PARTS,false],[SOLID,true]])for(const[mat,gs]of P_){if(!gs.length)continue;const mm=new THREE.Mesh(mergeGeometries(gs),mat);mm.name='castro1';mm.castShadow=!LT;mm.receiveShadow=true;G.add(mm);if(sol)try{colaBVH(mm)}catch(e){}}
- scene.add(G);C1.G=G;C1.ms=Math.round(performance.now()-t0)}
+ await tzCede();for(const[mat,R]of RAW){await tzCede();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(R.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(R.u,2));g.computeVertexNormals();const mm=new THREE.Mesh(g,mat);mm.receiveShadow=true;G.add(mm)}
+ await tzCede();for(const[P_,sol]of[[PARTS,false],[SOLID,true]]){await tzCede();for(const[mat,gs]of P_){await tzCede();if(!gs.length)continue;const mm=new THREE.Mesh(mergeGeometries(gs),mat);mm.name='castro1';mm.castShadow=!LT;mm.receiveShadow=true;G.add(mm);if(sol)try{colaBVH(mm)}catch(e){}}}
+ await tzCede();scene.add(G);await tzCede();C1.G=G;await tzCede();C1.ms=Math.round(performance.now()-t0)}
 // ---------- fin de castro1.js

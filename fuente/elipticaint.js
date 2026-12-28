@@ -10,7 +10,7 @@
 const EINT={hecho:0,listo:0,err:null,cam:[],G:null,luz:null,dentro:null};
 function eintChk(){if(EINT.hecho||typeof ELI==='undefined'||!ELI.listo||!ELI.PAB||!ELI.ESC)return;
  const[cx,cz]=ELI.C;if(typeof P==='undefined'||Math.hypot(P.x-cx,P.y-cz)>1.1)return;EINT.hecho=1;
- setTimeout(()=>{try{eintCrea()}catch(e){console.warn('eliptica interior',e);EINT.err=String(e&&e.stack||e)}},300)}
+ setTimeout(async ()=>{try{await tzMonta(()=>eintCrea())}catch(e){console.warn('eliptica interior',e);EINT.err=String(e&&e.stack||e)}},300)}
 // ---------- texturas (las del visor, sin logotipos ni marcas)
 function eintTexMarmol(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#d7d2c9';x.fillRect(0,0,512,512);
  for(let i=0;i<512;i+=64)for(let j=0;j<512;j+=64){x.fillStyle=((i+j)/64)%2===0?'rgba(255,255,255,0.08)':'rgba(105,98,90,0.06)';x.fillRect(i,j,64,64);x.strokeStyle='rgba(120,114,106,0.22)';x.lineWidth=1;x.strokeRect(i,j,64,64)}
@@ -47,127 +47,127 @@ function eintTexTiendas(){const c=document.createElement('canvas');c.width=1024;
   x.fillStyle=`rgba(${40+rn()*30|0},${55+rn()*30|0},${70+rn()*30|0},0.92)`;x.fillRect(i*128+8,36,112,88);x.fillStyle='rgba(255,240,210,0.35)';for(let k=0;k<4;k++)x.fillRect(i*128+14+k*27,70+rn()*30,18,40);x.fillStyle='#9ea6b0';x.fillRect(i*128+62,36,3,88)}
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;return t}
 // ---------- construcción del interior (en metros, como en el visor) y colocación bajo la plaza
-function eintCrea(){const[cx,cz]=ELI.C,PB=ELI.PAB,E=ELI.ESC,m=1/64;
+async function eintCrea(){const[cx,cz]=ELI.C,PB=ELI.PAB,E=ELI.ESC,m=1/64;
  // alturas: planta 1 = galería de Simón Bolívar; planta 2 = suelo del pabellón; techo plano por debajo de la plaza
- const Y1w=E.Yg,Y2w=PB.y,Y0w=Y1w-4.5*m;let ymin=1e9;for(let i=0;i<=24;i++)for(let j=0;j<=12;j++){const x=cx-.29+.58*i/24,z=cz-.22+.44*j/12;if(((x-cx)/.2734)**2+((z-cz)/.2109)**2<=1.02)ymin=Math.min(ymin,ELI.Y(x,z)+.0012)}
- const Yc=Math.min(ymin,Y2w)-.004,Y_P1=4.5,Y_P2=(Y2w-Y0w)/m,Y_CEIL=(Yc-Y0w)/m;EINT.Y0=Y0w;EINT.Yc=Yc;EINT.Y_P2=Y_P2;EINT.Y_CEIL=Y_CEIL;
+ const Y1w=E.Yg,Y2w=PB.y,Y0w=Y1w-4.5*m;let ymin=1e9;await tzCede();for(let i=0;i<=24;i++){await tzCede();for(let j=0;j<=12;j++){await tzCede();const x=cx-.29+.58*i/24,z=cz-.22+.44*j/12;if(((x-cx)/.2734)**2+((z-cz)/.2109)**2<=1.02)ymin=Math.min(ymin,ELI.Y(x,z)+.0012)}}
+ await tzCede();const Yc=Math.min(ymin,Y2w)-.004,Y_P1=4.5,Y_P2=(Y2w-Y0w)/m,Y_CEIL=(Yc-Y0w)/m;await tzCede();EINT.Y0=Y0w;await tzCede();EINT.Yc=Yc;await tzCede();EINT.Y_P2=Y_P2;await tzCede();EINT.Y_CEIL=Y_CEIL;
  // pabellón en coordenadas del interior (x local = z del mundo; z local = -x del mundo)
  const PBX=PB.b/m,PBZ=PB.a/m,enPab=(x,z,ins)=>(x/(PBX-(ins||0)))**2+(z/(PBZ-(ins||0)))**2<=1;
  // entrada del pasillo en la pared del atrio, mirando a la fachada de Simón Bolívar
  const dF=[E.F[0]-cx,E.F[1]-cz],lF=Math.hypot(...dF),uF=[dF[0]/lF,dF[1]/lF],tE=1/Math.sqrt((uF[0]/.2734)**2+(uF[1]/.2109)**2);
- const EW=[cx+uF[0]*tE,cz+uF[1]*tE],ELx=(EW[1]-cz)/m,ELz=-(EW[0]-cx)/m;EINT.EW=EW;
- const G=new THREE.Group();G.name='CC_PlazaEliptica_interior';const CAM=[];
+ const EW=[cx+uF[0]*tE,cz+uF[1]*tE],ELx=(EW[1]-cz)/m,ELz=-(EW[0]-cx)/m;await tzCede();EINT.EW=EW;
+ const G=new THREE.Group();await tzCede();G.name='CC_PlazaEliptica_interior';const CAM=[];
  const matDebug=new THREE.MeshBasicMaterial({color:0x22ff66,transparent:true,opacity:.38,side:THREE.DoubleSide});
  const reg=(mesh,zona,tipo,dir)=>{mesh.userData.esCaminable=true;mesh.userData.nombreZona=zona;mesh.userData.tipoCaminable=tipo||'suelo';mesh.userData.dirMecanica=dir||0;mesh.visible=false;CAM.push(mesh);return mesh};
  const RX_EXT=13.5,RZ_EXT=17.5,RX_HUECO=8.2,RZ_HUECO=11.4,Y_P0=0;
- const texMarmol=eintTexMarmol();texMarmol.repeat.set(6,7);const texMarmolB=eintTexMarmol();texMarmolB.repeat.set(1,1);
+ const texMarmol=eintTexMarmol();await tzCede();texMarmol.repeat.set(6,7);const texMarmolB=eintTexMarmol();await tzCede();texMarmolB.repeat.set(1,1);
  const matMarmol=new THREE.MeshStandardMaterial({map:texMarmol,roughness:.24,metalness:.08}),matMarmolB=new THREE.MeshStandardMaterial({map:texMarmolB,roughness:.24,metalness:.08});
  const matBlanco=new THREE.MeshStandardMaterial({color:0xeceae5,roughness:.68,metalness:.04}),matMadera=new THREE.MeshStandardMaterial({map:eintTexMadera('#7a4626','#4a2610'),roughness:.45,metalness:.06});
  const matCromo=new THREE.MeshStandardMaterial({color:0xcfd6de,roughness:.14,metalness:.94}),matAcero=new THREE.MeshStandardMaterial({color:0x9ea6b0,roughness:.34,metalness:.82});
  const matAceroOscuro=new THREE.MeshStandardMaterial({color:0x2b3138,roughness:.48,metalness:.72}),matGoma=new THREE.MeshStandardMaterial({color:0x17191c,roughness:.62,metalness:.08});
- const matAzulPapelera=new THREE.MeshStandardMaterial({color:0x1b3d78,roughness:.48,metalness:.25});
+ await tzCede();const matAzulPapelera=new THREE.MeshStandardMaterial({color:0x1b3d78,roughness:.48,metalness:.25});
  const matCristal=new THREE.MeshStandardMaterial({color:0xd4eaf5,roughness:.08,metalness:.16,transparent:true,opacity:.34,depthWrite:false});
  const matCristalEscaparate=new THREE.MeshStandardMaterial({color:0x1b2630,roughness:.14,metalness:.3,transparent:true,opacity:.68});
  const matFoco=new THREE.MeshStandardMaterial({color:0xfff7e6,emissive:0xffe0a3,emissiveIntensity:1.7,roughness:.2});
  const matPlanta=new THREE.MeshStandardMaterial({color:0x396b3c,roughness:.84,metalness:.02}),matEscMec=new THREE.MeshStandardMaterial({map:eintTexEscMec(),roughness:.46,metalness:.58});
  const matMural=new THREE.MeshStandardMaterial({map:eintTexMural(),roughness:.72,metalness:.04,side:THREE.DoubleSide});
- const matTecho=new THREE.MeshStandardMaterial({color:0xf1efea,roughness:.8,side:THREE.DoubleSide});
+ await tzCede();const matTecho=new THREE.MeshStandardMaterial({color:0xf1efea,roughness:.8,side:THREE.DoubleSide});
  const add=o=>{G.add(o);return o};
  const geoPoste=new THREE.CylinderGeometry(.025,.025,1.04,6),geoFoco=new THREE.CylinderGeometry(.11,.11,.03,8);
  // 1) planta 0 con el mosaico elíptico
- {const sh=new THREE.Shape();sh.absellipse(0,0,RX_EXT,RZ_EXT,0,Math.PI*2,false,0);const g=new THREE.ExtrudeGeometry(sh,{depth:.35,bevelEnabled:false,curveSegments:40});g.rotateX(-Math.PI/2);g.translate(0,-.35,0);add(new THREE.Mesh(g,matMarmol));
-  const s2=new THREE.Shape();s2.absellipse(0,0,RX_EXT-.55,RZ_EXT-.55,0,Math.PI*2,false,0);const g2=new THREE.ExtrudeGeometry(s2,{depth:.3,bevelEnabled:false,curveSegments:32});g2.rotateX(-Math.PI/2);g2.translate(0,-.3,0);add(reg(new THREE.Mesh(g2,matDebug),'Planta 0 · Atrio'));
-  const gl=new THREE.PlaneGeometry(9.6,9.6);gl.rotateX(-Math.PI/2);const ml=new THREE.Mesh(gl,new THREE.MeshStandardMaterial({map:eintTexMosaico(),transparent:true,roughness:.22,metalness:.08}));ml.position.set(0,.015,.4);add(ml)}
+ await tzCede();{const sh=new THREE.Shape();await tzCede();sh.absellipse(0,0,RX_EXT,RZ_EXT,0,Math.PI*2,false,0);const g=new THREE.ExtrudeGeometry(sh,{depth:.35,bevelEnabled:false,curveSegments:40});await tzCede();g.rotateX(-Math.PI/2);await tzCede();g.translate(0,-.35,0);await tzCede();add(new THREE.Mesh(g,matMarmol));
+  const s2=new THREE.Shape();await tzCede();s2.absellipse(0,0,RX_EXT-.55,RZ_EXT-.55,0,Math.PI*2,false,0);const g2=new THREE.ExtrudeGeometry(s2,{depth:.3,bevelEnabled:false,curveSegments:32});await tzCede();g2.rotateX(-Math.PI/2);await tzCede();g2.translate(0,-.3,0);await tzCede();add(reg(new THREE.Mesh(g2,matDebug),'Planta 0 · Atrio'));
+  const gl=new THREE.PlaneGeometry(9.6,9.6);await tzCede();gl.rotateX(-Math.PI/2);const ml=new THREE.Mesh(gl,new THREE.MeshStandardMaterial({map:eintTexMosaico(),transparent:true,roughness:.22,metalness:.08}));await tzCede();ml.position.set(0,.015,.4);await tzCede();add(ml)}
  // 2) planta 1 en anillo, friso de madera, focos y barandilla de vidrio (con los pasos de las escaleras)
- {const sh=new THREE.Shape();sh.absellipse(0,0,RX_EXT,RZ_EXT,0,Math.PI*2,false,0);const h=new THREE.Path();h.absellipse(0,0,RX_HUECO,RZ_HUECO,0,Math.PI*2,true,0);sh.holes.push(h);
-  const g=new THREE.ExtrudeGeometry(sh,{depth:.32,bevelEnabled:false,curveSegments:40});g.rotateX(-Math.PI/2);g.translate(0,Y_P1-.32,0);add(new THREE.Mesh(g,matMarmol));
-  const gs=new THREE.ExtrudeGeometry(sh,{depth:.35,bevelEnabled:false,curveSegments:36});gs.rotateX(-Math.PI/2);gs.translate(0,Y_P1-.67,0);add(new THREE.Mesh(gs,matBlanco));
-  const s2=new THREE.Shape();s2.absellipse(0,0,RX_EXT-.55,RZ_EXT-.55,0,Math.PI*2,false,0);const h2=new THREE.Path();h2.absellipse(0,0,RX_HUECO-.15,RZ_HUECO-.15,0,Math.PI*2,true,0);s2.holes.push(h2);
-  const g2=new THREE.ExtrudeGeometry(s2,{depth:.3,bevelEnabled:false,curveSegments:32});g2.rotateX(-Math.PI/2);g2.translate(0,Y_P1-.3,0);add(reg(new THREE.Mesh(g2,matDebug),'Planta 1 · Galería comercial'));
-  const N=40;for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,x0=Math.cos(a0)*RX_HUECO,z0=Math.sin(a0)*RZ_HUECO,x1=Math.cos(a1)*RX_HUECO,z1=Math.sin(a1)*RZ_HUECO,mx=(x0+x1)/2,mz=(z0+z1)/2,len=Math.hypot(x1-x0,z1-z0),ang=Math.atan2(x1-x0,z1-z0);
+ await tzCede();{const sh=new THREE.Shape();await tzCede();sh.absellipse(0,0,RX_EXT,RZ_EXT,0,Math.PI*2,false,0);const h=new THREE.Path();await tzCede();h.absellipse(0,0,RX_HUECO,RZ_HUECO,0,Math.PI*2,true,0);await tzCede();sh.holes.push(h);
+  const g=new THREE.ExtrudeGeometry(sh,{depth:.32,bevelEnabled:false,curveSegments:40});await tzCede();g.rotateX(-Math.PI/2);await tzCede();g.translate(0,Y_P1-.32,0);await tzCede();add(new THREE.Mesh(g,matMarmol));
+  const gs=new THREE.ExtrudeGeometry(sh,{depth:.35,bevelEnabled:false,curveSegments:36});await tzCede();gs.rotateX(-Math.PI/2);await tzCede();gs.translate(0,Y_P1-.67,0);await tzCede();add(new THREE.Mesh(gs,matBlanco));
+  const s2=new THREE.Shape();await tzCede();s2.absellipse(0,0,RX_EXT-.55,RZ_EXT-.55,0,Math.PI*2,false,0);const h2=new THREE.Path();await tzCede();h2.absellipse(0,0,RX_HUECO-.15,RZ_HUECO-.15,0,Math.PI*2,true,0);await tzCede();s2.holes.push(h2);
+  const g2=new THREE.ExtrudeGeometry(s2,{depth:.3,bevelEnabled:false,curveSegments:32});await tzCede();g2.rotateX(-Math.PI/2);await tzCede();g2.translate(0,Y_P1-.3,0);await tzCede();add(reg(new THREE.Mesh(g2,matDebug),'Planta 1 · Galería comercial'));
+  const N=40;await tzCede();for(let i=0;i<N;i++){await tzCede();const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,x0=Math.cos(a0)*RX_HUECO,z0=Math.sin(a0)*RZ_HUECO,x1=Math.cos(a1)*RX_HUECO,z1=Math.sin(a1)*RZ_HUECO,mx=(x0+x1)/2,mz=(z0+z1)/2,len=Math.hypot(x1-x0,z1-z0),ang=Math.atan2(x1-x0,z1-z0);
    const fr=new THREE.Mesh(new THREE.BoxGeometry(.14,.85,len+.04),matMadera);fr.position.set(mx,Y_P1-.25,mz);fr.rotation.y=ang;add(fr);
    if(i%2===0){const f=new THREE.Mesh(geoFoco,matFoco);f.position.set(Math.cos(a0)*(RX_HUECO+.75),Y_P1-.68,Math.sin(a0)*(RZ_HUECO+.75));add(f)}
    const ap1=mx>3.2&&mx<7.8&&mz<-6.2&&mz>-10.8,ap2=mx<-2.4&&mx>-7.8&&mz<-6&&mz>-11.2,apM=Math.abs(mx)<2.25&&mz>RZ_HUECO-1.2;
    if(!ap1&&!ap2&&!apM){const p=new THREE.Mesh(geoPoste,matCromo);p.position.set(x0,Y_P1+.52,z0);add(p);const c=new THREE.Mesh(new THREE.BoxGeometry(.024,.82,len-.04),matCristal);c.position.set(mx,Y_P1+.52,mz);c.rotation.y=ang;add(c);
     const pm=new THREE.Mesh(new THREE.BoxGeometry(.065,.045,len+.04),matCromo);pm.position.set(mx,Y_P1+1.04,mz);pm.rotation.y=ang;add(pm)}}}
  // 3) balcón de la planta 2: dentro del pabellón de cristal, del lado de su puerta (este del mundo = z local negativa)
- {const zF=-8.6,ins=.35,rx=PBX-ins,rz=PBZ-ins,xF=rx*Math.sqrt(Math.max(0,1-(zF/rz)**2)),pts=[],arc=[];
+ await tzCede();{const zF=-8.6,ins=.35,rx=PBX-ins,rz=PBZ-ins,xF=rx*Math.sqrt(Math.max(0,1-(zF/rz)**2)),pts=[],arc=[];
   // borde de delante del balcón (algo curvado hacia el atrio) y, por detrás, el contorno del pabellón hasta la puerta
   // con una muesca donde baja la escalera fija P1 → P2 (si no, el balcón la taparía)
-  const nA=-6.35,nB=-2.75,zN=-11.45;for(let i=0;i<=48;i++){const t=i/48,x=-xF+2*xF*t;let z=zF+Math.sin(t*Math.PI)*.9;if(x>nA&&x<nB)z=zN;pts.push([x,z])}
-  {const iA=pts.findIndex(p=>p[0]>nA),iB=pts.findIndex(p=>p[0]>=nB);pts.splice(iB,0,[nB,zN],[nB,zF+Math.sin((nB+xF)/(2*xF)*Math.PI)*.9]);pts.splice(iA,0,[nA,zF+Math.sin((nA+xF)/(2*xF)*Math.PI)*.9],[nA,zN])}
-  const a0=Math.asin(Math.max(-1,Math.min(1,zF/rz)));for(let i=1;i<30;i++){const a=a0+(-Math.PI-2*a0)*i/30;arc.push([rx*Math.cos(a),rz*Math.sin(a)])}
-  const poly=[...pts,...arc];
+  const nA=-6.35,nB=-2.75,zN=-11.45;await tzCede();for(let i=0;i<=48;i++){await tzCede();const t=i/48,x=-xF+2*xF*t;let z=zF+Math.sin(t*Math.PI)*.9;if(x>nA&&x<nB)z=zN;pts.push([x,z])}
+  await tzCede();{const iA=pts.findIndex(p=>p[0]>nA),iB=pts.findIndex(p=>p[0]>=nB);await tzCede();pts.splice(iB,0,[nB,zN],[nB,zF+Math.sin((nB+xF)/(2*xF)*Math.PI)*.9]);await tzCede();pts.splice(iA,0,[nA,zF+Math.sin((nA+xF)/(2*xF)*Math.PI)*.9],[nA,zN])}
+  await tzCede();const a0=Math.asin(Math.max(-1,Math.min(1,zF/rz)));await tzCede();for(let i=1;i<30;i++){await tzCede();const a=a0+(-Math.PI-2*a0)*i/30;arc.push([rx*Math.cos(a),rz*Math.sin(a)])}
+  await tzCede();const poly=[...pts,...arc];
   const sh=new THREE.Shape(poly.map(p=>new THREE.Vector2(p[0],-p[1])));
   const mk=(d,y,mat)=>{const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:16});g.rotateX(-Math.PI/2);g.translate(0,y,0);return new THREE.Mesh(g,mat)};
-  add(mk(.42,Y_P2-.42,matMarmolB));add(mk(.35,Y_P2-.77,matBlanco));add(reg(mk(.3,Y_P2-.3,matDebug),'Planta 2 · Salida a la plaza'));
+  await tzCede();add(mk(.42,Y_P2-.42,matMarmolB));await tzCede();add(mk(.35,Y_P2-.77,matBlanco));await tzCede();add(reg(mk(.3,Y_P2-.3,matDebug),'Planta 2 · Salida a la plaza'));
   // la puerta del pabellón queda en z local = -(xd-cx)/m: umbral caminable que sale un poco fuera
-  const zD=-(PB.xd-cx)/m,gu=new THREE.BoxGeometry(3.2,.3,3.2);const um=new THREE.Mesh(gu,matDebug);um.position.set(0,Y_P2-.15,zD-.6);add(reg(um,'Planta 2 · Puerta del pabellón'));
-  for(let i=0;i<pts.length-1;i++){const pA=pts[i],pB=pts[i+1],mx=(pA[0]+pB[0])/2,mz=(pA[1]+pB[1])/2,len=Math.hypot(pB[0]-pA[0],pB[1]-pA[1]),ang=Math.atan2(pB[0]-pA[0],pB[1]-pA[1]);
+  const zD=-(PB.xd-cx)/m,gu=new THREE.BoxGeometry(3.2,.3,3.2);const um=new THREE.Mesh(gu,matDebug);await tzCede();um.position.set(0,Y_P2-.15,zD-.6);await tzCede();add(reg(um,'Planta 2 · Puerta del pabellón'));
+  await tzCede();for(let i=0;i<pts.length-1;i++){await tzCede();const pA=pts[i],pB=pts[i+1],mx=(pA[0]+pB[0])/2,mz=(pA[1]+pB[1])/2,len=Math.hypot(pB[0]-pA[0],pB[1]-pA[1]),ang=Math.atan2(pB[0]-pA[0],pB[1]-pA[1]);
    const fb=new THREE.Mesh(new THREE.BoxGeometry(.16,.9,len+.05),matMadera);fb.position.set(mx,Y_P2-.28,mz);fb.rotation.y=ang;add(fb);
    if(!(pA[0]>-6.4&&pA[0]<-2.7&&pB[0]>-6.4&&pB[0]<-2.7)&&len>.05){const p=new THREE.Mesh(geoPoste,matCromo);p.position.set(pA[0],Y_P2+.52,pA[1]);add(p);const c=new THREE.Mesh(new THREE.BoxGeometry(.024,.82,len-.03),matCristal);c.position.set(mx,Y_P2+.52,mz);c.rotation.y=ang;add(c);
     const pm=new THREE.Mesh(new THREE.BoxGeometry(.065,.045,len+.04),matCromo);pm.position.set(mx,Y_P2+1.04,mz);pm.rotation.y=ang;add(pm)}}}
  // 4) escaleras: fija P0→P1, fija P1→P2 (llega al balcón) y dos mecánicas al sur
- const escFija=(p0,p1,ancho,zona)=>{const dx=p1.x-p0.x,dy=p1.y-p0.y,dz=p1.z-p0.z,dH=Math.hypot(dx,dz),L=Math.hypot(dH,dy),aY=Math.atan2(dx,dz),pit=Math.atan2(dy,dH),nP=22,hu=dH/nP,ch=dy/nP;
+ await tzCede();const escFija=(p0,p1,ancho,zona)=>{const dx=p1.x-p0.x,dy=p1.y-p0.y,dz=p1.z-p0.z,dH=Math.hypot(dx,dz),L=Math.hypot(dH,dy),aY=Math.atan2(dx,dz),pit=Math.atan2(dy,dH),nP=22,hu=dH/nP,ch=dy/nP;
   const pv=new THREE.Group();pv.position.copy(p0);pv.rotation.y=aY;const gp=new THREE.BoxGeometry(ancho,ch+.06,hu+.05);for(let i=0;i<nP;i++){const p=new THREE.Mesh(gp,matMarmolB);p.position.set(0,(i+.5)*ch,(i+.5)*hu);pv.add(p)}
   const rv=new THREE.Group();rv.position.set(0,dy/2,dH/2);rv.rotation.x=-pit;const lo=new THREE.Mesh(new THREE.BoxGeometry(ancho+.12,.34,L+.3),matBlanco);lo.position.y=-.22;rv.add(lo);
   for(const s of[-1,1]){const z1=new THREE.Mesh(new THREE.BoxGeometry(.14,.72,L+.35),matMadera);z1.position.set(s*(ancho/2+.08),-.05,0);rv.add(z1);const c=new THREE.Mesh(new THREE.BoxGeometry(.024,.85,L),matCristal);c.position.set(s*(ancho/2-.02),.58,0);rv.add(c);
    const pm=new THREE.Mesh(new THREE.BoxGeometry(.06,.045,L+.2),matCromo);pm.position.set(s*(ancho/2-.02),1.04,0);rv.add(pm)}
   const rc=new THREE.Mesh(new THREE.BoxGeometry(ancho+.25,.24,L+1.4),matDebug);rc.position.y=-.04;reg(rc,zona,'escalera');rv.add(rc);pv.add(rv);
   const e1=new THREE.Mesh(new THREE.BoxGeometry(ancho+.4,.24,1.3),matDebug);e1.position.set(0,-.11,-.35);reg(e1,zona,'descanso');const e2=new THREE.Mesh(new THREE.BoxGeometry(ancho+.4,.24,1.4),matDebug);e2.position.set(0,dy-.11,dH+.35);reg(e2,zona,'descanso');pv.add(e1,e2);add(pv)};
- escFija(new THREE.Vector3(6.8,Y_P0,-.8),new THREE.Vector3(5.6,Y_P1,-8.8),2.2,'Escalera fija · P0 → P1');
- {const mc=new THREE.Mesh(new THREE.BoxGeometry(2.3,.55,2.2),matMarmolB);mc.position.set(6.5,.275,-2.5);add(mc)}
- escFija(new THREE.Vector3(-6.8,Y_P1,-3.2),new THREE.Vector3(-3.6,Y_P2,-11.4),2.1,'Escalera fija · P1 → P2');
- {const zI=4.6,zF=12.2,dM=zF-zI,LM=Math.hypot(dM,Y_P1),pM=Math.atan2(Y_P1,dM);
-  for(const[xm,dir,lab]of[[-.95,1,'Escalera mecánica · subida'],[.95,-1,'Escalera mecánica · bajada']]){const g=new THREE.Group();g.position.set(xm,Y_P1/2,(zI+zF)/2);g.rotation.x=-pM;
+ await tzCede();escFija(new THREE.Vector3(6.8,Y_P0,-.8),new THREE.Vector3(5.6,Y_P1,-8.8),2.2,'Escalera fija · P0 → P1');
+ await tzCede();{const mc=new THREE.Mesh(new THREE.BoxGeometry(2.3,.55,2.2),matMarmolB);await tzCede();mc.position.set(6.5,.275,-2.5);await tzCede();add(mc)}
+ await tzCede();escFija(new THREE.Vector3(-6.8,Y_P1,-3.2),new THREE.Vector3(-3.6,Y_P2,-11.4),2.1,'Escalera fija · P1 → P2');
+ await tzCede();{const zI=4.6,zF=12.2,dM=zF-zI,LM=Math.hypot(dM,Y_P1),pM=Math.atan2(Y_P1,dM);
+  await tzCede();for(const[xm,dir,lab]of[[-.95,1,'Escalera mecánica · subida'],[.95,-1,'Escalera mecánica · bajada']]){await tzCede();const g=new THREE.Group();g.position.set(xm,Y_P1/2,(zI+zF)/2);g.rotation.x=-pM;
    const ch=new THREE.Mesh(new THREE.BoxGeometry(1.35,.65,LM),matAcero);ch.position.y=-.34;g.add(ch);const ci=new THREE.Mesh(new THREE.BoxGeometry(1.18,.08,LM-.1),matEscMec);ci.position.y=-.02;g.add(ci);
-   for(const s of[-1,1]){const c=new THREE.Mesh(new THREE.BoxGeometry(.03,.85,LM),matCristal);c.position.set(s*.64,.44,0);g.add(c);const gm=new THREE.Mesh(new THREE.BoxGeometry(.08,.06,LM+.3),matGoma);gm.position.set(s*.64,.9,0);g.add(gm)}
-   const cm=new THREE.Mesh(new THREE.BoxGeometry(1.45,.25,LM+1.5),matDebug);cm.position.y=-.05;reg(cm,lab,'mecanica',dir);g.add(cm);add(g);
-   for(const[y,z]of[[Y_P0+.03,zI-.35],[Y_P1+.03,zF+.35]]){const pl=new THREE.Mesh(new THREE.BoxGeometry(1.35,.06,.9),matAceroOscuro);pl.position.set(xm,y,z);add(pl)}}
-  for(const s of[-1,1]){const al=new THREE.Mesh(new THREE.BoxGeometry(.28,3.6,1.4),matBlanco);al.position.set(s*2.55,Y_P1-.6,10.6);al.rotation.z=s*.26;add(al);const pe=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.4,.45),matMadera);pe.position.set(s*2.1,Y_P1-.4,10.9);add(pe)}}
+   await tzCede();for(const s of[-1,1]){await tzCede();const c=new THREE.Mesh(new THREE.BoxGeometry(.03,.85,LM),matCristal);c.position.set(s*.64,.44,0);g.add(c);const gm=new THREE.Mesh(new THREE.BoxGeometry(.08,.06,LM+.3),matGoma);gm.position.set(s*.64,.9,0);g.add(gm)}
+   await tzCede();const cm=new THREE.Mesh(new THREE.BoxGeometry(1.45,.25,LM+1.5),matDebug);cm.position.y=-.05;reg(cm,lab,'mecanica',dir);g.add(cm);add(g);
+   await tzCede();for(const[y,z]of[[Y_P0+.03,zI-.35],[Y_P1+.03,zF+.35]]){await tzCede();const pl=new THREE.Mesh(new THREE.BoxGeometry(1.35,.06,.9),matAceroOscuro);pl.position.set(xm,y,z);add(pl)}}
+  await tzCede();for(const s of[-1,1]){await tzCede();const al=new THREE.Mesh(new THREE.BoxGeometry(.28,3.6,1.4),matBlanco);al.position.set(s*2.55,Y_P1-.6,10.6);al.rotation.z=s*.26;add(al);const pe=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.4,.45),matMadera);pe.position.set(s*2.1,Y_P1-.4,10.9);add(pe)}}
  // 5) columnas cromadas con capitel blanco (en la planta 1 no pasan del techo fuera del pabellón)
- {const gF0=new THREE.CylinderGeometry(.32,.32,Y_P1-.85,16),gC=new THREE.CylinderGeometry(.58,.56,.85,16);
-  for(const a of[.22,.72,1.25,1.88,2.42,2.92,3.45,4.02,4.55,5.12,5.65,6.08]){const x=Math.cos(a)*(RX_HUECO+.65),z=Math.sin(a)*(RZ_HUECO+.65);if(Math.abs(x)<2.3&&z>9.5)continue;
+ await tzCede();{const gF0=new THREE.CylinderGeometry(.32,.32,Y_P1-.85,16),gC=new THREE.CylinderGeometry(.58,.56,.85,16);
+  await tzCede();for(const a of[.22,.72,1.25,1.88,2.42,2.92,3.45,4.02,4.55,5.12,5.65,6.08]){await tzCede();const x=Math.cos(a)*(RX_HUECO+.65),z=Math.sin(a)*(RZ_HUECO+.65);if(Math.abs(x)<2.3&&z>9.5)continue;
    const f0=new THREE.Mesh(gF0,matCromo);f0.position.set(x,(Y_P1-.85)/2,z);const c0=new THREE.Mesh(gC,matBlanco);c0.position.set(x,Y_P1-.75,z);add(f0);add(c0);
    const top=enPab(x,z,.6)?Y_P2-.45:Math.min(Y_P2-.45,Y_CEIL-.425),h1=top-.425-Y_P1;if(h1>.3){const f1=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,h1,16),matCromo);f1.position.set(x,Y_P1+h1/2,z);const c1=new THREE.Mesh(gC,matBlanco);c1.position.set(x,top,z);add(f1);add(c1)}}}
  // 6) muro perimetral (hasta el techo), escaparates en P0, mural en P1 y hueco del pasillo de Simón Bolívar en P1
- {const N=32;for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,x0=Math.cos(a0)*RX_EXT,z0=Math.sin(a0)*RZ_EXT,x1=Math.cos(a1)*RX_EXT,z1=Math.sin(a1)*RZ_EXT,mx=(x0+x1)/2,mz=(z0+z1)/2,len=Math.hypot(x1-x0,z1-z0),ang=Math.atan2(x1-x0,z1-z0);
+ await tzCede();{const N=32;await tzCede();for(let i=0;i<N;i++){await tzCede();const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,x0=Math.cos(a0)*RX_EXT,z0=Math.sin(a0)*RZ_EXT,x1=Math.cos(a1)*RX_EXT,z1=Math.sin(a1)*RZ_EXT,mx=(x0+x1)/2,mz=(z0+z1)/2,len=Math.hypot(x1-x0,z1-z0),ang=Math.atan2(x1-x0,z1-z0);
    const hueco=Math.hypot(mx-ELx,mz-ELz)<2.4,alto=hueco?Y_P1-.67:Y_CEIL;
    const mu=new THREE.Mesh(new THREE.BoxGeometry(.35,alto,len+.08),matBlanco);mu.position.set(mx,alto/2,mz);mu.rotation.y=ang;add(mu);
    if(hueco){const din=new THREE.Mesh(new THREE.BoxGeometry(.35,Math.max(.1,Y_CEIL-Y_P1-2.6),len+.08),matBlanco);din.position.set(mx,(Y_P1+2.6+Y_CEIL)/2,mz);din.rotation.y=ang;add(din)}
    else if(Y_CEIL-Y_P1>2.4&&!(mx>5&&mz<-6)){const pm=new THREE.Mesh(new THREE.BoxGeometry(.28,Y_CEIL-Y_P1-1.1,len+.08),matMural);pm.position.set(mx*.985,(Y_P1+.95+Y_CEIL-.15)/2,mz*.985);pm.rotation.y=ang;add(pm)}
-   if(i%2===0&&!(mz<-15&&Math.abs(mx)<5.5)){const es=new THREE.Mesh(new THREE.BoxGeometry(.18,3.1,len*1.45),matCristalEscaparate);es.position.set(mx*.97,1.55,mz*.97);es.rotation.y=ang;add(es)}}}
+   await tzCede();if(i%2===0&&!(mz<-15&&Math.abs(mx)<5.5)){const es=new THREE.Mesh(new THREE.BoxGeometry(.18,3.1,len*1.45),matCristalEscaparate);es.position.set(mx*.97,1.55,mz*.97);es.rotation.y=ang;add(es)}}}
  // gimnasio (P1 noreste), rótulos y taquillas del cine (P0 norte): sin marcas reales
- {const gy=new THREE.Mesh(new THREE.PlaneGeometry(6.8,3.0),new THREE.MeshStandardMaterial({map:eintTexRotulo('GIMNASIO','#e84910','#ffffff',512,256),roughness:.42}));gy.position.set(8.8,Y_P1+1.75,-11.4);gy.rotation.y=-.62;add(gy);
-  const gw=new THREE.Mesh(new THREE.BoxGeometry(5.2,2.6,.14),matCristalEscaparate);gw.position.set(11.6,Y_P1+1.5,-6.4);gw.rotation.y=-1.12;add(gw);
-  const bx=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.72),new THREE.MeshStandardMaterial({map:eintTexRotulo('BOXEO','#1d2226','#d8e0c8')}));bx.position.set(4.5,Y_P1+2.2,-14.6);bx.rotation.y=-.25;add(bx);
-  const cg=new THREE.Group();cg.position.set(0,0,-15.4);const mo=new THREE.Mesh(new THREE.BoxGeometry(7.2,1.15,.95),matAceroOscuro);mo.position.y=.575;
-  const rt=eintTexRotulo('CINES','#4d141b','#ffd56b');const ro=new THREE.Mesh(new THREE.PlaneGeometry(6.6,1.1),new THREE.MeshStandardMaterial({map:rt,emissiveMap:rt,emissive:0xffffff,emissiveIntensity:.5}));ro.position.set(0,3.35,.55);
-  for(const qx of[4.2,5.25]){const q=new THREE.Mesh(new THREE.BoxGeometry(.62,1.68,.45),matBlanco);q.position.set(qx,.84,.9);const pa=new THREE.Mesh(new THREE.PlaneGeometry(.45,.65),new THREE.MeshStandardMaterial({color:0x8ad4ff,emissive:0x58b4f0,emissiveIntensity:.7}));pa.position.set(qx,1.25,1.13);cg.add(q,pa)}
-  cg.add(mo,ro);add(cg);
-  const ap=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.75),new THREE.MeshStandardMaterial({map:eintTexRotulo('MODA','#141414','#f7e5b7')}));ap.position.set(-7.6,3.25,-13.3);ap.rotation.y=.48;add(ap)}
+ await tzCede();{const gy=new THREE.Mesh(new THREE.PlaneGeometry(6.8,3.0),new THREE.MeshStandardMaterial({map:eintTexRotulo('GIMNASIO','#e84910','#ffffff',512,256),roughness:.42}));await tzCede();gy.position.set(8.8,Y_P1+1.75,-11.4);await tzCede();gy.rotation.y=-.62;await tzCede();add(gy);
+  const gw=new THREE.Mesh(new THREE.BoxGeometry(5.2,2.6,.14),matCristalEscaparate);await tzCede();gw.position.set(11.6,Y_P1+1.5,-6.4);await tzCede();gw.rotation.y=-1.12;await tzCede();add(gw);
+  const bx=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.72),new THREE.MeshStandardMaterial({map:eintTexRotulo('BOXEO','#1d2226','#d8e0c8')}));await tzCede();bx.position.set(4.5,Y_P1+2.2,-14.6);await tzCede();bx.rotation.y=-.25;await tzCede();add(bx);
+  const cg=new THREE.Group();await tzCede();cg.position.set(0,0,-15.4);const mo=new THREE.Mesh(new THREE.BoxGeometry(7.2,1.15,.95),matAceroOscuro);await tzCede();mo.position.y=.575;
+  const rt=eintTexRotulo('CINES','#4d141b','#ffd56b');const ro=new THREE.Mesh(new THREE.PlaneGeometry(6.6,1.1),new THREE.MeshStandardMaterial({map:rt,emissiveMap:rt,emissive:0xffffff,emissiveIntensity:.5}));await tzCede();ro.position.set(0,3.35,.55);
+  await tzCede();for(const qx of[4.2,5.25]){await tzCede();const q=new THREE.Mesh(new THREE.BoxGeometry(.62,1.68,.45),matBlanco);q.position.set(qx,.84,.9);const pa=new THREE.Mesh(new THREE.PlaneGeometry(.45,.65),new THREE.MeshStandardMaterial({color:0x8ad4ff,emissive:0x58b4f0,emissiveIntensity:.7}));pa.position.set(qx,1.25,1.13);cg.add(q,pa)}
+  await tzCede();cg.add(mo,ro);await tzCede();add(cg);
+  const ap=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.75),new THREE.MeshStandardMaterial({map:eintTexRotulo('MODA','#141414','#f7e5b7')}));await tzCede();ap.position.set(-7.6,3.25,-13.3);await tzCede();ap.rotation.y=.48;await tzCede();add(ap)}
  // 7) papeleras azules, maceteros cromados con plantas
- {const gP=new THREE.CylinderGeometry(.2,.18,.74,10),gM=new THREE.CylinderGeometry(.38,.34,.52,12),gC=new THREE.DodecahedronGeometry(.48,0);
-  for(const[x,z]of[[-4.8,7.6],[4.8,7.6],[-6.8,-5.2],[7.2,3.5]]){const p=new THREE.Mesh(gP,matAzulPapelera);p.position.set(x,.37,z);add(p)}
-  for(const[x,y,z]of[[5.8,Y_P0,-1.5],[-6.4,Y_P0,4.2],[-2.8,Y_P1,-11.8],[2.6,Y_P2,-12.6]]){const a=new THREE.Mesh(gM,matCromo);a.position.set(x,y+.26,z);const b=new THREE.Mesh(gC,matPlanta);b.position.set(x,y+.92,z);add(a);add(b)}}
+ await tzCede();{const gP=new THREE.CylinderGeometry(.2,.18,.74,10),gM=new THREE.CylinderGeometry(.38,.34,.52,12),gC=new THREE.DodecahedronGeometry(.48,0);
+  await tzCede();for(const[x,z]of[[-4.8,7.6],[4.8,7.6],[-6.8,-5.2],[7.2,3.5]]){await tzCede();const p=new THREE.Mesh(gP,matAzulPapelera);p.position.set(x,.37,z);add(p)}
+  await tzCede();for(const[x,y,z]of[[5.8,Y_P0,-1.5],[-6.4,Y_P0,4.2],[-2.8,Y_P1,-11.8],[2.6,Y_P2,-12.6]]){await tzCede();const a=new THREE.Mesh(gM,matCromo);a.position.set(x,y+.26,z);const b=new THREE.Mesh(gC,matPlanta);b.position.set(x,y+.92,z);add(a);add(b)}}
  // 8) techo plano bajo la plaza, con el hueco del pabellón (allí se ve la cúpula), y focos
- {const sh=new THREE.Shape();sh.absellipse(0,0,RX_EXT+.2,RZ_EXT+.2,0,Math.PI*2,false,0);const h=new THREE.Path();h.absellipse(0,0,PBX,PBZ,0,Math.PI*2,true,0);sh.holes.push(h);
-  const g=new THREE.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:false,curveSegments:48});g.rotateX(-Math.PI/2);g.translate(0,Y_CEIL-.3,0);add(new THREE.Mesh(g,matTecho));
-  for(let i=0;i<28;i++){const a=i/28*Math.PI*2,x=Math.cos(a)*(RX_EXT-2),z=Math.sin(a)*(RZ_EXT-2.5);if(enPab(x,z,-.5))continue;const f=new THREE.Mesh(geoFoco,matFoco);f.position.set(x,Y_CEIL-.32,z);add(f)}}
+ await tzCede();{const sh=new THREE.Shape();await tzCede();sh.absellipse(0,0,RX_EXT+.2,RZ_EXT+.2,0,Math.PI*2,false,0);const h=new THREE.Path();await tzCede();h.absellipse(0,0,PBX,PBZ,0,Math.PI*2,true,0);await tzCede();sh.holes.push(h);
+  const g=new THREE.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:false,curveSegments:48});await tzCede();g.rotateX(-Math.PI/2);await tzCede();g.translate(0,Y_CEIL-.3,0);await tzCede();add(new THREE.Mesh(g,matTecho));
+  await tzCede();for(let i=0;i<28;i++){await tzCede();const a=i/28*Math.PI*2,x=Math.cos(a)*(RX_EXT-2),z=Math.sin(a)*(RZ_EXT-2.5);if(enPab(x,z,-.5))continue;const f=new THREE.Mesh(geoFoco,matFoco);f.position.set(x,Y_CEIL-.32,z);add(f)}}
  // ---- juntar por material (en metros) y colocar: 1 m = 1/64, la "norte" del visor mira al este (la puerta del pabellón)
- G.updateMatrixWorld(true);const porMat=new Map(),cams=[];
- G.traverse(o=>{if(!o.isMesh)return;if(o.userData.esCaminable){cams.push(o);return}let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);
+ await tzCede();G.updateMatrixWorld(true);const porMat=new Map(),cams=[];
+ await tzCede();await tzPara(G,o=>{if(!o.isMesh)return;if(o.userData.esCaminable){cams.push(o);return}let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);
   for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);if(!g.attributes.normal)g.computeVertexNormals();if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));
   if(!porMat.has(o.material))porMat.set(o.material,[]);porMat.get(o.material).push(g)});
- const R=new THREE.Group();R.name='CC_PlazaEliptica';
- for(const[mat,gs]of porMat){const g=mergeGeometries(gs);if(!g)continue;g.computeBoundingSphere();const me=new THREE.Mesh(g,mat);me.receiveShadow=true;me.castShadow=false;me.userData.eli=1;if(mat.transparent)me.renderOrder=1;R.add(me)}
- const W=new THREE.Group();for(const o of cams){const c=new THREE.Mesh(o.geometry.clone().applyMatrix4(o.matrixWorld),matDebug);c.userData=o.userData;c.visible=false;W.add(c)}
- const T=new THREE.Group();T.add(R,W);T.scale.setScalar(m);T.rotation.y=-Math.PI/2;T.position.set(cx,Y0w,cz);T.userData.eli=1;scene.add(T);T.updateMatrixWorld(true);EINT.G=T;
- EINT.cam=W.children.slice();EINT.rot=T.matrixWorld;
+ const R=new THREE.Group();await tzCede();R.name='CC_PlazaEliptica';
+ await tzCede();for(const[mat,gs]of porMat){await tzCede();const g=mergeGeometries(gs);if(!g)continue;g.computeBoundingSphere();const me=new THREE.Mesh(g,mat);me.receiveShadow=true;me.castShadow=false;me.userData.eli=1;if(mat.transparent)me.renderOrder=1;R.add(me)}
+ await tzCede();const W=new THREE.Group();await tzCede();for(const o of cams){await tzCede();const c=new THREE.Mesh(o.geometry.clone().applyMatrix4(o.matrixWorld),matDebug);c.userData=o.userData;c.visible=false;W.add(c)}
+ await tzCede();const T=new THREE.Group();await tzCede();T.add(R,W);await tzCede();T.scale.setScalar(m);await tzCede();T.rotation.y=-Math.PI/2;await tzCede();T.position.set(cx,Y0w,cz);await tzCede();T.userData.eli=1;await tzCede();scene.add(T);await tzCede();T.updateMatrixWorld(true);await tzCede();EINT.G=T;
+ await tzCede();EINT.cam=W.children.slice();await tzCede();EINT.rot=T.matrixWorld;
  // ---- pasillo de Simón Bolívar (coordenadas del mundo): de la puerta del centro comercial a la pared del atrio en la planta 1
- {const D=E.d,n=E.n,F=E.F,at=(u,k)=>[F[0]+n[0]*u+D[0]*k,F[1]+n[1]*u+D[1]*k],[d1,d0]=E.puerta||[-.072,-.034],um=(d0+d1)/2,ancho=Math.abs(d0-d1);
-  const A=at(um,E.kG-.006),Bp=at(um,.2),Cp=[cx+(EW[0]-cx)*.94,cz+(EW[1]-cz)*.94],yS=E.Yg,yT=E.Yg+.033;EINT.pasillo=[A,Bp,Cp];
-  const gr=new THREE.Group();gr.userData.eli=1;const tex=eintTexTiendas();
+ await tzCede();{const D=E.d,n=E.n,F=E.F,at=(u,k)=>[F[0]+n[0]*u+D[0]*k,F[1]+n[1]*u+D[1]*k],[d1,d0]=E.puerta||[-.072,-.034],um=(d0+d1)/2,ancho=Math.abs(d0-d1);
+  const A=at(um,E.kG-.006),Bp=at(um,.2),Cp=[cx+(EW[0]-cx)*.94,cz+(EW[1]-cz)*.94],yS=E.Yg,yT=E.Yg+.033;await tzCede();EINT.pasillo=[A,Bp,Cp];
+  const gr=new THREE.Group();await tzCede();gr.userData.eli=1;const tex=eintTexTiendas();
   const mSuelo=new THREE.MeshStandardMaterial({map:(()=>{const t=eintTexMarmol();t.repeat.set(2,6);return t})(),roughness:.3}),mTecho=new THREE.MeshStandardMaterial({color:0xf1efea,roughness:.8});
   const mPared=new THREE.MeshStandardMaterial({map:tex,roughness:.5,side:THREE.DoubleSide}),mFoco=matFoco;
   const tramo=(a,b,w0,w1)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),ry=Math.atan2(dx,dz),cxm=(a[0]+b[0])/2,czm=(a[1]+b[1])/2,w=Math.max(w0,w1);
@@ -176,8 +176,8 @@ function eintCrea(){const[cx,cz]=ELI.C,PB=ELI.PAB,E=ELI.ESC,m=1/64;
    for(const sg of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(L+w*.6,yT-yS),mPared);p.material.map.repeat.set(Math.max(1,Math.round(L*64/14)),1);p.position.set(cxm+Math.cos(ry)*sg*w/2,(yS+yT)/2,czm-Math.sin(ry)*sg*w/2);p.rotation.y=ry+Math.PI/2;gr.add(p)}
    for(let f=.1;f<1;f+=.2){const fo=new THREE.Mesh(new THREE.CylinderGeometry(.0018,.0018,.0006,8),mFoco);fo.position.set(a[0]+dx*f,yT-.0004,a[1]+dz*f);gr.add(fo)}
    const c=new THREE.Mesh(new THREE.BoxGeometry(w*.95,.004,L+w*.7),matDebug);c.position.set(cxm,yS-.002,czm);c.rotation.y=ry;c.visible=false;c.userData={esCaminable:true,nombreZona:'Pasillo de Simón Bolívar',tipoCaminable:'suelo'};gr.add(c);EINT.cam.push(c)};
-  tramo(A,Bp,ancho,ancho);tramo(Bp,Cp,.05,.05);scene.add(gr);gr.updateMatrixWorld(true);EINT.gPas=gr}
- EINT.listo=1}
+  await tzCede();tramo(A,Bp,ancho,ancho);await tzCede();tramo(Bp,Cp,.05,.05);await tzCede();scene.add(gr);await tzCede();gr.updateMatrixWorld(true);await tzCede();EINT.gPas=gr}
+ await tzCede();EINT.listo=1}
 // ---------- modo interior: entrar por las puertas, caminar, escaleras mecánicas y cámara
 const _eiRC=new THREE.Raycaster(),_eiO=new THREE.Vector3(),_eiD=new THREE.Vector3(0,-1,0);
 function eintSuelo(x,z,y){const m=1/64;_eiO.set(x,y+2.2*m,z);_eiRC.set(_eiO,_eiD);_eiRC.far=6*m;const hs=_eiRC.intersectObjects(EINT.cam,false);let best=null;

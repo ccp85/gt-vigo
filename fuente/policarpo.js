@@ -75,7 +75,7 @@ function pgbChk(){if(window.__PGB_OFF)return;const ahora=performance.now();if(ah
  if(typeof MAPA==='undefined'||!MAPA)return;
  const z=ZROOTS.find(q=>q.root&&q.root.name==='puerto'&&q.root.parent);
  if(z&&PGB.root!==z.root){if(sueloRap(89.55,18.1)!=null&&sueloRap(96.0,18.2)!=null){let pz=0;z.root.traverse(o=>{if(o.isMesh&&/^piezas_(46|52)$/.test(o.name))pz++});
-  if(pz>=2||(PGB.esp=(PGB.esp||0)+1)>12){PGB.root=z.root;const r=z.root;setTimeout(()=>{if(!r.parent){PGB.root=null;return}try{pgbCrea(r)}catch(e){console.warn('policarpo',e);PGB.err=String(e)+' '+String(e.stack).slice(0,600)}},1500)}}}
+  if(pz>=2||(PGB.esp=(PGB.esp||0)+1)>12){PGB.root=z.root;const r=z.root;setTimeout(async ()=>{if(!r.parent){PGB.root=null;return}try{await tzMonta(()=>pgbCrea(r))}catch(e){console.warn('policarpo',e);PGB.err=String(e)+' '+String(e.stack).slice(0,600)}},1500)}}}
  if(PGB.hecha)try{pgbOcultaTodo()}catch(e){}
  try{pgbFarolas()}catch(e){console.warn('policarpo farolas',e);PGB.errF=String(e)}}
 setInterval(()=>{try{pgbChk()}catch(e){}},2000);
@@ -134,11 +134,11 @@ const pgbCil=(r0,r1,h,x,y,z,n=10)=>{const g=new THREE.CylinderGeometry(r0,r1,h,n
 const pgbAlto=(x,z)=>{try{const g=sueloRap(x,z);return g==null?groundY(x,z):g}catch(e){return 0}};
 const pgbEdif=(x,z)=>{try{return repAltura(x,z,repMallas(x,z))}catch(e){return -1}};
 
-function pgbCrea(root){const t0=performance.now(),M=pgbMats(),G=new THREE.Group();G.name='policarpo_garciabarbon';const PARTS=new Map(),add=(m,g)=>{if(!PARTS.has(m))PARTS.set(m,[]);PARTS.get(m).push(g)};
+async function pgbCrea(root){const t0=performance.now(),M=pgbMats(),G=new THREE.Group();await tzCede();G.name='policarpo_garciabarbon';const PARTS=new Map(),add=(m,g)=>{if(!PARTS.has(m))PARTS.set(m,[]);PARTS.get(m).push(g)};
  // fuera las piezas lisas de antes (siguen sirviendo para chocar)
- root.traverse(o=>{if(o.isMesh&&/^piezas_(46|47|48|52|53|54)$/.test(o.name)){o.visible=false;o.userData.pgbOculta=1}});
- pgbTeatro(add,M);pgbIglesia(add,M);pgbOcultaTodo();try{pgbModerno(add,M)}catch(e){PGB.errMod=String(e)}
- pgbJunta(G,PARTS);root.add(G);G.updateMatrixWorld(true);PGB.G=G;PGB.hecha=1;PGB.ms=Math.round(performance.now()-t0)}
+ await tzCede();await tzPara(root,o=>{if(o.isMesh&&/^piezas_(46|47|48|52|53|54)$/.test(o.name)){o.visible=false;o.userData.pgbOculta=1}});
+ await tzCede();pgbTeatro(add,M);await tzCede();pgbIglesia(add,M);await tzCede();pgbOcultaTodo();await tzCede();try{pgbModerno(add,M)}catch(e){PGB.errMod=String(e)}
+ await tzCede();pgbJunta(G,PARTS);await tzCede();root.add(G);await tzCede();G.updateMatrixWorld(true);await tzCede();PGB.G=G;await tzCede();PGB.hecha=1;await tzCede();PGB.ms=Math.round(performance.now()-t0)}
 
 // los bloques del catastro que quedaban dentro del teatro y de la iglesia asomaban por las fachadas nuevas: se esconden
 // enteros (cada edificio = vértices unidos por triángulos) si el centro de su planta cae dentro de la huella nueva

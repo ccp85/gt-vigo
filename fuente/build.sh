@@ -255,3 +255,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Gran Vía de Venezuela a España: al final, después de edit_gvurzaiz.py, edit_nicaragua.py y edit_bolivia.py, en las siete páginas: python3 fuente/edit_gvsur.py (se puede repetir; ?gvsur=0 compara)
 
 # Choque con las paredes de verdad: al final de todo, en las siete páginas: python3 fuente/edit_choquefijo.py (se puede repetir; ?choquefijo=0 compara)
+
+# Montajes a trozos: al final de todo, en las siete páginas: python3 fuente/edit_montatrozos.py y luego node fuente/herramientas/trocear.mjs (ver su cabecera; se puede repetir; ?montatrozos=0 compara)
