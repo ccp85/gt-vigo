@@ -39045,10 +39045,11 @@ function nadoAnim(dt,B,N_,bajo,tnow,sup){dt=Math.min(dt,.05);naPool();NA.M.visib
 // ---------- fin de nadoanim.js
 // ---------- vistas al nadar y bucear (buceovistas.js)
 // Como en el coche: el botón 🎥 Cámara, la tecla C o la X del mando cambian entre la de siempre (por defecto), de cerca y primera persona.
-// Se recuerda aparte de la del coche (localStorage gtvigo_camnado). En primera persona se ven los brazos y la cámara mira hacia
+// Se recuerda aparte de la del coche (localStorage gtvigo_camnado), menos la primera persona: ahí no se ve el muñeco y, si se quedaba
+// guardada, parecía que había desaparecido. Cada baño empieza con el muñeco a la vista (nadHaz, en nadopro.js). En primera persona se ven los brazos y la cámara mira hacia
 // donde bajas o subes.
-const NVI={k:0,p:0,o:null,v:new THREE.Vector3()};window.__NVI=NVI;try{const k=+localStorage.getItem('gtvigo_camnado');NVI.k=k===1||k===2?k:0}catch(e){}
-function nviCambia(){NVI.k=(NVI.k+1)%3;NVI.o=null;try{localStorage.setItem('gtvigo_camnado',NVI.k)}catch(e){}camInit=false;mostrar(['🎥 Vista normal','🎥 Vista de cerca','🎥 Primera persona'][NVI.k])}
+const NVI={k:0,p:0,o:null,v:new THREE.Vector3()};window.__NVI=NVI;try{const k=+localStorage.getItem('gtvigo_camnado');NVI.k=k===1?1:0}catch(e){}
+function nviCambia(){NVI.k=(NVI.k+1)%3;NVI.o=null;try{localStorage.setItem('gtvigo_camnado',NVI.k===1?1:0)}catch(e){}camInit=false;mostrar(['🎥 Vista normal','🎥 Vista de cerca','🎥 Primera persona'][NVI.k])}
 function nviDat(bajo){return NVI.k===1?{d:bajo?.07:.09,h:bajo?.014:.035,k:8}:{d:bajo?.125:.145,h:bajo?.028:.058,k:6}}
 // primera persona: la cámara va en los ojos (sin cabeza ni tronco, que taparían) y el plano cercano se acerca para que se vean las manos
 function nviOjos(dt,bajo,N_,t){const on=NVI.k===2,cab=N_.userData.na&&N_.userData.na.cab;if(cab)cab.visible=!on;const tr=N_.userData.na&&N_.userData.na.tr;if(tr)tr.visible=!on;if(on&&N_.userData.luz)N_.userData.luz.intensity*=.22;pcam.near=on?(bajo?.0022:.006):.01;if(!on)return false;
@@ -39111,9 +39112,9 @@ function nadLuz(N_){const v=N_&&window.__BAJO?N_.userData.luz.intensity:0;let l=
   else{NP.lzF=null;l=NP.lzP;if(!l){l=NP.lzP=new THREE.PointLight(0xa8ecff,0,.9,1.5);scene.add(l)}l.visible=true}NP.lz=l}
  l.intensity=v;N_.localToWorld(l.position.set(.05,.02,0))}
 // el nadador se hace una sola vez y se guarda: cada uno nuevo eran una treintena de materiales por preparar
-function nadHaz(){let n=NP.nad;if(n){n.userData.na=null;n.userData.f.rotation.set(0,0,-1.2);n.visible=true;return n}
+function nadHaz(){if(NVI.k===2)NVI.k=0;let n=NP.nad;if(n){n.userData.na=null;n.userData.f.rotation.set(0,0,-1.2);n.visible=true;return n}
  n=new THREE.Group();const piv=new THREE.Group(),f=mkPersona();f.scale.setScalar(.8*window.ESC_PJ);f.position.y=-.026;piv.add(f);piv.rotation.z=-1.2;n.add(piv);
- piv.userData.br=f.userData.brazos?f.userData.brazos.children:[];piv.userData.pi=f.userData.piernas?f.userData.piernas.children:[];n.userData.luz={intensity:0};n.userData.f=piv;return NP.nad=n}
+ piv.userData.br=f.userData.brazos?f.userData.brazos.children:[];piv.userData.pi=f.userData.piernas?f.userData.piernas.children:[];n.userData.luz={intensity:0};n.userData.f=piv;n.traverse(o=>{if(o.isMesh)o.userData.noLote=1});return NP.nad=n}   // noLote: lotes_pc no le quita piezas mientras está quieto
 // en la pantalla de carga: el nadador y su espuma se dibujan delante de la cámara, tapados, para que estén listos en el primer baño
 function nadPrepara(c){if(BUC.on||NP.pre)return;NP.pre=1;const n=nadHaz();npFantasma(n);for(const q of n.userData.fan)q.visible=true;naPool().visible=true;n.position.set(c.x+.12,c.y-.01,c.z);scene.add(n)}
 function nadPreparado(){if(NP.pre!==1)return;NP.pre=2;if(BUC.on)return;scene.remove(NP.nad);nadoAnimFin()}

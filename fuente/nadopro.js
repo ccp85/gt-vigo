@@ -52,9 +52,9 @@ function nadLuz(N_){const v=N_&&window.__BAJO?N_.userData.luz.intensity:0;let l=
   else{NP.lzF=null;l=NP.lzP;if(!l){l=NP.lzP=new THREE.PointLight(0xa8ecff,0,.9,1.5);scene.add(l)}l.visible=true}NP.lz=l}
  l.intensity=v;N_.localToWorld(l.position.set(.05,.02,0))}
 // el nadador se hace una sola vez y se guarda: cada uno nuevo eran una treintena de materiales por preparar
-function nadHaz(){let n=NP.nad;if(n){n.userData.na=null;n.userData.f.rotation.set(0,0,-1.2);n.visible=true;return n}
+function nadHaz(){if(NVI.k===2)NVI.k=0;let n=NP.nad;if(n){n.userData.na=null;n.userData.f.rotation.set(0,0,-1.2);n.visible=true;return n}
  n=new THREE.Group();const piv=new THREE.Group(),f=mkPersona();f.scale.setScalar(.8*window.ESC_PJ);f.position.y=-.026;piv.add(f);piv.rotation.z=-1.2;n.add(piv);
- piv.userData.br=f.userData.brazos?f.userData.brazos.children:[];piv.userData.pi=f.userData.piernas?f.userData.piernas.children:[];n.userData.luz={intensity:0};n.userData.f=piv;return NP.nad=n}
+ piv.userData.br=f.userData.brazos?f.userData.brazos.children:[];piv.userData.pi=f.userData.piernas?f.userData.piernas.children:[];n.userData.luz={intensity:0};n.userData.f=piv;n.traverse(o=>{if(o.isMesh)o.userData.noLote=1});return NP.nad=n}   // noLote: lotes_pc no le quita piezas mientras está quieto
 // en la pantalla de carga: el nadador y su espuma se dibujan delante de la cámara, tapados, para que estén listos en el primer baño
 function nadPrepara(c){if(BUC.on||NP.pre)return;NP.pre=1;const n=nadHaz();npFantasma(n);for(const q of n.userData.fan)q.visible=true;naPool().visible=true;n.position.set(c.x+.12,c.y-.01,c.z);scene.add(n)}
 function nadPreparado(){if(NP.pre!==1)return;NP.pre=2;if(BUC.on)return;scene.remove(NP.nad);nadoAnimFin()}
