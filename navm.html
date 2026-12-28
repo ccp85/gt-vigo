@@ -30334,6 +30334,53 @@ function pzfChk(){if(window.__PZF_OFF||typeof MAPA==='undefined'||!MAPA||typeof 
 setInterval(()=>{try{pzfChk()}catch(e){console.warn('plazafach',e)}},1030);
 setInterval(()=>{try{if(!PZF.F)return;const c=(driving?pcam:cam).position,q=driving?[P.x,P.y]:[ctl.target.x,ctl.target.z],d=p=>Math.hypot(Math.max(91.2-p[0],0,p[0]-93.1),Math.max(26.7-p[1],0,p[1]-28.4));PZF.F.visible=Math.min(d(q),d([c.x,c.z]))<7}catch(e){}},790);
 // ---------- fin de plazafach.js
+// ---------- Puente de Toralla: paso libre, barandillas y salto al mar (puentetoralla.js) ----------
+// · Las farolas del borde engordaban hacia dentro en choquefijo.js y cerraban el carril: sobre el tablero ya no cuentan.
+// · A pie, en coche y en moto las barandillas paran de verdad: el borde es la línea que se ve, no las celdas de 3,6 m del mapa.
+//   Antes, al arrimarse a ellas, el muñeco se caía al agua.
+// · A pie, junto a la barandilla y mirando al mar, E (o el botón de acción) salta de cabeza: sube a la barandilla, se tira y entra nadando.
+// · Nadando se pasa por debajo del puente (antes el tablero contaba como orilla y te subía a él).
+// Medidas: eje entre las dos barandillas (piezas_30 de la zona samil), HW hasta su cara interior. Estado en window.__PTQ.
+const PTQ={A:[-2.26,78.78],B:[1.09,82.71],HW:.055,YB:.133,on:false,px:0,py:0,sal:null};window.__PTQ=PTQ;
+{const dx=PTQ.B[0]-PTQ.A[0],dy=PTQ.B[1]-PTQ.A[1];PTQ.L=Math.hypot(dx,dy);PTQ.u=[dx/PTQ.L,dy/PTQ.L]}
+// s: a lo largo desde la isla · l: a lo ancho (positivo hacia el oeste)
+const ptqSL=(x,y)=>{const a=x-PTQ.A[0],b=y-PTQ.A[1],u=PTQ.u;return[a*u[0]+b*u[1],b*u[0]-a*u[1]]},ptqXY=(s,l)=>[PTQ.A[0]+PTQ.u[0]*s-PTQ.u[1]*l,PTQ.A[1]+PTQ.u[1]*s+PTQ.u[0]*l];
+{const f0=CHQ.val;CHQ.val=(x,z)=>{if(x>-2.4&&x<1.2&&z>78.6&&z<82.9){const[s,l]=ptqSL(x,z);if(s>0&&s<PTQ.L&&Math.abs(l)<PTQ.HW+.02)return 0}return f0(x,z)}}
+// lo que para al jugador cuando va por el tablero: true barandilla, false libre, undefined lo de siempre
+function ptqEn(x,y){if(!PTQ.on)return undefined;const[s,l]=ptqSL(x,y),a=Math.abs(l);if(s<0||s>PTQ.L||a>PTQ.HW+.06)return undefined;return a>PTQ.HW}
+// si un empujón (tráfico) o bajarse del coche lo deja fuera, vuelve dentro
+function ptqDentro(){if(!PTQ.on)return;const[s,l]=ptqSL(P.x,P.y),m=PTQ.HW-(MODO==='pie'?.013:.023);if(s>0&&s<PTQ.L&&Math.abs(l)>m&&Math.abs(l)<.35)[P.x,P.y]=ptqXY(s,Math.sign(l)*m);PTQ.px=P.x;PTQ.py=P.y}
+// nadando, lo de debajo del tablero es mar
+function ptqMar(x,y){const c=cell(x,y);if(c.t!==4||x<-2.4||x>1.2||y<78.6||y>82.9)return c;const[s,l]=ptqSL(x,y);return s>.2&&s<PTQ.L-.35&&Math.abs(l)<.17?{t:0,z:0}:c}
+// y el fondo allí es el de los lados
+function ptqFondo(B,x,y){if(cell(x,y).t!==0&&ptqMar(x,y).t===0){const s=ptqSL(x,y)[0];return Math.min(...[-.2,.2].map(l=>B.hB(...ptqXY(s,l))))}return B.hB(x,y)}
+// ¿puede saltar? Junto a la barandilla, mirando al mar y con agua debajo. Devuelve [s, lado]
+function ptqBorde(){if(!PTQ.on||PTQ.sal||MODO!=='pie'||BUC.on||REP.on||P.tun||P.ferry)return null;const[s,l]=ptqSL(P.x,P.y),k=Math.sign(l)||1;if(s<.25||s>PTQ.L-.4||Math.abs(l)<PTQ.HW-.026)return null;
+ if((-Math.cos(P.a)*PTQ.u[1]-Math.sin(P.a)*PTQ.u[0])*k<.35)return null;for(const d of[.17,.21,.26])if(cell(...ptqXY(s,k*(PTQ.HW+d-.03))).t!==0)return null;return[s,k]}
+function ptqSalta(){const b=ptqBorde();if(!b)return false;const[s,k]=b,n=[-PTQ.u[1]*k,PTQ.u[0]*k];PTQ.sal={t:0,s,k,n,x0:P.x,y0:P.y,a0:P.a,a:Math.atan2(-n[1],n[0]),g0:P.gy??groundY(P.x,P.y),lx:P.x,ly:P.y};P.v=0;objetivo=null;document.getElementById('aviso').hidden=true;avisoT=0;return true}
+function ptqPose(br,pi,rod){const u=persona.userData;if(u.brazos)u.brazos.children.forEach((b,i)=>{b.rotation.z=br;b.rotation.x=(i?-1:1)*.05;if(b.userData.codo)b.userData.codo.rotation.z=.05});
+ if(u.piernas)u.piernas.children.forEach(l=>{l.rotation.z=pi;if(l.userData.rod)l.userData.rod.rotation.z=rod});if(u.tronco)u.tronco.rotation.set(0,0,0);if(u.cabeza)u.cabeza.rotation.set(0,0,0)}
+function ptqFin(){PTQ.sal=null;persona.rotation.z=0;if(persona.userData.brazos)for(const b of persona.userData.brazos.children)b.rotation.x=0}
+// en cada paso de updateCar: anota si va por el tablero y lleva el salto. Devuelve true mientras salta
+function ptqPaso(dt){const S=PTQ.sal;
+ if(!S){if(MODO!=='pie'&&MODO!=='coche'||REP.on||P.tun||P.ferry){PTQ.on=false;return false}
+  const[s,l]=ptqSL(P.x,P.y),a=Math.abs(l),den=s>-.2&&s<PTQ.L+.2;if(den&&a<PTQ.HW+.005)PTQ.on=true;else if(!den||a>.35||Math.hypot(P.x-PTQ.px,P.y-PTQ.py)>.35)PTQ.on=false;ptqDentro();return false}
+ if(MODO!=='pie'||Math.hypot(P.x-S.lx,P.y-S.ly)>.3){ptqFin();return false}
+ S.t+=Math.min(dt,.05);const T1=.5,T2=.8,H=.083*window.ESC_PJ/2,V=.1,VY=.16,G=.42,ss=t=>t*t*(3-2*t),R0=PTQ.HW+.004,[bx,by]=ptqXY(S.s,S.k*R0);let x,y,z,inc=0;
+ if(S.t<T1){const k=S.t/T1,e=ss(k);x=S.x0+(bx-S.x0)*e;y=S.y0+(by-S.y0)*e;z=S.g0+(PTQ.YB-S.g0)*e+Math.sin(k*Math.PI)*.016;ptqPose(.9*Math.sin(k*Math.PI),.9*Math.sin(k*Math.PI),-1.2*Math.sin(k*Math.PI));P.a=S.a0+Math.atan2(Math.sin(S.a-S.a0),Math.cos(S.a-S.a0))*e}
+ else if(S.t<T2){const k=ss((S.t-T1)/(T2-T1));x=bx;y=by;z=PTQ.YB;P.a=S.a;inc=.3*k;ptqPose(3.05*k,0,0)}
+ else{const t=S.t-T2,vy=VY-G*t,q=Math.min(1,t/.25);x=bx+S.n[0]*V*t;y=by+S.n[1]*V*t;const yc=PTQ.YB+H+VY*t-G*t*t/2;inc=.3+(Math.atan2(V,vy)-.3)*q;z=yc-H*Math.cos(inc);P.a=S.a;ptqPose(3.05,-.04,-.03);
+  // el cuerpo gira por su centro
+  x-=S.n[0]*H*Math.sin(inc);y-=S.n[1]*H*Math.sin(inc);
+  if(yc<-.03+H*.7){ptqAgua(S,x+S.n[0]*H*Math.sin(inc),y+S.n[1]*H*Math.sin(inc));return true}}
+ P.x=S.lx=x;P.y=S.ly=y;persona.position.set(x,z,y);persona.rotation.set(0,P.a,-inc);sombraPie.visible=false;estela.visible=false;
+ // cámara: de lado y algo por fuera, para ver el salto entero
+ const u=PTQ.u,f=Math.min(1,S.t/T2),cy=z+H*Math.cos(inc),want=new THREE.Vector3(x+u[0]*.17+S.n[0]*(.02+.1*f),Math.max(.02,cy+.045),y+u[1]*.17+S.n[1]*(.02+.1*f));pcam.position.lerp(want,1-Math.exp(-dt*5));
+ look.set(x+S.n[0]*H*Math.sin(inc),cy,y+S.n[1]*H*Math.sin(inc));pcam.lookAt(look);pcam.fov=62;pcam.updateProjectionMatrix();document.getElementById('vel').firstChild.nodeValue=0;return true}
+// entrada en el agua: se sigue nadando, hundido por el impulso
+function ptqAgua(S,x,y){ptqFin();PTQ.on=false;P.a=S.a;nadoEntra(x,y);const B=BUC;P.v=.1;try{nadoMundo()}catch(e){console.warn('puentetoralla',e)}P.z=B.WY-.034;P.vz=-.2;
+ try{naPool().visible=true;naSalpica(x,B.WY+.003,y,window.LITE?24:55,2.1)}catch(e){}try{if(AC&&soundOn){const t=AC.currentTime;sfxRuido(t,.5,900,.6,.3);sfxRuido(t+.08,.9,2400,.7,.12)}}catch(e){}padVibra(.5,.7,220)}
+// ---------- fin de puentetoralla.js
 function subePaso(){const tA=performance.now();while(SUBE.cola.length&&performance.now()-tA<12)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,window.__PCA?.on?0:30)}
 function subeUno(){
  // primero el edificio más cercano a donde estás
@@ -32302,7 +32349,7 @@ const pieOK=t=>t===1||t===2||t===4||t===5;   // el jugador a pie va por donde qu
 function cambiarModo(m){try{if(m!=='moto'&&window.__BCJ&&typeof bcjSuelta==='function')bcjSuelta()}catch(_){}try{gtvEv('modo/'+m,'Modo '+m)}catch(e){}if(BUC.libre&&m!=='nado')nadoFin();document.body.classList.toggle('conLim',m==='coche');if(P.ferry){P.ferry.v=P.ferry.v0||P.ferry.v;P.ferry=null}if(P.tun){P.tun=null;tunelVer(false);fantasma(true)}MODO=m;car.visible=driving&&m==='coche';moto.visible=driving&&m==='moto';persona.visible=driving&&m==='pie';heli.visible=driving&&m==='heli';document.body.classList.toggle('heli',driving&&m==='heli');document.body.classList.toggle('nado',driving&&m==='nado');if(m!=='heli')FOG.far=20;P.turn=null;P.stuck=0;P.chk=null;window.CD=undefined}
 let avisoT=0,objetivo=null;
 function buscarObjetivo(){objetivo=null;if(SKC.on&&MODO==='skate')return null;if(SKT.on){if(SKT.fase==='ir'&&MODO==='coche'&&SKT.cerca){objetivo={k:'skate'};return '🛹 Subir al tejado'}if(MODO==='skate'){objetivo={k:'skate'};return '⤒ Saltar'}}if(APG.on&&APG.fase==='lucha'){objetivo={k:'apagon'};return '🥊 ¡Forcejea!'}if(CASM.on){const t_=casaObjetivo();if(t_!==undefined)return t_}if(MODO==='nado'&&BUC.libre&&typeof bcjBusca==='function'){const o_=bcjBusca();if(o_){objetivo=o_;return o_.txt}}if(BUC.on){const t_=buceoObjetivo();if(t_!==undefined)return t_}
- if(MODO==='pie'){let bd=1e9;if(P.ferry){objetivo=null;return null}{const fb=ferryCerca();if(fb){objetivo={k:'ferry',b:fb,txt:'⛴ Subir al ferry '+(fb.s<fb.tot/2?(fb.n==='Cíes'?'a las Cíes':'a '+fb.n):'a Vigo')};return objetivo.txt}}
+ if(MODO==='pie'){let bd=1e9;if(P.ferry||PTQ.sal){objetivo=null;return null}if(ptqBorde()){objetivo={k:'salto'};return 'Saltar de cabeza al mar'}{const fb=ferryCerca();if(fb){objetivo={k:'ferry',b:fb,txt:'⛴ Subir al ferry '+(fb.s<fb.tot/2?(fb.n==='Cíes'?'a las Cíes':'a '+fb.n):'a Vigo')};return objetivo.txt}}
   for(const c of TRAF){const d=Math.hypot(c.x-P.x,c.y-P.y);if(d<.14&&d<bd){bd=d;objetivo={k:'traf',c,txt:'Subir a este coche'}}}
   for(const v of APARC){const d=Math.hypot(v.x-P.x,v.y-P.y),lim=v.tipo==='avion'?(v.r||.3):v.tipo==='moto'?(v.barco?0:.22):v.tipo==='heli'?.26:.14;if(d<lim&&d<bd){bd=d;objetivo={k:'aparc',v,txt:v.tipo==='avion'?(v.txt||'Subir al avión'):v.tipo==='moto'?(v.lancha?'Subir a la lancha':'Subir a la moto de agua'):v.tipo==='heli'?'Subir al helicóptero':'Subir al coche'}}}
   {const o_=typeof bcjBusca==='function'?bcjBusca():null;if(o_&&(!objetivo||o_.d<bd))objetivo=o_}
@@ -32312,7 +32359,7 @@ function buscarObjetivo(){objetivo=null;if(SKC.on&&MODO==='skate')return null;if
  if(MODO==='heli'){if(REP.on){objetivo=null;return null}if(HELI.posado&&HELI.suelo&&pieOK(cell(P.x,P.y).t)){objetivo={k:'bajar'};return window.__AVI&&__AVI.on?'Bajar del avión':'Bajar del helicóptero'}objetivo=null;return null}}
 function tierraCerca(){let best=null,bd=1e9;for(let r=.05;r<=(window.__BCJ?Math.max(.3,__BCJ.r+.14):.3);r+=.025)for(let k=0;k<24;k++){const t=k/24*6.2832,x=P.x+Math.cos(t)*r,y=P.y+Math.sin(t)*r;if(!pieOK(cell(x,y).t))continue;
   let ok=true;for(let q=0;q<6;q++){const t2=q/6*6.2832;if(!pieOK(cell(x+Math.cos(t2)*.015,y+Math.sin(t2)*.015).t))ok=false}if(ok&&r<bd){bd=r;best=[x,y]}}return best}
-function accion(){if(!driving)return;if((MODO==='nado'||MODO==='moto')&&objetivo&&objetivo.k==='barco'&&typeof bcjSube==='function'){bcjSube(objetivo);return}if(PAL.on){palasGolpe();return}if(palasCerca()){palasEmpieza();return}if(SKC.on&&MODO==='skate'){skCalleSalta();return}if(SKT.on&&skateAccion())return;if(APG.on&&APG.fase==='lucha'){apagonGolpe();return}if(CASM.on&&casaAccion())return;if(BUC.on&&buceoAccion())return;if(REP.on&&MODO==='heli'){mostrar('Aterriza en el tejado junto a la chimenea iluminada');return}if(RACE.on){usarTurbo();return}if(P.ferry){if(typeof bcjTimon==='function'&&bcjTimon())return;mostrar('Vas a bordo: bajarás al llegar al puerto');return}if(P.tun){mostrar('Sal del túnel primero');return}buscarObjetivo();
+function accion(){if(!driving||PTQ.sal)return;if(MODO==='pie'&&!PAL.on&&!palasCerca()&&ptqSalta())return;if((MODO==='nado'||MODO==='moto')&&objetivo&&objetivo.k==='barco'&&typeof bcjSube==='function'){bcjSube(objetivo);return}if(PAL.on){palasGolpe();return}if(palasCerca()){palasEmpieza();return}if(SKC.on&&MODO==='skate'){skCalleSalta();return}if(SKT.on&&skateAccion())return;if(APG.on&&APG.fase==='lucha'){apagonGolpe();return}if(CASM.on&&casaAccion())return;if(BUC.on&&buceoAccion())return;if(REP.on&&MODO==='heli'){mostrar('Aterriza en el tejado junto a la chimenea iluminada');return}if(RACE.on){usarTurbo();return}if(P.ferry){if(typeof bcjTimon==='function'&&bcjTimon())return;mostrar('Vas a bordo: bajarás al llegar al puerto');return}if(P.tun){mostrar('Sal del túnel primero');return}buscarObjetivo();
  if(MODO==='heli'){if(!HELI.posado){mostrar('Aterriza primero (⤓ / Z)');return}if(!objetivo){mostrar(HELI.suelo?'Aterriza en tierra para bajar':'Aterriza en el suelo, no en un tejado');return}
   let sitio=null;for(const [o,b] of [[.16,0],[-.16,0],[0,-.2],[0,.2],[.22,.1],[-.22,-.1]]){const nx=-Math.sin(P.a),ny=-Math.cos(P.a),fx=Math.cos(P.a),fy=-Math.sin(P.a);const x=P.x+nx*o+fx*b,y=P.y+ny*o+fy*b;if(pieOK(cell(x,y).t)){sitio=[x,y];break}}
   if(!sitio){mostrar('Aquí no puedes bajar');return}
@@ -32339,7 +32386,7 @@ function mostrar(t){const a=document.getElementById('aviso');a.textContent=t;a.h
 document.getElementById('bAcc').addEventListener('pointerdown',e=>{e.preventDefault();accion()});
 addEventListener('keydown',e=>{if(driving&&(e.code==='KeyE'||e.code==='Enter'||e.code==='KeyF')){e.preventDefault();if(!e.repeat)accion()}});
 function hudAccion(dt){const pt=palasTxt(),txt=pt||buscarObjetivo();const b=document.getElementById('bAcc');
- b.textContent=PAL.on?'Golpe':pt?'Jugar':MODO==='pie'?(objetivo?'Subir':'—'):'Bajar';if(MODO==='heli')b.classList.toggle('off',!objetivo);b.classList.toggle('off',!objetivo&&!pt&&!PAL.on);
+ b.textContent=PAL.on?'Golpe':pt?'Jugar':MODO==='pie'?(objetivo?objetivo.k==='salto'?'Saltar':'Subir':'—'):'Bajar';if(MODO==='heli')b.classList.toggle('off',!objetivo);b.classList.toggle('off',!objetivo&&!pt&&!PAL.on);
  const a=document.getElementById('aviso');a.style.pointerEvents='none';if(avisoT>0){avisoT-=dt;return}
  if((MODO==='pie'||(objetivo&&objetivo.k==='barco'))&&txt&&!PAL.on){a.textContent=(matchMedia('(pointer:coarse)').matches?'👆 ':'E · ')+txt;a.hidden=false;a.style.pointerEvents='auto';a.style.cursor='pointer'}else if(MODO==='heli'&&HELI.posado&&P.v<.05&&!keys.alt_up){a.textContent=txt?'E · '+txt:(document.body.classList.contains('pad')?'RB / ⤒ para despegar':(window.__AVI&&__AVI.on?'↑ para rodar · Q / Espacio para despegar':'⤒ / Q para despegar'));a.hidden=false}else if(MODO==='moto'&&!txt&&Math.abs(P.v)<.15){a.textContent='Acércate a la orilla para bajar';a.hidden=false}else a.hidden=true}
 // ---------- tráfico ----------
@@ -34292,7 +34339,7 @@ function edifReal(x,y){const OB=window.OBST;if(!MAPA||!OB||!OB.length)return tru
 window.edifReal=edifReal;
 function updateCar(dt){if(MODO==='heli'){updateHeli(dt);return}if(MODO==='nado'){updateNado(dt);return}if(MODO==='casa'){updateCasa(dt);return}if(MODO==='skate'){if(SKC.on)skCalleUpdate(dt);else updateSkate(dt);return}
  if(!P.tun){FOG.far=20*(.6+.4*QF);FOG.near=5*(.6+.4*QF)}
- if(tunel(dt))return;
+ if(tunel(dt))return;if(ptqPaso(dt))return;
  if(P.ferry&&ferryTick(dt))return;
  {const s_=document.querySelector('#vel small');if(s_.textContent.startsWith('km/h · altura'))s_.textContent='km/h · flechas o WASD · E subir/bajar'}
  const c=cell(P.x,P.y),road=c.t===2||c.t===4;const PIE=MODO==='pie',MOTO=MODO==='moto';
@@ -34316,11 +34363,11 @@ function updateCar(dt){if(MODO==='heli'){updateHeli(dt);return}if(MODO==='nado')
   if(!man&&REP.manT<=0){let tx=null,ty=null;const dz=REP.dest;if(dz&&Math.hypot(dz[1]-P.x,dz[2]-P.y)<.45){tx=dz[1];ty=dz[2]}else if(GPS.on&&GPS.pts&&GPS.acc){const A=GPS.acc,s0=A[GPS.idx]||0;let j=GPS.idx;while(j<A.length-1&&A[j]<s0+.12+.12*P.v)j++;tx=GPS.pts[j][0];ty=GPS.pts[j][1]}
    else{let best=null,bs=-1e9;for(const o of[0,.35,-.35,.7,-.7]){const an=P.a+o;let ok=0;for(let q=1;q<=6;q++)if(repLibre(P.x+Math.cos(an)*q*.05,P.y-Math.sin(an)*q*.05))ok++;else break;const sc=ok-Math.abs(o)*2;if(sc>bs){bs=sc;best=an}}tx=P.x+Math.cos(best)*.3;ty=P.y-Math.sin(best)*.3}
    const des=Math.atan2(-(ty-P.y),tx-P.x),df=Math.atan2(Math.sin(des-P.a),Math.cos(des-P.a)),mx=3.4*(REP.giro||1)*dt;P.a+=Math.max(-mx,Math.min(mx,df*Math.min(1,dt*8)));if(Math.abs(df)>1.2&&P.v>.85)P.v-=1.5*dt}}
- const RR=REP.on&&REP.red&&MODO==='coche';const blocked=MOTO?((x,y)=>{const t=cell(x,y).t;return t!==0&&t!==4}):((x,y)=>{const t=cell(x,y).t;const qf=CPS.en(x,y);return t===0||(qf===undefined?t===3&&edifReal(x,y):qf)||t===-1||t===6||(RR&&(NVA.on?nvaFuera(x,y):REP.cerrado&&!repLibre(x,y)))});
+ const RR=REP.on&&REP.red&&MODO==='coche';const blocked=MOTO?((x,y)=>{const t=cell(x,y).t;return t!==0&&t!==4}):((x,y)=>{const pq=ptqEn(x,y);if(pq!==undefined)return pq;const t=cell(x,y).t;const qf=CPS.en(x,y);return t===0||(qf===undefined?t===3&&edifReal(x,y):qf)||t===-1||t===6||(RR&&(NVA.on?nvaFuera(x,y):REP.cerrado&&!repLibre(x,y)))});
  if(!PIE&&!MOTO&&!P.turn&&P.v>.08){const la=.05+.07*Math.min(1,P.v),fx=Math.cos(P.a),fy=-Math.sin(P.a),lx=Math.cos(P.a+1.5708),ly=-Math.sin(P.a+1.5708);let bl=0,br=0;
   for(const w of[.03,.045]){if(blocked(P.x+fx*la+lx*w,P.y+fy*la+ly*w))bl++;if(blocked(P.x+fx*la-lx*w,P.y+fy*la-ly*w))br++}
   if(bl!==br)P.a+=(br>bl?1:-1)*1.3*dt*Math.min(1,P.v*2)}
- if(PIE&&P.v>.05&&!BUC.on&&!REP.on&&!P.tun&&!P.ferry){const ax=P.x+Math.cos(P.a)*.022,ay=P.y-Math.sin(P.a)*.022;if(cell(ax,ay).t===0&&cell(ax+Math.cos(P.a)*.04,ay-Math.sin(P.a)*.04).t===0){nadoEntra(ax,ay);return}}
+ if(PIE&&P.v>.05&&!PTQ.on&&!BUC.on&&!REP.on&&!P.tun&&!P.ferry){const ax=P.x+Math.cos(P.a)*.022,ay=P.y-Math.sin(P.a)*.022;if(cell(ax,ay).t===0&&cell(ax+Math.cos(P.a)*.04,ay-Math.sin(P.a)*.04).t===0){nadoEntra(ax,ay);return}}
  let dx_=Math.cos(P.a)*P.v*dt,dy_=-Math.sin(P.a)*P.v*dt;
  // colisión con dos círculos (morro y cola): se desliza a lo largo de las paredes
  const R=PIE?.012:MOTO?(window.__BCJ?__BCJ.r:.026):.022,OFF=PIE?0:MOTO?.018:.02,N=MOTO&&window.__BCJ&&__BCJ.r>.05?20:12;
@@ -34336,6 +34383,7 @@ function updateCar(dt){if(MODO==='heli'){updateHeli(dt);return}if(MODO==='nado')
   else if(vn<0){if(Math.abs(P.v)>.35&&MODO!=='pie')golpe();dx_-=n[0]*vn;dy_-=n[1]*vn;const imp=-vn/(Math.hypot(Math.cos(P.a),Math.sin(P.a))*Math.abs(P.v*dt)||1);P.v*=1-.6*Math.min(1,imp)*dt*30}
   P.x+=dx_+n[0]*.003;P.y+=dy_+n[1]*.003}
  if(!MOTO)try{apnChoca()}catch(e){}for(const c of (PIE?[...TRAF,...APARC]:APARC)){const lim=PIE?.045:.058;const dx2=P.x-c.x,dy2=P.y-c.y,d2=Math.hypot(dx2,dy2);if(d2<lim&&d2>1e-4){P.x+=dx2/d2*(lim-d2);P.y+=dy2/d2*(lim-d2);P.v*=.9}}
+ ptqDentro();
  // anti-atasco: si aceleras y no avanzas en 1 s, el coche salta a la calle libre más cercana
  const moved=Math.hypot(P.x-px0,P.y-py0);if(wantD>1e-5&&moved<wantD*.3&&!P.turn)P.v*=.9;
  if(MODO==='coche'){P.chkT=(P.chkT||0)+dt;if(!P.chk)P.chk=[P.x,P.y];
@@ -38860,15 +38908,15 @@ function nadoFin(){const B=BUC;B.libre=false;buceoLimpia();const s_=document.que
 function nadoSale(x,y){nadoFin();cambiarModo('pie');P.x=x;P.y=y;P.v=0;P.vz=0;camInit=false;mostrar('🚶 Fuera del agua')}
 function nadoMundo(){const B=BUC;if(B.W){scene.remove(B.W);B.W.traverse(o=>{if(o.geometry)o.geometry.dispose()});B.W=null}B.D=[P.x,P.y];buceoMundo(B.D,B.WY)}
 // orilla a la que salir: un punto de tierra transitable delante (o cerca) del nadador
-function nadoOrilla(){let best=null,bd=1e9;for(let r=.03;r<=.14;r+=.015)for(let k=0;k<24;k++){const t=k/24*6.2832,x=P.x+Math.cos(t)*r,y=P.y+Math.sin(t)*r;if(!pieOK(cell(x,y).t))continue;
-  let ok=true;for(let q=0;q<6;q++){const t2=q/6*6.2832;if(!pieOK(cell(x+Math.cos(t2)*.012,y+Math.sin(t2)*.012).t))ok=false}const s=r+Math.abs(Math.atan2(Math.sin(-Math.atan2(y-P.y,x-P.x)-P.a),Math.cos(-Math.atan2(y-P.y,x-P.x)-P.a)))*.03;if(ok&&s<bd){bd=s;best=[x,y]}}return best}
+function nadoOrilla(){let best=null,bd=1e9;for(let r=.03;r<=.14;r+=.015)for(let k=0;k<24;k++){const t=k/24*6.2832,x=P.x+Math.cos(t)*r,y=P.y+Math.sin(t)*r;if(!pieOK(ptqMar(x,y).t))continue;
+  let ok=true;for(let q=0;q<6;q++){const t2=q/6*6.2832;if(!pieOK(ptqMar(x+Math.cos(t2)*.012,y+Math.sin(t2)*.012).t))ok=false}const s=r+Math.abs(Math.atan2(Math.sin(-Math.atan2(y-P.y,x-P.x)-P.a),Math.cos(-Math.atan2(y-P.y,x-P.x)-P.a)))*.03;if(ok&&s<bd){bd=s;best=[x,y]}}return best}
 function updateNado(dt){const B=BUC;if(!B.on||(!B.libre&&!REP.on)){const lb=B.libre;if(lb)nadoFin();else buceoLimpia();cambiarModo(lb?'pie':'coche');return}
  if(B.pisc){npUpdate(dt);return}
  const sup=B.WY-.012,bajo=P.z<sup-.015,tnow=performance.now()/1000;try{npAgua(B)}catch(e){B.sy=B.WY}
  if(B.libre){B.t+=dt;if(B.W)buceoMundoTick(dt);const baja=keys.alt_dn||(PAD.ry||0)>.3;if(baja&&!bajo){if(!B.W)nadoMundo();else if(B.stream)B.stream(B,9)}}
  npFis(dt,B,bajo,sup,1);
- let nx=P.x+Math.cos(P.a)*P.v*dt,ny=P.y-Math.sin(P.a)*P.v*dt;if(B.libre&&!bajo&&cell(nx,ny).t!==0&&P.v>.03){const o=pieOK(cell(nx,ny).t)?[nx+Math.cos(P.a)*.015,ny-Math.sin(P.a)*.015]:nadoOrilla();if(o&&pieOK(cell(o[0],o[1]).t)){nadoSale(o[0],o[1]);return}}if(B.libre&&!B.W&&cell(nx,ny).t===0){}else if(cell(nx,ny).t!==0||(B.W&&!B.libre&&Math.hypot(nx-B.D[0],ny-B.D[1])>B.RZ-.06)){P.v*=.3;nx=P.x;ny=P.y;if(!B.avB||tnow-B.avB>3){B.avB=tnow;mostrar(B.libre?'Sube a la superficie para salir a la orilla':'Hasta aquí: no te alejes de la zona de buceo')}}P.x=nx;P.y=ny;
- P.z+=P.vz*dt;const fz=B.W?B.hB(P.x,P.y)+.022:-9;if(P.z<fz){P.z=fz;if(P.vz<0)P.vz=0}if(P.z>sup){P.z=sup;if(P.vz>0)P.vz=0}
+ let nx=P.x+Math.cos(P.a)*P.v*dt,ny=P.y-Math.sin(P.a)*P.v*dt;if(B.libre&&!bajo&&ptqMar(nx,ny).t!==0&&P.v>.03){const o=pieOK(ptqMar(nx,ny).t)?[nx+Math.cos(P.a)*.015,ny-Math.sin(P.a)*.015]:nadoOrilla();if(o&&pieOK(ptqMar(o[0],o[1]).t)){nadoSale(o[0],o[1]);return}}if(B.libre&&!B.W&&ptqMar(nx,ny).t===0){}else if(ptqMar(nx,ny).t!==0||(B.W&&!B.libre&&Math.hypot(nx-B.D[0],ny-B.D[1])>B.RZ-.06)){P.v*=.3;nx=P.x;ny=P.y;if(!B.avB||tnow-B.avB>3){B.avB=tnow;mostrar(B.libre?'Sube a la superficie para salir a la orilla':'Hasta aquí: no te alejes de la zona de buceo')}}P.x=nx;P.y=ny;
+ P.z+=P.vz*dt;const fz=B.W?ptqFondo(B,P.x,P.y)+.022:-9;if(P.z<fz){P.z=fz;if(P.vz<0)P.vz=0}if(P.z>sup){P.z=sup;if(P.vz>0)P.vz=0}
  // aire: se gasta bajo el agua y se recupera en la superficie
  if(bajo){B.aire-=dt/26;if(B.aire<=0){B.aire=0;P.vz=.4;if(!B.avA||tnow-B.avA>2.5){B.avA=tnow;mostrar('¡Sin aire! Sube a la superficie')}}}else B.aire=Math.min(1,B.aire+dt*.5);
  const ai=document.querySelector('#aire i');ai.style.width=(B.aire*100).toFixed(0)+'%';ai.style.background=B.aire<.25?'linear-gradient(90deg,#ff5a3a,#ffb08a)':'linear-gradient(90deg,#3fd0ff,#bff4ff)';
