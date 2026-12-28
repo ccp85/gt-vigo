@@ -77,7 +77,7 @@ function ctdCalle(E=CTD,[X0,Z0,X1,Z1]=[73,21,82.3,41.3],den=ctdAceras){const M=n
 CTD.oculta=()=>ctdOculta();CTD.calle=()=>ctdCalle();
 function ctdChk(){if(window.__CTD_OFF||CTD.hecha||typeof MAPA==='undefined'||!MAPA)return;const t=performance.now();if(t-CTD.t<900)return;CTD.t=t;if(BVHQ.some(o=>o.userData.suelo))return;
  for(const s of[.6,3,6,9,11.5,14.5,16.5,18.2,19.2])for(const o of[.18,-.18]){const p=bmrEn(100+s,o);if(sueloRap(p[0],p[1])==null)return}for(const[s,o]of[[1,.3],[1,-.3],[5.8,.3],[9.5,-.3],[11.4,.3],[17.2,.3]]){const p=bmrEn(100+s,o);if(!(pgbEdif(p[0],p[1])>0))return}
- CTD.hecha=1;setTimeout(()=>{try{bmrCrea(CTD);ctdCoches()}catch(e){console.warn('torrecedeira',e);CTD.err=String(e)+' '+String(e.stack).slice(0,700)}},700)}
+ CTD.hecha=1;setTimeout(async ()=>{try{await tzMonta(()=>bmrCrea(CTD));ctdCoches()}catch(e){console.warn('torrecedeira',e);CTD.err=String(e)+' '+String(e.stack).slice(0,700)}},700)}
 setInterval(()=>{try{ctdChk()}catch(e){}},2300);
 CTD.R=[['FARMACIA','#f4f5f3','#1f7a45',6],['LIBRARÍA','#2a3f95','#ffffff',6],['MENÚ DO DÍA','#8c2433','#ffffff',8],['SUPERMERCADO','#cf2027','#ffffff',9],['FROITERÍA','#efe9dc','#2f6b3a',7],['AUTOESCOLA','#eef1f3','#27304c',8],['CAFETERÍA','#3a2a22','#ecdcc0',7],['TALLER','#2f6fae','#ffffff',5],['PERRUQUERÍA','#1d1f22','#e6c437',8],['PANADERÍA','#d9b98c','#5a2f1a',7],['ESCOLA DE ENXEÑARÍA INDUSTRIAL','#c9b48e','#3a3126',16],['INSTITUTO POLITÉCNICO','#59664f','#eeece2',14],['ESCOLA DE COMERCIO','#efe8d4','#33322f',12],['CLÍNICA DENTAL','#f7f8f8','#2b7fa0',9],['MODAS E FOGAR','#2e4a86','#f2f2ee',9],['XOGUETES','#ef7a2c','#ffffff',7]];
 // pasos de cebra y bocacalles: sin coches, árboles ni farolas (s0, s1, lado: 0 los dos)

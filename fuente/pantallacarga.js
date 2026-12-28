@@ -51,7 +51,7 @@ function pcaGira(cons,dat,uno){const A=pcaBaraja(cons),B=pcaBaraja(dat),L=uno?[[
 function pcaZonas(){const G=window.LITE&&window.GAMA_BAJA;if(INTRO.on)return ZMETA.zonas.filter(z=>ZEST[z.id]!=='fallo'&&zonaDist(z,88,18)<(G?4:9));const c=MODO==='heli'?(G?6:11):G?4:9;return ZMETA.zonas.filter(z=>ZEST[z.id]!=='fallo'&&zonaDist(z,P.x,P.y)<c)}
 const pcaPiezas=()=>{let n=0;scene.traverse(o=>{if(o.isMesh)n++});return n};
 // obras que se hacen a trozos y no cambian la escena hasta el final (tejados y detalles del centro, puerto, Gran Vía)
-function pcaObras(){let n=0;for(const f of[()=>CTR.hecha&&!CTR.lista&&!CTR.err,()=>TC.hecha&&!TC.lista&&!TC.err,()=>GVT.hecha&&!GVT.lista&&!GVT.err,()=>PTO.hecha&&!PTO.lista&&!PTO.err,()=>GVE.ini&&!GVE.hecha&&!GVF.car,()=>!window.__ADC_OFF&&ADC.cerca&&!ADC.ok&&!ADC.err])try{if(f())n++}catch(e){}return n}
+function pcaObras(){let n=TRZ.n;for(const f of[()=>CTR.hecha&&!CTR.lista&&!CTR.err,()=>TC.hecha&&!TC.lista&&!TC.err,()=>GVT.hecha&&!GVT.lista&&!GVT.err,()=>PTO.hecha&&!PTO.lista&&!PTO.err,()=>GVE.ini&&!GVE.hecha&&!GVF.car,()=>!window.__ADC_OFF&&ADC.cerca&&!ADC.ok&&!ADC.err])try{if(f())n++}catch(e){}return n}
 // imagen por imagen, la cámara mira a todos los lados: primero solo lo de cerca, luego más lejos y al final todo. Tras cada
 // lado espera a que la tarjeta gráfica acabe: si se le pide todo de golpe se queda bloqueada, y Chrome la reinicia (pantalla azul)
 const pcaGpu=async()=>{try{const q=R.backend&&R.backend.device&&R.backend.device.queue;if(q&&q.onSubmittedWorkDone)await Promise.race([q.onSubmittedWorkDone(),new Promise(r=>setTimeout(r,20000))])}catch(e){}};

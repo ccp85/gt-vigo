@@ -125,22 +125,22 @@ function gvMarcas(root,id){if(id!=='centro'||window.__GVD_OFF)return;
 const GVT={hecha:0};window.__GVT=GVT;
 const gvEnTramo=(x,y)=>{const A=GVD.A,u=GVD.u,dx=x-A[0],dy=y-A[1],s=dx*u[0]+dy*u[1],o=-dx*u[1]+dy*u[0];return s>.25&&s<9.1&&o>-.75&&o<.7&&(o<-.2||o>.22)};
 function gvtChk(){if(GVT.hecha||typeof MAPA==='undefined'||!MAPA||window.__GVD_OFF)return;for(const[x,y]of[[95.3,26.5],[96.6,23.6],[94.3,28.6]])if(sueloRap(x,y)==null)return;
- if(repAltura(95.9,25.4,repMallas(95.9,25.4))<0)return;GVT.hecha=1;setTimeout(()=>{try{gvTejados()}catch(e){console.warn('gvtejados',e);GVT.err=String(e)}},3000)}
-function gvTejados(){const LT=!!window.LITE,G=new THREE.Group();G.name='tejados_granvia';let rs=331;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
+ if(repAltura(95.9,25.4,repMallas(95.9,25.4))<0)return;GVT.hecha=1;setTimeout(async ()=>{try{await tzMonta(()=>gvTejados())}catch(e){console.warn('gvtejados',e);GVT.err=String(e)}},3000)}
+async function gvTejados(){const LT=!!window.LITE,G=new THREE.Group();await tzCede();G.name='tejados_granvia';let rs=331;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
  const top=(x,y)=>repAltura(x,y,repMallas(x,y)),gy=(x,y)=>sueloRap(x,y);
  const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));
  const GRA=M(0xb3aca1),GRO=M(0x8f8a82),BLA=M(0xe4e2dc),MET=M(0x9aa1a8,{metalness:.5,roughness:.45}),OSC=M(0x3b3f45,{metalness:.3,roughness:.5}),
   CRI=M(0x8fb3c9,{metalness:.3,roughness:.15}),TER=M(0xa5503a);
  // placa solar: celdas azul oscuro con marco de aluminio
- const pcv=document.createElement('canvas');pcv.width=64;pcv.height=40;{const x=pcv.getContext('2d');x.fillStyle='#c9ccd0';x.fillRect(0,0,64,40);x.fillStyle='#16233d';x.fillRect(2,2,60,36);
-  x.strokeStyle='#40567a';x.lineWidth=1;for(let i=1;i<6;i++){x.beginPath();x.moveTo(2+i*10,2);x.lineTo(2+i*10,38);x.stroke()}for(let j=1;j<3;j++){x.beginPath();x.moveTo(2,2+j*12);x.lineTo(62,2+j*12);x.stroke()}}
- const ptx=new THREE.CanvasTexture(pcv);ptx.colorSpace=THREE.SRGBColorSpace;ptx.anisotropy=4;
+ const pcv=document.createElement('canvas');await tzCede();pcv.width=64;await tzCede();pcv.height=40;await tzCede();{const x=pcv.getContext('2d');await tzCede();x.fillStyle='#c9ccd0';await tzCede();x.fillRect(0,0,64,40);await tzCede();x.fillStyle='#16233d';await tzCede();x.fillRect(2,2,60,36);
+  await tzCede();x.strokeStyle='#40567a';await tzCede();x.lineWidth=1;await tzCede();for(let i=1;i<6;i++){await tzCede();x.beginPath();x.moveTo(2+i*10,2);x.lineTo(2+i*10,38);x.stroke()}await tzCede();for(let j=1;j<3;j++){await tzCede();x.beginPath();x.moveTo(2,2+j*12);x.lineTo(62,2+j*12);x.stroke()}}
+ await tzCede();const ptx=new THREE.CanvasTexture(pcv);await tzCede();ptx.colorSpace=THREE.SRGBColorSpace;await tzCede();ptx.anisotropy=4;
  const PAN=new THREE.MeshStandardMaterial({map:ptx,roughness:.3,metalness:.4}),PANB=M(0x9aa1a8,{metalness:.5,roughness:.45});
  const L=new Map(),add=(geo,mat,x,y,z,ry,sx,sy,sz,rx=0)=>{if(!L.has(mat))L.set(mat,new Map());const m=L.get(mat);if(!m.has(geo))m.set(geo,[]);m.get(geo).push([x,y,z,ry,sx,sy,sz,rx])};
  const B=new THREE.BoxGeometry(1,1,1),CY=new THREE.CylinderGeometry(.5,.5,1,10),PO=new THREE.CylinderGeometry(.5,.5,1,4),PL=new THREE.BoxGeometry(1,1,1);
  const ejeR=Math.atan2(-GVD.u[1],GVD.u[0]);// giro para alinear las filas de placas con la avenida
  const tareas=[],X0=91.6,X1=99.4,Y0=20.9,Y1=31.6,PS=LT?.05:.034;let n=0,pl=0;
- for(let x=X0;x<X1;x+=PS)for(let y0=Y0;y0<Y1;y0+=PS*6)tareas.push(((x,y0)=>()=>{for(let y=y0;y<Math.min(Y1,y0+PS*6-1e-6);y+=PS){const px=x+(rn()-.5)*PS*.8,py=y+(rn()-.5)*PS*.8;if(!gvEnTramo(px,py))continue;
+ await tzCede();for(let x=X0;x<X1;x+=PS){await tzCede();for(let y0=Y0;y0<Y1;y0+=PS*6){await tzCede();tareas.push(((x,y0)=>()=>{for(let y=y0;y<Math.min(Y1,y0+PS*6-1e-6);y+=PS){const px=x+(rn()-.5)*PS*.8,py=y+(rn()-.5)*PS*.8;if(!gvEnTramo(px,py))continue;
    const ct=cell(px,py).t;if(ct===0||ct===2||ct===4)continue;const g=gy(px,py);if(g==null)continue;const h=top(px,py);if(h<g+.1)continue;
    const e=.008,hx1=top(px+e,py),hx0=top(px-e,py),hy1=top(px,py+e),hy0=top(px,py-e);if(Math.min(hx1,hx0,hy1,hy0)<g+.08)continue;
    const sx=(hx1-hx0)/(2*e),sy=(hy1-hy0)/(2*e),pend=Math.hypot(sx,sy),ry=rn()*.2+Math.round(rn()*2)*Math.PI/2,r=rn();n++;
@@ -162,10 +162,10 @@ function gvTejados(){const LT=!!window.LITE,G=new THREE.Group();G.name='tejados_
     else if(r<.3&&pend>.25&&pend<1.2){// placas sobre la teja: giradas cuesta abajo y con la pendiente del tejado
      const dx=-sx/pend,dy=-sy/pend,ang=Math.atan(pend),rot=Math.atan2(dx,dy);let ok=true;const P=[];
      for(let f=0;f<2&&ok;f++)for(let k=-1;k<=1;k++){const qx=px-dy*k*.032+dx*f*.02,qy=py+dx*k*.032+dy*f*.02,t=top(qx,qy),pe=h-pend*(f*.02);if(Math.abs(t-pe)>.003){ok=false;break}P.push([qx,qy,pe])}
-     if(ok)for(const[qx,qy,pe]of P){add(PL,PAN,qx,pe+.0015,qy,rot,.031,.0009,.019,ang);pl++}}}}})(x,y0));
- tareas.push(()=>{const mm=new THREE.Matrix4(),q=new THREE.Quaternion(),V=new THREE.Vector3(),S=new THREE.Vector3(),E=new THREE.Euler(0,0,0,'YXZ');let k=0;
+     if(ok)for(const[qx,qy,pe]of P){add(PL,PAN,qx,pe+.0015,qy,rot,.031,.0009,.019,ang);pl++}}}}})(x,y0));}}
+ await tzCede();tareas.push(()=>{const mm=new THREE.Matrix4(),q=new THREE.Quaternion(),V=new THREE.Vector3(),S=new THREE.Vector3(),E=new THREE.Euler(0,0,0,'YXZ');let k=0;
   for(const[mat,gs]of L)for(const[geo,A]of gs){const im=new THREE.InstancedMesh(geo,mat,A.length);A.forEach(([x,y,z,ry,a,b,c,rx],i)=>{E.set(rx,ry,0,'YXZ');q.setFromEuler(E);mm.compose(V.set(x,y,z),q,S.set(a,b,c));im.setMatrixAt(i,mm)});
    im.castShadow=!LT;im.receiveShadow=true;im.computeBoundingSphere();G.add(im);k+=A.length}
   scene.add(G);GVT.G=G;GVT.piezas=k;GVT.placas=pl;GVT.puntos=n;GVT.lista=1});
- let tU=performance.now();const paso=()=>{const t0=performance.now(),gap=t0-tU;tU=t0;const bud=Math.min(80,Math.max(8,gap*.25));while(tareas.length&&performance.now()-t0<bud){const f_=tareas.shift();try{f_()}catch(e){console.warn('gvtejados',e);GVT.err=String(e)}}GVT.quedan=tareas.length;if(tareas.length)setTimeout(paso,20)};paso()}
+ let tU=performance.now();const paso=()=>{const t0=performance.now(),gap=t0-tU;tU=t0;const bud=Math.min(80,Math.max(8,gap*.25));while(tareas.length&&performance.now()-t0<bud){const f_=tareas.shift();try{f_()}catch(e){console.warn('gvtejados',e);GVT.err=String(e)}}GVT.quedan=tareas.length;if(tareas.length)setTimeout(paso,20)};await tzCede();paso()}
 // ---------- fin de gvdetalle.js

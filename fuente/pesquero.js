@@ -85,41 +85,41 @@ function pesqModelo(o){o=o||{};const M=(c,x)=>new THREE.MeshStandardMaterial(Obj
   const b=new THREE.Mesh(g,mMat);b.position.set(x,y,-w-.1);b.rotation.y=Math.PI+ang;raiz.add(b)}  // babor
  raiz.userData={L,B};return raiz}
 function pesqChk(){if(PESQ.hecho||window.__PESQ_OFF)return;const P_=window.__PTO;if(!P_||!P_.lista||typeof BARC==='undefined'||!BARC.casco)return;PESQ.hecho=1;
- setTimeout(()=>{try{pesqCrea()}catch(e){console.warn('pesquero',e);PESQ.err=String(e)}},400)}
+ setTimeout(async ()=>{try{await tzMonta(()=>pesqCrea())}catch(e){console.warn('pesquero',e);PESQ.err=String(e)}},400)}
 setInterval(pesqChk,2000);
-function pesqCrea(){const LT=!!window.LITE,S=.083/1.8;
+async function pesqCrea(){const LT=!!window.LITE,S=.083/1.8;
  const mk=(o)=>{const r=pesqModelo(o),g=new THREE.Group();r.scale.setScalar(S);g.add(r);r.traverse(m=>{if(m.isMesh){m.castShadow=!LT&&!m.material.transparent;m.receiveShadow=true}});g.name='pesquero_cerco';g.userData.L=r.userData.L*S;g.userData.B=r.userData.B*S;return g};
  const nivel=()=>(typeof MARG!=='undefined'&&MARG)?MARG.position.y:-.033;
  const t=(x,y)=>cell(x,y).t;
  // ocupación: barcos del puerto (instancias) y cascos que ya había
  const OC=new Set(),ck=(x,y)=>Math.floor(x/.04)+','+Math.floor(y/.04);
  const m4=new THREE.Matrix4(),v=new THREE.Vector3();
- scene.traverse(o=>{if(!o.isInstancedMesh||!/^barcos_|velero|lancha|ferri|ferry|batea/i.test(o.name||''))return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox;
+ await tzCede();await tzPara(scene,o=>{if(!o.isInstancedMesh||!/^barcos_|velero|lancha|ferri|ferry|batea/i.test(o.name||''))return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox;
   for(let k=0;k<o.count;k++){o.getMatrixAt(k,m4);m4.premultiply(o.matrixWorld);for(let a=0;a<=8;a++)for(let b=0;b<=4;b++){v.set(bb.min.x+(bb.max.x-bb.min.x)*a/8,0,bb.min.z+(bb.max.z-bb.min.z)*b/4).applyMatrix4(m4);OC.add(ck(v.x,v.z))}}});
  const vedado=(x,y)=>(typeof NAU!=='undefined'&&NAU&&x>NAU.X0-.3&&x<NAU.X1+.3&&y>NAU.Y0-.3&&y<NAU.Y1+.3)||Math.hypot(x-89.5,y-10.83)<.9;
  const pie=(x,y,a,L,B,mg,fn)=>{const ux=Math.cos(a),uy=Math.sin(a),vx=-uy,vy=ux;for(let s=-L/2-mg;s<=L/2+mg;s+=.03)for(let w=-B/2-mg;w<=B/2+mg;w+=.03)if(fn(x+ux*s+vx*w,y+uy*s+vy*w)===false)return false;return true};
- const cabe=(x,y,a,L,B)=>pie(x,y,a,L,B,.045,(px,py)=>t(px,py)===0&&!OC.has(ck(px,py))&&!vedado(px,py));
+ await tzCede();const cabe=(x,y,a,L,B)=>pie(x,y,a,L,B,.045,(px,py)=>t(px,py)===0&&!OC.has(ck(px,py))&&!vedado(px,py));
  let rs=1907;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
  // amarrado de costado a un muelle recto del Berbés (y si no cabe, en los muelles de al lado)
  const A=mk({});const{L,B}=A.userData;let amarre=null;const st=PESQ.st={agua:0,muelle:0,recto:0};
- for(const[X0,X1,Y0,Y1]of[[73.5,85,13.5,23.5],[56,75,12,27],[95.8,109,4,13]]){
-  for(let it=0;it<6000&&!amarre;it++){const px=X0+rn()*(X1-X0),py=Y0+rn()*(Y1-Y0);if(t(px,py)!==0||vedado(px,py))continue;st.agua++;
-   let bd=9,bn=null;for(let d=0;d<24;d++){const an=d/24*6.2832,nx=Math.cos(an),ny=Math.sin(an);for(let r=.015;r<.35;r+=.015)if(t(px+nx*r,py+ny*r)!==0){if(r<bd){bd=r;bn=[nx,ny]}break}}
-   if(!bn)continue;st.muelle++;const[nx,ny]=bn,cx=px+nx*(bd-B/2-.06),cy=py+ny*(bd-B/2-.06),a=Math.atan2(nx,-ny)+(rn()<.5?Math.PI:0),ux=Math.cos(a),uy=Math.sin(a);
-   let ok=0;for(const f of[-.45,-.25,0,.25,.45]){const qx=cx+ux*L*f,qy=cy+uy*L*f;for(let r=B/2;r<B/2+.12;r+=.01)if(t(qx+nx*r,qy+ny*r)!==0){ok++;break}}
-   if(ok<3)continue;st.recto++;if(!cabe(cx,cy,a,L,B))continue;amarre=[cx,cy,a]}
-  if(amarre)break}
- const G=new THREE.Group();G.name='pesqueros';
- if(amarre){const[x,y,a]=amarre;A.position.set(x,nivel(),y);A.rotation.y=-a;G.add(A);PESQ.amarre=[+x.toFixed(2),+y.toFixed(2),+a.toFixed(2)]}
+ await tzCede();for(const[X0,X1,Y0,Y1]of[[73.5,85,13.5,23.5],[56,75,12,27],[95.8,109,4,13]]){await tzCede();
+  for(let it=0;it<6000&&!amarre;it++){await tzCede();const px=X0+rn()*(X1-X0),py=Y0+rn()*(Y1-Y0);if(t(px,py)!==0||vedado(px,py))continue;st.agua++;
+   let bd=9,bn=null;await tzCede();for(let d=0;d<24;d++){const an=d/24*6.2832,nx=Math.cos(an),ny=Math.sin(an);for(let r=.015;r<.35;r+=.015)if(t(px+nx*r,py+ny*r)!==0){if(r<bd){bd=r;bn=[nx,ny]}break}}
+   await tzCede();if(!bn)continue;st.muelle++;const[nx,ny]=bn,cx=px+nx*(bd-B/2-.06),cy=py+ny*(bd-B/2-.06),a=Math.atan2(nx,-ny)+(rn()<.5?Math.PI:0),ux=Math.cos(a),uy=Math.sin(a);
+   let ok=0;await tzCede();for(const f of[-.45,-.25,0,.25,.45]){const qx=cx+ux*L*f,qy=cy+uy*L*f;for(let r=B/2;r<B/2+.12;r+=.01)if(t(qx+nx*r,qy+ny*r)!==0){ok++;break}}
+   await tzCede();if(ok<3)continue;st.recto++;if(!cabe(cx,cy,a,L,B))continue;amarre=[cx,cy,a]}
+  await tzCede();if(amarre)break}
+ await tzCede();const G=new THREE.Group();await tzCede();G.name='pesqueros';
+ if(amarre){const[x,y,a]=amarre;await tzCede();A.position.set(x,nivel(),y);await tzCede();A.rotation.y=-a;await tzCede();G.add(A);await tzCede();PESQ.amarre=[+x.toFixed(2),+y.toFixed(2),+a.toFixed(2)]}
  // marineros en cubierta (si está la persona realista)
  if(amarre&&typeof mkPersonaR==='function')try{const R=A.children[0];for(const[x,z,ry,c]of[[-3.6,.9,2.4,0xf08a24],[-.2,-1.4,-.6,0xf2c230]]){const p=mkPersonaR({c:{ROPA:c,ROPA2:c,PANT:0x2a3442,PANT2:0x33404f,ZAP:0x1f2937}});p.scale.multiplyScalar(1/S);p.position.set(x,1.21,z);p.rotation.y=ry;R.add(p)}}catch(e){}
  // otro navegando despacio por la ría, en una vuelta amplia por aguas abiertas
  const N=mk({casco:0x7a2f2f,matricula:'VI-5-2207'});let ruta=null;
- for(let it=0;it<1500&&!ruta;it++){const k=1-it/1500,cx=66+rn()*50,cy=-17+rn()*15,rx=(.8+rn()*1.6)*(.5+k*.5),ry=(.5+rn()*1.1)*(.5+k*.5);let ok=true;for(let a=0;a<6.283&&ok;a+=.2)if(!aguaOK(cx+Math.cos(a)*rx,cy+Math.sin(a)*ry)||!aguaOK(cx+Math.cos(a)*(rx+.25),cy+Math.sin(a)*(ry+.25)))ok=false;if(ok)ruta={cx,cy,rx,ry,f:rn()*6.28,w:-.06/Math.max(rx,ry)}}
- if(ruta){G.add(N);PESQ.ruta=ruta}
- scene.add(G);PESQ.G=G;PESQ.lista=1;
+ await tzCede();for(let it=0;it<1500&&!ruta;it++){await tzCede();const k=1-it/1500,cx=66+rn()*50,cy=-17+rn()*15,rx=(.8+rn()*1.6)*(.5+k*.5),ry=(.5+rn()*1.1)*(.5+k*.5);let ok=true;await tzCede();for(let a=0;a<6.283&&ok;a+=.2){await tzCede();if(!aguaOK(cx+Math.cos(a)*rx,cy+Math.sin(a)*ry)||!aguaOK(cx+Math.cos(a)*(rx+.25),cy+Math.sin(a)*(ry+.25)))ok=false;}await tzCede();if(ok)ruta={cx,cy,rx,ry,f:rn()*6.28,w:-.06/Math.max(rx,ry)}}
+ await tzCede();if(ruta){G.add(N);await tzCede();PESQ.ruta=ruta}
+ await tzCede();scene.add(G);await tzCede();PESQ.G=G;await tzCede();PESQ.lista=1;
  let tA=performance.now();const anima=()=>{requestAnimationFrame(anima);const now=performance.now(),dt=Math.min(.1,(now-tA)/1000);tA=now;const tt=now/1000,yw=nivel();
   if(amarre){A.position.y=yw+Math.sin(tt*1.4)*.0012;A.rotation.set(0,-amarre[2],0);A.rotateX(Math.sin(tt*1.65+.7)*.012);A.rotateZ(Math.sin(tt*1.15)*.006)}
   if(ruta){const b=ruta;b.f+=b.w*dt;const x=b.cx+Math.cos(b.f)*b.rx,y=b.cy+Math.sin(b.f)*b.ry,dx=-Math.sin(b.f)*b.rx*Math.sign(b.w),dy=Math.cos(b.f)*b.ry*Math.sign(b.w);
-   N.position.set(x,yw+Math.sin(tt*1.3)*.002,y);N.rotation.set(0,-Math.atan2(dy,dx),0);N.rotateX(Math.sin(tt*1.6)*.03);N.rotateZ(Math.sin(tt*1.1)*.012)}};anima()}
+   N.position.set(x,yw+Math.sin(tt*1.3)*.002,y);N.rotation.set(0,-Math.atan2(dy,dx),0);N.rotateX(Math.sin(tt*1.6)*.03);N.rotateZ(Math.sin(tt*1.1)*.012)}};await tzCede();anima()}
 // ---------- fin de pesquero.js

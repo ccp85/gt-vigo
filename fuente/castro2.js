@@ -25,8 +25,8 @@ function c2Piezas(){if(!C2.caja)return;const[x0,x1,z0,z1]=C2.caja;let n=0;for(co
  if(bb.min.x>x0&&bb.max.x<x1&&bb.min.z>z0&&bb.max.z<z1&&bb.max.x-bb.min.x<.3){o.visible=false;n++}})}if(n)C2.piezas=(C2.piezas||0)+n}
 function c2Chk(){if(C2.G&&performance.now()-(C2.t||0)>2500){C2.t=performance.now();try{c2Piezas()}catch(e){}}if(C2.hecha||!MAPA||!MI)return;if(typeof CST!=='undefined'&&!CST.G)return;
  if(sueloRap(85.82,25.3)==null||sueloRap(85.81,23.95)==null||sueloRap(86.14,25.2)==null)return;
- C2.hecha=1;setTimeout(()=>{try{c2Crea()}catch(e){console.warn('castro2',e);C2.err=String(e)+' '+String(e.stack).slice(0,600)}},1500)}
-function c2Crea(){const t0=performance.now(),LT=!!window.LITE,D=C2D,G=new THREE.Group();G.name='castro_zona2';
+ C2.hecha=1;setTimeout(async ()=>{try{await tzMonta(()=>c2Crea())}catch(e){console.warn('castro2',e);C2.err=String(e)+' '+String(e.stack).slice(0,600)}},1500)}
+async function c2Crea(){const t0=performance.now(),LT=!!window.LITE,D=C2D,G=new THREE.Group();await tzCede();G.name='castro_zona2';
  const K=.0139,m=v=>v*K;
  const T=(x,y)=>cell(x,y).t,gy=(x,z)=>{const v=sueloRap(x,z);return v==null?groundY(x,z):v};
  let rs=1702;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
@@ -34,7 +34,7 @@ function c2Crea(){const t0=performance.now(),LT=!!window.LITE,D=C2D,G=new THREE.
  const lienzo=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
  let s2=37;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647;
  const grano=(base,var_,n,a=.5)=>lienzo(128,128,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<n;i++){const g=(r2()-.5)*var_;x.fillStyle=`rgba(${g>0?255:0},${g>0?255:0},${g>0?255:0},${Math.abs(g)*a})`;x.fillRect(r2()*w,r2()*h,1+r2()*2,1+r2()*2)}});
- const tSAU=grano('#cdb791',.6,2400,.35),tPIE=grano('#9a9387',.6,2400,.45),tAGU=grano('#3f5f5a',.3,700,.25);
+ await tzCede();const tSAU=grano('#cdb791',.6,2400,.35),tPIE=grano('#9a9387',.6,2400,.45),tAGU=grano('#3f5f5a',.3,700,.25);
  const PO=(o,f=-2)=>Object.assign({polygonOffset:true,polygonOffsetFactor:f,polygonOffsetUnits:f},o);
  const SAU=M(0xffffff,PO({map:tSAU,roughness:1})),PIEs=M(0xffffff,PO({map:tPIE,roughness:.95})),PIE2=M(0x6f6a62,PO({roughness:.95},-4)),
   AGU=new THREE.MeshStandardMaterial(PO({color:0x9ab0aa,map:tAGU,roughness:.06,metalness:.25,emissive:0x0b2420,emissiveIntensity:.25},-3)),
@@ -42,105 +42,105 @@ function c2Crea(){const t0=performance.now(),LT=!!window.LITE,D=C2D,G=new THREE.
   HIE=M(0x2b2a29,{metalness:.55,roughness:.55}),OXI=M(0x4a3626,{metalness:.45,roughness:.7}),BRO=M(0x6b5338,{metalness:.65,roughness:.45}),
   MAD=M(0x8a6040,{roughness:.9}),NEG=M(0x24272b,{metalness:.5,roughness:.5}),PAN=M(0x2d4a63,{roughness:.6}),SETO=arbSeto(M(0x2c5f2a,{roughness:1})),
   LUZ=M(0xfff4d6,{emissive:0xffd890,emissiveIntensity:.05}),CESP=M(0x5b8f3e,PO({roughness:1}));
- const PARTS=new Map(),SOLID=new Map();
+ await tzCede();const PARTS=new Map(),SOLID=new Map();
  const prep=g=>{g=g.index?g.toNonIndexed():g.clone();if(g.attributes.uv)g.deleteAttribute('uv');if(g.attributes.uv1)g.deleteAttribute('uv1');if(!g.attributes.normal)g.computeVertexNormals();return g};
  const add=(geo,mat,x,y,z,ry=0,solid=false)=>{const g=prep(geo);if(ry)g.rotateY(ry);g.translate(x,y,z);const P_=solid?SOLID:PARTS;if(!P_.has(mat))P_.set(mat,[]);P_.get(mat).push(g)};
  const cil=(a,b,h,s=8)=>new THREE.CylinderGeometry(a,b,h,s),cub=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
  const RAW=new Map(),raw=(mat,arr,uv)=>{if(!RAW.has(mat))RAW.set(mat,{p:[],u:[]});const R=RAW.get(mat);R.p.push(...arr);R.u.push(...uv)};
  const dSeg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1;let u=((x-a[0])*dx+(y-a[1])*dy)/l;u=Math.max(0,Math.min(1,u));return Math.hypot(a[0]+dx*u-x,a[1]+dy*u-y)};
- const dentroP=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+ await tzCede();const dentroP=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
  const cinta=(pts,w,mat,h=.003,cerr=false,uvk=1/m(3))=>{const P=cerr?pts.concat([pts[0]]):pts;let acc=0;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-6)continue;const n=Math.max(1,Math.ceil(L/.012)),nx=-(b[1]-a[1])/L*w/2,ny=(b[0]-a[0])/L*w/2;
    for(let k=0;k<n;k++){const p=[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n],q=[a[0]+(b[0]-a[0])*(k+1)/n,a[1]+(b[1]-a[1])*(k+1)/n];const A=[p[0]+nx,p[1]+ny],B=[p[0]-nx,p[1]-ny],C=[q[0]-nx,q[1]-ny],Dd=[q[0]+nx,q[1]+ny];const u0=acc*uvk,u1=(acc+L/n)*uvk;acc+=L/n;
     const Y=r=>gy(r[0],r[1])+h;raw(mat,[A[0],Y(A),A[1],C[0],Y(C),C[1],B[0],Y(B),B[1],A[0],Y(A),A[1],Dd[0],Y(Dd),Dd[1],C[0],Y(C),C[1]],[0,u0,w*uvk,u1,w*uvk,u0,0,u0,0,u1,w*uvk,u1])}}};
- const losa=(P,mat,h=.003,paso=.006,h0=null,uvk=1/m(3))=>{let x0=9e9,x1=-9e9,y0=9e9,y1=-9e9;for(const[x,y]of P){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ await tzCede();const losa=(P,mat,h=.003,paso=.006,h0=null,uvk=1/m(3))=>{let x0=9e9,x1=-9e9,y0=9e9,y1=-9e9;for(const[x,y]of P){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
   for(let y=y0;y<y1;y+=paso)for(let x=x0;x<x1;x+=paso){if(!dentroP(P,x+paso/2,y+paso/2))continue;const H=(a,b)=>h0!=null?h0:gy(a,b)+h;const a=[x,H(x,y),y],b=[x+paso,H(x+paso,y),y],c=[x+paso,H(x+paso,y+paso),y+paso],d=[x,H(x,y+paso),y+paso];
    raw(mat,[...a,...d,...c,...a,...c,...b],[x*uvk,y*uvk,x*uvk,(y+paso)*uvk,(x+paso)*uvk,(y+paso)*uvk,x*uvk,y*uvk,(x+paso)*uvk,(y+paso)*uvk,(x+paso)*uvk,y*uvk])}};
  const rect=(cx,cy,w,l,a)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[cx+Math.cos(a)*i*w/2-Math.sin(a)*j*l/2,cy+Math.sin(a)*i*w/2+Math.cos(a)*j*l/2]);
- const zonas=[];const libreAqui=[];// huecos para no plantar árboles
+ await tzCede();const zonas=[];const libreAqui=[];// huecos para no plantar árboles
  const banco=(x,y,a)=>{const z=gy(x,y);add(cub(m(1.8),m(.06),m(.45)),MAD,x,z+m(.45),y,-a);add(cub(m(1.8),m(.35),m(.05)),MAD,x-Math.sin(a)*m(.22),z+m(.72),y+Math.cos(a)*m(.22),-a);for(const s of[-1,1])add(cub(m(.06),m(.45),m(.5)),NEG,x+Math.cos(a)*s*m(.75),z+m(.22),y+Math.sin(a)*s*m(.75),-a,true)};
  const farola=(x,y)=>{const z=gy(x,y),H=m(3.6);add(cil(m(.05),m(.08),H,8),NEG,x,z+H/2,y,0,true);add(new THREE.CylinderGeometry(m(.12),m(.2),m(.45),6),LUZ,x,z+H+m(.2),y);add(new THREE.ConeGeometry(m(.26),m(.22),6),NEG,x,z+H+m(.53),y)};
  const catalejo=(x,y)=>{const z=gy(x,y);add(cil(m(.08),m(.1),m(1.2),8),NEG,x,z+m(.6),y,0,true);const tb=cil(m(.1),m(.13),m(.55),10);tb.rotateZ(Math.PI/2-.15);add(tb,NEG,x,z+m(1.3),y,Math.PI/2);add(cub(m(.3),m(.25),m(.25)),NEG,x,z+m(1.25),y)};
- const canon=(x,y,a)=>{const z=gy(x,y);add(cub(m(1.5),m(.55),m(1)),GRA,x,z+m(.27),y,-a,true);const c=cil(m(.15),m(.22),m(2.6),10);c.rotateZ(Math.PI/2-.06);add(c,HIE,x,z+m(.8),y,-a);add(new THREE.SphereGeometry(m(.22),8,6),HIE,x-Math.cos(a)*m(1.3),z+m(.76),y+Math.sin(a)*m(1.3))};
+ await tzCede();const canon=(x,y,a)=>{const z=gy(x,y);add(cub(m(1.5),m(.55),m(1)),GRA,x,z+m(.27),y,-a,true);const c=cil(m(.15),m(.22),m(2.6),10);c.rotateZ(Math.PI/2-.06);add(c,HIE,x,z+m(.8),y,-a);add(new THREE.SphereGeometry(m(.22),8,6),HIE,x-Math.cos(a)*m(1.3),z+m(.76),y+Math.sin(a)*m(1.3))};
  // ===== 1) plaza de los Galeones de Rande: rectángulo de sauló, estanque, anclas y cañones =====
  const ax=D.P.anclas||[85.82,25.3],mira=D.P.mirador||[85.8,24.76];const eje=Math.atan2(mira[1]-ax[1],mira[0]-ax[0]);// el eje mira al norte, al mirador
- {const ang=eje+Math.PI/2,R=rect(ax[0]+Math.cos(eje)*m(2),ax[1]+Math.sin(eje)*m(2),m(20),m(26),ang);{let x0=9e9,x1=-9e9,z0=9e9,z1=-9e9;for(const[x,y]of R){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,y);z1=Math.max(z1,y)}C2.caja=[x0,x1,z0,z1]}losa(R,SAU,.0026,.006);zonas.push([ax[0],ax[1],m(15)]);
+ await tzCede();{const ang=eje+Math.PI/2,R=rect(ax[0]+Math.cos(eje)*m(2),ax[1]+Math.sin(eje)*m(2),m(20),m(26),ang);await tzCede();{let x0=9e9,x1=-9e9,z0=9e9,z1=-9e9;await tzCede();for(const[x,y]of R){await tzCede();x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,y);z1=Math.max(z1,y)}await tzCede();C2.caja=[x0,x1,z0,z1]}await tzCede();losa(R,SAU,.0026,.006);await tzCede();zonas.push([ax[0],ax[1],m(15)]);
   // césped a los lados del estanque
-  for(const s of[-1,1]){const cx=ax[0]+Math.cos(eje+Math.PI/2)*s*m(6)-Math.cos(eje)*m(5),cy=ax[1]+Math.sin(eje+Math.PI/2)*s*m(6)-Math.sin(eje)*m(5);losa(rect(cx,cy,m(5),m(9),ang),CESP,.0034,.006)}
+  await tzCede();for(const s of[-1,1]){await tzCede();const cx=ax[0]+Math.cos(eje+Math.PI/2)*s*m(6)-Math.cos(eje)*m(5),cy=ax[1]+Math.sin(eje+Math.PI/2)*s*m(6)-Math.sin(eje)*m(5);losa(rect(cx,cy,m(5),m(9),ang),CESP,.0034,.006)}
   // pretil de granito alrededor de la plaza
-  for(let i=0;i<4;i++){const a=R[i],b=R[(i+1)%4];const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/.012),an=Math.atan2(b[1]-a[1],b[0]-a[0]);
-   for(let k=0;k<n;k++){const u=(k+.5)/n;if((i===0||i===2)&&Math.abs(u-.5)<.16)continue;const x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u;add(cub(L/n+.0005,m(.7),m(.45)),GRAC,x,gy(x,y)+m(.3),y,-an,true)}}}
- if(D.estanque&&D.estanque.length>2){const E=D.estanque;let zm=-9;for(const p of E)zm=Math.max(zm,gy(p[0],p[1]));losa(E,AGU,0,.004,zm+.0045);cinta(E,m(.6),GRAC,.0045,true)}
+  await tzCede();for(let i=0;i<4;i++){await tzCede();const a=R[i],b=R[(i+1)%4];const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/.012),an=Math.atan2(b[1]-a[1],b[0]-a[0]);
+   await tzCede();for(let k=0;k<n;k++){await tzCede();const u=(k+.5)/n;if((i===0||i===2)&&Math.abs(u-.5)<.16)continue;const x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u;add(cub(L/n+.0005,m(.7),m(.45)),GRAC,x,gy(x,y)+m(.3),y,-an,true)}}}
+ await tzCede();if(D.estanque&&D.estanque.length>2){const E=D.estanque;let zm=-9;await tzCede();for(const p of E){await tzCede();zm=Math.max(zm,gy(p[0],p[1]));}await tzCede();losa(E,AGU,0,.004,zm+.0045);await tzCede();cinta(E,m(.6),GRAC,.0045,true)}
  // las tres anclas de los galeones: hierro oxidado, de pie sobre su peana de granito
  const ancla=(x,y,s,ry)=>{const z=gy(x,y);add(cub(m(2.2)*s,m(.8),m(1.6)*s),GRA,x,z+m(.4),y,ry,true);const zb=z+m(.8),H=m(4.2)*s;
   add(cub(m(.28)*s,H,m(.28)*s),OXI,x,zb+H/2,y,ry);const cep=cub(m(2.4)*s,m(.22)*s,m(.26)*s);add(cep,OXI,x,zb+H*.86,y,ry);
   const ar=new THREE.TorusGeometry(m(.28)*s,m(.07)*s,6,12);add(ar,OXI,x,zb+H+m(.25)*s,y,ry);
   const br=new THREE.TorusGeometry(m(1.3)*s,m(.16)*s,6,18,Math.PI);br.rotateZ(Math.PI);add(br,OXI,x,zb+m(1.35)*s,y,ry);
   for(const sd of[-1,1]){const pu=new THREE.ConeGeometry(m(.3)*s,m(.7)*s,4);pu.rotateZ(sd*.75);add(pu,OXI,x+Math.cos(-ry)*sd*m(1.32)*s,zb+m(1.55)*s,y+Math.sin(-ry)*sd*m(1.32)*s,ry)}};
- {const px=-Math.sin(eje),py=Math.cos(eje),bx=ax[0]+Math.cos(eje)*m(7),by=ax[1]+Math.sin(eje)*m(7),r0=-eje+Math.PI/2;
-  ancla(bx-px*m(3.4)-Math.cos(eje)*m(.8),by-py*m(3.4)-Math.sin(eje)*m(.8),.92,r0+.25);ancla(bx,by,1.05,r0);ancla(bx+px*m(3.4)-Math.cos(eje)*m(.8),by+py*m(3.4)-Math.sin(eje)*m(.8),.92,r0-.25);C2.anclas=[bx,by]}
- for(const[x,y]of D.canones)canon(x,y,-eje);
+ await tzCede();{const px=-Math.sin(eje),py=Math.cos(eje),bx=ax[0]+Math.cos(eje)*m(7),by=ax[1]+Math.sin(eje)*m(7),r0=-eje+Math.PI/2;
+  await tzCede();ancla(bx-px*m(3.4)-Math.cos(eje)*m(.8),by-py*m(3.4)-Math.sin(eje)*m(.8),.92,r0+.25);await tzCede();ancla(bx,by,1.05,r0);await tzCede();ancla(bx+px*m(3.4)-Math.cos(eje)*m(.8),by+py*m(3.4)-Math.sin(eje)*m(.8),.92,r0-.25);await tzCede();C2.anclas=[bx,by]}
+ await tzCede();for(const[x,y]of D.canones)canon(x,y,-eje);
  // ===== 2) escalinata del eje y Miradoiro das Áncoras =====
- {const a0=[ax[0]+Math.cos(eje)*m(15),ax[1]+Math.sin(eje)*m(15)],a1=[mira[0]-Math.cos(eje)*m(7),mira[1]-Math.sin(eje)*m(7)];
-  cinta([a0,a1],m(4.2),PIEs,.004);const L=Math.hypot(a1[0]-a0[0],a1[1]-a0[1]),px=-Math.sin(eje),py=Math.cos(eje);
-  for(let s=m(.4);s<L;s+=m(.4)){const x=a0[0]+Math.cos(eje)*s,y=a0[1]+Math.sin(eje)*s;cinta([[x+px*m(2),y+py*m(2)],[x-px*m(2),y-py*m(2)]],m(.07),PIE2,.0052,false,1)}
-  for(const sd of[-1,1])for(let s=0;s<L;s+=m(1.2)){const x=a0[0]+Math.cos(eje)*(s+m(.6))+px*sd*m(2.4),y=a0[1]+Math.sin(eje)*(s+m(.6))+py*sd*m(2.4);add(cub(m(1.22),m(.9),m(.35)),GRAC,x,gy(x,y)+m(.45),y,-eje,true)}
-  zonas.push([(a0[0]+a1[0])/2,(a1[1]+a0[1])/2,L/2+m(3)])}
- {const[x,y]=mira,z=gy(x,y),R_=m(7);// media luna de sauló con barandilla de granito mirando a la ría
-  const C=[];for(let k=0;k<=16;k++){const a=eje-Math.PI/2+k/16*Math.PI;C.push([x+Math.cos(a)*R_,y+Math.sin(a)*R_])}C.push([x-Math.cos(eje)*m(3),y-Math.sin(eje)*m(3)]);losa(C,SAU,.003,.006);
-  for(let k=0;k<16;k++){const a=eje-Math.PI/2+(k+.5)/16*Math.PI,bx=x+Math.cos(a)*R_,by=y+Math.sin(a)*R_;add(cub(m(.5),m(1),m(2.8)),GRAC,bx,gy(bx,by)+m(.5),by,-a,true)}
-  for(const sd of[-1,1]){const bx=x+Math.cos(eje+sd*.9)*R_*.62,by=y+Math.sin(eje+sd*.9)*R_*.62;banco(bx,by,-(eje+sd*.9)+Math.PI/2)}catalejo(x+Math.cos(eje)*R_*.75,y+Math.sin(eje)*R_*.75);
-  for(const sd of[-1,1])farola(x-Math.cos(eje)*m(2.5)+Math.cos(eje+Math.PI/2)*sd*m(4),y-Math.sin(eje)*m(2.5)+Math.sin(eje+Math.PI/2)*sd*m(4));zonas.push([x,y,R_+m(2)])}
+ await tzCede();{const a0=[ax[0]+Math.cos(eje)*m(15),ax[1]+Math.sin(eje)*m(15)],a1=[mira[0]-Math.cos(eje)*m(7),mira[1]-Math.sin(eje)*m(7)];
+  await tzCede();cinta([a0,a1],m(4.2),PIEs,.004);const L=Math.hypot(a1[0]-a0[0],a1[1]-a0[1]),px=-Math.sin(eje),py=Math.cos(eje);
+  await tzCede();for(let s=m(.4);s<L;s+=m(.4)){await tzCede();const x=a0[0]+Math.cos(eje)*s,y=a0[1]+Math.sin(eje)*s;cinta([[x+px*m(2),y+py*m(2)],[x-px*m(2),y-py*m(2)]],m(.07),PIE2,.0052,false,1)}
+  await tzCede();for(const sd of[-1,1]){await tzCede();for(let s=0;s<L;s+=m(1.2)){await tzCede();const x=a0[0]+Math.cos(eje)*(s+m(.6))+px*sd*m(2.4),y=a0[1]+Math.sin(eje)*(s+m(.6))+py*sd*m(2.4);add(cub(m(1.22),m(.9),m(.35)),GRAC,x,gy(x,y)+m(.45),y,-eje,true)}}
+  await tzCede();zonas.push([(a0[0]+a1[0])/2,(a1[1]+a0[1])/2,L/2+m(3)])}
+ await tzCede();{const[x,y]=mira,z=gy(x,y),R_=m(7);// media luna de sauló con barandilla de granito mirando a la ría
+  const C=[];await tzCede();for(let k=0;k<=16;k++){await tzCede();const a=eje-Math.PI/2+k/16*Math.PI;C.push([x+Math.cos(a)*R_,y+Math.sin(a)*R_])}await tzCede();C.push([x-Math.cos(eje)*m(3),y-Math.sin(eje)*m(3)]);await tzCede();losa(C,SAU,.003,.006);
+  await tzCede();for(let k=0;k<16;k++){await tzCede();const a=eje-Math.PI/2+(k+.5)/16*Math.PI,bx=x+Math.cos(a)*R_,by=y+Math.sin(a)*R_;add(cub(m(.5),m(1),m(2.8)),GRAC,bx,gy(bx,by)+m(.5),by,-a,true)}
+  await tzCede();for(const sd of[-1,1]){await tzCede();const bx=x+Math.cos(eje+sd*.9)*R_*.62,by=y+Math.sin(eje+sd*.9)*R_*.62;banco(bx,by,-(eje+sd*.9)+Math.PI/2)}await tzCede();catalejo(x+Math.cos(eje)*R_*.75,y+Math.sin(eje)*R_*.75);
+  await tzCede();for(const sd of[-1,1]){await tzCede();farola(x-Math.cos(eje)*m(2.5)+Math.cos(eje+Math.PI/2)*sd*m(4),y-Math.sin(eje)*m(2.5)+Math.sin(eje+Math.PI/2)*sd*m(4));}await tzCede();zonas.push([x,y,R_+m(2)])}
  // ===== 3) Cruz do Castro: cruz lisa de granito de 12 m sobre gradas =====
- if(D.P.cruz){const[x,y]=D.P.cruz;let z=9;for(const[a,b]of[[0,0],[.04,0],[-.04,0],[0,.04],[0,-.04]])z=Math.min(z,gy(x+a,y+b));const r=-eje;
-  for(let k=0;k<4;k++)add(cub(m(10-k*2),m(.35)+(k?0:.02),m(10-k*2)),GRA,x,z+m(.17+k*.35)-(k?0:.01),y,r,true);const zb=z+m(1.4);
-  add(cub(m(2.4),m(2.2),m(2.4)),GRAO,x,zb+m(1.1),y,r,true);const H=m(12);add(cub(m(1.05),H,m(.95)),GRAC,x,zb+m(2.2)+H/2,y,r);add(cub(m(4.6),m(1),m(.95)),GRAC,x,zb+m(2.2)+H*.74,y,r);
-  zonas.push([x,y,m(9)]);C2.cruz=[x,y]}
+ await tzCede();if(D.P.cruz){const[x,y]=D.P.cruz;let z=9;await tzCede();for(const[a,b]of[[0,0],[.04,0],[-.04,0],[0,.04],[0,-.04]]){await tzCede();z=Math.min(z,gy(x+a,y+b));}await tzCede();const r=-eje;
+  await tzCede();for(let k=0;k<4;k++){await tzCede();add(cub(m(10-k*2),m(.35)+(k?0:.02),m(10-k*2)),GRA,x,z+m(.17+k*.35)-(k?0:.01),y,r,true);}await tzCede();const zb=z+m(1.4);
+  await tzCede();add(cub(m(2.4),m(2.2),m(2.4)),GRAO,x,zb+m(1.1),y,r,true);const H=m(12);await tzCede();add(cub(m(1.05),H,m(.95)),GRAC,x,zb+m(2.2)+H/2,y,r);await tzCede();add(cub(m(4.6),m(1),m(.95)),GRAC,x,zb+m(2.2)+H*.74,y,r);
+  await tzCede();zonas.push([x,y,m(9)]);await tzCede();C2.cruz=[x,y]}
  // ===== 4) Curros Enríquez, Encoro da Paisana, setos, miradores, fuente y panel =====
- if(D.P.curros){const[x,y]=D.P.curros,z=gy(x,y),a=rn()*6;add(cub(m(3.2),m(.4),m(2.4)),GRAO,x,z+m(.2),y,-a,true);add(cub(m(1.4),m(2.4),m(1)),GRA,x,z+m(1.6),y,-a,true);
-  add(cil(m(.3),m(.38),m(.5),10),BRO,x,z+m(3.05),y);add(new THREE.SphereGeometry(m(.32),12,10),BRO,x,z+m(3.55),y);add(cub(m(.8),m(.5),m(.03)),BRO,x+Math.sin(a)*m(.52),z+m(1.9),y+Math.cos(a)*m(.52),-a);zonas.push([x,y,m(4)])}
- if(D.P.curros_placa){const[x,y]=D.P.curros_placa,z=gy(x,y);add(cub(m(1),m(1.2),m(.4)),GRA,x,z+m(.6),y,0,true);add(cub(m(.6),m(.4),m(.03)),BRO,x,z+m(.9),y+m(.22))}
- if(D.paisana&&D.paisana.length>2){const E=D.paisana;let zm=9;for(const p of E)zm=Math.min(zm,gy(p[0],p[1]));losa(E,AGU,0,.004,zm+.001);cinta(E,m(.8),GRAC,.006,true);
-  for(const p of E){if(rn()<.5)continue;add(cub(m(.8),m(.6),m(.5)),GRA,p[0],gy(p[0],p[1])+m(.3),p[1],rn()*3,true)}}
- for(const P of D.setos){for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/.01)),an=Math.atan2(b[1]-a[1],b[0]-a[0]);
-  for(let k=0;k<n;k++){const x=a[0]+(b[0]-a[0])*(k+.5)/n,y=a[1]+(b[1]-a[1])*(k+.5)/n;add(cub(L/n+.0008,m(1),m(.8)),SETO,x,gy(x,y)+m(.5),y,-an)}}}
- for(const[x,y]of D.miradores)catalejo(x,y);
- for(const[x,y]of D.fuentes){const z=gy(x,y);add(cil(m(.12),m(.16),m(1),8),NEG,x,z+m(.5),y,0,true);add(cil(m(.2),m(.14),m(.12),10),NEG,x,z+m(1.06),y)}
- for(const[x,y]of D.info){const z=gy(x,y);add(cil(m(.05),m(.05),m(1),6),NEG,x,z+m(.5),y);const p=cub(m(.9),m(.6),m(.04));p.rotateX(-.6);add(p,PAN,x,z+m(1.05),y)}
- for(const[x,y]of D.bancos)banco(x,y,rn()*6);
+ if(D.P.curros){const[x,y]=D.P.curros,z=gy(x,y),a=rn()*6;await tzCede();add(cub(m(3.2),m(.4),m(2.4)),GRAO,x,z+m(.2),y,-a,true);await tzCede();add(cub(m(1.4),m(2.4),m(1)),GRA,x,z+m(1.6),y,-a,true);
+  await tzCede();add(cil(m(.3),m(.38),m(.5),10),BRO,x,z+m(3.05),y);await tzCede();add(new THREE.SphereGeometry(m(.32),12,10),BRO,x,z+m(3.55),y);await tzCede();add(cub(m(.8),m(.5),m(.03)),BRO,x+Math.sin(a)*m(.52),z+m(1.9),y+Math.cos(a)*m(.52),-a);await tzCede();zonas.push([x,y,m(4)])}
+ await tzCede();if(D.P.curros_placa){const[x,y]=D.P.curros_placa,z=gy(x,y);await tzCede();add(cub(m(1),m(1.2),m(.4)),GRA,x,z+m(.6),y,0,true);await tzCede();add(cub(m(.6),m(.4),m(.03)),BRO,x,z+m(.9),y+m(.22))}
+ if(D.paisana&&D.paisana.length>2){const E=D.paisana;let zm=9;await tzCede();for(const p of E){await tzCede();zm=Math.min(zm,gy(p[0],p[1]));}await tzCede();losa(E,AGU,0,.004,zm+.001);await tzCede();cinta(E,m(.8),GRAC,.006,true);
+  await tzCede();for(const p of E){await tzCede();if(rn()<.5)continue;add(cub(m(.8),m(.6),m(.5)),GRA,p[0],gy(p[0],p[1])+m(.3),p[1],rn()*3,true)}}
+ await tzCede();for(const P of D.setos){await tzCede();for(let i=0;i<P.length-1;i++){await tzCede();const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/.01)),an=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  await tzCede();for(let k=0;k<n;k++){const x=a[0]+(b[0]-a[0])*(k+.5)/n,y=a[1]+(b[1]-a[1])*(k+.5)/n;add(cub(L/n+.0008,m(1),m(.8)),SETO,x,gy(x,y)+m(.5),y,-an)}}}
+ await tzCede();for(const[x,y]of D.miradores)catalejo(x,y);
+ await tzCede();for(const[x,y]of D.fuentes){await tzCede();const z=gy(x,y);add(cil(m(.12),m(.16),m(1),8),NEG,x,z+m(.5),y,0,true);add(cil(m(.2),m(.14),m(.12),10),NEG,x,z+m(1.06),y)}
+ await tzCede();for(const[x,y]of D.info){await tzCede();const z=gy(x,y);add(cil(m(.05),m(.05),m(1),6),NEG,x,z+m(.5),y);const p=cub(m(.9),m(.6),m(.04));p.rotateX(-.6);add(p,PAN,x,z+m(1.05),y)}
+ await tzCede();for(const[x,y]of D.bancos)banco(x,y,rn()*6);
  // ===== 5) sendas de sauló y escaleras =====
- const SND=D.sendas.map(s=>s[0]);for(const[P,sup]of D.sendas){const ok=[];let cur=[];for(const p of P){const t=T(p[0],p[1]);if(t===1||t===3||t===5)cur.push(p);else{if(cur.length>1)ok.push(cur);cur=[]}}if(cur.length>1)ok.push(cur);
-  for(const Q of ok){cinta(Q,m(2),sup==='asphalt'?PIEs:SAU,.0028);for(const p of Q)zonas.push([p[0],p[1],m(2)])}}
- for(const P of D.escaleras){cinta(P,m(2),PIEs,.004);for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-6)continue;const nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;for(let s=m(.35);s<L;s+=m(.35)){const x=a[0]+(b[0]-a[0])*s/L,y=a[1]+(b[1]-a[1])*s/L;cinta([[x+nx*m(.95),y+ny*m(.95)],[x-nx*m(.95),y-ny*m(.95)]],m(.06),PIE2,.0052,false,1)}}for(const p of P)zonas.push([p[0],p[1],m(2)])}
+ await tzCede();const SND=D.sendas.map(s=>s[0]);await tzCede();for(const[P,sup]of D.sendas){await tzCede();const ok=[];let cur=[];await tzCede();for(const p of P){await tzCede();const t=T(p[0],p[1]);if(t===1||t===3||t===5)cur.push(p);else{if(cur.length>1)ok.push(cur);cur=[]}}await tzCede();if(cur.length>1)ok.push(cur);
+  await tzCede();for(const Q of ok){await tzCede();cinta(Q,m(2),sup==='asphalt'?PIEs:SAU,.0028);await tzCede();for(const p of Q)zonas.push([p[0],p[1],m(2)])}}
+ await tzCede();for(const P of D.escaleras){await tzCede();cinta(P,m(2),PIEs,.004);await tzCede();for(let i=0;i<P.length-1;i++){await tzCede();const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-6)continue;const nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;await tzCede();for(let s=m(.35);s<L;s+=m(.35)){const x=a[0]+(b[0]-a[0])*s/L,y=a[1]+(b[1]-a[1])*s/L;cinta([[x+nx*m(.95),y+ny*m(.95)],[x-nx*m(.95),y-ny*m(.95)]],m(.06),PIE2,.0052,false,1)}}await tzCede();for(const p of P){await tzCede();zonas.push([p[0],p[1],m(2)])}}
  // farolas y bancos a lo largo de las sendas
- {let acc=0;for(const P of SND)for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-6)continue;const nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;acc+=L;
-  while(acc>m(26)){acc-=m(26);const u=Math.max(0,1-acc/L),x=a[0]+(b[0]-a[0])*u+nx*m(1.6),y=a[1]+(b[1]-a[1])*u+ny*m(1.6);if(T(x,y)!==1)continue;farola(x,y);if(!LT&&rn()<.5){const x2=a[0]+(b[0]-a[0])*u-nx*m(1.5),y2=a[1]+(b[1]-a[1])*u-ny*m(1.5);if(T(x2,y2)===1)banco(x2,y2,Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI)}}}}
+ await tzCede();{let acc=0;await tzCede();for(const P of SND){await tzCede();for(let i=0;i<P.length-1;i++){await tzCede();const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-6)continue;const nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;acc+=L;
+  await tzCede();while(acc>m(26)){acc-=m(26);const u=Math.max(0,1-acc/L),x=a[0]+(b[0]-a[0])*u+nx*m(1.6),y=a[1]+(b[1]-a[1])*u+ny*m(1.6);if(T(x,y)!==1)continue;farola(x,y);if(!LT&&rn()<.5){const x2=a[0]+(b[0]-a[0])*u-nx*m(1.5),y2=a[1]+(b[1]-a[1])*u-ny*m(1.5);if(T(x2,y2)===1)banco(x2,y2,Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI)}}}}}
  // ===== 6) bosque de la ladera norte =====
- const enZ=(x,y)=>{for(const[a,b,r]of zonas)if(Math.abs(a-x)<r&&Math.abs(b-y)<r&&Math.hypot(a-x,b-y)<r)return true;return false};
+ await tzCede();const enZ=(x,y)=>{for(const[a,b,r]of zonas)if(Math.abs(a-x)<r&&Math.abs(b-y)<r&&Math.hypot(a-x,b-y)<r)return true;return false};
  const dentroU=(x,y)=>typeof CST!=='undefined'&&CST.U&&dentroP(CST.U,x,y);
  const libre=(x,y,r)=>{for(const[a,b]of[[0,0],[r,0],[-r,0],[0,r],[0,-r]])if(T(x+a,y+b)!==1)return false;return true};
  // quitar primero los árboles sueltos que caían en las plazas, sendas y escaleras
- {const mm=new THREE.Matrix4(),pp=new THREE.Vector3(),qq=new THREE.Quaternion(),sc=new THREE.Vector3();let n=0;
-  scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.userData.c2||o.userData.c4||o.count>5000)return;let ch=false;for(let k=0;k<o.count;k++){o.getMatrixAt(k,mm);mm.decompose(pp,qq,sc);if(sc.x<=0)continue;const w=pp.clone().applyMatrix4(o.matrixWorld);if(w.x<84.9||w.x>87.2||w.z<23.45||w.z>26.6)continue;if(enZ(w.x,w.z)){sc.setScalar(0);mm.compose(pp,qq,sc);o.setMatrixAt(k,mm);ch=true;n++}}if(ch)o.instanceMatrix.needsUpdate=true});C2.oc=n}
- const TR=[],paso=LT?.07:.045;for(let y=23.5;y<=26.4;y+=paso)for(let x=84.95;x<=87.1;x+=paso){const px=x+(rn()-.5)*paso*.9,py=y+(rn()-.5)*paso*.9;
+ await tzCede();{const mm=new THREE.Matrix4(),pp=new THREE.Vector3(),qq=new THREE.Quaternion(),sc=new THREE.Vector3();let n=0;
+  await tzCede();await tzPara(scene,o=>{if(!o.isInstancedMesh||o.userData.arrB||o.userData.c2||o.userData.c4||o.count>5000)return;let ch=false;for(let k=0;k<o.count;k++){o.getMatrixAt(k,mm);mm.decompose(pp,qq,sc);if(sc.x<=0)continue;const w=pp.clone().applyMatrix4(o.matrixWorld);if(w.x<84.9||w.x>87.2||w.z<23.45||w.z>26.6)continue;if(enZ(w.x,w.z)){sc.setScalar(0);mm.compose(pp,qq,sc);o.setMatrixAt(k,mm);ch=true;n++}}if(ch)o.instanceMatrix.needsUpdate=true});await tzCede();C2.oc=n}
+ await tzCede();const TR=[],paso=LT?.07:.045;await tzCede();for(let y=23.5;y<=26.4;y+=paso){await tzCede();for(let x=84.95;x<=87.1;x+=paso){await tzCede();const px=x+(rn()-.5)*paso*.9,py=y+(rn()-.5)*paso*.9;
   if(py>25.6&&px<86.6)continue;// junto al hornabeque ya planta castro.js
   if(!libre(px,py,.018)||enZ(px,py)||dentroU(px,py))continue;const n=.55+.25*Math.sin(px*4.1+Math.sin(py*2.7)*1.3)+.2*Math.sin(py*3.3+Math.cos(px*2.1)*2);if(n<.3)continue;
-  const r=rn();TR.push([px,py,r<.38?0:r<.65?4:r<.8?1:r<.92?2:3])}
- C2.arboles=TR.length;
- {const esp=[{tr:cil(.003,.0045,1,5).translate(0,.5,0),cp:new THREE.IcosahedronGeometry(1,0),h:[.09,.14],r:[.024,.034],sy:.5,cy:.9,col:[0x2f5f2c,0x356b30,0x2a5528]},// pino piñonero y marítimo
+  const r=rn();TR.push([px,py,r<.38?0:r<.65?4:r<.8?1:r<.92?2:3])}}
+ await tzCede();C2.arboles=TR.length;
+ await tzCede();{const esp=[{tr:cil(.003,.0045,1,5).translate(0,.5,0),cp:new THREE.IcosahedronGeometry(1,0),h:[.09,.14],r:[.024,.034],sy:.5,cy:.9,col:[0x2f5f2c,0x356b30,0x2a5528]},// pino piñonero y marítimo
    {tr:cil(.0035,.005,1,5).translate(0,.5,0),cp:new THREE.IcosahedronGeometry(1,1),h:[.07,.11],r:[.03,.042],sy:.85,cy:.7,col:[0x4c8f3a,0x3f7d34,0x5a9440]},// roble
    {tr:cil(.004,.006,1,5).translate(0,.5,0),cp:new THREE.IcosahedronGeometry(1,1),h:[.08,.12],r:[.034,.046],sy:.8,cy:.68,col:[0x3e7a35,0x467f36]},// castaño
    {tr:cil(.002,.003,1,5).translate(0,.5,0),cp:new THREE.IcosahedronGeometry(1,0),h:[.03,.045],r:[.016,.022],sy:1.1,cy:.6,col:[0x24502a,0x2b5a2e]},// camelia
    {tr:cil(.003,.0045,1,5).translate(0,.5,0),cp:castroAbetoCopa(),mat:castroAbetoMat(),h:[.1,.16],r:[.02,.028],sy:4.6,cy:.12,col:[0x223d2b,0x2a4833,0x1f3a2a,0x2d4d36]}];// abeto
-  const trM=new THREE.MeshStandardMaterial({color:0x6b4a32,roughness:1}),cpM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,flatShading:true});
+  await tzCede();const trM=new THREE.MeshStandardMaterial({color:0x6b4a32,roughness:1}),cpM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,flatShading:true});
   const mm=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),co=new THREE.Color();
-  esp.forEach((E,si)=>{const L=TR.filter(p=>p[2]===si);if(!L.length)return;const it=new THREE.InstancedMesh(E.tr,trM,L.length),ic=new THREE.InstancedMesh(E.cp,E.mat||cpM,L.length);it.userData.c2=ic.userData.c2=1;
+  await tzCede();esp.forEach((E,si)=>{const L=TR.filter(p=>p[2]===si);if(!L.length)return;const it=new THREE.InstancedMesh(E.tr,trM,L.length),ic=new THREE.InstancedMesh(E.cp,E.mat||cpM,L.length);it.userData.c2=ic.userData.c2=1;
    L.forEach(([x,y],i)=>{const h=E.h[0]+(E.h[1]-E.h[0])*rn(),r=E.r[0]+(E.r[1]-E.r[0])*rn(),z=gy(x,y)-.003;e.set(0,rn()*6.28,0);q.setFromEuler(e);
     mm.compose(new THREE.Vector3(x,z,y),q,new THREE.Vector3(1,h*E.cy,1));it.setMatrixAt(i,mm);mm.compose(new THREE.Vector3(x,z+h*E.cy,y),q,new THREE.Vector3(r,r*E.sy,r));ic.setMatrixAt(i,mm);
     co.setHex(E.col[(rn()*E.col.length)|0]).offsetHSL(0,0,(rn()-.5)*.06);ic.setColorAt(i,co)});
    it.castShadow=ic.castShadow=!LT;ic.receiveShadow=true;G.add(it,ic)})}
  // ===== juntar =====
- for(const[mat,R]of RAW){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(R.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(R.u,2));g.computeVertexNormals();const mm=new THREE.Mesh(g,mat);mm.receiveShadow=true;G.add(mm)}
- for(const[P_,sol]of[[PARTS,false],[SOLID,true]])for(const[mat,gs]of P_){if(!gs.length)continue;const mm=new THREE.Mesh(mergeGeometries(gs),mat);mm.name='castro2';mm.castShadow=!LT;mm.receiveShadow=true;G.add(mm);if(sol)try{colaBVH(mm)}catch(e){}
-  if(mat===LUZ)mm.onBeforeRender=()=>{const nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0;LUZ.emissiveIntensity=.05+nf*2.2}}
- scene.add(G);C2.G=G;try{c2Piezas()}catch(e){}C2.ms=Math.round(performance.now()-t0)}
+ await tzCede();for(const[mat,R]of RAW){await tzCede();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(R.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(R.u,2));g.computeVertexNormals();const mm=new THREE.Mesh(g,mat);mm.receiveShadow=true;G.add(mm)}
+ await tzCede();for(const[P_,sol]of[[PARTS,false],[SOLID,true]]){await tzCede();for(const[mat,gs]of P_){await tzCede();if(!gs.length)continue;const mm=new THREE.Mesh(mergeGeometries(gs),mat);mm.name='castro2';mm.castShadow=!LT;mm.receiveShadow=true;G.add(mm);if(sol)try{colaBVH(mm)}catch(e){}
+  if(mat===LUZ)mm.onBeforeRender=()=>{const nf=(typeof CIELO!=='undefined'&&CIELO.nf)||0;LUZ.emissiveIntensity=.05+nf*2.2}}}
+ await tzCede();scene.add(G);await tzCede();C2.G=G;await tzCede();try{c2Piezas()}catch(e){}await tzCede();C2.ms=Math.round(performance.now()-t0)}
 // ---------- fin de castro2.js
