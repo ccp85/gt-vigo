@@ -257,3 +257,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Choque con las paredes de verdad: al final de todo, en las siete páginas: python3 fuente/edit_choquefijo.py (se puede repetir; ?choquefijo=0 compara)
 
 # Montajes a trozos: al final de todo, en las siete páginas: python3 fuente/edit_montatrozos.py y luego node fuente/herramientas/trocear.mjs (ver su cabecera; se puede repetir; ?montatrozos=0 compara)
+
+# Valadares: al final de todo, después de edit_montatrozos.py, en las siete páginas: python3 fuente/edit_valadares.py (se puede repetir; ?valadares=0 compara; datos con herramientas/valadares_hornear.py)
