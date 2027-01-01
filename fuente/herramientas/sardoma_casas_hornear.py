@@ -2,7 +2,7 @@
 # El mapa del juego solo traía unas 1.000 casas del catastro en la parroquia; aquí se añaden las demás con las huellas del Instituto Geográfico
 # Nacional (CC BY 4.0) y OpenStreetMap (© colaboradores, ODbL), vía Overture Maps, con sus plantas; el tejado sale del color de la ortofoto.
 # uso: python3 sardoma_casas_hornear.py DIR RAIZ
-#  DIR: lo de sardoma_hornear.py, más ov_building.json ([{src,num_floors,height,g:[[[lon,lat],...]]}] de Overture, caja -8.7205,42.1985,-8.695,42.2245)
+#  DIR: lo de sardoma_hornear.py, más ov_building.json ([{src,num_floors,height,g:[[[lon,lat],...]]}] de Overture, caja -8.742,42.200,-8.688,42.235)
 #  y orto_real.jpg con orto_b.json (PNOA del IGN sin deformar y su caja lon/lat; solo para mirar el color de cada tejado)
 import sys,os,json,math,collections,pickle
 import numpy as np,cv2
@@ -13,7 +13,7 @@ DT,RAIZ=sys.argv[1:3];AQ=os.path.dirname(os.path.abspath(__file__))
 A=json.load(open(AQ+'/sardoma_ajuste.json'));f=RBFInterpolator(np.array(A['src']),np.array(A['dst']),kernel='thin_plate_spline',smoothing=A['suave'],degree=1)
 MX=111320*math.cos(math.radians(A['lat0']));MZ=111195
 Wj=lambda ll:f((lambda q:np.c_[(q[:,0]-A['lon0'])*MX,-(q[:,1]-A['lat0'])*MZ]*.0139)(np.asarray(ll,float).reshape(-1,2)))
-X0,Z0,X1,Z1=94.5,39,111.5,56.5;R=200;W,H=int((X1-X0)*R),int((Z1-Z0)*R);r4=lambda v:round(float(v),4)
+X0,Z0,X1,Z1=90,35,113.5,56.5;R=200;W,H=int((X1-X0)*R),int((Z1-Z0)*R);r4=lambda v:round(float(v),4)
 T={k:np.array(v).reshape(-1,3,3) for k,v in json.load(open(DT+'/srd_tris.json')).items()}
 def masc(ns):
     m=np.zeros((H,W),np.uint8)
@@ -35,15 +35,27 @@ at=lambda x,z:float(G[min(H//2-1,max(0,int((z-Z0)*r2))),min(W//2-1,max(0,int((x-
 # solares de los singulares (sardoma.js): sin casas
 D=json.load(open(os.path.join(RAIZ,'sardoma_detalle.json')));SOL=[Polygon(np.array(q).reshape(-1,2)) for q in D['sol']+[D['atrio'],D['cem'],D['cam']]]
 s=D['s']['pav'];en=lambda s,Q:Polygon([[s[0]+u*s[2]+v*s[4],s[1]+u*s[3]+v*s[5]] for u,v in Q]);SOL.append(en(s,[(-62,-38),(34,-38),(34,21),(-62,21)]));s=D['s']['paz'];SOL+=[en(s,[(-50,-8),(-36,-8),(-36,11),(-50,11)])]
+s=D['s']['gas'];SOL.append(en(s,[(-15,-13),(15,-13),(15,13),(-15,13)]))
+SOL+=[Polygon(np.array(q).reshape(-1,2)) for q in D['pis']+D['pil']]
+SOL.append(Point(93.85,44.66).buffer(.07))        # terraza de la piscina
 SOL=[q.buffer(0) for q in SOL]
 # ---- corredor de la Estrada de Miraflores y su praza: allí los bloques viejos (torcidos y a medias) se quitan y van todas las casas de verdad
 O={o['id']:o for o in json.load(open(DT+'/osm.json'))}
 from shapely.geometry import LineString
 COR=LineString(Wj(O['w38964616']['p'])).buffer(.30).union(Polygon(Wj(O['w97875167']['p'])).buffer(.42)).union(LineString(Wj(O['w97875182']['p'][:9])).buffer(.25))
+# la Finca dos Aires (adosados de colores en media luna) venía en tiras de una pieza: también casa a casa
+AIR=Polygon(Wj(O['w495619655']['p'])).buffer(.12).difference(Polygon(Wj([O['w38848426']['p'][0]])[0]+np.array([[9,9],[9.1,9],[9.1,9.1]])))
+AIR=AIR.union(Polygon([(91.9,46.0),(93.3,46.0),(93.5,46.7),(92.9,47.1),(92.9,47.75),(91.5,48.2),(91.55,47.7)]));SIN=Polygon([(92.62,39.95),(92.8,39.72),(93.75,39.58),(93.78,40.0),(93.62,41.0),(92.5,40.98)]);COR=COR.union(AIR).union(SIN)      # SIN: bloques del Grupo Sindical da Salgueira
+# los bloques del juego que ocupan el sitio de los edificios de la avenida
+import shapely
+SING=shapely.union_all([Polygon([[s_[0]+u*s_[2]+v*s_[4],s_[1]+u*s_[3]+v*s_[5]] for u,v in((u0,v0),(u1,v0),(u1,v1),(u0,v1))]) for s_,u0,u1,v0,v1 in [(D['s'][k],*q) for k,L in D['rec'].items() for q in L]])
+sm_=np.zeros((H,W),np.uint8)
+for g_ in getattr(SING,'geoms',[SING]):cv2.fillPoly(sm_,[np.int32((np.array(g_.exterior.coords)-[X0,Z0])*R)],1)
 nc,lab,st,ce=cv2.connectedComponentsWithStats(VIE);VQ=np.zeros((H,W),bool);VPOL=[]
 for k in range(1,nc):
     if st[k][4]<20:continue
-    if COR.contains(Point(X0+ce[k][0]/R,Z0+ce[k][1]/R)) and not any(q.contains(Point(X0+ce[k][0]/R,Z0+ce[k][1]/R)) for q in SOL):
+    av=sm_[lab==k].mean()>.3
+    if av or COR.contains(Point(X0+ce[k][0]/R,Z0+ce[k][1]/R)) and not any(q.contains(Point(X0+ce[k][0]/R,Z0+ce[k][1]/R)) for q in SOL):
         m=(lab==k).astype(np.uint8);VQ|=m>0;cs,_=cv2.findContours(cv2.dilate(m,np.ones((7,7),np.uint8)),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
         for c in cs:
             c=cv2.approxPolyDP(c,1.2,True).reshape(-1,2)
@@ -65,9 +77,26 @@ def color(ll):
     m=np.zeros((j1-j0,i1-i0),np.uint8);cv2.fillPoly(m,[np.int32(c-[i0,j0])],1);q=OR[j0:j1,i0:i1][m>0].astype(float)
     if len(q)<6:return None
     q=q[q.sum(1)>=np.percentile(q.sum(1),40)];return np.median(q,0)[::-1]
+def aire(ll,am):        # color de cada adosado por el de su tejado: azul, verde, amarillo, naranja o piedra blanca
+    q=color(ll);q=q if q is not None else np.array([200,180,160.]);h,sa,v=[int(a) for a in cv2.cvtColor(np.uint8([[q[::-1]]]),cv2.COLOR_BGR2HSV)[0,0]];B='bloque' if am>300 else 'aires'
+    if 96<=h<=118 and sa>=18 and v>=158:return B+'A'
+    if 24<=h<=37 and v>=196:return B+'M'
+    if 30<h<=118 and sa>=6 or v<160:return B+'V'
+    return B+('L' if int(round(ll[0][0]*-1e6))%5<2 else 'P')
 ED=json.load(open(DT+'/ov_building.json'));OCU=np.zeros((H,W),np.uint8);OUT=[];qu=collections.Counter();rng=np.random.default_rng(1917);IDS=[];FHE=set()
 pr={'Insti':0,'OpenS':1,'Micro':2};L=[(e,r) for e in ED for r in e['g']]
 def area(r):q=np.array(r);return Polygon(np.c_[q[:,0]*MX,q[:,1]*MZ]).buffer(0).area
+# tres hileras de adosados vienen en una sola huella: se cortan a casas de unos 6,3 m
+def corta(r_):
+    c=Wj(r_).mean(0)
+    if not any(math.hypot(c[0]-a,c[1]-b_)<.16 for a,b_ in((91.87,45.1),(92.26,45.24),(92.33,47.13))) or area(r_)<500:return[r_]
+    q=np.array(r_)*[MX,MZ];g=Polygon(q).buffer(0);m_=np.array(g.minimum_rotated_rectangle.exterior.coords);k=int(np.argmax(np.hypot(*np.diff(m_[:3],axis=0).T)));d=m_[k+1]-m_[k];l=np.hypot(*d);d/=l;n_=np.array([-d[1],d[0]]);N=max(2,round(l/6.3));o=[]
+    for i in range(N):
+        a,b_=m_[k]+d*l*i/N,m_[k]+d*l*(i+1)/N;h=g.intersection(Polygon([a-n_*99,b_-n_*99,b_+n_*99,a+n_*99]))
+        if h.is_empty:continue
+        h=max(getattr(h,'geoms',[h]),key=lambda t:t.area).simplify(.6);o.append((np.array(h.exterior.coords)/[MX,MZ]).tolist())
+    print('hilera cortada en',len(o));return o
+L=[(e,q) for e,r in L for q in corta(r)]
 L=sorted(((e,r,area(r)) for e,r in L),key=lambda t:(pr.get(t[0]['src'][:5],2),-t[2]))
 for e,r,am in L:
     if not 16<am<9000:qu['tamaño']+=1;continue
@@ -116,6 +145,9 @@ for e,r,am in L:
     if Polygon(P).exterior.is_ccw:P=P[::-1]
     ys=[at(*q) for q in P];s,m=sm;OCU[s][m]=1;cg=Polygon(P).centroid
     fi='';mll=np.mean(r,0);gr_=Polygon(r).buffer(0)
+    if am>90 and SIN.contains(Point(*c)):fi='sindical';nf=3;tj=1
+    if am>45 and AIR.contains(Point(*c)):            # adosados: el color del tejado manda (y el de la fachada es el mismo)
+        fi=aire(r,am);nf=3 if am>300 else 2;tj=1
     for k_,lo,la in FIC:
         if gr_.contains(Point(lo,la)):fi=k_;FHE.add((k_,round(lo,7)));break
     # tejado a faldones: la cubierta metida hacia dentro (si la planta es un cuadrilátero, la cumbrera la pone sardoma.js)
