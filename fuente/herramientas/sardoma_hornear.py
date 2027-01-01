@@ -5,7 +5,8 @@
 #       100 px/u, origen X0,Z0; solo para clasificar el suelo, encontrar las copas de los árboles y el color de las cubiertas de las naves:
 #       no va dentro del juego). Si además está tops.json ({"x,z":altura}, medido en el juego con __dbg.top), las cubiertas que ya llevan
 #       encima un tejado del juego no se repiten.
-#  RAIZ: carpeta del repositorio. Se puede repetir.
+#  RAIZ: carpeta del repositorio. Se puede repetir. Antes, sardoma_casas_hornear.py (casas que faltaban; deja srd_casas.npy y srd_viejas.npy en DIR;
+#  la primera vez necesita sardoma_detalle.json y srd_tris.json, que salen de aquí: se pasa este, aquel y otra vez este).
 # Encaje: sardoma_ajuste.json (TPS). Sale de los cruces de las calles con el mismo nombre en OSM y en vigo_calles.json, un ICP calle a calle
 # (cada calle real contra la del juego que se llama igual) y otro de las calles sin nombre contra el eje de la calzada; quedan fuera los
 # puntos que no siguen a sus vecinos. Los ejes caen a ~0,006 u y los edificios del catastro, encima de los de OSM.
@@ -32,6 +33,11 @@ for n,v in json.load(open(DT+'/centro_tris.json')).items():
 json.dump({k:np.round(v,4).ravel().tolist() for k,v in M.items()},open(DT+'/srd_tris.json','w'))
 subprocess.run([sys.executable,AQ+'/bouzas_raster.py',json.dumps({'tris':DT+'/srd_tris.json','pre':DT+'/srd_','rect':[X0,X1,Z0,Z1]})],check=True)
 C=np.load(DT+'/srd_cls.npy');H,W=C.shape
+# casas nuevas y bloques viejos que se quitan (sardoma_casas_hornear.py): para el horneado de parcelas cuentan como casa y como tierra
+VIEJAS=NUEVAS=None
+if os.path.exists(DT+'/srd_casas.npy'):
+    red=lambda f_:cv2.resize(np.load(DT+f_).astype(np.float32),(W,H),interpolation=cv2.INTER_AREA)>.5
+    VIEJAS,NUEVAS=red('/srd_viejas.npy'),red('/srd_casas.npy');C[VIEJAS&(C==8)]=1;C[NUEVAS&(C!=7)]=8;np.save(DT+'/srd_cls.npy',C)
 O=json.load(open(DT+'/osm.json'));ID={o['id']:o for o in O}
 # ---- marcos de los edificios singulares: metros de verdad (u hacia el ángulo th, v 90º a la derecha) llevados al juego con la TPS,
 #      que aquí inclina y aplasta; así cada modelo cae justo encima de su planta
@@ -56,6 +62,10 @@ HUE=[q.buffer(0) for q in HUE]
 hm=np.zeros((H,W),np.uint8)
 for q in HUE:
     for g in getattr(q,'geoms',[q]):cv2.fillPoly(hm,[np.int32((np.array(g.exterior.coords)-[X0,Z0])*R)],1)
+if NUEVAS is not None:hc=cv2.dilate(NUEVAS.astype(np.uint8),np.ones((3,3),np.uint8))
+else:hc=np.zeros_like(hm)
+def huc(x,z):
+    i,j=int((x-X0)*R),int((z-Z0)*R);return 0<=i<W and 0<=j<H and bool(hm[j,i] or hc[j,i])
 def hu(x,z):
     i,j=int((x-X0)*R),int((z-Z0)*R);return 0<=i<W and 0<=j<H and bool(hm[j,i])
 # ---- clases del suelo por el color de la ortofoto
@@ -88,8 +98,8 @@ G=G[tuple(ndi.distance_transform_edt(np.isnan(G),return_distances=False,return_i
 at=lambda x,z:float(G[min(H-1,max(0,int((z-Z0)*R))),min(W-1,max(0,int((x-X0)*R)))])
 # ---- jardín: fuera de los solares de los singulares
 JP=os.path.join(RAIZ,'sardoma_jardin.json');Q=json.load(open(JP))
-for k in('arboles','arbustos','palmeras','parras'):Q[k]=[a for a in Q[k] if not hu(a[0],a[1])]
-ok=[not hu(a[0],a[1]) for a in Q['postes']];ix={};k=0
+for k in('arboles','arbustos','palmeras','parras'):Q[k]=[a for a in Q[k] if not huc(a[0],a[1])]
+ok=[not huc(a[0],a[1]) for a in Q['postes']];ix={};k=0
 for i,o in enumerate(ok):
     if o:ix[i]=k;k+=1
 Q['postes']=[a for a,o in zip(Q['postes'],ok) if o];Q['cables']=[[ix[a],ix[c]] for a,c in Q['cables'] if a in ix and c in ix]
@@ -97,7 +107,7 @@ def corta(L):
     o,c=[],[]
     for i in range(1,len(L),3):
         p=L[i:i+3]
-        if hu(p[0],p[1]):
+        if huc(p[0],p[1]):
             if len(c)>=6:o.append([L[0]]+c)
             c=[]
         else:c+=p
@@ -110,7 +120,7 @@ KY=cKDTree(np.array(YA));print('ya había',len(YA))
 # los árboles sueltos del juego donde no hay copa (en medio de patios, huertas o edificios) se quitan en sardoma.js
 cop=copa&np.isin(C,[1,2])&~fu;cop=cv2.morphologyEx(cop.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3),np.uint8));dc=cv2.distanceTransform(cop,cv2.DIST_L2,5)/R
 cerca=ndi.distance_transform_edt(~(copa))/R
-SOB=[a for a in YA if not(X0+.9<a[0]<X1-.9 and Z0+.9<a[1]<Z1-.9) and False or (X0+.9<a[0]<X1-.9 and Z0+.9<a[1]<Z1-.9 and (cerca[int((a[1]-Z0)*R),int((a[0]-X0)*R)]>.05 or hu(a[0],a[1])))]
+SOB=[a for a in YA if not(X0+.9<a[0]<X1-.9 and Z0+.9<a[1]<Z1-.9) and False or (X0+.9<a[0]<X1-.9 and Z0+.9<a[1]<Z1-.9 and (cerca[int((a[1]-Z0)*R),int((a[0]-X0)*R)]>.05 or huc(a[0],a[1])))]
 D['sob']=[v for a in SOB for v in(r3(a[0]),r3(a[1]))];print('árboles que sobran',len(SOB))
 so=set(map(tuple,SOB));KY=cKDTree(np.array([a for a in YA if tuple(a) not in so]))
 rng=np.random.default_rng(5);cd=np.argwhere(dc>.024);cd=cd[np.argsort(-dc[cd[:,0],cd[:,1]]+rng.random(len(cd))*.05)];cel={};arb=[]
@@ -147,7 +157,7 @@ for w in CAL:
         if not(X0+.4<p[0]<X1-.4 and Z0+.4<p[1]<Z1-.4) or not en(CA,*p):continue
         for lado in(1,-1):
             n=np.array([t[1],-t[0]])*lado;o=borde(p,n);q=p+n*(o+.012)
-            if o>=.44 or en(CA,*q) or en(EE,*q) or hu(*q) or any(en(CA,*(q+t*d)) for d in(-.03,.03)):continue
+            if o>=.44 or en(CA,*q) or en(EE,*q) or huc(*q) or any(en(CA,*(q+t*d)) for d in(-.03,.03)):continue
             if puesto and min(math.hypot(q[0]-a,q[1]-c) for a,c in puesto)<(.42 if lado>0 else .5):continue
             puesto.append(tuple(q));an=math.atan2(-n[1],n[0])
             if len(puesto)%7==4:D['co'].append([r3(q[0]),r3(q[1]),r4(at(*q)),r3(an)])
@@ -171,7 +181,7 @@ for w in O:
     for s in(1,-1):
         for dd in(0,.06,-.06,.12,-.12,.18,-.18,.25,-.25):
             p=m+t*dd;o=borde(p,n*s);q=p+n*s*(o+.022)
-            if o<.44 and not hu(*q) and not any(en(CA,*(q+t*a+n*s*b)) or en(EE,*(q+t*a+n*s*b)) for a in(-.034,0,.034) for b in(-.012,.012)) and all(math.hypot(q[0]-a[0],q[1]-a[1])>.2 for a in D['bus']):
+            if o<.44 and not huc(*q) and not any(en(CA,*(q+t*a+n*s*b)) or en(EE,*(q+t*a+n*s*b)) for a in(-.034,0,.034) for b in(-.012,.012)) and all(math.hypot(q[0]-a[0],q[1]-a[1])>.2 for a in D['bus']):
                 D['bus'].append([r4(q[0]),r4(q[1]),r4(at(*q)),r4(math.atan2(n[1]*s,n[0]*s))]);hecho=True;break
         if hecho:break
 lej=lambda x,z:all(math.hypot(x-a[0],z-a[1])>.07 for a in D['bus'])
@@ -204,7 +214,7 @@ for y,L in grp.items():
     for p in getattr(u,'geoms',[u]):
         if p.area<.012:continue
         q=p.representative_point()
-        if y-at(q.x,q.y)<.05 or hu(q.x,q.y) or any(s.contains(q) for s in SOL) or not(X0+.3<q.x<X1-.3 and Z0+.3<q.y<Z1-.3):continue
+        if y-at(q.x,q.y)<.05 or huc(q.x,q.y) or (VIEJAS is not None and VIEJAS[min(H-1,int((q.y-Z0)*R)),min(W-1,int((q.x-X0)*R))]) or any(s.contains(q) for s in SOL) or not(X0+.3<q.x<X1-.3 and Z0+.3<q.y<Z1-.3):continue
         pe=p.buffer(-.02);pe=p if pe.is_empty else max(getattr(pe,'geoms',[pe]),key=lambda a:a.area);m=np.zeros(J1.shape[:2],np.uint8);cv2.fillPoly(m,[np.int32((np.array(pe.exterior.coords)-[X0,Z0])*100)],1)
         s=J1[m>0]
         if len(s)<6:continue

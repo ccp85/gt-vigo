@@ -1,6 +1,6 @@
 # Sárdoma (sardoma.js), en las siete páginas; va al final de la cadena, después de edit_moana.py (usa bouzas.js, el gancho de color de
-# edit_teis2.py y tzMonta/tzCede). Datos: sardoma_detalle.json, sardoma_jardin.json y sardoma_suelo.png
-# (herramientas/sardoma_hornear.py). Repetible: si ya está, solo cambia el bloque de sardoma.js. ?sardoma=0 compara.
+# edit_teis2.py y tzMonta/tzCede). Datos: sardoma_detalle.json, sardoma_jardin.json, sardoma_casas.json y sardoma_suelo.png
+# (herramientas/sardoma_hornear.py y sardoma_casas_hornear.py). Repetible: si ya está, solo cambia el bloque de sardoma.js. ?sardoma=0 compara.
 import sys, os
 D = os.path.dirname(os.path.abspath(__file__))
 FILES = sys.argv[1:] or [f for f in ['index.html', 'webgl.html', 'indexm.html', 'gpu.html', 'gp.html', 'nav.html', 'navm.html'] if os.path.exists(f)]
@@ -11,6 +11,9 @@ for x, y in (('bzSueloGPU', 'srdSueloGPU'), ('bzSuelo', 'srdSuelo'), ('BZT', 'SR
 assert q.count('vec3(.42,.42,.4),vec3(.55,.54,.52)') == 2
 q = q.replace('vec3(.42,.42,.4),vec3(.55,.54,.52)', 'vec3(.20,.195,.18),vec3(.31,.30,.28)')
 JS = JS.replace('/*__SRDSUELO__*/', 'const SRDT={};\n' + q.rstrip())
+# texturas de fachada y teja: las de baionanucleo.js (atlas de 8 vanos por tipo), en una función propia
+n = open(os.path.join(D, 'baionanucleo.js'), encoding='utf8').read(); i = n.index(' const tex=(w,h,f,rep=true)=>'); j = n.index(' const tAsf=tex(64,64'); k = n.index(' const MW=(t,o={})=>'); l = n.index('\n', n.index(' const MAT=[['))
+JS = JS.replace('/*__SRDATLAS__*/', 'function srdAtlas(){\n' + n[i:j] + n[k:l] + '\n return{MAT,tTeja,tZoc}}')
 INI = '// ---------- Sárdoma: suelo, casas, igrexa de San Pedro, colexio, Relfas, centro de saúde, pavillón e pazo (sardoma.js)'
 FIN = '// ---------- fin de sardoma.js\n'
 A = '{const te=teiColor(gx,gz);if(te){zc.set(c,te);continue}}'
