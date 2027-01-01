@@ -278,3 +278,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Freixeiro: al final de todo, después de edit_moana.py, en las siete páginas: python3 fuente/edit_freixeiro.py (se puede repetir; ?freixeiro=0 compara; datos con herramientas/freixeiro_hornear.py)
 
 # Espuma que dura en mar abierto: al final de todo, después de edit_aguaclara.py, en las siete páginas: python3 fuente/edit_espumaviva.py (se puede repetir; ?espumaviva=0 compara)
+# O Morrazo de poniente: python3 fuente/herramientas/hio_hornear.py DIR . (datos; parte del ria_inst.json y su PNG del commit 1ee5b2f) y, al final de todo, python3 fuente/edit_hio.py en las siete páginas (se puede repetir; ?hio=0 compara)
