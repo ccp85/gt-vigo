@@ -5851,12 +5851,15 @@ THREE.BufferGeometry.prototype.computeBoundsTree=computeBoundsTree;THREE.Mesh.pr
 // Muchas calles y edificios se montaban de un tirón al acercarse (la Gran Vía sur, tres segundos): el juego se paraba ese rato. Ahora las
 // funciones «xxxCrea» sueltan el hilo cada pocos ms (await tzCede()) y siguen donde iban, y tzMonta() las pone en fila: nunca dos a la vez,
 // porque algunas comparten datos. Con la pantalla de carga puesta trabajan casi seguido. Las trocea herramientas/trocear.mjs.
+// Recién entrado en casa (entradarapida.js) trabajan lo que sobra de cada imagen y va primero la obra más cercana.
 // ?montatrozos=0: de un tirón, como antes. Estado en window.__TRZ (n: en la fila; mx: lo más que ha tardado un trozo de cada una).
-const TRZ={n:0,t:0,lim:9,cola:Promise.resolve(),mx:{},tot:{},q:'',off:/[?&]montatrozos=0/.test(location.search)};window.__TRZ=TRZ;
-function tzTope(){if(TRZ.off)return 1e9;if(window.__PCA&&window.__PCA.on)return 110;const p=document.getElementById('rPrep');return p&&!p.hidden?60:9}
+const TRZ={n:0,t:0,lim:9,L:[],oc:false,mx:{},tot:{},q:'',off:/[?&]montatrozos=0/.test(location.search)};window.__TRZ=TRZ;
+function tzTope(){if(TRZ.off)return 1e9;if(window.__RAP&&__RAP.act)return __RAP.ms();if(window.__PCA&&window.__PCA.on)return 110;const p=document.getElementById('rPrep');return p&&!p.hidden?60:9}
 function tzMide(){const d=Math.round(performance.now()-TRZ.t);if(d>(TRZ.mx[TRZ.q]||0))TRZ.mx[TRZ.q]=d}
-function tzCede(){if(performance.now()-TRZ.t<TRZ.lim)return;tzMide();return new Promise(r=>setTimeout(()=>{TRZ.lim=tzTope();TRZ.t=performance.now();r()},TRZ.lim>50?0:6))}
-function tzMonta(f){TRZ.n++;const q=TRZ.cola.then(async()=>{TRZ.q=String(f).replace(/^\(\)=>/,'').slice(0,24);TRZ.lim=tzTope();const t0=TRZ.t=performance.now();try{return await f()}finally{tzMide();TRZ.tot[TRZ.q]=Math.round(performance.now()-t0);TRZ.n--}});TRZ.cola=q.catch(()=>{});return q}
+function tzCede(){if(performance.now()-TRZ.t<TRZ.lim)return;tzMide();return new Promise(r=>setTimeout(()=>{TRZ.lim=tzTope();TRZ.t=performance.now();r()},TRZ.lim>50?0:window.__RAP&&__RAP.on?1:6))}
+function tzMonta(f){TRZ.n++;return new Promise((ok,ko)=>{TRZ.L.push({f,ok,ko,k:String(f).replace(/^\(\)=>/,'').slice(0,24)});tzSigue()})}
+async function tzSigue(){if(TRZ.oc)return;TRZ.oc=true;await null;while(TRZ.L.length){if(window.__RAP)await __RAP.turno();let i=0;try{if(window.__RAP&&__RAP.on)i=__RAP.elige(TRZ.L)}catch(e){}const q=TRZ.L.splice(i,1)[0];TRZ.q=q.k;TRZ.lim=tzTope();const t0=TRZ.t=performance.now();
+ try{const v=await q.f();q.ok(v)}catch(e){q.ko(e)}finally{tzMide();TRZ.tot[q.k]=Math.round(performance.now()-t0);TRZ.n--}}TRZ.oc=false}
 // recorrer un grupo entero pieza a pieza (como traverse), soltando el hilo entre una y otra
 async function tzPara(raiz,f){const L=[];raiz.traverse(o=>{L.push(o)});for(const o of L){const w=tzCede();if(w)await w;f(o)}}
 // ---------- fin de montatrozos.js
@@ -6628,7 +6631,7 @@ function imfNitida(tx){const T=TSL,px=T.vec2(1).div(T.vec2(T.textureSize(tx))),s
  const mn=T.min(c,T.min(T.min(l[0],l[1]),T.min(l[2],l[3]))),mx=T.max(c,T.max(T.max(l[0],l[1]),T.max(l[2],l[3])));
  return T.clamp(c.add(c.sub(l[0].add(l[1]).add(l[2]).add(l[3]).mul(.25)).mul(.55)),mn,mx)}
 // calidad alta de entrada (antes había que pulsar G en cada partida); si el equipo no llega, se quita sola y avisa
-function imfVigila(dt){if(!POST.on||!driving||RACE.on||document.hidden||window.__TRAILER||POST.fijo||window.__CALFIJA&&__CALFIJA())return;IMF.t=(IMF.t||0)+dt;if(IMF.t<25)return;IMF.ft=(IMF.ft||dt)+(dt-(IMF.ft||dt))*.03;
+function imfVigila(dt){if(!POST.on||!driving||RACE.on||document.hidden||window.__TRAILER||POST.fijo||window.__RAP?.on||window.__CALFIJA&&__CALFIJA())return;IMF.t=(IMF.t||0)+dt;if(IMF.t<25)return;IMF.ft=(IMF.ft||dt)+(dt-(IMF.ft||dt))*.03;
  IMF.k=IMF.ft>1/(FPSLIM.on?22:27)&&prAct<=.75?IMF.k+dt:Math.max(0,IMF.k-dt*2);
  if(IMF.k>8){POST.on=false;IMF.k=0;mostrar('⚡ Gráficos en modo rendimiento (G para volver a calidad alta)')}}
 // ---------- fin de imagenfinal.js
@@ -10300,7 +10303,7 @@ async function ctrCrea(){const LT=!!window.LITE,G=new THREE.Group();await tzCede
  await tzCede();tareas.push(()=>{for(const[mat,gs]of PARTS){const m=new THREE.Mesh(mergeGeometries(gs),mat);m.castShadow=!LT&&mat!==LUZ&&mat!==ALC;m.receiveShadow=true;G.add(m)}
   scene.add(G);CTR.G=G;CTR.lista=1});
  // se reparte en pasos para no congelar la imagen
- const paso=()=>{const t0=performance.now();CTR.quedan=tareas.length;while(tareas.length&&performance.now()-t0<(window.__PCA?.on?110:12)){const f_=tareas.shift();try{f_()}catch(e){console.warn('centro',e);CTR.err=String(e)}}if(tareas.length)setTimeout(paso,30)};await tzCede();paso()}
+ const paso=()=>{const t0=performance.now();CTR.quedan=tareas.length;while(tareas.length&&performance.now()-t0<(window.__RAP?.act?__RAP.ms():window.__PCA?.on?110:12)){const f_=tareas.shift();try{f_()}catch(e){console.warn('centro',e);CTR.err=String(e)}}if(tareas.length)setTimeout(paso,30)};await tzCede();paso()}
 const FOCO_T=[[85.8,14.2,95.2,21.6]];const enFocoT=(x,y)=>FOCO_T.some(Z=>x>Z[0]&&x<Z[2]&&y>Z[1]&&y<Z[3]);
 const TC={hecha:0};window.__TC=TC;setInterval(()=>{if(!TC.hecha)tcChk()},3000);
 function tcChk(){if(TC.hecha||!MAPA)return;for(const[x,y]of[[90,19.13],[87,19],[92.5,17.8]])if(sueloRap(x,y)==null)return;
@@ -10332,7 +10335,7 @@ async function tcCrea(){const LT=!!window.LITE,G=new THREE.Group();await tzCede(
   for(const[mat,gs]of L)for(const[geo,A]of gs){const im=new THREE.InstancedMesh(geo,mat,A.length);A.forEach(([x,y,z,ry,a,b,c],i)=>{q.setFromAxisAngle(Y,ry);mm.compose(V.set(x,y,z),q,S.set(a,b,c));im.setMatrixAt(i,mm)});
    im.castShadow=!LT;im.receiveShadow=true;im.computeBoundingSphere();G.add(im);n+=A.length}
   scene.add(G);TC.G=G;TC.piezas=n;TC.lista=1});
- let tU=performance.now();const paso=()=>{const t0=performance.now(),gap=t0-tU;tU=t0;const bud=window.__PCA?.on?110:driving&&!window.LITE?6:Math.min(80,Math.max(8,gap*.25));/*edit_arranque3.py*/while(tareas.length&&performance.now()-t0<bud){const f_=tareas.shift();try{f_()}catch(e){console.warn('tejados',e);TC.err=String(e)}}TC.quedan=tareas.length;if(tareas.length)setTimeout(paso,20)};await tzCede();paso()}
+ let tU=performance.now();const paso=()=>{const t0=performance.now(),gap=t0-tU;tU=t0;const bud=window.__RAP?.act?__RAP.ms():window.__PCA?.on?110:driving&&!window.LITE?6:Math.min(80,Math.max(8,gap*.25));/*edit_arranque3.py*/while(tareas.length&&performance.now()-t0<bud){const f_=tareas.shift();try{f_()}catch(e){console.warn('tejados',e);TC.err=String(e)}}TC.quedan=tareas.length;if(tareas.length)setTimeout(paso,20)};await tzCede();paso()}
 window.__fachG=()=>FACH;
 // ---------- detalles de fachada juntos (edit_fachjunta.py) ----------
 // Los detalles de fachada (ventanas, persianas, balcones, toldos, galerías...) van en "trozos" de ~250 m, cada uno con una
@@ -17587,7 +17590,7 @@ async function gvTejados(){const LT=!!window.LITE,G=new THREE.Group();await tzCe
   for(const[mat,gs]of L)for(const[geo,A]of gs){const im=new THREE.InstancedMesh(geo,mat,A.length);A.forEach(([x,y,z,ry,a,b,c,rx],i)=>{E.set(rx,ry,0,'YXZ');q.setFromEuler(E);mm.compose(V.set(x,y,z),q,S.set(a,b,c));im.setMatrixAt(i,mm)});
    im.castShadow=!LT;im.receiveShadow=true;im.computeBoundingSphere();G.add(im);k+=A.length}
   scene.add(G);GVT.G=G;GVT.piezas=k;GVT.placas=pl;GVT.puntos=n;GVT.lista=1});
- let tU=performance.now();const paso=()=>{const t0=performance.now(),gap=t0-tU;tU=t0;const bud=window.__PCA?.on?110:driving&&!window.LITE?6:Math.min(80,Math.max(8,gap*.25));/*edit_arranque3.py*/while(tareas.length&&performance.now()-t0<bud){const f_=tareas.shift();try{f_()}catch(e){console.warn('gvtejados',e);GVT.err=String(e)}}GVT.quedan=tareas.length;if(tareas.length)setTimeout(paso,20)};await tzCede();paso()}
+ let tU=performance.now();const paso=()=>{const t0=performance.now(),gap=t0-tU;tU=t0;const bud=window.__RAP?.act?__RAP.ms():window.__PCA?.on?110:driving&&!window.LITE?6:Math.min(80,Math.max(8,gap*.25));/*edit_arranque3.py*/while(tareas.length&&performance.now()-t0<bud){const f_=tareas.shift();try{f_()}catch(e){console.warn('gvtejados',e);GVT.err=String(e)}}GVT.quedan=tareas.length;if(tareas.length)setTimeout(paso,20)};await tzCede();paso()}
 // ---------- fin de gvdetalle.js
 // ---------- O Berbés (berbes.js) ----------
 // Con Google Earth, Street View y fotos como referencia (toda la geometría es propia):
@@ -22287,7 +22290,7 @@ const chaEnCasa=(u,v)=>u>2&&u<18&&v>2&&v<14,chaEnEsc=(u,v)=>{const E=CHA.ES;retu
 const chaEnGar=(u,v)=>u>18&&u<26.3&&v>1.8&&v<14.2,chaEnPis=(u,v)=>{const[a,b,c,d]=CHA.PO;return u>a&&u<c&&v>b&&v<d};
 function chaHondo(u){const e=(u-CHA.PO[0])/.45;return e<4?-.3*(Math.floor(e)+1):-1.5}
 function chaChoca(f,u,v,r){for(const L of[CHA.WA,CHA.MU])for(const q of L)if(q[0]===f){const dx=u-Math.max(q[1],Math.min(q[3],u)),dy=v-Math.max(q[2],Math.min(q[4],v));if(dx*dx+dy*dy<r*r)return true}
- if(f===0){if(chaCorte(u,v)>-.75)return true;for(const a of APARC){const x=chaX(u)-a.x,y=chaZ(v)-a.y;if(Math.abs(x)>.12||Math.abs(y)>.12||a.tipo==='heli')continue;const c=Math.cos(a.a),s=Math.sin(a.a),k=Math.abs(x*c-y*s)/CHA.m,l=Math.abs(x*s+y*c)/CHA.m;if(k<(a.moto?1.25:2.15)+r*.7&&l<(a.moto?.35:.95)+r*.7)return true}}return false}
+ if(f===0){if(chaCorte(u,v)>-.75)return true;if(u>CHA.W-1.1&&window.__RAP&&__RAP.cerrada)return true;for(const a of APARC){const x=chaX(u)-a.x,y=chaZ(v)-a.y;if(Math.abs(x)>.12||Math.abs(y)>.12||a.tipo==='heli')continue;const c=Math.cos(a.a),s=Math.sin(a.a),k=Math.abs(x*c-y*s)/CHA.m,l=Math.abs(x*s+y*c)/CHA.m;if(k<(a.moto?1.25:2.15)+r*.7&&l<(a.moto?.35:.95)+r*.7)return true}}return false}
 function chaSale(){const S=CHA.S;CHA.S=null;if(!S)return;if(S.nad)chaSeca(S);sombraPie.scale.setScalar(1);P.gy=null;P._sx=P.x;P._sy=P.y;const s_=document.querySelector('#vel small');if(s_)s_.textContent='km/h · flechas o WASD · E subir/bajar'}
 function chaMoja(S){const nad=new THREE.Group(),piv=new THREE.Group(),f=mkPersona();f.scale.setScalar(.8*window.ESC_PJ);f.position.y=-.026;piv.add(f);piv.rotation.z=-1.2;nad.add(piv);nad.userData.f=piv;nad.userData.cha=1;scene.add(nad);S.nad=nad;S.B={WY:CHA.Y0-.14*CHA.m,libre:true};persona.visible=false;sombraPie.visible=false;if(!CHA.banho){CHA.banho=1;chaDi('🏊 ¡Al agua! Nada hacia el borde para salir',3)}}
 function chaSeca(S){scene.remove(S.nad);S.nad=null;try{nadoAnimFin()}catch(e){}persona.visible=driving&&MODO==='pie'}
@@ -22335,14 +22338,14 @@ function chaCam(dt,u,v){const C=CHA;if(MODO!=='coche'||!driving||CAMC!==0||u<17|
 // lo que se mueve solo: puerta, portón, portalón, agua y luces según la hora
 function chaMueve(dt){const C=CHA,u=chaU(P.x),v=chaV(P.y),d=Math.hypot(u-17,v-14);C.G.visible=d<640;if(d>400)return;const k=Math.min(1,dt*2.6),ap=(o,q)=>o+(q-o)*k,pie=MODO==='pie'||MODO==='coche';
  C.GR.int.visible=d<150||MODO==='heli'&&d<200;C.GR.tg.visible=!(MODO==='coche'&&CAMC===2&&chaEnGar(u-1.6,v));chaCam(dt,u,v);
- const f0=!C.S||C.S.f===0;C.ap=C.ap||[0,0,0];C.ap[0]=ap(C.ap[0],pie&&f0&&Math.hypot(u-15.1,v-14)<3?1:0);C.ap[1]=ap(C.ap[1],pie&&f0&&u>17.2&&u<37&&v>0&&v<18?1:0);C.ap[2]=ap(C.ap[2],pie&&f0&&u>23&&u<46&&v>-3&&v<19?1:0);
+ const f0=!C.S||C.S.f===0;C.ap=C.ap||[0,0,0];C.ap[0]=ap(C.ap[0],pie&&f0&&Math.hypot(u-15.1,v-14)<3?1:0);C.ap[1]=ap(C.ap[1],pie&&f0&&u>17.2&&u<37&&v>0&&v<18?1:0);C.ap[2]=ap(C.ap[2],pie&&f0&&u>23&&u<46&&v>-3&&v<19&&!(window.__RAP&&__RAP.cerrada)?1:0);if(window.__RAP)__RAP.frena(u,v);
  C.pta.rotation.y=C.ap[0]*1.75;for(const p of C.por){p.position.y=C.ap[1]*2.62;p.scale.y=1-C.ap[1]*.88}C.ver.position.z=8+C.ap[2]*7.7;
  const t=performance.now()/1000;C.tAgua.offset.set(t*.012+Math.sin(t*.4)*.02,t*.008);const nf=CIELO.nf||0;if(C.nf===undefined||Math.abs(nf-C.nf)>.02){C.nf=nf;for(const q of C.MATS)q.emissiveIntensity=q.userData.lz?q.userData.lz[0]+(q.userData.lz[1]-q.userData.lz[0])*nf:q.userData.int*(1+.75*nf)}}
 {const t0=tunel;tunel=function(dt){try{if(chaTick(dt))return true}catch(e){console.warn('chalet',e);CHA.err=String(e&&e.stack||e);CHA.S=null}return t0(dt)}}
 // acciones: usar las cosas de la casa; dentro no se sube uno a los coches a través de la pared
 function chaAcc(){const S=CHA.S;if(!S)return null;const u=chaU(P.x),v=chaV(P.y);for(const a of CHA.ACC)if(a.f===S.f&&Math.hypot(a.u-u,a.v-v)<a.r)return a;return null}
 {const b0=buscarObjetivo;buscarObjetivo=function(){if(!CHA.S||MODO!=='pie')return b0();const a=chaAcc();if(a){objetivo={k:'cha',a};return a.txt()}objetivo=null;const u=chaU(P.x),v=chaV(P.y);if(CHA.S.f===1||CHA.S.nad||chaEnCasa(u,v))return null;const t=b0();if(objetivo&&objetivo.k==='aparc'&&objetivo.v.moto)return'Subir a la moto';return t}}
-{const a0=accion;accion=function(){const de=MODO==='pie'&&objetivo&&objetivo.k==='aparc'&&objetivo.v.cha?objetivo.v:null;if(de&&!CHA.S){a0();if(MODO==='coche')de.cha();return}if(CHA.S&&MODO==='pie'&&driving){const a=chaAcc();if(a){a.fn();return}if(CHA.S.nad||CHA.S.f===1||chaEnCasa(chaU(P.x),chaV(P.y)))return}a0();if(de&&MODO==='coche'){de.cha();chaDi(de.moto?'🏍️ ¡A rodar por Vigo!':'🚗 El portalón se abre solo: ¡a la ciudad!',3.5)}}}
+{const a0=accion;accion=function(){const de=MODO==='pie'&&objetivo&&objetivo.k==='aparc'&&objetivo.v.cha?objetivo.v:null;if(de&&!CHA.S){a0();if(MODO==='coche')de.cha();return}if(CHA.S&&MODO==='pie'&&driving){const a=chaAcc();if(a){a.fn();return}if(CHA.S.nad||CHA.S.f===1||chaEnCasa(chaU(P.x),chaV(P.y)))return}a0();if(de&&MODO==='coche'){de.cha();chaDi(de.moto?'🏍️ ¡A rodar por Vigo!':window.__RAP&&__RAP.cerrada?'🚗 El portalón se abre en un momento…':'🚗 El portalón se abre solo: ¡a la ciudad!',3.5)}}}
 CHA.tick=chaTick;CHA.choca=chaChoca;
 // ---------- fin de chalet.js
 // ---------- agua viva: mar abierto, orilla y piscina (aguaviva.js)
@@ -23460,6 +23463,8 @@ function cpsHaz(L){const t0=performance.now(),{X0,Z0,E}=CPS,W=Math.round((CPS.X1
 // En las fases 1 a 3 casi no se dibuja (PCA.mudo) y las colas trabajan con más tiempo por paso: así carga antes.
 // Empezada la vuelta ya no se vuelve a ese modo aunque llegue alguna pieza (se quedaba a 2 imágenes por segundo hasta el final).
 // Mientras tapa, las teclas no llegan al juego. Las frases se cambian aquí abajo. Fondo: img/carga.jpg.
+// Con JUGAR se entra antes todavía (ene 2027, entradarapida.js): en cuanto están el terreno y la casa, con una vuelta de cámara corta; la
+// ciudad se monta mientras se anda por ella. Las cuatro fases quedan para Continuar, los minijuegos y el mapa.
 // Navidad (PCA.rep): la abre empezarReparto con pcaAbre(true). Todo se prepara con la carroza quieta en Porta do Sol; después sale el
 // trineo a la ría, se prepara también esa vista y, al quitarse la pantalla, empieza a volar. Mientras tapa, el minijuego está parado.
 // ?pantallacarga=0 (o window.__PCA_OFF) la quita. Estado en window.__PCA.
@@ -23504,14 +23509,14 @@ function pcaObras(){let n=TRZ.n;for(const f of[()=>CTR.hecha&&!CTR.lista&&!CTR.e
 // imagen por imagen, la cámara mira a todos los lados: primero solo lo de cerca, luego más lejos y al final todo. Tras cada
 // lado espera a que la tarjeta gráfica acabe: si se le pide todo de golpe se queda bloqueada, y Chrome la reinicia (pantalla azul)
 const pcaGpu=async()=>{try{const q=R.backend&&R.backend.device&&R.backend.device.queue;if(q&&q.onSubmittedWorkDone)await Promise.race([q.onSubmittedWorkDone(),new Promise(r=>setTimeout(r,20000))])}catch(e){}};
-async function pcaVuelta(id){const vive=()=>PCA.on&&id===PCA.n,cu=()=>new Promise(r=>requestAnimationFrame(r)),antes=window.__CAMV;await nvfPrepara();const tv=performance.now();try{nadPrepara(pcam.position)}catch(e){console.warn('nadador',e)}try{const L_=R.backend&&R.backend.device?[1.2,3.5,10,0]:[0],hf=2*Math.atan(Math.tan(110*Math.PI/360)*Math.max(.4,(cv.clientWidth||1)/(cv.clientHeight||1))),nl=Math.max(3,Math.min(8,Math.ceil(2*Math.PI/(hf*.9)))),V_=[];
+async function pcaVuelta(id,casa){const vive=()=>PCA.on&&id===PCA.n,cu=()=>new Promise(r=>requestAnimationFrame(r)),antes=window.__CAMV;await nvfPrepara();const tv=performance.now();try{nadPrepara(pcam.position)}catch(e){console.warn('nadador',e)}try{const L_=casa?[.6,.6]:R.backend&&R.backend.device?[1.2,3.5,10,0]:[0],hf=2*Math.atan(Math.tan(110*Math.PI/360)*Math.max(.4,(cv.clientWidth||1)/(cv.clientHeight||1))),nl=Math.max(3,Math.min(8,Math.ceil(2*Math.PI/(hf*.9)))),V_=[];
   // con la vista muy abierta (110 grados), los lados justos para dar la vuelta entera
-  for(const r of L_)for(let k=0;k<nl;k++)V_.push([r,k*2*Math.PI/nl]);for(let j=0;j<V_.length&&vive()&&performance.now()-tv<(L_.length>1?90000:15000);j++){const[r_,a]=V_[j],c=pcam.position;PCA.v=(j+1)/V_.length*8;
-  window.__CAMV={p:[c.x,c.y,c.z],l:[c.x+Math.cos(a),c.y-.1,c.z+Math.sin(a)],f:110,r:r_};const f0=PCA.f;let n=0;while(vive()&&PCA.f<f0+2&&n++<200)await cu();if(L_.length>1){if(window.__CMG)await __CMG.espera();await pcaGpu()}}}finally{window.__CAMV=antes||null;try{nadPreparado()}catch(e){}}
+  for(const r of L_)for(let k=0;k<nl;k++)V_.push([r,k*2*Math.PI/nl]);for(let j=0;j<V_.length&&vive()&&performance.now()-tv<(casa?6000:L_.length>1?90000:15000);j++){const[r_,a]=V_[j],c=pcam.position;PCA.v=(j+1)/V_.length*8;
+  window.__CAMV={p:[c.x,c.y,c.z],l:[c.x+Math.cos(a),c.y-(casa&&j>=nl?1:.1),c.z+Math.sin(a)],f:110,r:r_};const f0=PCA.f;let n=0;while(vive()&&PCA.f<f0+2&&n++<200)await cu();if(L_.length>1){if(window.__CMG)await __CMG.espera(casa?2500:30000);await pcaGpu()}}}finally{window.__CAMV=antes||null;try{nadPreparado()}catch(e){}}
  // las sombras fijas se hicieron cuando aún faltaban piezas por preparar: otra vez
  if(window.__CMG&&__CMG.n&&R.shadowMap.enabled){R.shadowMap.needsUpdate=true;if(window.__SUNF)__SUNF.shadow.needsUpdate=true}
- await pcaGpu()}
-function pcaAbre(rep){if(PCA.off||PCA.on||RACE.on||REP.on)return false;PCA.rep=!!rep;PCA.intro=false;PCA.v=0;PCA.ob=0;PCA.on=true;PCA.mudo=true;PCA.f=0;PCA.d=null;const id=++PCA.n,t0=performance.now();
+ if(casa&&window.__CMG)await __CMG.espera(8000);await pcaGpu()}
+function pcaAbre(rep){if(PCA.off||PCA.on||RACE.on||REP.on)return false;if(window.__RAP)__RAP.fin();PCA.rep=!!rep;PCA.intro=false;PCA.v=0;PCA.ob=0;PCA.on=true;PCA.mudo=true;PCA.f=0;PCA.d=null;const id=++PCA.n,t0=performance.now();
  if(!document.getElementById('pcaCss')){const s=document.createElement('style');s.id='pcaCss';s.textContent=`
 #pca{position:fixed;inset:0;z-index:99990;overflow:hidden;background:#0b1020;color:#fff;opacity:1;transition:opacity .9s ease;touch-action:none;user-select:none;cursor:default}
 #pca.fuera{opacity:0;pointer-events:none}
@@ -23540,12 +23545,12 @@ body.pca #iGo{z-index:99991!important}
  // imagen seguida: tiempo desde el último parón
  let tp=t0,ult=t0,med=0;const cuadro=()=>{if(!PCA.on||id!==PCA.n)return;const n=performance.now(),d=n-ult;ult=n;med=med?med*.9+d*.1:d;if(d>Math.max(120,med*2.2))tp=n;requestAnimationFrame(cuadro)};requestAnimationFrame(cuadro);
  let p=0,qM=1,tM=0,tD=0,nZ=0,fase=1,nP=-1,tP=0,tE=0,vuelta=0,av='',tA=t0,tv2=0,ps=0,oc=[];
- const acaba=()=>{PCA.mudo=false;PCA.acaba=true;clearTimeout(tF);barra.style.transform='scaleX(1)';num.textContent='100%';el.classList.add('fin');
+ const acaba=ya=>{PCA.mudo=false;PCA.acaba=true;clearTimeout(tF);barra.style.transform='scaleX(1)';num.textContent='100%';el.classList.add('fin');
   const casa=!rep&&!!CHA.S;PCA.ms=Math.round(performance.now()-t0);
-  pon(rep?PCA.finNav:casa?PCA.finCasa:PCA.fin,()=>setTimeout(()=>{PCA.on=false;document.body.classList.remove('pca');el.classList.add('fuera');setTimeout(()=>el.remove(),1000);
+  pon(rep?PCA.finNav:casa?PCA.finCasa:PCA.fin,()=>setTimeout(()=>{PCA.on=false;if(ya)__RAP.empieza();document.body.classList.remove('pca');el.classList.add('fuera');setTimeout(()=>el.remove(),1000);
    if(rep){REP.pcaHecha=true;if(INTRO.on){aviso((REP.spec&&REP.spec.t!=='sleigh'?'👑 '+REP.spec.corto:'🎅 Papá Noel')+' llega a Vigo',2.4,'cuenta');setTimeout(()=>{if(INTRO.on&&!INTRO.anim)mostrar('◀ ▶ guía a los renos · ⤒ Q / ⤓ Z altura · recoge los regalos que flotan sobre la ría')},2500)}}
    // el aviso de los controles, que salía mientras cargaba
-   if(casa)setTimeout(()=>{if(CHA.S&&CHA.S.f===1)chaDi((document.body.classList.contains('pad')?'Joystick':matchMedia('(pointer:coarse)').matches?'▲ ▼ ◀ ▶':'Flechas o WASD')+' para andar · baja las escaleras: el coche está en el garaje',5)},900)},rep?2000:900))};
+   if(casa)setTimeout(()=>{if(CHA.S&&CHA.S.f===1)chaDi((document.body.classList.contains('pad')?'Joystick':matchMedia('(pointer:coarse)').matches?'▲ ▼ ◀ ▶':'Flechas o WASD')+' para andar · baja las escaleras: el coche está en el garaje',5)},900)},rep?2000:ya?500:900))};
  const paso=()=>{if(id!==PCA.n||!PCA.on)return;const n=performance.now();
   if(ps)oc.push([n,Math.max(0,n-ps-210)]);ps=n;while(oc.length&&n-oc[0][0]>2500)oc.shift();PCA.oc=n-t0<4000?1:Math.min(1,oc.reduce((q,o)=>q+o[1],0)/2500);
   // si se abre una carrera o se vuelve al menú, fuera
@@ -23554,6 +23559,9 @@ body.pca #iGo{z-index:99991!important}
   if(!mont){const z=Object.keys(ZEST).find(i=>typeof ZEST[i]==='string'),d=z?dlPct(z):null;q=d==null?.03:d/100*.5;
    if(d===100)q=.5+.1*(1-Math.exp(-(n-(tD=tD||n))/9000));
    if(/^(No se pudo|Error)/.test(lo.textContent)&&!lo.hidden){clearTimeout(tF);X.textContent=lo.textContent;tF=setTimeout(frase,4000)}}
+  // empezando en la casa: dentro en cuanto se puede andar por ella (si en 20 s no se puede, como siempre)
+  else if(!rep&&window.__RAP&&__RAP.casa()&&(vuelta||n-(tM=tM||n)<20000)){if(!vuelta&&__RAP.lista()){vuelta=1;__RAP.vu=true;PCA.tl=Math.round(n-t0);PCA.mudo=false;pcaVuelta(id,true).catch(e=>console.warn('vuelta',e)).then(()=>{vuelta=2})}
+   PCA.d={fase:vuelta?4:1,casa:1,ms:Math.round(n-tM)};if(vuelta===2){acaba(true);return}q=vuelta?.8+.19*(PCA.v||0)/8:.6+.2*(1-Math.exp(-(n-tM)/2500))}
   else{tM=tM||n;const juega=rep?REP.on&&!REP.cargando:driving||(n-tM>8000);try{gestionarZonas(9)}catch(e){}
    const Z=pcaZonas(),falta=Z.filter(z=>!ZEST[z.id]||typeof ZEST[z.id]==='string').length,col_=SUBE.cola.length+BVHQ.length,cola=!rep&&col_<4?0:col_;nZ=Math.max(nZ,falta);qM=Math.max(qM,cola);
    const quieto=n-ult>120?0:n-tp;
@@ -26758,7 +26766,7 @@ const adcEn=(x,z)=>{const L=ADC.I.get(Math.floor(x*2)+','+Math.floor(z*2));if(!L
 function adcOculta(root){ADC.quit+=savQuita(root,/^(edificios|tejado|zocalo|faldon|piezas)/,ADC_CAJA,v=>{const q=adcEn((v[0].x+v[1].x+v[2].x)/3,(v[0].z+v[1].z+v[2].z)/3);if(!q)return false;const b=q.b;return v.every(p=>p.x>b[0]-.03&&p.x<b[2]+.03&&p.z>b[1]-.03&&p.z<b[3]+.03)});
  const M4=new THREE.Matrix4(),W4=new THREE.Matrix4(),Z4=new THREE.Matrix4().makeScale(0,0,0);
  root.traverse(o=>{if(!o.isInstancedMesh||/arbol|copa|tronco|farola|semaf|coche/.test(o.name)||o.userData.arrB)return;let c=0;for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);W4.multiplyMatrices(o.matrixWorld,M4);if(adcEn(W4.elements[12],W4.elements[14])){o.setMatrixAt(i,Z4);c++}}if(c)o.instanceMatrix.needsUpdate=true})}
-async function adcCrea(D,JD){const LT=!!window.LITE,t0=performance.now(),PL=.075,BAY=.0417,resp=()=>new Promise(r=>setTimeout(r,0));let tk=performance.now();const cede=async()=>{if(performance.now()-tk>(window.__PCA&&__PCA.on?110:10)){await resp();tk=performance.now()}};
+async function adcCrea(D,JD){const LT=!!window.LITE,t0=performance.now(),PL=.075,BAY=.0417,resp=()=>new Promise(r=>setTimeout(r,0));let tk=performance.now();const cede=async()=>{if(performance.now()-tk>(window.__RAP?.act?__RAP.ms():window.__PCA&&__PCA.on?110:10)){await resp();tk=performance.now()}};
  const H=(a,b,c)=>{const v=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return v-Math.floor(v)};let sd=53;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
  const G=ADC.G=new THREE.Group();G.name='arredor';scene.add(G);ADC.GS.push(G);
  // ---- muros, sebes, portales, parras, arbustos y postes: las piezas de bouzas.js
@@ -35216,7 +35224,7 @@ async function chnCrea(D,JD){const t0=performance.now(),LT=!!window.LITE,G=new T
 // en el GPS, en «📍 Direcciones frecuentes»: puntos de calle junto a cada sitio
 setTimeout(()=>{try{if(!window.__CHN_OFF&&typeof ZNO!=='undefined'&&!ZNO.some(q=>/Chenlo/.test(q[0])))ZNO.push(['Chenlo',112,102.5,6.5]);if(!window.__CHN_OFF&&typeof DESTINOS!=='undefined'&&!DESTINOS.some(d=>/San Xoán de Chenlo/.test(d[0])))DESTINOS.push(['⛪ Igrexa de San Xoán de Chenlo',115.56,101.51],['✝️ Cruz de Vilar (Chenlo)',106.53,107.28],['⛲ Fonte da Escusa (Chenlo)',111.66,103.39])}catch(e){}},0);
 // ---------- fin de chenlo.js
-function subePaso(){const tA=performance.now(),bud=window.__PCA?.on?110:driving&&!window.LITE?5:12;while(SUBE.cola.length&&performance.now()-tA<bud)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,window.__PCA?.on?0:30)}
+function subePaso(){const tA=performance.now(),bud=window.__RAP?.act?__RAP.ms():window.__PCA?.on?110:driving&&!window.LITE?5:12;while(SUBE.cola.length&&performance.now()-tA<bud)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,window.__PCA?.on?0:window.__RAP?.on?2:30)}
 function subeUno(){
  // primero el edificio más cercano a donde estás
  const fx=driving?P.x:ctl.target.x,fy=driving?P.y:ctl.target.z;let bi=0,bd=1e9;for(let i=0;i<SUBE.cola.length;i++){const o=SUBE.cola[i];if(!o.userData.bc){const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();o.updateMatrixWorld(true);o.userData.bc=g.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld)}const c=o.userData.bc,d=Math.hypot(c.x-fx,c.z-fy);if(d<bd){bd=d;bi=i}}
@@ -35263,8 +35271,8 @@ function pasoBVH(){const t0=performance.now();
    for(let k=0;k<BVHQ.length;k++){const o=BVHQ[k];let c=o.userData.bc;if(!c){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();o.updateMatrixWorld(true);c=o.userData.bc=g.boundingSphere.center.clone().applyMatrix4(o.matrixWorld)}const d=(c.x-fx)**2+(c.z-fy)**2;if(d<bd){bd=d;i=k}}}
   const o=BVHQ.splice(i,1)[0];let rr=o;while(rr.parent)rr=rr.parent;if(rr!==scene)continue;          // de una zona ya descargada: fuera, sin esperar
   try{o.geometry.computeBoundsTree()}catch(e){}if(o.userData.suelo)GROUND.push(o);else(window.OBST=window.OBST||[]).push(o);
-  if(performance.now()-t0>(window.__PCA?.on?110:8))break}
- setTimeout(pasoBVH,window.__PCA?.on?0:16)}
+  if(performance.now()-t0>(window.__RAP?.act?__RAP.ms():window.__PCA?.on?110:8))break}
+ setTimeout(pasoBVH,window.__PCA?.on?0:window.__RAP?.on?2:16)}
 // ---------- CANTOS DE CALLES: calzadas, aceras y zonas verdes con lados (no láminas flotando) ----------
 // En las zonas, calzada, aceras y jardines son láminas planas puestas a distinta altura sobre la tierra (verde ≈ +0,015,
 // calzada ≈ +0,025, aceras ≈ +0,04) y sin lados: en el borde se veía el canto abierto y parecían hojas flotando sobre el suelo.
@@ -35997,7 +36005,7 @@ function cargaZona(id,NP,k,N){try{gtvEv('zona/'+id,'Zona '+id)}catch(e){}return 
   root.traverse(o=>{if(!o.isMesh)return;o.castShadow=!/agua|zocalo/.test(o.name);o.receiveShadow=!/agua|zocalo/.test(o.name);
     const m=o.material;if(m){m.roughness=.85;m.metalness=0;if(/^(playa|playita)/.test(o.name))m.color.set('#f4dfb6');{const t=/fachada_\w+_([0-9a-f]{6})$/.exec(m.name||'');if(t)m.color.set('#'+t[1]).multiplyScalar(1.08);if(/^fachada/.test(m.name||'')&&m.map)fachadaViva(m);if(/^#/.test(m.name||'')&&/^edificios/.test(o.name))tejadoReal(m)}{const sm=/^(calzada|carril|puente)/.test(o.name)?1:/^(aceras|acera|paseo|muelle|plaza)/.test(o.name)?.8:/^tierra/.test(o.name)?.4:0;if(sm)for(const mm of [].concat(o.material))mojado(mm,sm)}if(/^verde/.test(o.name))for(const mm of [].concat(o.material))cesped(mm);if(/^(calzada|puente)/.test(o.name))for(const mm of [].concat(o.material))if(mm&&mm.name==='calzada')asfaltoReal(mm);if(/^lineas/.test(o.name))for(const mm of [].concat(o.material)){marcaVial(mm);mojado(mm,.9)}if(/agua/.test(o.name)){texturaCosta();aguaSamil(m);WATERS.push(m);water=m;try{o.material=gpuAgua(false);WATERS.push(o.material)}catch(e){console.warn('agua TSL',e)}o.position.y+=.03}
     else if(/piezas|arbol|copa/.test(o.name)||/copa|arbol/.test(m.name||'')){const c=m.color;if(c&&c.g>c.r*1.08&&c.g>c.b*1.05)recorteVista(m)}}});
-  root.traverse(o=>{if(o.isMesh&&/^piezas/.test(o.name)){const m=o.material;if(m&&!Array.isArray(m)&&m.name==='#2c3438')vitrina(m)}});try{orillaZona(root)}catch(e){console.warn('orilla',e)}vidaPlaya(root);try{if(R.compileAsync&&(!driving||window.__PCA?.on))await Promise.race([R.compileAsync(root,driving?pcam:cam,scene),new Promise(r=>setTimeout(r,2500))])}catch(e){}mk('shaders');scene.add(root);try{FALDON(root)}catch(e){console.warn('faldones',e)}root.traverse(o=>{if(o.isMesh&&/edificios|piezas/.test(o.name))colaBVH(o)
+  root.traverse(o=>{if(o.isMesh&&/^piezas/.test(o.name)){const m=o.material;if(m&&!Array.isArray(m)&&m.name==='#2c3438')vitrina(m)}});try{orillaZona(root)}catch(e){console.warn('orilla',e)}vidaPlaya(root);try{if(R.compileAsync&&!(window.__RAP&&__RAP.casa())&&(!driving||window.__PCA?.on))await Promise.race([R.compileAsync(root,driving?pcam:cam,scene),new Promise(r=>setTimeout(r,2500))])}catch(e){}mk('shaders');scene.add(root);try{FALDON(root)}catch(e){console.warn('faldones',e)}root.traverse(o=>{if(o.isMesh&&/edificios|piezas/.test(o.name))colaBVH(o)
    if(o.isMesh&&/^(tierra|calzada|aceras|acera|verde|playa|roca|paseo|playita|carril|muelle|puente)/.test(o.name))colaBVH(o,true)});mk('bvh');return root})()}
 
 // ---------- orillas de las playas y arena realista (orilla.js, lo mete edit_orilla.py) ----------
@@ -36472,7 +36480,7 @@ let finPrimera;const PRIMERA=new Promise(r=>finPrimera=r);
 let ZMETA=null;const ZEST={},ZFALLOS={};let zcola=Promise.resolve(),primera=true,cargadas=0;
 function zonaDist(z,x,y){const g=ZMETA.g;let d=1e9;const c=z.celdas;for(let i=0;i<c.length;i+=2){const cx=(c[i]+.5)*g,cy=(c[i+1]+.5)*g;const e=Math.max(Math.abs(cx-x),Math.abs(cy-y))-g/2;if(e<d)d=e}return Math.max(0,d)}
 function pedirZona(id){if(ZEST[id])return;ZEST[id]='cola';const st=document.getElementById('stream');
- zcola=zcola.then(async()=>{if(ZEST[id]!=='cola')return;ZEST[id]='cargando';const z=ZMETA.zonas.find(q=>q.id===id);
+ zcola=zcola.then(async()=>{if(ZEST[id]!=='cola')return;ZEST[id]='cargando';if(window.__RAP)await __RAP.deja(id);const z=ZMETA.zonas.find(q=>q.id===id);
   st.hidden=false;st.textContent='Cargando '+(z?z.nombre:id)+'…';
   try{const np=(await precargar(id)).pj.partes;const root=await cargaZona(id,np,1,1);ZEST[id]=root;cargadas++;
    if(primera){primera=false;finPrimera();puertoExtras();sunWide();hacerNubes();setSun(night);frame();iso(az);if(window.__zoomIni){cam.zoom=window.__zoomIni;cam.updateProjectionMatrix()}document.getElementById('load').hidden=true;window.msgOff=true}
@@ -43599,7 +43607,7 @@ window.__CVN=()=>({nivel:window.CALIDAD,pr:R.getPixelRatio(),prMax:PRmax,qf:QF,p
 // ---------- fin de calidadviva.js
 function resolucionAdaptativa(dt){if(window.__TRAILER)return;ftAcc+=dt;ftN++;if(ftAcc<1.2)return;const ft=ftAcc/ftN;ftAcc=0;ftN=0;let nv=prAct;const PRmin=Math.min(CVN.pm,PRmax),QMAX=CVN.q,a30=!window.FPSLIM||FPSLIM.on;
  const ah_=performance.now(),RA=window.__RA||(window.__RA={t:0,bloq:0,ok:0}),q0_=QF,baja_=()=>{RA.t=ah_;RA.bloq=ah_+45000;RA.ok=0},sube_=()=>ah_>RA.bloq&&++RA.ok>=3;   // sin vaivén: ver edit_sinvaiven.py
- if(window.NOADAPT||ah_-RA.t<4000){}else if(window.LITE){if(ft>(a30?1/27:1/45)){baja_();if(QF>CVN.qm)QF=Math.max(CVN.qm,QF-.1);else if(prAct>PRmin)nv=Math.max(PRmin,prAct-.125)}else if(ft<(a30?1/28.5:1/55)){if(sube_()){RA.ok=0;if(prAct<PRmax)nv=Math.min(PRmax,prAct+.125);else if(QF<QMAX)QF=Math.min(QMAX,QF+.05)}}else RA.ok=0}else if(ft>(a30?1/27:1/34)){baja_();if(prAct>PRmin)nv=Math.max(PRmin,prAct-.2);else QF=Math.max(CVN.qm,QF-.15)}else if(ft<(a30?1/28.5:1/52)){if(sube_()){RA.ok=0;if(QF<QMAX)QF=Math.min(QMAX,QF+.1);else if(prAct<PRmax)nv=Math.min(PRmax,prAct+.2)}}else RA.ok=0
+ if(window.NOADAPT||window.__RAP?.on||ah_-RA.t<4000){}else if(window.LITE){if(ft>(a30?1/27:1/45)){baja_();if(QF>CVN.qm)QF=Math.max(CVN.qm,QF-.1);else if(prAct>PRmin)nv=Math.max(PRmin,prAct-.125)}else if(ft<(a30?1/28.5:1/55)){if(sube_()){RA.ok=0;if(prAct<PRmax)nv=Math.min(PRmax,prAct+.125);else if(QF<QMAX)QF=Math.min(QMAX,QF+.05)}}else RA.ok=0}else if(ft>(a30?1/27:1/34)){baja_();if(prAct>PRmin)nv=Math.max(PRmin,prAct-.2);else QF=Math.max(CVN.qm,QF-.15)}else if(ft<(a30?1/28.5:1/52)){if(sube_()){RA.ok=0;if(QF<QMAX)QF=Math.min(QMAX,QF+.1);else if(prAct<PRmax)nv=Math.min(PRmax,prAct+.2)}}else RA.ok=0
  if(nv!==prAct||QF!==q0_)RA.t=ah_;
  if(nv!==prAct){prAct=nv;R.setPixelRatio(nv);frame()}}
 // ---------- CARRERA: minijuego arcade en circuito cerrado (Gran Vía → Coia → Avenida de Europa → Samil → Bouzas → Beiramar → Gran Vía)
@@ -48549,10 +48557,11 @@ function galTick(dt){const G=GAL;if(!G.on)return;if(MODO!=='nado'||!BUC.on){if(!
 // Ahora, mientras carga, los del mundo se preparan aparte, en varios hilos, y cada pieza se dibuja cuando el suyo está listo. Jugando,
 // los primeros de cada imagen van como siempre y, si son muchos de golpe, el resto también va aparte. Solo la escena del juego: lo que
 // se dibuja una sola vez en otra escena (nubes, reflejos, fotos de árboles) y el acabado de la imagen siguen al momento.
+// Recién entrado en casa, mientras se monta la ciudad (entradarapida.js), van todos aparte.
 // Solo index y gpu con WebGPU. ?compila=0 lo quita. Estado en window.__CMG (pend: en marcha; n: hechos).
 const CMG={on:!!(R.backend&&R.backend.isWebGPUBackend)&&!/[?&]compila=0/.test(location.search),pend:0,n:0,f:0,MAX:10};window.__CMG=CMG;
 if(CMG.on){const B=R.backend,f=B.createRenderPipeline;B.createRenderPipeline=function(o,p=null){
- if(p||o.scene!==scene||o.object.isQuadMesh||!(PCA.on||CMG.f>=CMG.MAX)){if(!p)CMG.f++;return f.call(this,o,p)}
+ if(p||o.scene!==scene||o.object.isQuadMesh||!(PCA.on||window.__RAP&&__RAP.on||CMG.f>=CMG.MAX)){if(!p)CMG.f++;return f.call(this,o,p)}
  const q=[];f.call(this,o,q);for(const x of q){CMG.pend++;x.finally(()=>{CMG.pend--;CMG.n++})}}}
 // Y los que se sueltan se guardan un rato (CMG.GUARDA). Hay piezas que en cada imagen se dibujan con dos variantes del mismo material (una cara
 // y las dos): el motor tiraba una al pasar a la otra y la volvía a crear igual, unas 20 veces por imagen; preparadas aparte, no llegaban a
@@ -48563,6 +48572,63 @@ if(CMG.on){const Q=R._pipelines,M=CMG.sueltos;for(const k of['_releasePipeline',
 // espera a que no quede ninguno en marcha (o a que pase el tope de tiempo)
 CMG.espera=async(tope=30000)=>{const t=performance.now();while(CMG.pend>0&&performance.now()-t<tope)await new Promise(r=>setTimeout(r,40))};
 // ---------- fin de compilagpu.js
+// ---------- Entrar enseguida: primero la casa, luego la ciudad (entradarapida.js, ene 2027) ----------
+// La partida empieza en el dormitorio del chalet, así que no hace falta esperar a que esté montado todo el centro. Con JUGAR, la pantalla
+// de carga se quita en cuanto están el terreno y la casa, y el resto se monta mientras se anda por ella:
+//  · las colas de montaje trabajan lo que sobra de cada imagen (RAP.ms), no un tiempo fijo cada una;
+//  · las obras de tzMonta() van de la más cercana a la más lejana (RAP_P: dónde está cada una), no por orden de llegada;
+//  · las piezas que se dibujan por primera vez entran poco a poco (RAP.LIM ms por imagen) y sus materiales se preparan aparte: la ciudad
+//    va apareciendo, en vez de parar la imagen;
+//  · el portalón de la parcela no se abre hasta que el barrio está montado (RAP.cerrada), como mucho RAP.TOPE ms. Por la casa, el jardín y
+//    el garaje se anda desde el principio.
+// Solo con JUGAR y el motor WebGPU (index y gpu). Continuar, los minijuegos, el mapa y Navidad cargan como siempre.
+// ?entrada=0 deja la carga de antes. Estado en window.__RAP.
+const RAP={puede:!window.LITE&&!window.SOLO_CARRERA&&!PCA.off&&!CHA.off&&!!(R.backend&&R.backend.isWebGPUBackend)&&!/[?&]entrada=0/.test(location.search),
+ on:false,vu:false,get act(){return this.on||this.vu&&PCA.on},gob:false,cerrada:false,tf:0,t0:0,LIM:5,TOPE:60000,nuevas:0,salt:0,quieto:0};window.__RAP=RAP;
+// dónde está cada obra de tzMonta (por el principio de su función). Una obra nueva que no esté aquí cuenta como a 9 u (~570 m).
+const RAP_P={cst:[87,27.9],c1:[86,27.7],c2:[86,25.2],c3:[84.5,28.2],c4:[88.5,28.7],eli:[92.1,26.7],eint:[92.1,26.7],pze:[93.7,30.1],ecu:[92.4,23.6],vzf:[90,24.5],pdr:[90,26],gvf:[91.5,31],gve:[89,38],gvs:[94.7,27.5],gvT:[95.9,25.4],
+ rampaGV:[93.5,28],gven:[96.5,23.5],gvno:[96.7,23.4],gvu:[97,22.6],cin:[96.7,25.6],xus:[96.6,29],pan:[84.5,22],ss:[85.6,20.9],bb:[82.2,19.9],psol:[87.1,17.9],pgb:[89.7,17.9],casaArtes:[90.3,17.8],cv:[86.5,15.5],ccv:[86.5,15.8],
+ ctr:[90.1,19.6],tc:[90.1,19.6],cnv:[88.3,12.4],nau:[90.6,12.9],pam:[78,46.2],'bmrCrea(CTD)':[78.5,31],'bmrCrea(BNV)':[77.3,31.4],'bmrCrea()':[76,27],'bmrCrea(TRV)':[78.4,47.9],'bmrCrea(TLZ)':[66,41],'bmrCrea(BMO)':[63,39],fx:[85.3,47.9],srd:[102.7,49],cas:[82.5,52.4],paz:[83,55],bld:[69.6,59.6],hal:[102,18.6],pto:[95,17],pesq:[78,17],coia:[64,52],cbi:[61,50.5]};
+const rapSitio=k=>RAP_P[k]||RAP_P[(/^(gvTejados|rampaGV|casaArtes)/.exec(k)||[])[1]==='gvTejados'?'gvT':(/^(rampaGV|casaArtes)/.exec(k)||/^([a-z0-9]+?)(?:Crea|Plaza|Bulevar|Calle|Oculta)\b/.exec(k)||[])[1]];
+// ¿se va a empezar en la casa?
+RAP.casa=()=>RAP.puede&&!PCA.rep&&!!CHA.ini&&START===CHA.ini&&!CHA.err&&!RACE.on&&!REP.on;
+// ¿ya se puede? el protagonista en el dormitorio y el terreno de alrededor con sus búsquedas rápidas
+RAP.lista=()=>!!(driving&&CHA.G&&CHA.S)&&!BVHQ.some(o=>o.userData.suelo);
+// las demás zonas esperan a que se haya entrado: montar una ocupa el ordenador varios segundos
+RAP.deja=async id=>{const t=performance.now();while(id!=='centro'&&PCA.on&&RAP.casa()&&!RAP.on&&performance.now()-t<40000)await new Promise(r=>setTimeout(r,100))};
+// y las obras también (en la vuelta de cámara solo estorban)
+RAP.turno=async()=>{const t=performance.now();while(PCA.on&&RAP.casa()&&!RAP.on&&(RAP.vu||performance.now()-t<20000))await new Promise(r=>setTimeout(r,40))};
+// ms que puede trabajar ahora una cola: lo que queda hasta RAP.tf+lim, contando desde que acabó la última imagen
+RAP.ms=()=>{if(!RAP.on)return 3;const lim=CHA.S?15:9;return Math.max(2,lim-(performance.now()-RAP.tf))};
+{const f=()=>{if(!RAP.on)return;setTimeout(()=>{RAP.tf=performance.now()},0);requestAnimationFrame(f)};RAP.marca=()=>requestAnimationFrame(f)}
+// cuál de las obras en espera va ahora: la más cercana (a saltos de 1 u: las del mismo sitio siguen en su orden)
+RAP.elige=L=>{let b=0,bd=1e9;L.forEach((q,i)=>{const p=rapSitio(q.k),d=p?Math.floor(Math.hypot(p[0]-P.x,p[1]-P.y)):9;if(d<bd){bd=d;b=i}});return b};
+// se ha quitado la pantalla: a montar el resto
+RAP.empieza=()=>{RAP.on=RAP.gob=true;RAP.cerrada=true;RAP.t0=RAP.tf=performance.now();RAP.quieto=0;RAP.marca();try{gestionarZonas(99)}catch(e){}RAP.rev=setInterval(rapRevisa,500)};
+function rapRevisa(){const t=performance.now()-RAP.t0,cx=chaX(17),cz=chaZ(14);if(!driving||RACE.on||REP.on){rapFin();return}
+ if(RAP.cerrada){const z=ZEST.puerto,falta=!z||typeof z==='string',cola=SUBE.cola.some(o=>{const c=o.userData.bc;return c&&Math.hypot(c.x-cx,c.z-cz)<2}),
+   barrio=!window.__ADC_OFF&&!ADC.ok&&!ADC.err,monte=TRZ.L.some(q=>{const p=rapSitio(q.k);return p&&Math.hypot(p[0]-cx,p[1]-cz)<2});
+  RAP.falta={zona:falta,cola,barrio,monte};if(t>4000&&!falta&&!cola&&!barrio&&!monte||t>RAP.TOPE){RAP.cerrada=false;RAP.msCalle=Math.round(t);if(RAP.avisado)mostrar('El portalón ya se abre')}
+  else if(CHA.S&&CHA.S.f===0||MODO==='coche'){const u=chaU(P.x),v=chaV(P.y);if(u>27&&v>1&&v<15&&performance.now()-(RAP.ta||0)>6000){RAP.ta=performance.now();RAP.avisado=true;mostrar('El portalón se abre en un momento…');avisoT=3}}}
+ // todo montado: las colas vuelven a su ritmo de siempre
+ const libre=!RAP.cerrada&&!TRZ.n&&!SUBE.cola.length&&!BVHQ.length&&!pcaZonas().some(z=>!ZEST[z.id]||typeof ZEST[z.id]==='string')&&!pcaObras();RAP.quieto=libre?RAP.quieto+1:0;if(RAP.quieto>10||t>300000)rapFin()}
+function rapFin(){clearInterval(RAP.rev);if(RAP.on)RAP.msTodo=Math.round(performance.now()-RAP.t0);RAP.on=RAP.cerrada=false}RAP.fin=rapFin;
+// en coche, el portalón cerrado no se atraviesa (a pie lo hace chaChoca) ni cuenta como atasco (el juego sacaría el coche a la calle)
+RAP.frena=(u,v)=>{if(!RAP.cerrada||MODO!=='coche'||u<=30.4||u>34||v<1||v>15)return;P.x=chaX(30.4);P.stuck=P.chkT=0;if(P.v*Math.cos(P.a)>0)P.v=0};
+// piezas nuevas: preparar cada una cuesta un rato la primera vez que se dibuja (en la pantalla, en cada sombra y en el reflejo). Pasado el
+// tope de la imagen, el resto espera a las siguientes. Las sombras que se guardan se rehacen cuando entra algo que faltaba.
+if(RAP.puede){const f=R.renderObject,V=new WeakMap();let g=0,gs=0,n0=-1,ts=0;
+ const sombra=()=>{const n=performance.now();if(n-ts<700)return;ts=n;R.shadowMap.needsUpdate=true;if(window.__SUNF)__SUNF.shadow.needsUpdate=true};
+ R.renderObject=function(o,sc,c,ge,m,...r){if(!(RAP.gob||RAP.vu)||RACE.on||REP.on||o.isQuadMesh||sc!==scene)return f.call(this,o,sc,c,ge,m,...r);
+  const x=this._currentRenderContext;let s=V.get(o);if(!s)V.set(o,s=new Map());const k=x?x.id:0;if(s.get(k)===m||PCA.on){s.set(k,m);return f.call(this,o,sc,c,ge,m,...r)}
+  const fr=RAP.nf;if(fr!==n0){n0=fr;g=gs=0;if(RAP.pend){RAP.pend=false;sombra()}}
+  if(s.has(k)||Array.isArray(o.material)){s.set(k,m);return f.call(this,o,sc,c,ge,m,...r)}
+  // lo que va con el protagonista (él, su coche, la casa) no espera; y las sombras y reflejos tienen su tope aparte, para que no retrasen la pantalla
+  const e=o.matrixWorld.elements,pant=c===pcam,mio=o.userData.cha||Math.abs(e[12]-P.x)<.5&&Math.abs(e[14]-P.y)<.5;
+  if(!mio&&(pant?g>RAP.LIM:gs>RAP.LIM*.4)){RAP.salt++;if(!pant)RAP.pend=true;return}
+  const t=performance.now();try{return f.call(this,o,sc,c,ge,m,...r)}finally{s.set(k,m);RAP.nuevas++;if(pant)g+=performance.now()-t;else gs+=performance.now()-t}};
+ RAP.nf=0;const sl=R.setAnimationLoop.bind(R);R.setAnimationLoop=q=>sl(q&&((...a)=>{RAP.nf++;return q(...a)}))}
+// ---------- fin de entradarapida.js
 // ---------- La tarjeta gráfica se cae: recuperar la partida (graficacaida.js) ----------
 // Si el navegador reinicia la gráfica (bloqueo largo, falta de memoria, cambio de controlador…), el lienzo se queda vacío y solo se ve
 // el degradado azul de la página, con los botones encima. Aquí se detecta, se recarga sola la página y se vuelve al mismo minijuego
