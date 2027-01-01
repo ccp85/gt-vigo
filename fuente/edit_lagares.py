@@ -1,14 +1,20 @@
 import sys,os
 # ================= Minijuego «🚵 Senda do Lagares» (lagares.js) =================
-# En mountain bike por el paseo del río Lagares, de Lavadores a Samil (datos en lagares.json, de herramientas/lagares_hornear.py).
+# En mountain bike por el paseo del río Lagares, de Lavadores a Samil (datos en lagares.json, de herramientas/lagares_hornear.py y herramientas/lagares_samil.py).
 # Las cuatro páginas del mundo abierto (index, indexm, webgl y gpu). Va después de edit_motosria.py (usa sus sonidos y su marca) y de
 # edit_salvamento.py; después hay que pasar edit_menunuevo.py, edit_gpsmapa.py y edit_graficacaida.py (menú, mapa y recarga). Se puede repetir.
 D=os.path.dirname(os.path.abspath(__file__))
 FILES=sys.argv[1:] or [f for f in ['index.html','indexm.html','webgl.html','gpu.html'] if os.path.exists(f)]
 JS=open(os.path.join(D,'lagares.js'),encoding='utf8').read().strip('\n')+'\n'
+# la bici y el ciclista van aparte, en lagaresbici.js, y entran en su marca
+BICI='//@@lagaresbici.js\n';assert JS.count(BICI)==1
+JS=JS.replace(BICI,open(os.path.join(D,'lagaresbici.js'),encoding='utf8').read().strip('\n')+'\n')
 INI='// ---------- Senda do Lagares en mountain bike (lagares.js) ----------';FIN='// ---------- fin de lagares.js\n'
+# en la arena del salto final no se ponen bañistas ni sombrillas (vidaPlaya)
+ARENA="let ok=!orilla(p.x,p.z,.05)&&";ARENA2="let ok=!(typeof lgrPlaya==='function'&&lgrPlaya(p.x,p.z))&&!orilla(p.x,p.z,.05)&&"
 for f in FILES:
-    s=open(f,encoding='utf8',newline='').read()
+    s=open(f,encoding='utf8',newline='').read();assert s.count(ARENA)+s.count(ARENA2)==1,f
+    s=s.replace(ARENA,ARENA2)
     if INI in s:
         a=s.index(INI);b=s.index(FIN)+len(FIN);s=s[:a]+JS+s[b:];open(f,'w',encoding='utf8',newline='').write(s);print('actualizado lagares',f);continue
     def r(a,b):
