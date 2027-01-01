@@ -281,3 +281,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # O Morrazo de poniente: python3 fuente/herramientas/hio_hornear.py DIR . (datos; parte del ria_inst.json y su PNG del commit 1ee5b2f) y, al final de todo, python3 fuente/edit_hio.py en las siete páginas (se puede repetir; ?hio=0 compara)
 
 # Beade: al final de todo, después de edit_sardoma.py, en las siete páginas: python3 fuente/edit_beade.py (se puede repetir; ?beade=0 compara; datos con herramientas/beade_hornear.py y beade_casas_hornear.py)
+# minijuego de mountain bike por la senda del Lagares: después de edit_motosria.py y edit_salvamento.py, en index, indexm, webgl y gpu: python3 fuente/edit_lagares.py, y después edit_menunuevo.py, edit_gpsmapa.py y edit_graficacaida.py (lee lagares.js y lagares.json; se puede repetir)
