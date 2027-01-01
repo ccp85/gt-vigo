@@ -6,6 +6,9 @@ import sys,os
 D=os.path.dirname(os.path.abspath(__file__))
 FILES=sys.argv[1:] or [f for f in ['index.html','indexm.html','webgl.html','gpu.html'] if os.path.exists(f)]
 JS=open(os.path.join(D,'lagares.js'),encoding='utf8').read().strip('\n')+'\n'
+# la bici y el ciclista van aparte, en lagaresbici.js, y entran en su marca
+BICI='//@@lagaresbici.js\n';assert JS.count(BICI)==1
+JS=JS.replace(BICI,open(os.path.join(D,'lagaresbici.js'),encoding='utf8').read().strip('\n')+'\n')
 INI='// ---------- Senda do Lagares en mountain bike (lagares.js) ----------';FIN='// ---------- fin de lagares.js\n'
 # en la arena del salto final no se ponen bañistas ni sombrillas (vidaPlaya)
 ARENA="let ok=!orilla(p.x,p.z,.05)&&";ARENA2="let ok=!(typeof lgrPlaya==='function'&&lgrPlaya(p.x,p.z))&&!orilla(p.x,p.z,.05)&&"
