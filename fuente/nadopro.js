@@ -87,7 +87,7 @@ function npFantasma(N_){if(N_.userData.fan)return;const L=[],M=new Map(),F=N_.us
  for(const o of L){const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||!m.color||m.transparent)continue;if(!M.has(m))M.set(m,npFanMat(m));const q=new THREE.Mesh(o.geometry,M.get(m));q.renderOrder=4;q.castShadow=q.receiveShadow=false;q.raycast=()=>{};o.add(q);F.push(q)}}
 // coloca al nadador en el agua: lo llama nadoAnim. Devuelve cuánto subirlo
 function npAltura(B,N_,sup){if(B.sy==null)return 0;try{npFantasma(N_)}catch(e){N_.userData.fan=N_.userData.fan||[];if(!NP.err){NP.err=String(e);console.warn('nadopro',e)}}
- NPU.y.value=B.sy+(B.pisc?0:mvH(P.x,P.y));const v=!window.__BAJO&&NVI.k!==2;for(const q of N_.userData.fan)q.visible=v;
+ NPU.y.value=B.sy+(B.pisc?0:mvH(P.x,P.y));const v=!window.__BAJO&&NVI.k!==2&&!(!B.pisc&&window.__ACL&&__ACL.on);for(const q of N_.userData.fan)q.visible=v;
  const c=Math.max(0,Math.min(1,1-(sup-P.z)/.03));return(B.sy-sup+(NP.v?NP.v.b:0))*c*c*(3-2*c)}
 // ---- vaso para bucear: paredes y fondo alicatados, cáusticas, focos y la superficie desde abajo
 function npVaso(q){const G=new THREE.Group();G.name='vaso_piscina';const h0=q.h0||.046,h1=q.h1||.075,Y=q.y0,al=(x,z)=>{const u=((x-q.cx)*q.co+(z-q.cz)*q.si)/q.hu;const t=Math.max(0,Math.min(1,(u+.55)/1.1));return h0+(h1-h0)*t*t*(3-2*t)};

@@ -5969,7 +5969,7 @@ function aguaReflejo(){URF.uRfOn.value=0;
  URF.uRfOn.value=1}
 function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Object.assign(m.defines||{},{AGUA_LITE:''});m.onBeforeCompile=sh=>{aguaProfTex();Object.assign(sh.uniforms,UW,UCO,aguaProfU(),USURF,URF,{uMv:MAR3.uA,uSun:SKYU.uSun,uZen:SKYU.uZen,uHor:SKYU.uHor});
  sh.vertexShader='varying vec3 vWp;uniform mat4 uRfM;varying vec4 vRfUv;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.0)).xyz;vRfUv=uRfM*vec4(vWp,1.0);');
- sh.fragmentShader='uniform sampler2D uPf;uniform float uPfOn,uPfK;uniform float uT;uniform float uN;uniform sampler2D uCos;uniform vec4 uCoR;uniform vec3 uSun,uZen,uHor;varying vec3 vWp;uniform sampler2D uRf;uniform float uRfOn;varying vec4 vRfUv;vec3 aN;float aF;float aS;\n'+SURF_GLSL+
+ sh.fragmentShader='uniform sampler2D uPf;uniform float uPfOn,uPfK;uniform float uT;uniform float uN;uniform sampler2D uCos;uniform vec4 uCoR;uniform vec3 uSun,uZen,uHor;varying vec3 vWp;uniform sampler2D uRf;uniform float uRfOn;varying vec4 vRfUv;vec3 aN;float aF;float aS;vec2 gS;float fwS;\n'+SURF_GLSL+
  '#ifdef AGUA_LITE\n#define NOLAS 5\n#else\n#define NOLAS 8\n#endif\n'+
  'float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+
  'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}\n'+
@@ -5983,7 +5983,7 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
  ' r.x=sa>0.?r.x/sa:0.;return r;}\n'+
  'float avR(vec2 p){float n=vn(p+1.3*vn(p*.7+4.));n=1.-abs(2.*n-1.);return n*n*n;}\n'+
  'float avC(vec2 u,float t){vec2 p=mod(u*6.2832,6.2832)-250.,i=p;float c=1.;for(int n=0;n<3;n++){float k=t*(1.-3.5/float(n+1));i=p+vec2(cos(k-i.x)+sin(k+i.y),sin(k-i.y)+cos(k+i.x));c+=1./length(vec2(p.x/(sin(i.x+k)/.005),p.y/(cos(i.y+k)/.005)));}c=1.17-pow(c/3.,1.4);return clamp(pow(abs(c),8.),0.,2.5);}\n'+
- 'float costa(){vec2 uv=(vWp.xz-uCoR.xy)/uCoR.zw;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return 0.;return texture2D(uCos,uv).r;}\nfloat ancho(){vec2 uv=(vWp.xz-uCoR.xy)/uCoR.zw;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return 1.;return texture2D(uCos,uv).g;}\n'+
+ 'float chis(vec2 p,float c,float t){vec2 q=p/c,i=floor(q),f=q-i-.5;float h=h21(mod(i,4096.)),s=sin(h*43.+t*(1.5+3.5*fract(h*7.3)))*.5+.5;s*=s*s;return s*s*9.*(1.-smoothstep(.18,.5,length(f)));}\n'+'float costa(){vec2 uv=(vWp.xz-uCoR.xy)/uCoR.zw;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return 0.;return texture2D(uCos,uv).r;}\nfloat ancho(){vec2 uv=(vWp.xz-uCoR.xy)/uCoR.zw;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return 1.;return texture2D(uCos,uv).g;}\n'+
  sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   vec2 p=vWp.xz;float cs=costa();float aw=ancho()*(1.-smoothstep(.985,.999,cs));   // agua que el mapa da por tierra (charcas): sin espuma
   float fw=max(length(fwidth(p)),1e-5);
@@ -6010,6 +6010,7 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
   float eo=smoothstep(.80,.93,cS)*(1.-smoothstep(.985,1.,cs))*aw*(1.-min(surfMask(p),1.))*(.40+.60*h21(vec2(floor(qo),3.)));
   gr+=dc*eo*(.13*fo*fo*fo-.34*(1.-smoothstep(0.,.12,fo)));
   aN=normalize(vec3(-gr.x,1.,-gr.y));
+  gS=gr;fwS=fw;
   float prof=1.-smoothstep(.12,.8,cs);                                             // 1 = ría honda, 0 = orilla
   vec3 deep=vec3(.008,.042,.072),mid=vec3(.012,.080,.100),shal=vec3(.030,.200,.195),arena=vec3(.13,.36,.29);
   float big=vn(p*.12+uT*.004);
@@ -6050,7 +6051,13 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
    outgoingLight=mix(outgoingLight,rfl,F);
    vec3 Ls=normalize(uSun);float sd=max(dot(Rf,Ls),0.);float up=smoothstep(-.02,.12,Ls.y)*(1.-uN);
    vec3 sc=mix(vec3(1.,.5,.25),vec3(1.,.95,.86),smoothstep(.05,.4,Ls.y));
-   outgoingLight+=sc*(pow(sd,700.)*10.+pow(sd,60.)*.35)*up*(1.-max(aF,aS));}               // destellos y camino del sol
+   /*acl*/{vec3 Hs=normalize(V+Ls);vec2 dh=Hs.xz/max(Hs.y,.05)+gS;
+    float s2=.0010+mix(.0040,.0170,mo)*smoothstep(.0001,.010,fwS),Ds=exp(-dot(dh,dh)/(2.*s2))/(6.2832*s2*pow(max(Hs.y,.05),4.)),Fs=.02+.98*pow(1.-max(dot(V,Hs),0.),5.);
+    float br=Ds*Fs/(4.*max(V.y,.06))*mix(.40,2.4,smoothstep(.05,.5,Ls.y));br/=1.+br/mix(1.7,7.,smoothstep(.1,.6,Ls.y));
+    #ifndef AGUA_LITE
+    float ce=log2(max(sqrt(fwS*length(cameraPosition-vWp)*.0012)*3.,2e-5)),c0=floor(ce);br*=mix(1.,mix(chis(vWp.xz,exp2(c0),uT),chis(vWp.xz+3.7,exp2(c0+1.),uT),ce-c0),.8);
+    #endif
+    outgoingLight+=sc*br*up*(1.-max(aF,aS));}/*fin acl*/}               // destellos y camino del sol
   #include <opaque_fragment>`)};m.needsUpdate=true}
 function texturaCosta(){if(!MAPA||UCO.uCos.value.image.width>1)return;const k=4,w=Math.floor(MAPA.w/k),h=Math.floor(MAPA.h/k);
  const land=new Float32Array(w*h),fue=new Uint8Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const t=Math.round(MI[((j*k)*MAPA.w+i*k)*4]/40);land[j*w+i]=(t>=1&&t<=5&&t!==4)?1:0;fue[j*w+i]=t===6?1:0}
@@ -31392,6 +31399,45 @@ async function srdCrea(D,JD){const t0=performance.now(),LT=!!window.LITE,G=new T
 // en el GPS, en «📍 Direcciones frecuentes»: puntos de calle junto a cada sitio
 setTimeout(()=>{try{if(!window.__SRD_OFF&&typeof DESTINOS!=='undefined'&&!DESTINOS.some(d=>/San Pedro de Sárdoma/.test(d[0])))DESTINOS.push(['⛪ Igrexa de San Pedro de Sárdoma',101.19,43.07],['⚽ Campo das Relfas e colexio (Sárdoma)',104.22,51.62],['🏥 Centro de Saúde de Sárdoma',96.16,45.83],['🏀 Pavillón Valentín Bernárdez (Sárdoma)',101.67,40.14],['🏰 Pazo da Raposeira (Sárdoma)',109.45,43.34])}catch(e){}},0);
 // ---------- fin de sardoma.js
+// ---------- agua clara: transparencia de verdad y camino del sol (aguaclara.js)
+// Transparencia (solo WebGPU en calidad alta): las láminas del mar se dibujan después de todo lo opaco; justo antes se copian la
+// imagen y la profundidad, y el agua enseña esa copia refractada y teñida según los metros de agua que atraviesa la vista
+// (Beer-Lambert). Así se ven cascos, pilotes, muros y rocas por debajo de la superficie, con espuma donde la tocan. Donde detrás
+// no hay nada modelado (o está más hondo que el fondo del mapa) sigue el fondo pintado de aguaprof.js.
+// Brillo del sol (las siete páginas): en lugar de una mancha de tamaño fijo, la probabilidad de que una carita de ola refleje el
+// sol hacia la cámara; las olas que ya no caben en un píxel cuentan como rugosidad, y por eso se alarga hacia el horizonte. De
+// cerca se rompe en chispas. Va en el sombreado del mar (edit_aguaclara.py), no aquí.
+// ?aguaclara=0 quita la transparencia. En la consola: __ACL.uTur.value (turbidez, 1 = normal), __ACL.uEsp.value (espuma, 1 = normal).
+var ACL=window.__ACL={off:!!window.LITE||!!window.__ACL_OFF||/[?&]aguaclara=0/.test(location.search),on:false,n:0,err:0,tc:null,td:null,me:null,tO:-1e9,
+ uOn:{value:0},uCam:{value:new THREE.Vector3()},uTur:{value:1},uEsp:{value:1}};
+function aclTex(){if(ACL.tc)return;ACL.tc=new THREE.FramebufferTexture(1,1);ACL.tc.type=THREE.HalfFloatType;ACL.tc.minFilter=ACL.tc.magFilter=THREE.LinearFilter;ACL.tc.generateMipmaps=false;
+ ACL.td=new THREE.DepthTexture(1,1);ACL.td.type=THREE.FloatType;ACL.td.minFilter=ACL.td.magFilter=THREE.NearestFilter;
+ ACL.rt=new THREE.RenderTarget(1,1,{depthTexture:ACL.td,samples:0})}   // con destino propio sin multimuestreo: si no, three la declara con el del lienzo y el sombreado no vale
+// copia la imagen: la llama el motor justo antes de dibujar la primera lámina de agua
+function aclCopia(r,s,c){ACL.uOn.value=0;if(!ACL.on||c!==pcam||window.__BAJO)return;const t=r.getRenderTarget();if(!t||t.samples>1||!t.depthTexture)return;
+ try{for(const x of[ACL.tc,ACL.td]){if(x.image.width!==t.width||x.image.height!==t.height){x.image.width=t.width;x.image.height=t.height;x.needsUpdate=true}r.copyFramebufferToTexture(x)}
+  ACL.uCam.value.setFromMatrixPosition(c.matrixWorld);ACL.uOn.value=1;ACL.n++}
+ catch(e){ACL.off=true;ACL.on=false;ACL.err=String(e);console.warn('aguaclara',e)}}
+// en cada imagen: si toca, y el agua siempre detrás de lo opaco
+function aclTick(){if(ACL.off||typeof TSL==='undefined'||typeof gpuAgua!=='function')return;
+ ACL.on=!!(driving&&POST.on&&POST.comp&&typeof IMF!=='undefined'&&IMF.taa&&R.reversedDepthBuffer&&R.backend&&R.backend.isWebGPUBackend);
+ if(!ACL.me){aclTex();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));const m=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,fog:false}),q=new THREE.Mesh(g,m);
+  q.name='aguaclara_copia';q.frustumCulled=false;q.castShadow=q.receiveShadow=false;q.renderOrder=40;q.raycast=()=>{};q.userData.noLote=1;q.onBeforeRender=aclCopia;scene.add(q);ACL.me=q}
+ ACL.me.visible=ACL.on&&(typeof ARF==='undefined'||ARF.vis);if(!ACL.me.visible)ACL.uOn.value=0;
+ const t=performance.now();if(t-ACL.tO>2500){ACL.tO=t;scene.traverse(o=>{if(o.isMesh&&o.renderOrder<40&&WATERS.includes(o.material))o.renderOrder+=45})}}
+// nudos: color de lo que hay detrás, cuánto vale y espuma de contacto. N = normal de la ola, dP = fondo del mapa, pla = 1 en la
+// orilla de las playas: allí la arena modelada acaba a pocos metros y se funde con el fondo pintado para que no se vea su borde
+function aclNodos(N,dP,pla){if(ACL.off||!R.reversedDepthBuffer)return null;aclTex();const{vec2,vec3,vec4,float,mix,exp,max,min,clamp,smoothstep,step,select,length,texture,positionWorld,positionView,cameraPosition,cameraNear,cameraFar,cameraViewMatrix,screenUV}=TSL;
+ const on=GT.U(ACL.uOn).mul(step(length(cameraPosition.sub(GT.U(ACL.uCam))),.002)).toVar(),zw=positionView.z.negate().toVar(),ray=positionWorld.sub(cameraPosition).toVar();
+ const zs=u=>window.__PROF_VZ(texture(ACL.td,u).r,cameraNear,cameraFar).negate(),hondo=z=>ray.y.negate().mul(z.div(zw).sub(1));   // metros (x.01) que baja lo que se ve detrás
+ const z0=zs(screenUV).toVar(),h0=hondo(z0).toVar();
+ const nv=cameraViewMatrix.mul(vec4(N.x,0,N.z,0)).xy,du=vec2(nv.x,nv.y.negate()).mul(clamp(h0.mul(9),0,.35)).mul(min(float(.35).div(max(zw,.05)),1)).mul(.35);
+ const u1=clamp(screenUV.add(du),.001,.999).toVar(),z1=zs(u1).toVar(),bien=z1.greaterThan(zw.add(.0003)),u=select(bien,u1,screenUV).toVar(),z=select(bien,z1,z0).toVar(),h=hondo(z).toVar();
+ const L=length(ray).mul(max(z.div(zw).sub(1),0)).toVar(),lejos=smoothstep(3,6,zw).oneMinus();
+ const Tr=exp(vec3(.40,.10,.095).mul(-100).mul(GT.U(ACL.uTur)).mul(GT.U(UPF.uPfK)).mul(L.add(h.max(0)).min(4)));
+ const k=on.mul(lejos).mul(smoothstep(.0002,.0008,h)).mul(smoothstep(dP.mul(1.02).add(.002),dP.mul(1.25).add(.006),h).oneMinus()).mul(mix(float(1),smoothstep(.0012,.0055,h).oneMinus(),pla)).toVar();
+ return{rgb:texture(ACL.tc,u).rgb,T:Tr.mul(k),k,toca:on.mul(lejos).mul(smoothstep(.0001,.0005,h0)).mul(smoothstep(.001,.0075,h0).oneMinus()).mul(GT.U(ACL.uEsp))}}
+// ---------- fin de aguaclara.js
 function subePaso(){const tA=performance.now();while(SUBE.cola.length&&performance.now()-tA<12)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,window.__PCA?.on?0:30)}
 function subeUno(){
  // primero el edificio más cercano a donde estás
@@ -40187,7 +40233,7 @@ function npFantasma(N_){if(N_.userData.fan)return;const L=[],M=new Map(),F=N_.us
  for(const o of L){const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||!m.color||m.transparent)continue;if(!M.has(m))M.set(m,npFanMat(m));const q=new THREE.Mesh(o.geometry,M.get(m));q.renderOrder=4;q.castShadow=q.receiveShadow=false;q.raycast=()=>{};o.add(q);F.push(q)}}
 // coloca al nadador en el agua: lo llama nadoAnim. Devuelve cuánto subirlo
 function npAltura(B,N_,sup){if(B.sy==null)return 0;try{npFantasma(N_)}catch(e){N_.userData.fan=N_.userData.fan||[];if(!NP.err){NP.err=String(e);console.warn('nadopro',e)}}
- NPU.y.value=B.sy+(B.pisc?0:mvH(P.x,P.y));const v=!window.__BAJO&&NVI.k!==2;for(const q of N_.userData.fan)q.visible=v;
+ NPU.y.value=B.sy+(B.pisc?0:mvH(P.x,P.y));const v=!window.__BAJO&&NVI.k!==2&&!(!B.pisc&&window.__ACL&&__ACL.on);for(const q of N_.userData.fan)q.visible=v;
  const c=Math.max(0,Math.min(1,1-(sup-P.z)/.03));return(B.sy-sup+(NP.v?NP.v.b:0))*c*c*(3-2*c)}
 // ---- vaso para bucear: paredes y fondo alicatados, cáusticas, focos y la superficie desde abajo
 function npVaso(q){const G=new THREE.Group();G.name='vaso_piscina';const h0=q.h0||.046,h1=q.h1||.075,Y=q.y0,al=(x,z)=>{const u=((x-q.cx)*q.co+(z-q.cz)*q.si)/q.hu;const t=Math.max(0,Math.min(1,(u+.55)/1.1));return h0+(h1-h0)*t*t*(3-2*t)};
