@@ -11,7 +11,7 @@ const ZNO=[
  ['Bouzas',52.5,38,5.5],['Porto de Bouzas',48,30,6],['Coia',61,50.5,5.5],['A Florida',67,57.5,4],['Balaídos',71.5,59,3.6],['Alcabre',36,50,6],['Samil',27.5,64,7],['Navia',46,65,6.5],['Comesaña',44.8,77.3,6],
  ['Matamá',65.2,78,7],['Coruxo',25,90,7.5],['O Vao',9,85.5,4.5],['Illa de Toralla',-4.5,77.5,3.6],['Canido',-.5,88,4.6],['Oia',-7,97,6],['Cabo Estai',-13.5,93,3.2],['Saiáns',-9,107,6],
  // Vigo, sur y este
- ['Castrelos',82.5,56,6],['Freixeiro',89.5,51,4.5],['Sárdoma',102.7,49,6],['Valadares',86,77.5,9],['Beade',106.5,59.5,6],['Bembrive',119.5,49.5,6.5],['Zamáns',113,73,7],['Lavadores',119,36,6],
+ ['Castrelos',82.5,56,6],['Freixeiro',85.3,47.9,4.2],['Sárdoma',102.7,49,6],['Valadares',86,77.5,9],['Beade',106.5,59.5,6],['Bembrive',119.5,49.5,6.5],['Zamáns',113,73,7],['Lavadores',119,36,6],
  ['Cabral',134,23,7],['Candeán',137.5,5.5,6],['Aeroporto de Peinador',167,0,19],
  // Teis y Rande
  ['Guixar',109.5,4.5,4.5],['A Guía',117.5,-13,4.5],['Teis',129.5,-9.5,7.5],['Chapela',142,-24,6],['Trasmañó',149,-30,4.5],['Rande',146,-38,5.5],['Cedeira',159.5,-35.5,5.5],['Redondela',170,-36,7],['Cesantes',168,-53,7],
