@@ -11,6 +11,10 @@ for x, y in (('albSuelo', 'glnSuelo'), ('ALB.tx', 'GLN.tx'), ('montealba_suelo.p
 # el valle de la autovía (al noroeste) queda fuera
 for x, y in (('float bo=min(e.x,e.y);', 'float bo=min(min(e.x,e.y),(q.y-(95.8-.83*(q.x-84.))-.3)*.8);'), ('bo=min(e.x,e.y),mk=texture(', 'bo=min(min(e.x,e.y),q.y.sub(q.x.sub(84).mul(-.83).add(95.8)).sub(.3).mul(.8)),mk=texture(')):
     assert r.count(x) == 1, x; r = r.replace(x, y)
+# en la tierra de las aldeas de Chenlo (chenlo.js) manda el suelo de sus parcelas (lu=1.001: el terreno de siempre, no la malla nueva)
+for x, y in (('if(bo>0.){vec3 mk=', 'if(uGlL>1.0005&&uGlL<1.01){vec2 k=min(q-vec2(101.5,93.5),vec2(118.6,111.3)-q);bo=min(bo,.3-min(k.x,k.y));}if(bo>0.){vec3 mk='),
+             (',mk=texture(tx,a.div(vec2(R[2],R[3])));', ',ka=min(q.sub(vec2(101.5,93.5)),vec2(118.6,111.3).sub(q)),b2=lu===1.001?min(bo,min(ka.x,ka.y).mul(-1).add(.3)):bo,mk=texture(tx,a.div(vec2(R[2],R[3])));'), ('const k=smoothstep(0,.55,bo.sub(', 'const k=smoothstep(0,.55,b2.sub(')):
+    assert r.count(x) == 1, x; r = r.replace(x, y)
 # de cerca: gran en la roca, más parda, y la flor del toxo en puntos pequeños
 for x, y in (('step(.80,nGl(q*95.+3.))', 'step(.86,nGl(q*520.+3.))'), ('mix(vec3(.250,.235,.205),vec3(.430,.410,.370)', 'mix(vec3(.190,.176,.150),vec3(.335,.314,.272)'),
              ('vec3 c=pin;', '{float gr=nGl(q*70.)*.30+nGl(q*165.)*.30+nGl(q*390.)*.22+nGl(q*900.)*.18;roc*=mix(1.,.42+1.16*smoothstep(.12,.88,gr),ce);roc=mix(roc,vec3(.300,.285,.190),smoothstep(.70,.86,nGl(q*230.+5.))*.30*ce);}vec3 c=pin;')):
