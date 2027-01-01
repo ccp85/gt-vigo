@@ -6,7 +6,7 @@
 const GCA={k:'gtvigo_grafica',on:false};window.__GCA=GCA;
 const gcaLee=()=>{try{return JSON.parse(sessionStorage.getItem(GCA.k)||'null')||{}}catch(e){return{}}};
 // el minijuego que está abierto, cargando o con su ficha delante
-const gcaJuego=()=>{if(MJE.id)return MJE.id;for(const[id,f]of[['surf',()=>SG],['salvamento',()=>SV],['basket',()=>BK],['golf',()=>GJ],['motos',()=>MR]])try{const o=f();if(o.on||o.ficha)return id}catch(e){}return null};
+const gcaJuego=()=>{if(MJE.id)return MJE.id;for(const[id,f]of[['surf',()=>SG],['salvamento',()=>SV],['basket',()=>BK],['golf',()=>GJ],['motos',()=>MR],['lagares',()=>LGR]])try{const o=f();if(o.on||o.ficha)return id}catch(e){}return null};
 function gcaCae(info){if(GCA.on)return;GCA.on=true;console.warn('gráfica perdida',info&&info.reason,info&&info.message);
  const a=gcaLee(),t=Date.now(),n=(a.v||[]).filter(q=>t-q<600000).concat(t),d={v:n,t,mj:null,por:info?String(info.reason)+': '+String(info.message||'').slice(0,300):''};
  try{if(!RACE.on&&!REP.on){d.mj=gcaJuego();if(!d.mj&&driving&&isFinite(P.x)&&isFinite(P.y))sessionStorage.setItem('gtvigo_volver',JSON.stringify({x:P.x,y:P.y,a:P.a,t:t+3000}))}}catch(e){}

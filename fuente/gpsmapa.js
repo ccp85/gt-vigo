@@ -4,9 +4,9 @@
 // carretera (línea azul de siempre) o ir directo. Tocar cualquier otro punto pone allí el destino. A la derecha, la lista de siempre.
 // Los minijuegos salen de MISIONES: uno nuevo aparece solo en la lista, y en el mapa si tiene sitio en GPM_S. Fotos: img/menu/<id>.jpg.
 const GPM={k:0,x:60,y:60,sel:null,on:false,c:null,T:[],dpr:1};window.__GPM=GPM;
-const GPM_S={surf:()=>MJD.surf.p(),basket:()=>MJD.basket.p(),golf:()=>MJD.golf.p(),motos:()=>MJD.motos.p(),salvamento:()=>SV_BASE,galeones:()=>[142.1,-36.1],navidad:()=>[90.9,17],taxi:()=>[93.72,30.15],
+const GPM_S={surf:()=>MJD.surf.p(),basket:()=>MJD.basket.p(),golf:()=>MJD.golf.p(),motos:()=>MJD.motos.p(),salvamento:()=>SV_BASE,lagares:()=>LGR_SAL,galeones:()=>[142.1,-36.1],navidad:()=>[90.9,17],taxi:()=>[93.72,30.15],
  autoescuela:()=>{const s=aeSede();return s?[s.x,s.y]:null}};
-const GPM_DIR={surf:1,basket:1,golf:1,motos:1,salvamento:1};   // se puede ir directo (zona + ficha); los demás empiezan donde estés
+const GPM_DIR={surf:1,basket:1,golf:1,motos:1,salvamento:1,lagares:1};   // se puede ir directo (zona + ficha); los demás empiezan donde estés
 const gpmLim={x0:-92,x1:198,y0:-76,y1:214},gpmEl=id=>document.getElementById(id);
 const gpmTxt=t=>t.replace(/^[^\p{L}]+/u,'');
 {const st=document.createElement('style');st.textContent=`
