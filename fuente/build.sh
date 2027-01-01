@@ -260,6 +260,7 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 
 # Valadares: al final de todo, después de edit_montatrozos.py, en las siete páginas: python3 fuente/edit_valadares.py (se puede repetir; ?valadares=0 compara; datos con herramientas/valadares_hornear.py)
 # Monte Alba e O Cepudo: después de edit_valadares.py, en las siete páginas: python3 fuente/edit_montealba.py (se puede repetir; ?montealba=0 compara; datos con herramientas/montealba_hornear.py)
+# Zamáns: después de edit_montealba.py, en las siete páginas: python3 fuente/edit_zamans.py (se puede repetir; ?zamans=0 compara; datos con herramientas/zamans_hornear.py)
 
 # Sombra de los coches: al final de todo, en las siete páginas: python3 fuente/edit_sombracoche.py (se puede repetir; ?sombracoche=0 compara)
 
