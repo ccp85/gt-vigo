@@ -24,51 +24,78 @@ ORI.h=function(x,z){for(const e of ORI.Z){if(x<e.x0||z<e.z0||x>=e.x1||z>=e.z1||!
 const ORI_RE=/^(playa|playita|tierra|labio|zocalo|muro_costa)/;
 function oriSuelo(hit,x,z){if(ORI.Z.length&&hit.object&&ORI_RE.test(hit.object.name)){const v=ORI.h(x,z);if(v!==null)return v}return hit.point.y}
 function oriZ(x,z,y){if(ORI.Z.length){const h=ORI.h(x,z);if(h!==null)return Math.max(h,ORI.WY+.001)}return y}
-function oriPick(v){if(ORI.Z.length){const h=ORI.h(v.x,v.z);if(h!==null&&h<v.y)v.y=Math.max(h,ORI.WY+.001)}return v}
+function oriPick(v){if(ORI.Z.length){const h=ORI.h(v.x,v.z);if(h!==null)v.y=Math.max(h,ORI.WY+.001)}return v}
+// textura de la arena: la misma del fondo del mar (realista/mar_arena_*.webp), una sola copia
+ORI.tx=n=>{try{return FR.tex(n)}catch(e){}const C=ORI.TX||(ORI.TX={});if(C[n])return C[n];const t=new THREE.TextureLoader().load('realista/mar_'+n+'.webp');
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.colorSpace=/_c$/.test(n)?THREE.SRGBColorSpace:THREE.NoColorSpace;return C[n]=t};
+// tono de cada playa: [x, z, radio, r, g, b] sobre la arena de base (Cíes casi blanca, Samil dorada, Patos y América tostadas)
+ORI.TONO=[[-73.5,51,25,1.16,1.24,1.42],[26,64,11,1.03,1.,.94],[-23.6,127.6,9,.93,.89,.83],[-50.4,166,14,.95,.92,.88]];
+// relieve de la arena seca: lomas suaves, hoyos y un cordón bajo por encima de la pleamar. s = distancia a la orilla, o = distancia a lo que no es arena
+function oriRuido(x,z){const i=Math.floor(x),j=Math.floor(z),a=x-i,b=z-j,u=a*a*(3-2*a),v=b*b*(3-2*b),h=(p,q)=>{const k=Math.sin(p*127.1+q*311.7)*43758.5453;return k-Math.floor(k)};
+ return (h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v}
+function oriRelieve(x,z,s,o){const w=oriSS(.07,.17,s)*(1-oriSS(.40,.5,s))*oriSS(.03,.14,o);if(w<=0)return 0;
+ const a=oriRuido(x*4.6+3,z*4.6)-.5,b=oriRuido(x*11.3,z*11.3+7)-.5,c=Math.exp(-Math.pow((s-.15-.05*a)/.03,2));
+ return w*(.0085*a+.0042*b+.0026*c*oriRuido(x*2.1+9,z*2.1))}
 // arena realista en el sombreado
-function arenaReal(m){if(!m||m.userData.arena)return m;m.userData.arena=1;const prev=m.onBeforeCompile;const pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;const LT=!!window.LITE;
- m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);Object.assign(sh.uniforms,{uAT:UW.uT,uAWet:UMO.uWet,uAZen:SKYU.uZen,uAHor:SKYU.uHor},window.__HU?__HU.U:{uHT:{value:null},uHC:{value:new THREE.Vector4()}});
+function arenaReal(m,nv){if(!m||m.userData.arena)return m;m.userData.arena=1;if(nv)m.userData.nv=1;const prev=m.onBeforeCompile;const pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;const LT=!!window.LITE;
+ m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);Object.assign(sh.uniforms,{uAT:UW.uT,uAWet:UMO.uWet,uAZen:SKYU.uZen,uAHor:SKYU.uHor,uArC:{value:ORI.tx('arena_c')},uArN:{value:ORI.tx('arena_n')}},window.__HU?__HU.U:{uHT:{value:null},uHC:{value:new THREE.Vector4()}});
   sh.vertexShader='varying vec3 vWa;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWa=(modelMatrix*vec4(transformed,1.)).xyz;');
-  sh.fragmentShader='uniform float uAT,uAWet;uniform vec3 uAZen,uAHor;uniform sampler2D uHT;uniform vec4 uHC;varying vec3 vWa;\nfloat hA(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat nA(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hA(i),hA(i+vec2(1,0)),f.x),mix(hA(i+vec2(0,1)),hA(i+vec2(1,1)),f.x),f.y);}\nfloat aWet,aFilm;vec2 aGr;\n'+sh.fragmentShader
+  sh.fragmentShader='uniform float uAT,uAWet;uniform vec3 uAZen,uAHor;uniform sampler2D uHT,uArC,uArN;uniform vec4 uHC;varying vec3 vWa;\nfloat hA(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat nA(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hA(i),hA(i+vec2(1,0)),f.x),mix(hA(i+vec2(0,1)),hA(i+vec2(1,1)),f.x),f.y);}\nfloat h2A(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}\nfloat aWet,aFilm,aSp;vec2 aGr;\n'+sh.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
     {vec2 q=vWa.xz;float fw=max(length(fwidth(q)),1e-6);float hw=vWa.y-(${ORI.WY.toFixed(3)});
      float m1=nA(q*1.7),m2=nA(q*6.3+3.1),m3=nA(q*23.+9.7);                          // manchas de 60 a 4 m
-     vec3 col=mix(vec3(.70,.57,.38),vec3(.85,.74,.54),smoothstep(.22,.78,m1*.55+m2*.45));
+     vec3 col=mix(vec3(.47,.355,.215),vec3(.60,.48,.315),smoothstep(.22,.78,m1*.55+m2*.45));
+${ORI.TONO.map(t=>`     {vec2 d=(q-vec2(${t[0].toFixed(1)},${t[1].toFixed(1)}))/${t[2].toFixed(1)};col*=mix(vec3(1.),vec3(${t[3].toFixed(3)},${t[4].toFixed(3)},${t[5].toFixed(3)}),1.-smoothstep(.75,1.15,length(d)));}`).join('\n')}
      col*=.93+.12*m3;
      float c1=1.-smoothstep(.004,.02,fw);                                              // detalle medio
-     ${LT?'float c2=0.;':'float c2=1.-smoothstep(.00015,.0008,fw);'}                    // detalle de cerca
-     float gr=(nA(q*700.)-.5)*c2+(nA(q*190.+4.)-.5)*.6*c1;col*=1.+.24*gr;              // grano
-     col*=1.-.18*smoothstep(.72,.95,nA(q*420.+11.))*c2;                                // granitos oscuros
      float sec=smoothstep(.009,.02,hw);                                                // arena seca
-     vec2 wd=vec2(.825,.565);                                                          // ondulaciones del viento (~65 cm), a parches
-     float ph=dot(q,wd)*950.+(nA(q*6.)*2.+nA(q*31.)*.7)*6.2832;                        // fase deformada (sin anillos ni muaré)
-     float ra=smoothstep(.35,.8,nA(q*6.+2.))*(1.-smoothstep(.001,.004,fw))*sec;col*=1.+.045*sin(ph)*ra;
-     aGr=${LT?'vec2(0.)':'wd*cos(ph)*.13*ra'};
-     float wr=exp(-pow((hw-.021-.005*(nA(q*3.)-.5))/.0022,2.))*smoothstep(.45,.8,nA(q*85.))*c1;
-     col*=1.-.28*wr;                                                                    // restos secos de la pleamar
+     float mar=exp(-pow((hw-.021)/.006,2.));                                           // cerca de la pleamar
+     // grano, conchas y piedrecitas de la textura a dos tamaños; se divide por su propia media para que no se repitan manchas
+     vec2 qa=q*19.,qb=vec2(q.y,-q.x)*5.3+.31;
+     vec3 ta=texture2D(uArC,qa).rgb,tb=texture2D(uArC,qb).rgb,ba=textureLod(uArC,qa,max(6.,log2(fw*13760.))).rgb,bb=textureLod(uArC,qb,max(6.,log2(fw*3838.))).rgb;
+     float tok=step(.01,ba.g);vec3 da=mix(vec3(1.),ta/max(ba,vec3(.01)),tok),db=mix(vec3(1.),tb/max(bb,vec3(.01)),tok);
+     da=mix(vec3(dot(da,vec3(.33))),da,.5);float cs=max(mar,step(.8,nA(q*41.+1.))*.5);                // conchitas: sobre todo en la pleamar
+     da=clamp(da,mix(.72,.38,cs),mix(1.24,2.1,cs));db=mix(vec3(1.),clamp(vec3(dot(db,vec3(.33))),.84,1.14),.8);col*=da*db;
+     aGr=vec2(0.);aSp=0.;
+${LT?'':`     vec2 na=(texture2D(uArN,qa).xy*2.-1.)*tok,nb=(texture2D(uArN,qb).xy*2.-1.)*tok;aGr-=na*.30+vec2(-nb.y,nb.x)*.26;
+     // zonas pisoteadas: hoyos de pisadas viejas, sin dibujo
+     float tr=smoothstep(.42,.62,nA(q*7.+5.))*sec,cp=tr*(1.-smoothstep(.0016,.006,fw));
+     if(cp>.01){vec2 qp=q*92.;float e=.12,h0=nA(qp)*.65+nA(qp*1.9+3.)*.35,hx=nA(qp+vec2(e,0.))*.65+nA((qp+vec2(e,0.))*1.9+3.)*.35,hz=nA(qp+vec2(0.,e))*.65+nA((qp+vec2(0.,e))*1.9+3.)*.35;
+      aGr+=vec2(h0-hx,h0-hz)/e*.34*cp;col*=1.+.16*(h0-.5)*cp;}
+     // ondas del viento (unos 10 cm), solo a trozos y donde no se pisa
+     float ra=smoothstep(.52,.85,nA(q*9.+2.))*(1.-tr)*(1.-smoothstep(.0003,.0010,fw))*sec;
+     if(ra>.01){vec2 wd=vec2(.825,.565);float ph=dot(q,wd)*2300.+(nA(q*6.)*3.+nA(q*31.)*2.4+nA(q*120.)*.75)*6.2832,sp=sin(ph);ra*=.45+.75*nA(q*64.+4.);
+      aGr+=wd*cos(ph)*(1.+.45*sp)*.19*ra;col*=1.+.035*sp*ra;}
+     // granos que brillan: unos pocos, cada uno mirando a un lado
+     float cg=(1.-smoothstep(.00010,.0006,fw))*sec;
+     if(cg>.01){vec2 gc=mod(floor(q*2900.),1024.);float hg=h2A(gc);if(hg>.988){aSp=cg;aGr+=(vec2(h2A(gc+17.),h2A(gc+71.))-.5)*1.7*cg;}}`}
+     float wr=exp(-pow((hw-.021-.005*(nA(q*3.)-.5))/.0022,2.))*smoothstep(.42,.75,nA(q*85.)*.6+nA(q*260.)*.4)*smoothstep(.25,.5,nA(q*9.+8.))*c1;
+     wr+=.45*exp(-pow((hw-.029-.006*(nA(q*2.+4.)-.5))/.0016,2.))*smoothstep(.5,.75,nA(q*120.+6.))*c1;   // la de la marea viva
+     col=mix(col,vec3(.17,.135,.08),min(wr,1.)*.55);                                                                    // restos secos de la pleamar
      float wetH=.012+.004*(nA(q*4.)-.5);aWet=1.-smoothstep(wetH*.55,wetH,hw);          // arena mojada
+     col*=1.-.20*(1.-smoothstep(wetH,wetH+.011+.005*(nA(q*17.)-.5),hw));                 // húmeda: a medio secar
      float sw=.0035+.003*(.5+.5*sin(uAT*.7+nA(q*3.)*6.2832))+.0008*(nA(q*40.+uAT*.3)-.5); // la resaca sube y baja
      aFilm=1.-smoothstep(sw-.0008,sw+.0002,hw);
      float fo=smoothstep(sw-.0017,sw-.0004,hw)*(1.-smoothstep(sw-.0001,sw+.0007,hw));  // borde de espuma
      fo*=.3+.7*smoothstep(.3,.7,nA(q*260.+vec2(uAT*.05,0.))*.6+nA(q*60.)*.4);
      fo+=aFilm*smoothstep(.62,.8,nA(q*180.+vec2(0.,uAT*.08)))*.45*(1.-smoothstep(-.003,.002,sw-hw-.002)); // encaje que se retira
-     vec3 wc=col*vec3(.52,.48,.42);col=mix(col,wc,aWet);
+     vec3 wc=col*vec3(.56,.52,.47);col=mix(col,wc,aWet);
      col=mix(col,wc*vec3(.78,.9,.92),aFilm);
      col=mix(col,vec3(.90,.93,.92),clamp(fo,0.,1.)*.9);
      col=mix(col,col*.62,uAWet*(1.-aWet));                                             // lluvia
-     aGr*=1.-aWet;
+     aGr*=1.-.92*aWet;aSp*=1.-aWet;
      if(uHC.w>.5){vec2 dq=q-uHC.xy;float hin=(1.-smoothstep(uHC.z*.40,uHC.z*.47,max(abs(dq.x),abs(dq.y))))*(1.-aFilm);   // huellas y surcos
       if(hin>0.){vec2 hu=fract(q/uHC.z);vec2 t0=texture2D(uHT,hu).rg;float dep=t0.r*hin,rim=t0.g*hin;
        col*=1.-.08*rim;col*=1.-.24*dep;col=mix(col,col*vec3(.62,.66,.70),dep*aWet);
        ${LT?'':`float e=1./${window.__HU?__HU.N:1024}.;vec2 tx=texture2D(uHT,hu+vec2(e,0.)).rg,tz=texture2D(uHT,hu+vec2(0.,e)).rg;
        float h0=.35*t0.g-t0.r,h1=.35*tx.g-tx.r,h2=.35*tz.g-tz.r;aGr+=vec2(h0-h1,h0-h2)*.7*hin;`}}}
      diffuseColor.rgb=col;}`)
-   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n    roughnessFactor=mix(mix(.93,.32,aWet),.07,aFilm);roughnessFactor=mix(roughnessFactor,.4,uAWet*(1.-aWet)*.6);')
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n    roughnessFactor=mix(mix(mix(.95,.24,aSp),.32,aWet),.07,aFilm);roughnessFactor=mix(roughnessFactor,.4,uAWet*(1.-aWet)*.6);')
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n    normal=normalize(normal+(viewMatrix*vec4(aGr.x,0.,aGr.y,0.)).xyz);')
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
     {vec3 aV=isOrthographic?vec3(0.,.8,0.):normalize(cameraPosition-vWa);float fr=.02+.98*pow(1.-clamp(aV.y,0.,1.),5.);
      totalEmissiveRadiance+=mix(uAHor,uAZen,.35)*fr*(aWet*.1+aFilm*.28);}`)};
- m.customProgramCacheKey=()=>(pk?pk():'')+'|arena2'+(LT?'L':'');m.needsUpdate=true;return m}
+ m.customProgramCacheKey=()=>(pk?pk():'')+'|arena3'+(LT?'L':'');m.needsUpdate=true;return m}
 // lo viejo que queda dentro de la franja nueva no se dibuja (máscara de la zona)
 function oriTapa(m,U){if(!m||m.userData.oriT)return;m.userData.oriT=1;const prev=m.onBeforeCompile;const pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;
  m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);Object.assign(sh.uniforms,U);
@@ -116,9 +143,9 @@ function oriPlaya(T,ids,bb){const WY=ORI.WY;let g=ORI.G;const x0=Math.floor((bb[
  const dO=oriBlur(oriDist(O,nx,nz,g),nx,nz,Math.max(1,Math.round(.02/g)),1),dB=oriDist(B,nx,nz,g);
  const H=new Float32Array(n).fill(NaN);let nin=0;
  for(let k=0;k<n;k++){const s=S[k],tap=oriSS(.05,.13,dO[k]);
-  if(B[k]){if(s>.32)continue;const ss=Math.max(s,-.06),p=WY+.25*ss+1.2*ss*Math.max(ss,0),hb=Hb[k];
+  if(B[k]){if(s>.5)continue;const ss=Math.max(s,-.06),p=WY+.25*ss+1.2*ss*Math.max(ss,0),hb=Hb[k];
    const kk=.006,hh=Math.max(kk-Math.abs(hb-p),0)/kk,sm=Math.min(hb,p)-hh*hh*kk*.25;   // mínimo suave (sin arista)
-   H[k]=hb+(Math.min(sm,hb)-hb)*tap;nin++}
+   H[k]=hb+(Math.min(sm,hb)-hb)*tap+oriRelieve(x0+(k%nx)*g,z0+((k/nx)|0)*g,s,dO[k]);nin++}
   else if(W[k]&&dB[k]<.12&&tap>.5&&s>-.2){H[k]=Math.max(WY+.25*s,WY-.05);nin++}}
  if(!nin)return null;
  const c={x0,z0,nx,nz,g,H};if(window.ORIDBG)c.dbg={Hb,S,dO,W};return c}
@@ -151,7 +178,7 @@ function orillaZona(root){if(!MAPA||!MI||root.userData.orilla)return;root.userDa
  for(let i=0;i<nt;i++){const o=i*9,ax=Math.min(T[o],T[o+3],T[o+6]),bx=Math.max(T[o],T[o+3],T[o+6]),az=Math.min(T[o+2],T[o+5],T[o+8]),bz=Math.max(T[o+2],T[o+5],T[o+8]);bbT[i*4]=ax;bbT[i*4+1]=az;bbT[i*4+2]=bx;bbT[i*4+3]=bz;
   for(let a=Math.floor(ax/C);a<=Math.floor(bx/C);a++)for(let b=Math.floor(az/C);b<=Math.floor(bz/C);b++){const k=a+','+b,f=cel.get(k);if(f===undefined)cel.set(k,i);else{const r1=fnd(f),r2=fnd(i);if(r1!==r2)par[r1]=r2}}}
  const grp=new Map();for(let i=0;i<nt;i++){const r=fnd(i);let q=grp.get(r);if(!q){q={ids:[],bb:[1e9,1e9,-1e9,-1e9]};grp.set(r,q)}q.ids.push(i);const b=q.bb;b[0]=Math.min(b[0],bbT[i*4]);b[1]=Math.min(b[1],bbT[i*4+1]);b[2]=Math.max(b[2],bbT[i*4+2]);b[3]=Math.max(b[3],bbT[i*4+3])}
- const LT=!!window.LITE,mat=arenaReal(new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,metalness:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+ const LT=!!window.LITE,mat=arenaReal(new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,metalness:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),1);
  const CL=[];for(const q of grp.values()){const ar=(q.bb[2]-q.bb[0])*(q.bb[3]-q.bb[1]);if(ar<.002)continue;const c=oriPlaya(T,q.ids,q.bb);if(!c)continue;const m=oriMalla(c,mat);if(!m)continue;root.add(m);CL.push(c)}
  for(const o of PL)for(const mm of [].concat(o.material))arenaReal(mm);
  if(!CL.length)return;

@@ -262,3 +262,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Monte Alba e O Cepudo: después de edit_valadares.py, en las siete páginas: python3 fuente/edit_montealba.py (se puede repetir; ?montealba=0 compara; datos con herramientas/montealba_hornear.py)
 
 # Sombra de los coches: al final de todo, en las siete páginas: python3 fuente/edit_sombracoche.py (se puede repetir; ?sombracoche=0 compara)
+
+# Arena fina: al final de todo, en las siete páginas: python3 fuente/edit_arenafina.py (se puede repetir; vuelve a meter orilla.js y restosplaya.js; ?restosplaya=0 quita los restos)
