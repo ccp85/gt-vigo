@@ -14891,22 +14891,32 @@ function ciesChk(){if(!MAPA||!MI)return;const z=ZROOTS.find(q=>q.root&&q.root.na
 // suelo dibujado de las islas: lámina vista desde arriba y grano (hierba, granito con grietas, arena) que en lo empinado va por las paredes
 function ciesTex(f,rep){const t=new THREE.TextureLoader().load(f,q=>{q.needsUpdate=true});t.flipY=false;t.colorSpace=rep?THREE.NoColorSpace:THREE.SRGBColorSpace;t.wrapS=t.wrapT=rep?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=window.LITE?2:8;return t}
 function ciesSuelo(m,R){if(m.userData.cie)return m;m.userData.cie=1;const T=CIE.tx||(CIE.tx=[ciesTex('cies_suelo.jpg',false),ciesTex('cies_grano.jpg',true)]);
- const U={uCiM:{value:T[0]},uCiG:{value:T[1]},uCiR:{value:new THREE.Vector4(R[0],R[1],R[2],R[3])}},prev=m.onBeforeCompile;
+ const U={uCiM:{value:T[0]},uCiG:{value:T[1]},uCiR:{value:new THREE.Vector4(R[0],R[1],R[2],R[3])},uCiA:{value:ORI.tx('arena_c')}},prev=m.onBeforeCompile;
  m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);Object.assign(sh.uniforms,U);
   sh.vertexShader='varying vec3 vWci;varying vec3 vNci;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWci=(modelMatrix*vec4(transformed,1.)).xyz;vNci=mat3(modelMatrix)*objectNormal;');
-  sh.fragmentShader='uniform sampler2D uCiM,uCiG;uniform vec4 uCiR;varying vec3 vWci;varying vec3 vNci;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  sh.fragmentShader='uniform sampler2D uCiM,uCiG,uCiA;uniform vec4 uCiR;varying vec3 vWci;varying vec3 vNci;\nfloat hCi(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat nCi(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hCi(i),hCi(i+vec2(1,0)),f.x),mix(hCi(i+vec2(0,1)),hCi(i+vec2(1,1)),f.x),f.y);}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    {vec3 cn=abs(normalize(vNci+vec3(0.,1e-5,0.)));float cl=(1.-smoothstep(.05,.6,cn.y))*4.;   // en las paredes, la lámina borrosa: sin rayas verticales
     vec3 cb=texture2D(uCiM,(vWci.xz-uCiR.xy)/uCiR.zw,cl).rgb;vec3 cw=pow(cn,vec3(4.));cw/=cw.x+cw.y+cw.z;
     vec3 cg=vec3(0.);for(int k=0;k<2;k++){float e=k==0?1.1:7.3;cg+=.5*(texture2D(uCiG,vWci.zy*e).rgb*cw.x+texture2D(uCiG,vWci.xz*e).rgb*cw.y+texture2D(uCiG,vWci.xy*e).rgb*cw.z);}
     float kr=smoothstep(-.01,.035,cb.r-cb.g),ka=smoothstep(.42,.6,cb.g),dt=mix(mix(cg.r,cg.g,kr),cg.b,ka)*2.;
-    diffuseColor.rgb*=cb*mix(1.,dt,mix(1.15,.8,ka));}`)};
- m.customProgramCacheKey=()=>'cieSuelo';m.needsUpdate=true;
+    diffuseColor.rgb*=cb*mix(1.,dt,mix(1.15,.8,ka));
+    // arena: la misma que la de la playa (orilla.js), con sus manchas y su grano
+    float ar=smoothstep(.50,.66,cb.g)*(1.-smoothstep(.16,.30,cb.r-cb.b))*smoothstep(.72,.9,cn.y);
+    if(ar>.003){vec2 q=vWci.xz;vec3 ac=mix(vec3(.47,.355,.215),vec3(.60,.48,.315),smoothstep(.22,.78,nCi(q*1.7)*.55+nCi(q*6.3+3.1)*.45))*vec3(${ORI.TONO[0].slice(3).map(v=>v.toFixed(3)).join(',')})*(.93+.12*nCi(q*23.+9.7));
+     float fa=max(length(fwidth(q)),1e-6);vec2 qa=q*19.,qb=vec2(q.y,-q.x)*5.3+.31;vec3 ba=textureLod(uCiA,qa,max(6.,log2(fa*13760.))).rgb,bb=textureLod(uCiA,qb,max(6.,log2(fa*3838.))).rgb;
+     if(ba.g>.01)ac*=clamp(texture2D(uCiA,qa).rgb/max(ba,vec3(.01)),.72,1.24)*mix(1.,clamp(dot(texture2D(uCiA,qb).rgb/max(bb,vec3(.01)),vec3(.33)),.84,1.14),.8);
+     diffuseColor.rgb=mix(diffuseColor.rgb,ac,ar);}}`)};
+ m.customProgramCacheKey=()=>'cieSuelo2';m.needsUpdate=true;
  // lo mismo en TSL para las páginas con WebGPU
  if(typeof gpuFx==='function'&&typeof GT!=='undefined'&&typeof TSL!=='undefined')try{const{vec2,vec3,float,texture,positionWorld:W,normalWorld,abs,pow,mix,smoothstep}=TSL;
   GT.cadena(m,b=>{const cb=texture(T[0],W.xz.sub(vec2(R[0],R[1])).div(vec2(R[2],R[3]))).bias(smoothstep(.05,.6,abs(normalWorld.y)).oneMinus().mul(4)).rgb,p4=pow(abs(normalWorld),vec3(4)),cw=p4.div(p4.x.add(p4.y).add(p4.z).max(1e-4));let cg=vec3(0);
    for(const e of[1.1,7.3])cg=cg.add(texture(T[1],W.zy.mul(e)).rgb.mul(cw.x).add(texture(T[1],W.xz.mul(e)).rgb.mul(cw.y)).add(texture(T[1],W.xy.mul(e)).rgb.mul(cw.z)).mul(.5));
    const kr=smoothstep(-.01,.035,cb.r.sub(cb.g)),ka=smoothstep(.42,.6,cb.g),dt=mix(mix(cg.r,cg.g,kr),cg.b,ka).mul(2);
-   return b.mul(cb).mul(mix(float(1),dt,mix(1.15,.8,ka)))})}catch(e){console.warn('cies gpu',e)}
+   const q=W.xz,vn=GT.vn,ar=smoothstep(.50,.66,cb.g).mul(smoothstep(.16,.30,cb.r.sub(cb.b)).oneMinus()).mul(smoothstep(.72,.9,abs(normalWorld.y))),tA=ORI.tx('arena_c'),qa=q.mul(19),qb=vec2(q.y,q.x.negate()).mul(5.3).add(.31),fa=TSL.max(TSL.length(TSL.fwidth(q)),1e-6);
+   const ba=texture(tA,qa).level(TSL.max(6,TSL.log2(fa.mul(13760)))).rgb,bb=texture(tA,qb).level(TSL.max(6,TSL.log2(fa.mul(3838)))).rgb,tk=TSL.step(.01,ba.g),mn=vec3(.01,.01,.01);   // arena: la misma que la de la playa (orilla.js)
+   const ac=mix(vec3(.47,.355,.215),vec3(.60,.48,.315),smoothstep(.22,.78,vn(q.mul(1.7)).mul(.55).add(vn(q.mul(6.3).add(3.1)).mul(.45)))).mul(vec3(...ORI.TONO[0].slice(3))).mul(vn(q.mul(23).add(9.7)).mul(.12).add(.93))
+    .mul(mix(vec3(1,1,1),TSL.clamp(texture(tA,qa).rgb.div(TSL.max(ba,mn)),.72,1.24),tk)).mul(mix(float(1),TSL.clamp(TSL.dot(texture(tA,qb).rgb.div(TSL.max(bb,mn)),vec3(.33,.33,.33)),.84,1.14),tk.mul(.8)));
+   return mix(b.mul(cb).mul(mix(float(1),dt,mix(1.15,.8,ka))),ac,ar)})}catch(e){console.warn('cies gpu',e)}
  return m}
 // mar más allá del borde oeste y sur del mapa (antes, desde el Monte Faro, el agua se cortaba en línea recta)
 function ciesMar(){if(CIE.mar||typeof MARG==='undefined'||!MARG||!MAPA)return;const m=new THREE.MeshStandardMaterial({color:0x2a3f9a});aguaSamil(m);WATERS.push(m);const x0=MAPA.ox,z0=MAPA.oy,z1=z0+MAPA.h/MAPA.res,L=[];
@@ -40673,17 +40683,18 @@ function mergeVerticesPV(g){const p=g.attributes.position,c=g.attributes.color,H
 // por las rocas bajas se puede andar
 ORI.h0=ORI.h;ORI.h=function(x,z){let h=ORI.h0(x,z);if(h===null)return h;for(const e of ORI.Z){if(!e.roc||x<e.x0||z<e.z0||x>=e.x1||z>=e.z1)continue;for(const r of e.roc){const a=x-r[0],b=z-r[1],d=(a*a+b*b)/(r[2]*r[2]);if(d<1)h=Math.max(h,r[3]+r[4]*Math.sqrt(1-d))}}return h};
 // ---- dunas: la arena se levanta donde ya había barrón
-async function pvDunas(){if(PVI.dun)return;PVI.dun=1;try{const Gs=new Map();scene.traverse(o=>{if(o.isInstancedMesh&&/^barron_/.test(o.name)&&!o.userData.pvd){const k=o.parent;(Gs.get(k)||Gs.set(k,[]).get(k)).push(o)}});
- const M4=new THREE.Matrix4(),W=new THREE.Matrix4(),V=new THREE.Vector3(),resp=()=>new Promise(r=>setTimeout(r,0));
- for(const[par,L]of Gs){const T=[];for(const o of L){o.userData.pvd=1;o.updateWorldMatrix(true,false);o.userData.pvb=new Float32Array(o.instanceMatrix.array);for(let i=0;i<o.instanceMatrix.count;i++){o.getMatrixAt(i,M4);V.setFromMatrixPosition(M4).applyMatrix4(o.matrixWorld);if(M4.elements[5]!==0)T.push([V.x,V.z,o,i,V.y])}}
+async function pvDunas(){if(PVI.dun||BVHQ.some(o=>o.userData.suelo)&&(PVI.esp=(PVI.esp||0)+1)<60)return;PVI.esp=0;PVI.dun=1;   // espera a que el suelo tenga su índice (sin él, cada consulta es lenta)
+ try{const Gs=new Map();scene.traverse(o=>{if(o.isInstancedMesh&&/^barron_/.test(o.name)&&!o.userData.pvd){const k=o.parent;(Gs.get(k)||Gs.set(k,[]).get(k)).push(o)}});
+ const M4=new THREE.Matrix4(),W=new THREE.Matrix4(),V=new THREE.Vector3(),resp=()=>new Promise(r=>setTimeout(()=>{tr=performance.now();r()},0));let tr=performance.now();const harto=()=>performance.now()-tr>(PVI.ms||3);   // a ratitos de 3 ms
+ for(const[par,L]of Gs){const T=[];for(const o of L){o.userData.pvd=1;if(o.name==='barron_patos'&&!o.material.userData.pv){o.material.userData.pv=1;o.material.color.set(0x8c9656)}o.updateWorldMatrix(true,false);o.userData.pvb=new Float32Array(o.instanceMatrix.array);for(let i=0;i<o.instanceMatrix.count;i++){o.getMatrixAt(i,M4);V.setFromMatrixPosition(M4).applyMatrix4(o.matrixWorld);if(M4.elements[5]!==0)T.push([V.x,V.z,o,i,V.y])}}
   if(T.length<8)continue;
   // por trozos de 3, para que se esconda lo lejano
   const g=.022,R_=3,cel=new Map(),key=(i,j)=>i+','+j,Hs=new Map(),hk=(i,j)=>i*100003+j;
   for(const t of T){const ci=Math.round(t[0]/g),cj=Math.round(t[1]/g);for(let a=-R_*2;a<=R_*2;a++)for(let b=-R_*2;b<=R_*2;b++){const x=(ci+a)*g-t[0],z=(cj+b)*g-t[1],w=Math.exp(-(x*x+z*z)/.0032);if(w<.03)continue;const k=hk(ci+a,cj+b);Hs.set(k,(Hs.get(k)||0)+w)}}
   const alt=(x,z,w)=>{const u=Math.max(0,w-.12);return .030*(1-Math.exp(-u/1.5))*(.45+.9*oriRuido(x*3.7+1,z*3.7))*(.85+.3*oriRuido(x*12,z*12))};
-  const Bs=new Map();let c=0,nh=0;for(const[k,w]of Hs){const i=Math.floor((k+50000)/100003),j=k-i*100003,x=i*g,z=j*g;if(++c%(PVI.lote||250)===0)await resp();const b=sueloRap(x,z);if(b==null||cell(x,z).t===2||cell(x,z).t===0)continue;Bs.set(k,[b,alt(x,z,w)*oriSS(.024,.05,b-ORI.WY),i,j])}
-  const P_=new Map();for(const[k,q]of Bs){const[b,h,i,j]=q,B=Bs.get(hk(i+1,j)),C=Bs.get(hk(i,j+1)),D=Bs.get(hk(i+1,j+1));if(!B||!C||!D||h+B[1]+C[1]+D[1]<.0016)continue;const mx=Math.max(b,B[0],C[0],D[0]),mn=Math.min(b,B[0],C[0],D[0]);if(mx-mn>.03)continue;const ck=key(Math.floor(i*g/3),Math.floor(j*g/3));let m=P_.get(ck);if(!m)P_.set(ck,m={p:[],i:[],v:new Map()});
-   const v=(q2)=>{const kk=hk(q2[2],q2[3]);let n=m.v.get(kk);if(n===undefined){n=m.p.length/3;m.v.set(kk,n);m.p.push(q2[2]*g,q2[0]+q2[1]-(q2[1]<.0006?.0012:0),q2[3]*g)}return n},a=v(q),b2=v(B),c2=v(C),d=v(D);m.i.push(a,c2,b2,b2,c2,d)}
+  const Bs=new Map();let nh=0;for(const[k,w]of Hs){const i=Math.floor((k+50000)/100003),j=k-i*100003,x=i*g,z=j*g;if(harto())await resp();const b=sueloRap(x,z);if(b==null||cell(x,z).t===2||cell(x,z).t===0)continue;Bs.set(k,[b,alt(x,z,w)*oriSS(.024,.05,b-ORI.WY),i,j])}
+  const P_=new Map();for(const[k,q]of Bs){const[b,h,i,j]=q,B=Bs.get(hk(i+1,j)),C=Bs.get(hk(i,j+1)),D=Bs.get(hk(i+1,j+1));if(!B||!C||!D||h+B[1]+C[1]+D[1]<.0030)continue;const mx=Math.max(b,B[0],C[0],D[0]),mn=Math.min(b,B[0],C[0],D[0]);if(mx-mn>.03)continue;const ck=key(Math.floor(i*g/3),Math.floor(j*g/3));let m=P_.get(ck);if(!m)P_.set(ck,m={p:[],i:[],v:new Map()});
+   const v=(q2)=>{const kk=hk(q2[2],q2[3]);let n=m.v.get(kk);if(n===undefined){n=m.p.length/3;m.v.set(kk,n);m.p.push(q2[2]*g,q2[0]+q2[1]-(q2[1]<.0006?.0004:0),q2[3]*g)}return n},a=v(q),b2=v(B),c2=v(C),d=v(D);m.i.push(a,c2,b2,b2,c2,d)}
   const mat=arenaReal(new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),1);let rz=par;while(rz.parent&&rz.parent!==scene)rz=rz.parent;
   for(const m of P_.values()){const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(m.p,3));q.setIndex(m.i);q.computeVertexNormals();const o=new THREE.Mesh(q,mat);o.name='playa_duna';o.receiveShadow=true;o.castShadow=false;o.userData.noLote=1;scene.add(o);o.updateMatrixWorld(true);o.userData.dz=rz;try{q.computeBoundsTree&&q.computeBoundsTree()}catch(e){}GROUND.push(o);(PVI.dm=PVI.dm||[]).push(o);nh++}
   await resp();
@@ -40695,7 +40706,7 @@ async function pvDunas(){if(PVI.dun)return;PVI.dun=1;try{const Gs=new Map();scen
   let i0=1e9,j0=1e9,i1=-1e9,j1=-1e9;for(const[,q]of Bs){i0=Math.min(i0,q[2]);i1=Math.max(i1,q[2]);j0=Math.min(j0,q[3]);j1=Math.max(j1,q[3])}i0--;j0--;i1++;j1++;const nx=i1-i0+1,nz=j1-j0+1;if(nx*nz<4e6&&nx>2&&nz>2){const S=new Float32Array(nx*nz);for(const[,q]of Bs)S[(q[3]-j0)*nx+q[2]-i0]=q[1];
    const LI=[];for(const l of oriContorno(S,nx,nz,g,i0*g,j0*g,.0035,()=>true)){let ac=0,LT_=0;for(let i=1;i<l.length;i++)LT_+=Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]);if(LT_<1.6)continue;for(let i=1;i<l.length;i++){const a=l[i-1],b=l[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<1e-6)continue;for(let t=0;t<d;t+=.0042){const s=ac+t,x=a[0]+(b[0]-a[0])*t/d,z=a[1]+(b[1]-a[1])*t/d;if(oriRuido(s*.9+l.length,3.3)<.62)continue;if(pvH(s*771)<.07)continue;LI.push([x,z,Math.atan2(b[0]-a[0],b[1]-a[1]),s])}ac+=d}}
    if(LI.length){const gg=new THREE.BoxGeometry(.0005,.024,.0016);gg.translate(0,.009,0);const mm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95}),cc=new THREE.Color(),cz=new Map();for(const q of LI){const k=key(Math.floor(q[0]/3),Math.floor(q[1]/3));(cz.get(k)||cz.set(k,[]).get(k)).push(q)}const E=new THREE.Euler(),Q=new THREE.Quaternion(),S1=new THREE.Vector3();
-    for(const l of cz.values()){const im=new THREE.InstancedMesh(gg,mm,l.length);let n=0;for(const[x,z,a,s]of l){const y=sueloRap(x,z);if(y==null||y-ORI.WY<.038)continue;if(++c%(PVI.lote||200)===0)await resp();const r=pvH(s*313);E.set((r-.5)*.16,a,(pvH(s*97)-.5)*.16);im.setMatrixAt(n,M4.compose(V.set(x,y,z),Q.setFromEuler(E),S1.set(1,.72+.4*r,1)));const k=.34+.16*r;im.setColorAt(n++,cc.setRGB(k,k*.86,k*.68))}im.count=n;im.name='empalizada';im.castShadow=true;im.receiveShadow=true;im.userData.noLote=1;im.computeBoundingSphere();im.userData.dz=rz;scene.add(im);PVI.dm.push(im);PVI.nl=(PVI.nl||0)+n}}}
+    for(const l of cz.values()){const im=new THREE.InstancedMesh(gg,mm,l.length);let n=0;for(const[x,z,a,s]of l){const y=sueloRap(x,z);if(y==null||y-ORI.WY<.038)continue;if(harto())await resp();const r=pvH(s*313);E.set((r-.5)*.16,a,(pvH(s*97)-.5)*.16);im.setMatrixAt(n,M4.compose(V.set(x,y,z),Q.setFromEuler(E),S1.set(1,.72+.4*r,1)));const k=.34+.16*r;im.setColorAt(n++,cc.setRGB(k,k*.86,k*.68))}im.count=n;im.name='empalizada';im.castShadow=true;im.receiveShadow=true;im.userData.noLote=1;im.computeBoundingSphere();im.userData.dz=rz;scene.add(im);PVI.dm.push(im);PVI.nl=(PVI.nl||0)+n}}}
   PVI.nd=(PVI.nd||0)+nh}}catch(e){console.warn('dunas',e)}PVI.dun=0}
 // viento en el barrón: se inclinan las matas cercanas
 function pvViento(t){if(!PVI.bar)return;for(const q of PVI.bar){if(!q.rz.parent)continue;const d=Math.hypot(q.x-PVI.cx,q.z-PVI.cz);if(d>q.r+.9)continue;const o=q.o,b=o.userData.pvb,a=o.instanceMatrix.array,wv=1+.8*Math.sin(t*.31);for(let i=0;i<o.count;i++){const k=i*16,x=b[k+12],z=b[k+14];if(Math.abs(x+o.matrixWorld.elements[12]-PVI.cx)>.9||Math.abs(z+o.matrixWorld.elements[14]-PVI.cz)>.9)continue;const f=(.13+.13*Math.sin(t*2.1-x*9-z*6)+.06*Math.sin(t*5.3+x*41+z*23))*wv,h=b[k+5];a[k+4]=b[k+4]+f*h*.82;a[k+6]=b[k+6]+f*h*.57;a[k+5]=h*(1-.25*f*f)}o.instanceMatrix.needsUpdate=true}}
