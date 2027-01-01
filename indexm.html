@@ -5863,12 +5863,15 @@ THREE.BufferGeometry.prototype.computeBoundsTree=computeBoundsTree;THREE.Mesh.pr
 // Muchas calles y edificios se montaban de un tirón al acercarse (la Gran Vía sur, tres segundos): el juego se paraba ese rato. Ahora las
 // funciones «xxxCrea» sueltan el hilo cada pocos ms (await tzCede()) y siguen donde iban, y tzMonta() las pone en fila: nunca dos a la vez,
 // porque algunas comparten datos. Con la pantalla de carga puesta trabajan casi seguido. Las trocea herramientas/trocear.mjs.
+// Recién entrado en casa (entradarapida.js) trabajan lo que sobra de cada imagen y va primero la obra más cercana.
 // ?montatrozos=0: de un tirón, como antes. Estado en window.__TRZ (n: en la fila; mx: lo más que ha tardado un trozo de cada una).
-const TRZ={n:0,t:0,lim:9,cola:Promise.resolve(),mx:{},tot:{},q:'',off:/[?&]montatrozos=0/.test(location.search)};window.__TRZ=TRZ;
-function tzTope(){if(TRZ.off)return 1e9;if(window.__PCA&&window.__PCA.on)return 110;const p=document.getElementById('rPrep');return p&&!p.hidden?60:9}
+const TRZ={n:0,t:0,lim:9,L:[],oc:false,mx:{},tot:{},q:'',off:/[?&]montatrozos=0/.test(location.search)};window.__TRZ=TRZ;
+function tzTope(){if(TRZ.off)return 1e9;if(window.__RAP&&__RAP.act)return __RAP.ms();if(window.__PCA&&window.__PCA.on)return 110;const p=document.getElementById('rPrep');return p&&!p.hidden?60:9}
 function tzMide(){const d=Math.round(performance.now()-TRZ.t);if(d>(TRZ.mx[TRZ.q]||0))TRZ.mx[TRZ.q]=d}
-function tzCede(){if(performance.now()-TRZ.t<TRZ.lim)return;tzMide();return new Promise(r=>setTimeout(()=>{TRZ.lim=tzTope();TRZ.t=performance.now();r()},TRZ.lim>50?0:6))}
-function tzMonta(f){TRZ.n++;const q=TRZ.cola.then(async()=>{TRZ.q=String(f).replace(/^\(\)=>/,'').slice(0,24);TRZ.lim=tzTope();const t0=TRZ.t=performance.now();try{return await f()}finally{tzMide();TRZ.tot[TRZ.q]=Math.round(performance.now()-t0);TRZ.n--}});TRZ.cola=q.catch(()=>{});return q}
+function tzCede(){if(performance.now()-TRZ.t<TRZ.lim)return;tzMide();return new Promise(r=>setTimeout(()=>{TRZ.lim=tzTope();TRZ.t=performance.now();r()},TRZ.lim>50?0:window.__RAP&&__RAP.on?1:6))}
+function tzMonta(f){TRZ.n++;return new Promise((ok,ko)=>{TRZ.L.push({f,ok,ko,k:String(f).replace(/^\(\)=>/,'').slice(0,24)});tzSigue()})}
+async function tzSigue(){if(TRZ.oc)return;TRZ.oc=true;await null;while(TRZ.L.length){if(window.__RAP)await __RAP.turno();let i=0;try{if(window.__RAP&&__RAP.on)i=__RAP.elige(TRZ.L)}catch(e){}const q=TRZ.L.splice(i,1)[0];TRZ.q=q.k;TRZ.lim=tzTope();const t0=TRZ.t=performance.now();
+ try{const v=await q.f();q.ok(v)}catch(e){q.ko(e)}finally{tzMide();TRZ.tot[q.k]=Math.round(performance.now()-t0);TRZ.n--}}TRZ.oc=false}
 // recorrer un grupo entero pieza a pieza (como traverse), soltando el hilo entre una y otra
 async function tzPara(raiz,f){const L=[];raiz.traverse(o=>{L.push(o)});for(const o of L){const w=tzCede();if(w)await w;f(o)}}
 // ---------- fin de montatrozos.js
@@ -20395,7 +20398,7 @@ const chaEnCasa=(u,v)=>u>2&&u<18&&v>2&&v<14,chaEnEsc=(u,v)=>{const E=CHA.ES;retu
 const chaEnGar=(u,v)=>u>18&&u<26.3&&v>1.8&&v<14.2,chaEnPis=(u,v)=>{const[a,b,c,d]=CHA.PO;return u>a&&u<c&&v>b&&v<d};
 function chaHondo(u){const e=(u-CHA.PO[0])/.45;return e<4?-.3*(Math.floor(e)+1):-1.5}
 function chaChoca(f,u,v,r){for(const L of[CHA.WA,CHA.MU])for(const q of L)if(q[0]===f){const dx=u-Math.max(q[1],Math.min(q[3],u)),dy=v-Math.max(q[2],Math.min(q[4],v));if(dx*dx+dy*dy<r*r)return true}
- if(f===0){if(chaCorte(u,v)>-.75)return true;for(const a of APARC){const x=chaX(u)-a.x,y=chaZ(v)-a.y;if(Math.abs(x)>.12||Math.abs(y)>.12||a.tipo==='heli')continue;const c=Math.cos(a.a),s=Math.sin(a.a),k=Math.abs(x*c-y*s)/CHA.m,l=Math.abs(x*s+y*c)/CHA.m;if(k<(a.moto?1.25:2.15)+r*.7&&l<(a.moto?.35:.95)+r*.7)return true}}return false}
+ if(f===0){if(chaCorte(u,v)>-.75)return true;if(u>CHA.W-1.1&&window.__RAP&&__RAP.cerrada)return true;for(const a of APARC){const x=chaX(u)-a.x,y=chaZ(v)-a.y;if(Math.abs(x)>.12||Math.abs(y)>.12||a.tipo==='heli')continue;const c=Math.cos(a.a),s=Math.sin(a.a),k=Math.abs(x*c-y*s)/CHA.m,l=Math.abs(x*s+y*c)/CHA.m;if(k<(a.moto?1.25:2.15)+r*.7&&l<(a.moto?.35:.95)+r*.7)return true}}return false}
 function chaSale(){const S=CHA.S;CHA.S=null;if(!S)return;if(S.nad)chaSeca(S);sombraPie.scale.setScalar(1);P.gy=null;P._sx=P.x;P._sy=P.y;const s_=document.querySelector('#vel small');if(s_)s_.textContent='km/h · flechas o WASD · E subir/bajar'}
 function chaMoja(S){const nad=new THREE.Group(),piv=new THREE.Group(),f=mkPersona();f.scale.setScalar(.8*window.ESC_PJ);f.position.y=-.026;piv.add(f);piv.rotation.z=-1.2;nad.add(piv);nad.userData.f=piv;nad.userData.cha=1;scene.add(nad);S.nad=nad;S.B={WY:CHA.Y0-.14*CHA.m,libre:true};persona.visible=false;sombraPie.visible=false;if(!CHA.banho){CHA.banho=1;chaDi('🏊 ¡Al agua! Nada hacia el borde para salir',3)}}
 function chaSeca(S){scene.remove(S.nad);S.nad=null;try{nadoAnimFin()}catch(e){}persona.visible=driving&&MODO==='pie'}
@@ -20443,14 +20446,14 @@ function chaCam(dt,u,v){const C=CHA;if(MODO!=='coche'||!driving||CAMC!==0||u<17|
 // lo que se mueve solo: puerta, portón, portalón, agua y luces según la hora
 function chaMueve(dt){const C=CHA,u=chaU(P.x),v=chaV(P.y),d=Math.hypot(u-17,v-14);C.G.visible=d<640;if(d>400)return;const k=Math.min(1,dt*2.6),ap=(o,q)=>o+(q-o)*k,pie=MODO==='pie'||MODO==='coche';
  C.GR.int.visible=d<150||MODO==='heli'&&d<200;C.GR.tg.visible=!(MODO==='coche'&&CAMC===2&&chaEnGar(u-1.6,v));chaCam(dt,u,v);
- const f0=!C.S||C.S.f===0;C.ap=C.ap||[0,0,0];C.ap[0]=ap(C.ap[0],pie&&f0&&Math.hypot(u-15.1,v-14)<3?1:0);C.ap[1]=ap(C.ap[1],pie&&f0&&u>17.2&&u<37&&v>0&&v<18?1:0);C.ap[2]=ap(C.ap[2],pie&&f0&&u>23&&u<46&&v>-3&&v<19?1:0);
+ const f0=!C.S||C.S.f===0;C.ap=C.ap||[0,0,0];C.ap[0]=ap(C.ap[0],pie&&f0&&Math.hypot(u-15.1,v-14)<3?1:0);C.ap[1]=ap(C.ap[1],pie&&f0&&u>17.2&&u<37&&v>0&&v<18?1:0);C.ap[2]=ap(C.ap[2],pie&&f0&&u>23&&u<46&&v>-3&&v<19&&!(window.__RAP&&__RAP.cerrada)?1:0);if(window.__RAP)__RAP.frena(u,v);
  C.pta.rotation.y=C.ap[0]*1.75;for(const p of C.por){p.position.y=C.ap[1]*2.62;p.scale.y=1-C.ap[1]*.88}C.ver.position.z=8+C.ap[2]*7.7;
  const t=performance.now()/1000;C.tAgua.offset.set(t*.012+Math.sin(t*.4)*.02,t*.008);const nf=CIELO.nf||0;if(C.nf===undefined||Math.abs(nf-C.nf)>.02){C.nf=nf;for(const q of C.MATS)q.emissiveIntensity=q.userData.lz?q.userData.lz[0]+(q.userData.lz[1]-q.userData.lz[0])*nf:q.userData.int*(1+.75*nf)}}
 {const t0=tunel;tunel=function(dt){try{if(chaTick(dt))return true}catch(e){console.warn('chalet',e);CHA.err=String(e&&e.stack||e);CHA.S=null}return t0(dt)}}
 // acciones: usar las cosas de la casa; dentro no se sube uno a los coches a través de la pared
 function chaAcc(){const S=CHA.S;if(!S)return null;const u=chaU(P.x),v=chaV(P.y);for(const a of CHA.ACC)if(a.f===S.f&&Math.hypot(a.u-u,a.v-v)<a.r)return a;return null}
 {const b0=buscarObjetivo;buscarObjetivo=function(){if(!CHA.S||MODO!=='pie')return b0();const a=chaAcc();if(a){objetivo={k:'cha',a};return a.txt()}objetivo=null;const u=chaU(P.x),v=chaV(P.y);if(CHA.S.f===1||CHA.S.nad||chaEnCasa(u,v))return null;const t=b0();if(objetivo&&objetivo.k==='aparc'&&objetivo.v.moto)return'Subir a la moto';return t}}
-{const a0=accion;accion=function(){const de=MODO==='pie'&&objetivo&&objetivo.k==='aparc'&&objetivo.v.cha?objetivo.v:null;if(de&&!CHA.S){a0();if(MODO==='coche')de.cha();return}if(CHA.S&&MODO==='pie'&&driving){const a=chaAcc();if(a){a.fn();return}if(CHA.S.nad||CHA.S.f===1||chaEnCasa(chaU(P.x),chaV(P.y)))return}a0();if(de&&MODO==='coche'){de.cha();chaDi(de.moto?'🏍️ ¡A rodar por Vigo!':'🚗 El portalón se abre solo: ¡a la ciudad!',3.5)}}}
+{const a0=accion;accion=function(){const de=MODO==='pie'&&objetivo&&objetivo.k==='aparc'&&objetivo.v.cha?objetivo.v:null;if(de&&!CHA.S){a0();if(MODO==='coche')de.cha();return}if(CHA.S&&MODO==='pie'&&driving){const a=chaAcc();if(a){a.fn();return}if(CHA.S.nad||CHA.S.f===1||chaEnCasa(chaU(P.x),chaV(P.y)))return}a0();if(de&&MODO==='coche'){de.cha();chaDi(de.moto?'🏍️ ¡A rodar por Vigo!':window.__RAP&&__RAP.cerrada?'🚗 El portalón se abre en un momento…':'🚗 El portalón se abre solo: ¡a la ciudad!',3.5)}}}
 CHA.tick=chaTick;CHA.choca=chaChoca;
 // ---------- fin de chalet.js
 // ---------- agua viva: mar abierto, orilla y piscina (aguaviva.js)
@@ -21460,6 +21463,8 @@ function cpsHaz(L){const t0=performance.now(),{X0,Z0,E}=CPS,W=Math.round((CPS.X1
 // En las fases 1 a 3 casi no se dibuja (PCA.mudo) y las colas trabajan con más tiempo por paso: así carga antes.
 // Empezada la vuelta ya no se vuelve a ese modo aunque llegue alguna pieza (se quedaba a 2 imágenes por segundo hasta el final).
 // Mientras tapa, las teclas no llegan al juego. Las frases se cambian aquí abajo. Fondo: img/carga.jpg.
+// Con JUGAR se entra antes todavía (ene 2027, entradarapida.js): en cuanto están el terreno y la casa, con una vuelta de cámara corta; la
+// ciudad se monta mientras se anda por ella. Las cuatro fases quedan para Continuar, los minijuegos y el mapa.
 // Navidad (PCA.rep): la abre empezarReparto con pcaAbre(true). Todo se prepara con la carroza quieta en Porta do Sol; después sale el
 // trineo a la ría, se prepara también esa vista y, al quitarse la pantalla, empieza a volar. Mientras tapa, el minijuego está parado.
 // ?pantallacarga=0 (o window.__PCA_OFF) la quita. Estado en window.__PCA.
@@ -21504,14 +21509,14 @@ function pcaObras(){let n=TRZ.n;for(const f of[()=>CTR.hecha&&!CTR.lista&&!CTR.e
 // imagen por imagen, la cámara mira a todos los lados: primero solo lo de cerca, luego más lejos y al final todo. Tras cada
 // lado espera a que la tarjeta gráfica acabe: si se le pide todo de golpe se queda bloqueada, y Chrome la reinicia (pantalla azul)
 const pcaGpu=async()=>{try{const q=R.backend&&R.backend.device&&R.backend.device.queue;if(q&&q.onSubmittedWorkDone)await Promise.race([q.onSubmittedWorkDone(),new Promise(r=>setTimeout(r,20000))])}catch(e){}};
-async function pcaVuelta(id){const vive=()=>PCA.on&&id===PCA.n,cu=()=>new Promise(r=>requestAnimationFrame(r)),antes=window.__CAMV;await nvfPrepara();const tv=performance.now();try{nadPrepara(pcam.position)}catch(e){console.warn('nadador',e)}try{const L_=R.backend&&R.backend.device?[1.2,3.5,10,0]:[0],hf=2*Math.atan(Math.tan(110*Math.PI/360)*Math.max(.4,(cv.clientWidth||1)/(cv.clientHeight||1))),nl=Math.max(3,Math.min(8,Math.ceil(2*Math.PI/(hf*.9)))),V_=[];
+async function pcaVuelta(id,casa){const vive=()=>PCA.on&&id===PCA.n,cu=()=>new Promise(r=>requestAnimationFrame(r)),antes=window.__CAMV;await nvfPrepara();const tv=performance.now();try{nadPrepara(pcam.position)}catch(e){console.warn('nadador',e)}try{const L_=casa?[.6,.6]:R.backend&&R.backend.device?[1.2,3.5,10,0]:[0],hf=2*Math.atan(Math.tan(110*Math.PI/360)*Math.max(.4,(cv.clientWidth||1)/(cv.clientHeight||1))),nl=Math.max(3,Math.min(8,Math.ceil(2*Math.PI/(hf*.9)))),V_=[];
   // con la vista muy abierta (110 grados), los lados justos para dar la vuelta entera
-  for(const r of L_)for(let k=0;k<nl;k++)V_.push([r,k*2*Math.PI/nl]);for(let j=0;j<V_.length&&vive()&&performance.now()-tv<(L_.length>1?90000:15000);j++){const[r_,a]=V_[j],c=pcam.position;PCA.v=(j+1)/V_.length*8;
-  window.__CAMV={p:[c.x,c.y,c.z],l:[c.x+Math.cos(a),c.y-.1,c.z+Math.sin(a)],f:110,r:r_};const f0=PCA.f;let n=0;while(vive()&&PCA.f<f0+2&&n++<200)await cu();if(L_.length>1){if(window.__CMG)await __CMG.espera();await pcaGpu()}}}finally{window.__CAMV=antes||null;try{nadPreparado()}catch(e){}}
+  for(const r of L_)for(let k=0;k<nl;k++)V_.push([r,k*2*Math.PI/nl]);for(let j=0;j<V_.length&&vive()&&performance.now()-tv<(casa?6000:L_.length>1?90000:15000);j++){const[r_,a]=V_[j],c=pcam.position;PCA.v=(j+1)/V_.length*8;
+  window.__CAMV={p:[c.x,c.y,c.z],l:[c.x+Math.cos(a),c.y-(casa&&j>=nl?1:.1),c.z+Math.sin(a)],f:110,r:r_};const f0=PCA.f;let n=0;while(vive()&&PCA.f<f0+2&&n++<200)await cu();if(L_.length>1){if(window.__CMG)await __CMG.espera(casa?2500:30000);await pcaGpu()}}}finally{window.__CAMV=antes||null;try{nadPreparado()}catch(e){}}
  // las sombras fijas se hicieron cuando aún faltaban piezas por preparar: otra vez
  if(window.__CMG&&__CMG.n&&R.shadowMap.enabled){R.shadowMap.needsUpdate=true;if(window.__SUNF)__SUNF.shadow.needsUpdate=true}
- await pcaGpu()}
-function pcaAbre(rep){if(PCA.off||PCA.on||RACE.on||REP.on)return false;PCA.rep=!!rep;PCA.intro=false;PCA.v=0;PCA.ob=0;PCA.on=true;PCA.mudo=true;PCA.f=0;PCA.d=null;const id=++PCA.n,t0=performance.now();
+ if(casa&&window.__CMG)await __CMG.espera(8000);await pcaGpu()}
+function pcaAbre(rep){if(PCA.off||PCA.on||RACE.on||REP.on)return false;if(window.__RAP)__RAP.fin();PCA.rep=!!rep;PCA.intro=false;PCA.v=0;PCA.ob=0;PCA.on=true;PCA.mudo=true;PCA.f=0;PCA.d=null;const id=++PCA.n,t0=performance.now();
  if(!document.getElementById('pcaCss')){const s=document.createElement('style');s.id='pcaCss';s.textContent=`
 #pca{position:fixed;inset:0;z-index:99990;overflow:hidden;background:#0b1020;color:#fff;opacity:1;transition:opacity .9s ease;touch-action:none;user-select:none;cursor:default}
 #pca.fuera{opacity:0;pointer-events:none}
@@ -21540,12 +21545,12 @@ body.pca #iGo{z-index:99991!important}
  // imagen seguida: tiempo desde el último parón
  let tp=t0,ult=t0,med=0;const cuadro=()=>{if(!PCA.on||id!==PCA.n)return;const n=performance.now(),d=n-ult;ult=n;med=med?med*.9+d*.1:d;if(d>Math.max(120,med*2.2))tp=n;requestAnimationFrame(cuadro)};requestAnimationFrame(cuadro);
  let p=0,qM=1,tM=0,tD=0,nZ=0,fase=1,nP=-1,tP=0,tE=0,vuelta=0,av='',tA=t0,tv2=0,ps=0,oc=[];
- const acaba=()=>{PCA.mudo=false;PCA.acaba=true;clearTimeout(tF);barra.style.transform='scaleX(1)';num.textContent='100%';el.classList.add('fin');
+ const acaba=ya=>{PCA.mudo=false;PCA.acaba=true;clearTimeout(tF);barra.style.transform='scaleX(1)';num.textContent='100%';el.classList.add('fin');
   const casa=!rep&&!!CHA.S;PCA.ms=Math.round(performance.now()-t0);
-  pon(rep?PCA.finNav:casa?PCA.finCasa:PCA.fin,()=>setTimeout(()=>{PCA.on=false;document.body.classList.remove('pca');el.classList.add('fuera');setTimeout(()=>el.remove(),1000);
+  pon(rep?PCA.finNav:casa?PCA.finCasa:PCA.fin,()=>setTimeout(()=>{PCA.on=false;if(ya)__RAP.empieza();document.body.classList.remove('pca');el.classList.add('fuera');setTimeout(()=>el.remove(),1000);
    if(rep){REP.pcaHecha=true;if(INTRO.on){aviso((REP.spec&&REP.spec.t!=='sleigh'?'👑 '+REP.spec.corto:'🎅 Papá Noel')+' llega a Vigo',2.4,'cuenta');setTimeout(()=>{if(INTRO.on&&!INTRO.anim)mostrar('◀ ▶ guía a los renos · ⤒ Q / ⤓ Z altura · recoge los regalos que flotan sobre la ría')},2500)}}
    // el aviso de los controles, que salía mientras cargaba
-   if(casa)setTimeout(()=>{if(CHA.S&&CHA.S.f===1)chaDi((document.body.classList.contains('pad')?'Joystick':matchMedia('(pointer:coarse)').matches?'▲ ▼ ◀ ▶':'Flechas o WASD')+' para andar · baja las escaleras: el coche está en el garaje',5)},900)},rep?2000:900))};
+   if(casa)setTimeout(()=>{if(CHA.S&&CHA.S.f===1)chaDi((document.body.classList.contains('pad')?'Joystick':matchMedia('(pointer:coarse)').matches?'▲ ▼ ◀ ▶':'Flechas o WASD')+' para andar · baja las escaleras: el coche está en el garaje',5)},900)},rep?2000:ya?500:900))};
  const paso=()=>{if(id!==PCA.n||!PCA.on)return;const n=performance.now();
   if(ps)oc.push([n,Math.max(0,n-ps-210)]);ps=n;while(oc.length&&n-oc[0][0]>2500)oc.shift();PCA.oc=n-t0<4000?1:Math.min(1,oc.reduce((q,o)=>q+o[1],0)/2500);
   // si se abre una carrera o se vuelve al menú, fuera
@@ -21554,6 +21559,9 @@ body.pca #iGo{z-index:99991!important}
   if(!mont){const z=Object.keys(ZEST).find(i=>typeof ZEST[i]==='string'),d=z?dlPct(z):null;q=d==null?.03:d/100*.5;
    if(d===100)q=.5+.1*(1-Math.exp(-(n-(tD=tD||n))/9000));
    if(/^(No se pudo|Error)/.test(lo.textContent)&&!lo.hidden){clearTimeout(tF);X.textContent=lo.textContent;tF=setTimeout(frase,4000)}}
+  // empezando en la casa: dentro en cuanto se puede andar por ella (si en 20 s no se puede, como siempre)
+  else if(!rep&&window.__RAP&&__RAP.casa()&&(vuelta||n-(tM=tM||n)<20000)){if(!vuelta&&__RAP.lista()){vuelta=1;__RAP.vu=true;PCA.tl=Math.round(n-t0);PCA.mudo=false;pcaVuelta(id,true).catch(e=>console.warn('vuelta',e)).then(()=>{vuelta=2})}
+   PCA.d={fase:vuelta?4:1,casa:1,ms:Math.round(n-tM)};if(vuelta===2){acaba(true);return}q=vuelta?.8+.19*(PCA.v||0)/8:.6+.2*(1-Math.exp(-(n-tM)/2500))}
   else{tM=tM||n;const juega=rep?REP.on&&!REP.cargando:driving||(n-tM>8000);try{gestionarZonas(9)}catch(e){}
    const Z=pcaZonas(),falta=Z.filter(z=>!ZEST[z.id]||typeof ZEST[z.id]==='string').length,col_=SUBE.cola.length+BVHQ.length,cola=!rep&&col_<4?0:col_;nZ=Math.max(nZ,falta);qM=Math.max(qM,cola);
    const quieto=n-ult>120?0:n-tp;
