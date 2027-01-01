@@ -37,7 +37,7 @@ function lgrPista(D){const n=D.x.length,X=Float32Array.from(D.x),Z=Float32Array.
  D.pisa=new Set();for(let i=0;i<n;i++)for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)D.pisa.add(Math.round(X[i]/.04+a)*8192+Math.round(Z[i]/.04+b));
  LGR.D=D;{const[s,H,,,l]=D.gran,v=.58;if(s<D.L){const y0=lgrAt(s+l).y+H,vy=v*(1.5*H/l+lgrAt(s+l).sl),mo=D.mo;for(let t=.3;t<2.4;t+=.24){const S=s+l+v*t,h=y0+vy*t-LGR_G*t*t/2-lgrAt(S).y;if(h<.05||S>D.fin)break;mo.push([S,0,h+.012])}}   // arco de monedas del salto grande
  D.mon=D.mo.sort((a,b)=>a[0]-b[0]).map(q=>({s:q[0],d:q[1],h:q[2],t:0,cog:false}))}
- const N=Math.ceil(D.L/6);for(let i=0;i<N;i++){const a=i*6,b=Math.min(D.L,a+6),m=Math.min(n-1,Math.round((a+b)/2/p));LGR.TR.push({a,b,x:X[m],z:Z[m],G:null,lim:0})}}
+ const N=Math.ceil(D.L/6);for(let i=0;i<N;i++){const a=i*6,b=Math.min(D.L,a+6),m=Math.min(n-1,Math.round((a+b)/2/p));LGR.TR.push({a,b,x:X[m],z:Z[m],G:null,lim:0})}if(typeof sfoCarga==='function')sfoCarga()}
 // la arena del salto final, libre de bañistas y sombrillas (lo mira vidaPlaya, de playasol.js, al repartirlos)
 function lgrPlaya(x,z){if(LGR.off)return false;const L=[[23.37,73.93],[23.2,73.56],[23.11,73.28],[23.18,72.99],[24.4,70.36]];for(let i=0;i<L.length-1;i++){const[a,b]=L[i],[c,d]=L[i+1],u=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2)));if(Math.hypot(x-a-(c-a)*u,z-b-(d-b)*u)<.17)return true}return false}
 const LGR_P={x:0,z:0,y:0,tx:1,tz:0,k:0,sl:0};
@@ -79,20 +79,20 @@ function lgrCinta(s0,s1,cols,uvk,paso=.05){const P_=[],U=[],I=[],n=Math.max(1,Ma
 function lgrPalo(a,b,r,l=5){const A=new THREE.Vector3(...a),d=new THREE.Vector3(...b).sub(A),h=d.length(),g=new THREE.CylinderGeometry(r,r,h,l,1);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()));g.translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);return g.toNonIndexed()}
 const lgrEn=(s,d,y=0)=>{const p=lgrAt(s,{});return[p.x-p.tz*d,p.y+y,p.z+p.tx*d]};
 // ---- un trozo de senda (6 u): firme, puentes, pasos de calle, vallas, carteles, troncos, charcos, rampas y árboles de ribera
-function lgrTrozo(T){const D=LGR.D,M=lgrMats(),G=new THREE.Group();G.name='senda_lagares';G.userData.noLote=true;T.G=G;const pon=(g,m,sr=true)=>{const o=new THREE.Mesh(g,m);o.receiveShadow=true;o.castShadow=!!sr;o.userData.noLote=true;G.add(o);return o},idx=s=>Math.max(0,Math.min(D.n-1,Math.round(s/D.p))),MAD=[],OSC=[];
- const tr=[];{let a=T.a,t=lgrTipo(T.a+.001);for(let s=T.a+D.p;s<T.b-1e-6;s+=D.p){const q=lgrTipo(s);if(q!==t){tr.push([a,s,t]);a=s;t=q}}tr.push([a,T.b,t])}
+function lgrTrozo(T){const D=LGR.D,M=lgrMats(),G=new THREE.Group();G.name='senda_lagares';G.userData.noLote=true;T.G=G;const pon=(g,m,sr=true)=>{const o=new THREE.Mesh(g,m);o.receiveShadow=true;o.castShadow=!!sr;o.userData.noLote=true;G.add(o);return o},idx=s=>Math.max(0,Math.min(D.n-1,Math.round(s/D.p))),MAD=[],OSC=[],FO=typeof sfoTrozo==='function'&&SFO.D&&!SFO.off?sfoJunta():null;
+ const tr=[];{let a=T.a,t=lgrTipo(T.a+.001);for(let s=T.a+D.p;s<T.b-1e-6;s+=D.p){const q=lgrTipo(s);if(q!==t||(FO&&a<s-1e-6&&sfoTr(a+.001)!==sfoTr(s+.001))){tr.push([a,s,t]);a=s;t=q}}tr.push([a,T.b,t])}
  for(const[a,b,t]of tr){
-  if(t===0){const L=(s,p)=>D.yl[idx(s)],R=(s,p)=>D.yr[idx(s)],c=(s,p)=>p.y+.0008;const o=pon(lgrCinta(a,b,[[-.14,L,0],[-.078,c,.222],[0,(s,p)=>p.y+.0016,.5],[.078,c,.778],[.14,R,1]],1.6),M.tierra,false);o.renderOrder=1}
+  if(t===0){const L=(s,p)=>D.yl[idx(s)],R=(s,p)=>D.yr[idx(s)],c=(s,p)=>p.y+.0008;const o=pon(lgrCinta(a,b,[[-.14,L,0],[-.078,c,.222],[0,(s,p)=>p.y+.0016,.5],[.078,c,.778],[.14,R,1]],1.6),FO&&sfoSuelo((a+b)/2)||M.tierra,false);o.renderOrder=1}
   else if(t===3){}
   else if(t===2){const o=pon(lgrCinta(a,b,[[-.125,(s,p)=>p.y+.001,0],[.125,(s,p)=>p.y+.001,1]],3.2),M.paso,false);o.renderOrder=2}
-  else{const w=.074,y=(s,p)=>p.y;pon(lgrCinta(a,b,[[-w,(s,p)=>p.y-.012,0],[-w,y,.04],[w,y,.96],[w,(s,p)=>p.y-.012,1]],5),M.madera);
-   for(const sd of[-1,1]){const n=Math.max(1,Math.round((b-a)/.14));let ant=null;for(let i=0;i<=n;i++){const s=a+(b-a)*i/n,q=lgrEn(s,sd*w,0);MAD.push(lgrPalo([q[0],q[1]-.012,q[2]],[q[0],q[1]+.034,q[2]],.0026,5));if(ant)for(const h of[.018,.034])MAD.push(lgrPalo([ant[0],ant[1]+h,ant[2]],[q[0],q[1]+h,q[2]],.0017,4));ant=q;
+  else{const w=.074,y=(s,p)=>p.y;pon(lgrCinta(a,b,[[-w,(s,p)=>p.y-.012,0],[-w,y,.04],[w,y,.96],[w,(s,p)=>p.y-.012,1]],5),FO&&sfoMadera((a+b)/2)||M.madera);const fo=FO&&sfoPasarela(a,b,FO);
+   for(const sd of[-1,1]){const n=Math.max(1,Math.round((b-a)/.14));let ant=null;for(let i=0;i<=n;i++){const s=a+(b-a)*i/n,q=lgrEn(s,sd*w,0);if(!fo)MAD.push(lgrPalo([q[0],q[1]-.012,q[2]],[q[0],q[1]+.034,q[2]],.0026,5));if(ant&&!fo)for(const h of[.018,.034])MAD.push(lgrPalo([ant[0],ant[1]+h,ant[2]],[q[0],q[1]+h,q[2]],.0017,4));ant=q;
      const yr=Math.min(D.yl[idx(s)],D.yr[idx(s)]);if(i%2===0&&q[1]-yr>.02)OSC.push(lgrPalo([q[0],yr-.05,q[2]],[q[0],q[1]-.01,q[2]],.004,5))}}}}
  // hierba de la ribera
  for(const[i0,F]of D.vd||[]){const P_=[],U=[],I=[],m=D.vc.length,ra=Math.round(T.a/D.p),rb=Math.round(T.b/D.p);let f0=-1;for(let j=0;j<F.length;j++){const i=i0+j*2;if(i<ra||i>rb)continue;if(f0<0)f0=j;const w=(j-f0)*m;for(let c=0;c<m;c++){const d=D.vc[c],x=D.X[i]-D.TZ[i]*d,z=D.Z[i]+D.TX[i]*d;P_.push(x,F[j][c]/1000,z);U.push(x*5,z*5);if(j>f0&&c&&c!==m/2){const a=w-m+c-1,b=a+1,e=w+c-1,f=e+1,F0=F[j-1],F1=F[j];if(F0[c-1]>-99&&F0[c]>-99&&F1[c-1]>-99&&F1[c]>-99)I.push(a,b,e,b,f,e)}}}
-  if(!I.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();{const nr=g.attributes.normal.array;let q=0;for(let i=1;i<nr.length;i+=3)q+=nr[i];if(q<0){for(let i=0;i<I.length;i+=3){const t=I[i+1];I[i+1]=I[i+2];I[i+2]=t}g.setIndex(I);g.computeVertexNormals()}}pon(g,M.hierba,false)}
+  if(!I.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();{const nr=g.attributes.normal.array;let q=0;for(let i=1;i<nr.length;i+=3)q+=nr[i];if(q<0){for(let i=0;i<I.length;i+=3){const t=I[i+1];I[i+1]=I[i+2];I[i+2]=t}g.setIndex(I);g.computeVertexNormals()}}pon(g,FO&&sfoHierba((T.a+T.b)/2)||M.hierba,false)}
  // vallas de madera del lado del río
- for(const[a0,b0,sd]of D.va){const a=Math.max(a0,T.a),b=Math.min(b0,T.b);if(b-a<.1)continue;const n=Math.round((b-a)/.12)||1;let ant=null;for(let i=0;i<=n;i++){const s=a+(b-a)*i/n,q=lgrEn(s,sd*.112);q[1]-=.004;MAD.push(lgrPalo([q[0],q[1]-.02,q[2]],[q[0],q[1]+.029,q[2]],.0024,5));if(ant)for(const h of[.013,.025])MAD.push(lgrPalo([ant[0],ant[1]+h,ant[2]],[q[0],q[1]+h,q[2]],.0017,4));ant=q}}
+ for(const[a0,b0,sd]of D.va){const a=Math.max(a0,T.a),b=Math.min(b0,T.b);if(b-a<.1||(FO&&sfoValla(a,b,sd,FO)))continue;const n=Math.round((b-a)/.12)||1;let ant=null;for(let i=0;i<=n;i++){const s=a+(b-a)*i/n,q=lgrEn(s,sd*.112);q[1]-=.004;MAD.push(lgrPalo([q[0],q[1]-.02,q[2]],[q[0],q[1]+.029,q[2]],.0024,5));if(ant)for(const h of[.013,.025])MAD.push(lgrPalo([ant[0],ant[1]+h,ant[2]],[q[0],q[1]+h,q[2]],.0017,4));ant=q}}
  // troncos atravesados: [s, d, largo]
  for(const[s,d,l]of D.to){if(s<T.a||s>=T.b)continue;const A=lgrEn(s,d-l/2,.0045),B=lgrEn(s+.006,d+l/2,.0055),g=lgrPalo(A,B,.0058,9);pon(g,M.corteza);const t=new THREE.Vector3(B[0]-A[0],B[1]-A[1],B[2]-A[2]).normalize();for(const[q,k]of[[A,-1],[B,1]]){const c=lgrPalo([q[0]+t.x*k*.0002,q[1],q[2]+t.z*k*.0002],[q[0]+t.x*k*.0008,q[1],q[2]+t.z*k*.0008],.0053,9);pon(c,M.corte,false)}}
  // charcos y barro: [s, d, largo, ancho]
@@ -110,7 +110,7 @@ function lgrTrozo(T){const D=LGR.D,M=lgrMats(),G=new THREE.Group();G.name='senda
  for(const[s,n,sub,sd]of D.hi){if(s<T.a||s>=T.b)continue;const p=lgrAt(s,{}),q=lgrEn(s,sd*.128),an=.13;for(const k of[-1,1]){const x=q[0]-p.tz*k*an*.42,z=q[2]+p.tx*k*an*.42;OSC.push(lgrPalo([x,q[1]-.03,z],[x,q[1]+.085,z],.0028,6))}
   const c=new THREE.Mesh(new THREE.PlaneGeometry(an,an*.3125),M.cartel(n,sub));c.position.set(q[0]-p.tx*.0035,q[1]+.066,q[2]-p.tz*.0035);c.rotation.y=Math.atan2(-p.tx,-p.tz);c.castShadow=true;c.userData.noLote=true;G.add(c)}
  if(MAD.length)pon(mergeGeometries(MAD),M.palo);if(OSC.length)pon(mergeGeometries(OSC),M.palo2);
- if(D.fv&&D.fv[0]>=T.a&&D.fv[0]<T.b)lgrFervenza(G,M);
+ if(D.fv&&D.fv[0]>=T.a&&D.fv[0]<T.b&&!FO)lgrFervenza(G,M);if(FO)sfoTrozo(T,G,FO,M);
  for(const t of[[D.ini,'SENDA DO LAGARES','#2c5a3b','#58a05f'],[D.fin,'META · SAMIL','#0b6fb8','#21b3c9',.4]])if(t[0]>=T.a&&t[0]<T.b)lgrArco(G,...t);
  // árboles de ribera, plantados una sola vez
  if(!T.plantado){T.plantado=1;for(const[x,z,y,r,h,e]of D.ar)if(Math.floor(e/10)===LGR.TR.indexOf(T))try{arbPon(x,y,z,r,h,e%10===1?'ma':'fr')}catch(q){}}
@@ -118,7 +118,7 @@ function lgrTrozo(T){const D=LGR.D,M=lgrMats(),G=new THREE.Group();G.name='senda
 function lgrArco(G,s,txt,c1,c2,al=.16){const p=lgrAt(s,{}),a=new THREE.Group(),y=p.y,mt=new THREE.MeshStandardMaterial({color:0x24302a,roughness:.5,metalness:.4});a.position.set(p.x,y,p.z);a.rotation.y=-Math.atan2(p.tz,p.tx);for(const sd of[-1,1]){const t=new THREE.Mesh(new THREE.BoxGeometry(.012,al+.01,.012),mt);t.position.set(0,al/2-.005,sd*.125);t.castShadow=true;a.add(t)}
  const m=new THREE.MeshBasicMaterial({map:lgrTex(1024,160,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='italic 900 88px Arial Black,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+5,w-60)})}),b=new THREE.Mesh(new THREE.BoxGeometry(.014,.042,.262),[m,m,mt,mt,mt,mt]);b.position.y=al;a.add(b);G.add(a)}
 // Cova da Serpe: la cascada del Lagares bajo la Rúa Severino Cobas, entre peñas [s, lado, distancia, alto]
-function lgrFervenza(G,M){const[s,sd,dist,H]=LGR.D.fv,p=lgrAt(s,{}),g=new THREE.Group(),b=lgrEn(s,sd*dist);g.position.set(b[0],b[1]-.05,b[2]);{const nx=p.tz*sd,nz=-p.tx*sd;g.rotation.y=Math.atan2(nx,nz)}   // la cara (+z) mira a la senda
+function lgrFervenza(G,M,fv=LGR.D.fv){const[s,sd,dist,H,dy=-.05]=fv,p=lgrAt(s,{}),g=new THREE.Group(),b=lgrEn(s,sd*dist);g.position.set(b[0],b[1]+dy,b[2]);{const nx=p.tz*sd,nz=-p.tx*sd;g.rotation.y=Math.atan2(nx,nz)}   // la cara (+z) mira a la senda
  let sm=91;const R=()=>(sm=sm*16807%2147483647)/2147483647,pe=[];const roca=(x,y,z,r,a=1)=>{const q=new THREE.IcosahedronGeometry(r,1),v=q.attributes.position;for(let i=0;i<v.count;i++){const X=v.getX(i),Y=v.getY(i),Z=v.getZ(i),n=1+.22*Math.sin(X*91+Y*57+r*400)*Math.cos(Z*73-Y*41);v.setXYZ(i,x+X*n*1.25,y+Y*n*a,z+Z*n)}q.deleteAttribute('uv');pe.push(q.index?q.toNonIndexed():q)};
  for(let i=0;i<7;i++){const f=i/6,y=f*H;for(const k of[-1,1])roca(k*(.08+R()*.04+(1-f)*.07),y-.01,-.02-f*.1-R()*.03,.05+(1-f)*.03+R()*.03,1);roca((R()-.5)*.04,y-.01,-.085-f*.1,.07,1.1)}for(let i=0;i<9;i++)roca((R()-.5)*.34,-.005+R()*.01,.03+R()*.05,.014+R()*.016);
  const ro=new THREE.Mesh(mergeGeometries(pe),new THREE.MeshStandardMaterial({color:0xa39f92,roughness:.95,flatShading:true}));ro.geometry.computeVertexNormals();ro.castShadow=ro.receiveShadow=true;g.add(ro);
@@ -130,9 +130,9 @@ function lgrFervenza(G,M){const[s,sd,dist,H]=LGR.D.fv,p=lgrAt(s,{}),g=new THREE.
 function lgrLimpia(T){const D=LGR.D,mm=new THREE.Matrix4(),v=new THREE.Vector3(),S=new THREE.Sphere();let n=0;scene.traverse(o=>{const u=o.userData;if(!o.isInstancedMesh||!(u.arr||u.arrE||u.cst||u.c2||u.c3||u.c4||/^(arboles|copas|sombrilla_calzoa|palo_calzoa|toalla_calzoa)/.test(o.name))||/hoja|peat|farol|seto/i.test(o.name)||!o.count)return;
   if(o.boundingSphere){S.copy(o.boundingSphere).applyMatrix4(o.matrixWorld);if(Math.hypot(S.center.x-T.x,S.center.z-T.z)>S.radius+3.6)return}
   let ch=false;const A=o.instanceMatrix.array;for(let k=0;k<o.count;k++){if(!A[k*16+5]&&!A[k*16+4]&&!A[k*16+6])continue;v.set(A[k*16+12],A[k*16+13],A[k*16+14]).applyMatrix4(o.matrixWorld);if(Math.abs(v.x-T.x)>3.6||Math.abs(v.z-T.z)>3.6||!D.pisa.has(Math.round(v.x/.04)*8192+Math.round(v.z/.04)))continue;o.getMatrixAt(k,mm);const e=mm.elements;for(let q=0;q<12;q++)e[q]=0;o.setMatrixAt(k,mm);ch=true;n++}if(ch)o.instanceMatrix.needsUpdate=true});LGR.quit=(LGR.quit||0)+n}
-function lgrMundo(dt){const D=LGR.D,X=P.x,Y=P.y;let hecho=false;for(const T of LGR.TR){const d=Math.hypot(T.x-X,T.z-Y),ver=d<(window.LITE?6:10)&&!RACE.on;if(ver&&!T.G&&!hecho){hecho=true;try{lgrTrozo(T)}catch(e){console.warn('lagares trozo',e);T.G=new THREE.Group()}}
+function lgrMundo(dt){if(typeof SFO!=='undefined'&&!SFO.listo&&!SFO.off)return;const D=LGR.D,X=P.x,Y=P.y;let hecho=false;if(LGR.on&&!LGR.go&&typeof sfoPrevia==='function')sfoPrevia();for(const T of LGR.TR){const d=Math.hypot(T.x-X,T.z-Y),ver=d<(window.LITE?6:10)&&!RACE.on;if(ver&&!T.G&&!hecho){hecho=true;try{lgrTrozo(T)}catch(e){console.warn('lagares trozo',e);T.G=new THREE.Group()}}
   if(T.G){T.G.visible=ver;if(ver&&T.lim>0&&!hecho&&(T.limT-=dt)<0){hecho=true;T.lim--;T.limT=5;lgrLimpia(T)}}}
- if(LGR.M&&LGR.M.agua)LGR.M.agua.map.offset.y=(LGR.M.agua.map.offset.y+dt*.9)%1;if(LGR.esp)LGR.esp.scale.setScalar(1+.08*Math.sin(performance.now()/130))}
+ if(LGR.M&&LGR.M.agua)LGR.M.agua.map.offset.y=(LGR.M.agua.map.offset.y+dt*.9)%1;if(typeof SFO!=='undefined'&&SFO.cae)SFO.cae.offset.y=(SFO.cae.offset.y+dt*.7)%1;if(LGR.esp)LGR.esp.scale.setScalar(1+.08*Math.sin(performance.now()/130))}
 //@@lagaresbici.js
 function lgrSombra(){const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshBasicMaterial({color:0,map:LGR.tS||(LGR.tS=lgrTex(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.45,'rgba(0,0,0,.75)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)})),transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-10}));m.rotation.x=-Math.PI/2;m.renderOrder=6;return m}
 // ---- ficha y marcador
@@ -195,7 +195,7 @@ function lgrTimbre(){if(!LGR.on||!LGR.go)return;const t0=performance.now();if(t0
 const lgrT=t=>{if(t==null||!isFinite(t))return'—';const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1).replace('.',',')};
 // ---- ficha
 const LGR_INFO=[['📍','<b>La senda real:</b> el paseo del río Lagares cruza Vigo de punta a punta, unos 12 kilómetros entre Lavadores y la praia de Samil, a pie o en bici.'],
- ['💧','<b>Por el camino:</b> la cascada de Cova da Serpe, la Ponte de Sárdoma, el parque de Castrelos, Balaídos y la Xunqueira do Lagares.'],
+ ['💧','<b>Por el camino:</b> la cortina de agua de Cova da Serpe, la fábrica La Cristina, la fervenza de Barreiro, la Ponte de Sárdoma, los plátanos de Castrelos, Balaídos y la Xunqueira do Lagares.'],
  ['🪵','<b>En la bici:</b> salta los troncos o esquívalos, evita el barro y toca el timbre para que se aparten los paseantes. En las rampas, trucos.'],
  ['↪️','<b>En las curvas:</b> suelta el pedal o frena antes de las flechas amarillas. Freno y giro a la vez es derrape: cierra la curva y da energía.']];
 const lgrTramo=()=>LGR.D.tramos.find(t=>t.id===LGRD.tramo)||LGR.D.tramos[0];
