@@ -6341,7 +6341,7 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
  'float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+
  'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}\n'+
  // oleaje: x = altura relativa (0 valle … 1 cresta), yz = pendiente; 1 unidad ≈ 100 m, g = 0.098 u/s²
- mvGLSL()+
+ mvGLSL()+/*esv*/(()=>{const O=MAR3_O.slice(0,4),S=O.reduce((s,o)=>s+o.A,0),f=v=>v.toFixed(5);return 'float rompeM(vec2 q,float T,float um){float h=0.;\n'+O.map(o=>` h+=${f(o.A/S)}*(.62+.38*sin(dot(q,vec2(${f(o.gx)},${f(o.gz)}))+T*.05+${f(o.f*2)}))*exp(sin(dot(q,vec2(${f(o.x*o.k)},${f(o.z*o.k)}))-T*${f(o.w)}+${f(o.f)})-1.);\n`).join('')+' return smoothstep(um-.05,um+.13,h)*smoothstep(.34,.66,vn(q*1.9+T*vec2(.1,.04)))*smoothstep(.40,.74,vn(vec2((q.x*.94+q.y*.34)*9.,(q.y*.94-q.x*.34)*5.)+T*.13));}\n'})()+/*fin esv*/
  'vec3 olas(vec2 p,float t,float fw,float calma,float aw){vec3 r=vec3(0.);float ang=.22,L=1.15,sa=0.;float wp=vn(p*.45+t*.01)*2.-1.;\n'+
  ' for(int i=0;i<NOLAS;i++){if(i<3){ang+=2.39996;L*=.66;continue;}vec2 d=vec2(cos(ang),sin(ang));float k=6.2832/L;float w=sqrt(.098*k)*1.15;\n'+
  '  float A=.075/k*smoothstep(2.,6.,L/fw)*(i>2?mix(.3,1.,calma):1.)*mix(.35,1.,aw);\n'+
@@ -6407,6 +6407,16 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
   float frente=max(1.-smoothstep(.02,.13,fo),smoothstep(.93,1.,fo)),cola=smoothstep(.10,.95,fo);
   float foam=eo*(frente*(.45+.75*tx)+cola*cola*enc*.75)+smoothstep(.945,.985,cs)*aw*(.25*tx+.75*enc);
   float whc=smoothstep(.66,.88,O.x+.10*(uMv-1.))*smoothstep(.50,.78,vn(p*1.3+uT*vec2(.1,.04)))*smoothstep(.5,.8,vn(p*7.+uT*.2))*(1.-.6*calma)*prof*(.35+.9*enc)*mix(.35,1.,mo);   // borreguillos mar adentro
+  /*esv*/
+  #ifndef AGUA_LITE
+  {float um=.53-.15*(uMv-1.1),t0=floor(uT/.9)*.9,aho=rompeM(p,uT,um),vida=aho;vec2 vi=vec2(.94,.34);
+   for(int k=0;k<6;k++){float T=t0-float(k)*.9,ed=uT-T;vida=max(vida,sqrt(rompeM(p-vi*ed*.022,T,um))*smoothstep(0.,.72,ed)*(1.-ed/5.4));}   // espuma vieja, llevada por el viento
+   vec2 uA=(p-uCoR.xy)/uCoR.zw;vida*=mo*((uA.x>0.&&uA.y>0.&&uA.x<1.&&uA.y<1.)?kM:1.);
+   vec2 pw=vec2(dot(p,vi)*.45,dot(p,vec2(-vi.y,vi.x)));float lz=mix(clamp(avR(pw*17.-uT*.02)*.75+avR(pw*53.+uT*.05)*.5+vn(p*150.)*.15,0.,1.),.34,smoothstep(.004,.02,fw));
+   float eV=clamp((lz+vida*1.05-.78)*1.7,0.,1.)*(.62+.5*lz)*sqrt(vida)*mix(.78,.95,aho);
+   col=mix(col,vec3(.035,.17,.18),vida*.42*(1.-.85*uN));whc=max(whc*.45,eV/max(tx,.08));}
+  #endif
+  /*fin esv*/
   aF=clamp(foam+whc*tx,0.,1.);aS=clamp(aS*(.45+.8*tx),0.,1.);col=mix(col,vec3(.88,.91,.93),aS*(1.0-uN*.6));
   col=mix(col,vec3(.78,.82,.84),aF*(1.0-uN*.6));
   diffuseColor.rgb=col;`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
