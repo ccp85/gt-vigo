@@ -380,33 +380,51 @@ function gpuFx(tipo,m,k){try{if(!m||m.userData['g_'+tipo])return;m.userData['g_'
  else if(tipo==='arena'){const T=TSL,{exp,cross,transformNormalToView}=T;   // arena de las playas (orilla.js) con huellas y surcos (huellas.js)
   const uT=GT.U(UW.uT),uWet=GT.U(UMO.uWet),uZen=GT.U(SKYU.uZen),uHor=GT.U(SKYU.uHor),hw=W.y.sub(ORI.WY);
   const m1=vn(q.mul(1.7)),m2=vn(q.mul(6.3).add(3.1)),m3=vn(q.mul(23).add(9.7));
-  let col=mix(vec3(.70,.57,.38),vec3(.85,.74,.54),smoothstep(.22,.78,m1.mul(.55).add(m2.mul(.45)))).mul(m3.mul(.12).add(.93));
-  const c1=smoothstep(.004,.02,fw).oneMinus(),c2=LT?float(0):smoothstep(.00015,.0008,fw).oneMinus();
-  col=col.mul(vn(q.mul(700)).sub(.5).mul(c2).add(vn(q.mul(190).add(4)).sub(.5).mul(.6).mul(c1)).mul(.24).add(1));
-  col=col.mul(smoothstep(.72,.95,vn(q.mul(420).add(11))).mul(c2).mul(.18).oneMinus());
-  const sec=smoothstep(.009,.02,hw),wd=vec2(.825,.565),ph=dot(q,wd).mul(950).add(vn(q.mul(6)).mul(2).add(vn(q.mul(31)).mul(.7)).mul(6.2832));
-  const ra=smoothstep(.35,.8,vn(q.mul(6).add(2))).mul(smoothstep(.001,.004,fw).oneMinus()).mul(sec);col=col.mul(sin(ph).mul(.045).mul(ra).add(1));
-  let gx=LT?vec2(0,0):wd.mul(cos(ph)).mul(.13).mul(ra);
-  const wr=exp(pow(hw.sub(.021).sub(vn(q.mul(3)).sub(.5).mul(.005)).div(.0022),2).negate()).mul(smoothstep(.45,.8,vn(q.mul(85)))).mul(c1);col=col.mul(wr.mul(.28).oneMinus());
+  let col=mix(vec3(.47,.355,.215),vec3(.60,.48,.315),smoothstep(.22,.78,m1.mul(.55).add(m2.mul(.45))));
+  for(const t of ORI.TONO)col=col.mul(mix(vec3(1,1,1),vec3(t[3],t[4],t[5]),smoothstep(.75,1.15,length(q.sub(vec2(t[0],t[1])).div(t[2]))).oneMinus()));
+  col=col.mul(m3.mul(.12).add(.93));
+  const c1=smoothstep(.004,.02,fw).oneMinus(),sec=smoothstep(.009,.02,hw),pleam=exp(pow(hw.sub(.021).div(.006),2).negate());
+  // grano, conchas y piedrecitas de la textura a dos tamaños, divididos por su propia media (sin manchas repetidas)
+  const tC=ORI.tx('arena_c'),tN=ORI.tx('arena_n'),qa=q.mul(19),qb=vec2(q.y,q.x.negate()).mul(5.3).add(.31);
+  const ba=texture(tC,qa).level(max(6,T.log2(fw.mul(13760)))).rgb,bb=texture(tC,qb).level(max(6,T.log2(fw.mul(3838)))).rgb,tok=step(.01,ba.g);
+  let da=mix(vec3(1,1,1),texture(tC,qa).rgb.div(max(ba,vec3(.01,.01,.01))),tok),db=mix(vec3(1,1,1),texture(tC,qb).rgb.div(max(bb,vec3(.01,.01,.01))),tok);
+  const gris=c=>dot(c,vec3(.33,.33,.33)),cs=max(pleam,step(.8,vn(q.mul(41).add(1))).mul(.5));da=mix(vec3(1,1,1).mul(gris(da)),da,.5);   // conchitas: sobre todo en la pleamar
+  col=col.mul(clamp(da,mix(.72,.38,cs),mix(1.24,2.1,cs))).mul(mix(1,clamp(gris(db),.84,1.14),.8));
+  let gx=vec2(0,0),aSp=float(0);
+  if(!LT){const na=texture(tN,qa).xy.mul(2).sub(1).mul(tok),nb=texture(tN,qb).xy.mul(2).sub(1).mul(tok);gx=gx.sub(na.mul(.30)).sub(vec2(nb.y.negate(),nb.x).mul(.26));
+   // zonas pisoteadas
+   const tr=smoothstep(.42,.62,vn(q.mul(7).add(5))).mul(sec),cp=tr.mul(smoothstep(.0016,.006,fw).oneMinus()),qp=q.mul(92),hp=p=>vn(p).mul(.65).add(vn(p.mul(1.9).add(3)).mul(.35)),h0=hp(qp).toVar();
+   gx=gx.add(vec2(h0.sub(hp(qp.add(vec2(.12,0)))),h0.sub(hp(qp.add(vec2(0,.12))))).div(.12).mul(.34).mul(cp));col=col.mul(h0.sub(.5).mul(.16).mul(cp).add(1));
+   // ondas del viento (unos 10 cm), a trozos
+   const ra=smoothstep(.52,.85,vn(q.mul(9).add(2))).mul(vn(q.mul(64).add(4)).mul(.75).add(.45)).mul(tr.oneMinus()).mul(smoothstep(.0003,.0010,fw).oneMinus()).mul(sec),wd=vec2(.825,.565);
+   const ph=dot(q,wd).mul(2300).add(vn(q.mul(6)).mul(3).add(vn(q.mul(31)).mul(2.4)).add(vn(q.mul(120)).mul(.75)).mul(6.2832)),sp=sin(ph);
+   gx=gx.add(wd.mul(cos(ph)).mul(sp.mul(.45).add(1)).mul(.19).mul(ra));col=col.mul(sp.mul(.035).mul(ra).add(1));
+   // granos que brillan
+   const cg=smoothstep(.0001,.0006,fw).oneMinus().mul(sec),gc=T.mod(floor(q.mul(2900)),1024),h2=p=>{const a=fract(vec3(p.x,p.y,p.x).mul(.1031)),b=a.add(dot(a,a.yzx.add(33.33)));return fract(b.x.add(b.y).mul(b.z))};
+   aSp=step(.988,h2(gc)).mul(cg);gx=gx.add(vec2(h2(gc.add(17)),h2(gc.add(71))).sub(.5).mul(1.7).mul(aSp))}
+  const wr=exp(pow(hw.sub(.021).sub(vn(q.mul(3)).sub(.5).mul(.005)).div(.0022),2).negate()).mul(smoothstep(.42,.75,vn(q.mul(85)).mul(.6).add(vn(q.mul(260)).mul(.4)))).mul(smoothstep(.25,.5,vn(q.mul(9).add(8)))).mul(c1)
+   .add(exp(pow(hw.sub(.029).sub(vn(q.mul(2).add(4)).sub(.5).mul(.006)).div(.0016),2).negate()).mul(smoothstep(.5,.75,vn(q.mul(120).add(6)))).mul(c1).mul(.45));
+  col=mix(col,vec3(.17,.135,.08),clamp(wr,0,1).mul(.55));
   const wetH=vn(q.mul(4)).sub(.5).mul(.004).add(.012),aWet=smoothstep(wetH.mul(.55),wetH,hw).oneMinus();
+  col=col.mul(smoothstep(wetH,wetH.add(.011).add(vn(q.mul(17)).sub(.5).mul(.005)),hw).oneMinus().mul(.2).oneMinus());
   const sw=sin(uT.mul(.7).add(vn(q.mul(3)).mul(6.2832))).mul(.5).add(.5).mul(.003).add(.0035).add(vn(q.mul(40).add(uT.mul(.3))).sub(.5).mul(.0008));
   const aFilm=smoothstep(sw.sub(.0008),sw.add(.0002),hw).oneMinus();
   let fo=smoothstep(sw.sub(.0017),sw.sub(.0004),hw).mul(smoothstep(sw.sub(.0001),sw.add(.0007),hw).oneMinus());
   fo=fo.mul(smoothstep(.3,.7,vn(q.mul(260).add(vec2(uT.mul(.05),0))).mul(.6).add(vn(q.mul(60)).mul(.4))).mul(.7).add(.3));
   fo=fo.add(aFilm.mul(smoothstep(.62,.8,vn(q.mul(180).add(vec2(0,uT.mul(.08)))))).mul(.45).mul(smoothstep(-.003,.002,sw.sub(hw).sub(.002)).oneMinus()));
-  const wc=col.mul(vec3(.52,.48,.42));col=mix(col,wc,aWet);col=mix(col,wc.mul(vec3(.78,.9,.92)),aFilm);
+  const wc=col.mul(vec3(.56,.52,.47));col=mix(col,wc,aWet);col=mix(col,wc.mul(vec3(.78,.9,.92)),aFilm);
   {const uSn=GT.U(SKYU.uSun),uNn=GT.U(UW.uN),cs_=smoothstep(.02,.35,normalize(uSn).y).mul(uNn.oneMinus()).mul(GT.U(SKYU.uCov).mul(.85).oneMinus()).mul(uWet.mul(.7).oneMinus());   // cáusticas en la lámina de agua que sube y baja por la arena
    const cq=q.div(.022).add(vec2(sw.mul(9),0)),ca=GT.caus(cq,uT.mul(.8)).mul(LT?1:.65).add(LT?float(0):GT.caus(cq.mul(1.41).add(.3),uT.mul(.71).add(4)).mul(.4));
    col=col.add(vec3(.95,1,.9).mul(ca).mul(aFilm).mul(smoothstep(.0028,.0009,fw)).mul(cs_).mul(.14))}col=mix(col,vec3(.9,.93,.92),clamp(fo,0,1).mul(.9));
-  col=mix(col,col.mul(.62),uWet.mul(aWet.oneMinus()));gx=gx.mul(aWet.oneMinus());
+  col=mix(col,col.mul(.62),uWet.mul(aWet.oneMinus()));gx=gx.mul(aWet.mul(.92).oneMinus());aSp=aSp.mul(aWet.oneMinus());
   if(window.__HU){const H=window.__HU,uHC=GT.U(H.U.uHC),dq=q.sub(uHC.xy);   // huellas y surcos
    const hin=smoothstep(uHC.z.mul(.40),uHC.z.mul(.47),max(abs(dq.x),abs(dq.y))).oneMinus().mul(aFilm.oneMinus()).mul(step(.5,uHC.w));
    const hu=fract(q.div(uHC.z)),t0=texture(H.tex,hu),dep=t0.r.mul(hin),rim=t0.g.mul(hin);
    col=col.mul(rim.mul(.08).oneMinus()).mul(dep.mul(.24).oneMinus());col=mix(col,col.mul(vec3(.62,.66,.7)),dep.mul(aWet));
    if(!LT){const e=1/H.N,tx=texture(H.tex,hu.add(vec2(e,0))),tz=texture(H.tex,hu.add(vec2(0,e))),h0=t0.g.mul(.35).sub(t0.r),h1=tx.g.mul(.35).sub(tx.r),h2=tz.g.mul(.35).sub(tz.r);
     gx=gx.add(vec2(h0.sub(h1),h0.sub(h2)).mul(.7).mul(hin))}}
-  m.colorNode=col;m.roughnessNode=mix(mix(mix(.93,.32,aWet),.07,aFilm),.4,uWet.mul(aWet.oneMinus()).mul(aFilm.oneMinus()).mul(.6));m.metalnessNode=float(0);
-  const Ng=normalize(cross(dFdx(W),dFdy(W))),Nu=select(Ng.y.lessThan(0),Ng.negate(),Ng);
+  m.colorNode=col;m.roughnessNode=mix(mix(mix(mix(float(.95),.24,aSp),.32,aWet),.07,aFilm),.4,uWet.mul(aWet.oneMinus()).mul(aFilm.oneMinus()).mul(.6));m.metalnessNode=float(0);
+  const Ng=m.userData.nv?T.normalWorldGeometry:normalize(cross(dFdx(W),dFdy(W))),Nu=select(Ng.y.lessThan(0),Ng.negate(),Ng);
   m.normalNode=transformNormalToView(normalize(Nu.add(vec3(gx.x,0,gx.y))));
   const V=normalize(cameraPosition.sub(W)),frs=pow(clamp(V.y,0,1).oneMinus(),5).mul(.98).add(.02);
   GT.em(m,mix(uHor,uZen,.35).mul(frs).mul(aWet.mul(.1).add(aFilm.mul(.28))))}

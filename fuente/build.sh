@@ -264,3 +264,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Sombra de los coches: al final de todo, en las siete páginas: python3 fuente/edit_sombracoche.py (se puede repetir; ?sombracoche=0 compara)
 
 # Moaña rehecha: python3 fuente/herramientas/moana_casco_hornear.py tris.json . y python3 fuente/herramientas/moana_hornear.py tris.json orto.jpg . (datos); después edit_baionanucleo.py, edit_morrazo.py y, al final de todo, python3 fuente/edit_moana.py en las siete páginas (se puede repetir; ?moana=0 compara)
+# Arena fina: al final de todo, en las siete páginas: python3 fuente/edit_arenafina.py (se puede repetir; vuelve a meter orilla.js y restosplaya.js; ?restosplaya=0 quita los restos)
