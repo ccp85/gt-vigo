@@ -1,0 +1,113 @@
+// ---------- Ribeiras do Lagares: Lavadores, Cabral, Balaídos, Navia e Comesaña, o que se ve dende a senda (ribeira.js)
+// Con la ortofoto PNOA del IGN, las huellas de edificios del Instituto Geográfico Nacional (CC BY 4.0) y OpenStreetMap (© colaboradores, ODbL) de referencia;
+// geometría y texturas propias. Son los dos tramos de la senda del Lagares (lagares.js) que aún eran explanada clara con bloques oscuros sueltos:
+//   L: de A Lameira a la Avenida de Madrid, con las laderas de Lavadores y Cabral      N: de Balaídos a Os Muíños, con Navia, Comesaña y los polígonos
+//  1) SUELO por parcelas (ribSueloL y ribSueloN, copias de bzSuelo que hace edit_ribeira.py; ribeira_?_suelo.png): prado, huertas, césped y solado en las laderas
+//     enteras, que es lo que se ve de lejos; los muros, sebes, postes y parras (ribeira_?_jardin.json), solo a la orilla de la senda.
+//  2) CASAS que faltaban, con la huella real, sus plantas y el tejado del color de la ortofoto: todas las de la orilla y, más allá, solo las que se ven desde la
+//     senda (cuenca visual en herramientas/ribeira_hornear.py). Las lejanas van sin aleros ni chimeneas.
+//  3) ÁRBOLES donde hay copas: los de la orilla, uno a uno; los de las laderas, más abiertos y grandes.
+//  4) Los bloques que ya estaban: color de casa, de nave o de bloque (ribColor), aceras gastadas, teja vieja y la cubierta de las naves con su color.
+// Datos: herramientas/ribeira_hornear.py. ?ribeira=0 o window.__RIB_OFF=true lo quitan; estado en window.__RIB.
+const RIB={err:null,col:0,mm:new WeakSet(),A:{l:{C:[112.4,9.5,139.9,38.6],p:[[136.9,21.5],[129,24.5],[121.5,26.8],[116.5,33.5]]},n:{C:[28,53.5,81,82],p:[[78,56.5],[60.5,65],[52,69.5],[42,75.5]]}}};window.__RIB=RIB;
+try{if(new URLSearchParams(location.search).get('ribeira')==='0')window.__RIB_OFF=true}catch(e){}
+const RIB_YA=[[90,35,113.48,56.5],[25.2,68.4,35.76,73.4],[-10,73,42,100],[61.5,65.5,83.5,80.2],[80.6,43.6,91,52.2],[53,45,73.5,60]];
+const RIB_PAL=[[.17,.93,.92,.89,2],[.30,.90,.87,.80,2],[.40,.86,.80,.67,2],[.47,.84,.73,.55,2],[.53,.80,.68,.62,2],[.58,.72,.78,.80,2],[.64,.74,.73,.70,2],[.80,.70,.65,.56,3],[.90,.64,.60,.52,3],[1,.88,.86,.82,2]],
+ RIB_NAV=[[.35,.80,.81,.80,2],[.6,.72,.73,.73,2],[.75,.86,.84,.78,2],[.86,.60,.66,.70,2],[1,.66,.62,.55,2]],RIB_ALT=[[.25,.66,.42,.33,2],[.45,.82,.72,.56,2],[.65,.90,.88,.83,2],[.8,.74,.62,.50,2],[1,.78,.77,.74,2]];
+function ribColor(gx,gz){if(window.__RIB_OFF)return null;let a=null;for(const k in RIB.A){const C=RIB.A[k].C;if(gx>C[0]+.3&&gx<C[2]-.1&&gz>C[1]+.3&&gz<C[3]-.1)a=RIB.A[k]}if(!a||RIB_YA.some(q=>gx>q[0]&&gx<q[2]&&gz>q[1]&&gz<q[3]))return null;
+ let t=1;if(a.T)t=a.T[((gz-a.C[1])*10|0)*a.D.tn[0]+((gx-a.C[0])*10|0)]||1;const h=Math.abs(Math.sin(gx*127.3+gz*269.5)*43758.5453)%1,v=.94+.09*(Math.abs(Math.sin(gx*71.9+gz*47.3)*1e4)%1),r=(t===3?RIB_ALT:t===2?RIB_NAV:RIB_PAL).find(p=>h<p[0]);RIB.col++;
+ return[0,Math.min(1,r[1]*v),Math.min(1,r[2]*v),Math.min(1,r[3]*v),r[4]]}
+/*__RIBSUELO__*/
+// dentro de los dos rectángulos, con el borde suave: aceras gastadas (te=0) y teja vieja en vez del naranja de maqueta (te=1)
+function ribTinte(m,te){const ky=te?'rit':'ria';if(!m||m.userData[ky])return;m.userData[ky]=1;const prev=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null,V='vWr'+(te?'T':'A');if(prev&&/pud|wW|lights_physical|clearcoat/.test(prev.toString()))m.userData.noMate=true;
+ m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);sh.vertexShader=`varying vec3 ${V};\n`+sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+  {vec4 q=vec4(transformed,1.);
+  #ifdef USE_INSTANCING
+   q=instanceMatrix*q;
+  #endif
+  ${V}=(modelMatrix*q).xyz;}`);
+  const K=`vec2 q=${V}.xz;vec2 e1=min(q-vec2(113.5,10.),vec2(139.8,38.5)-q),e2=min(q-vec2(36.,54.5),vec2(80.5,81.5)-q),e3=min(q-vec2(61.,65.),vec2(84.,81.)-q),e4=min(q-vec2(52.5,45.),vec2(74.,60.5)-q);float k=max(smoothstep(0.,.8,min(e1.x,e1.y)),smoothstep(0.,.8,min(e2.x,e2.y))*(1.-smoothstep(-.5,.1,min(e3.x,e3.y)))*(1.-smoothstep(-.5,.1,min(e4.x,e4.y))));`;
+  sh.fragmentShader=`varying vec3 ${V};\nfloat h${V}(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat n${V}(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h${V}(i),h${V}(i+vec2(1,0)),f.x),mix(h${V}(i+vec2(0,1)),h${V}(i+vec2(1,1)),f.x),f.y);}\n`+sh.fragmentShader
+   .replace('#include <color_fragment>','#include <color_fragment>\n{'+K+(te?`vec3 b=diffuseColor.rgb;if(k>0.&&b.r>b.b*1.35){float l=dot(b,vec3(.35,.5,.15)),n=n${V}(q*13.)*.55+n${V}(q*60.)*.45,z=h${V}(floor(q*2.6));
+     vec3 c=mix(vec3(.40,.165,.095),vec3(.50,.27,.17),z)*(.62+.62*n)*(.72+1.1*l);c=mix(c,vec3(.17,.165,.10),smoothstep(.60,.86,n${V}(q*21.+7.))*.45);diffuseColor.rgb=mix(b,c,k*.9);}}`
+    :`if(k>0.){float n=n${V}(q*9.)*.5+n${V}(q*34.)*.3+n${V}(q*120.)*.2;vec3 c=diffuseColor.rgb*vec3(.52,.505,.47)*(.74+.52*n);c=mix(c,c*vec3(.72,.86,.55),smoothstep(.56,.8,n${V}(q*16.+5.))*.55);diffuseColor.rgb=mix(diffuseColor.rgb,c,k);}}`))};
+ m.customProgramCacheKey=()=>(pk?pk():'')+'|'+ky;m.needsUpdate=true;
+ if(typeof gpuFx==='function'&&typeof GT!=='undefined'&&typeof TSL!=='undefined'&&!m.userData['g_'+ky]){m.userData['g_'+ky]=1;try{GT.ini();const{vec2,vec3,mix,smoothstep,min,max,dot,step,floor,positionWorld}=TSL,q=positionWorld.xz,vn=GT.vn,re=(a,b,c,d)=>{const e=min(q.sub(vec2(a,b)),vec2(c,d).sub(q));return min(e.x,e.y)},k=max(smoothstep(0,.8,re(113.5,10,139.8,38.5)),smoothstep(0,.8,re(36,54.5,80.5,81.5)).mul(smoothstep(-.5,.1,re(61,65,84,81)).oneMinus()).mul(smoothstep(-.5,.1,re(52.5,45,74,60.5)).oneMinus()));
+  if(te){const n=vn(q.mul(13)).mul(.55).add(vn(q.mul(60)).mul(.45)),z=vn(floor(q.mul(2.6)).add(.5)),mu=smoothstep(.60,.86,vn(q.mul(21).add(7))).mul(.45);
+   GT.cadena(m,b=>{const l=dot(b,vec3(.35,.5,.15)),c=mix(vec3(.40,.165,.095),vec3(.50,.27,.17),z).mul(n.mul(.62).add(.62)).mul(l.mul(1.1).add(.72)),es=step(b.z.mul(1.35),b.x);return mix(b,mix(c,vec3(.17,.165,.10),mu),k.mul(es).mul(.9))})}
+  else{const n=vn(q.mul(9)).mul(.5).add(vn(q.mul(34)).mul(.3)).add(vn(q.mul(120)).mul(.2)),mu=smoothstep(.56,.8,vn(q.mul(16).add(5))).mul(.55);GT.cadena(m,b=>{const c=b.mul(vec3(.52,.505,.47)).mul(n.mul(.52).add(.74));return mix(b,mix(c,c.mul(vec3(.72,.86,.55)),mu),k)})}m.needsUpdate=true}catch(e){console.warn('ribeira gpu',e)}}}
+// para la cuenta atrás de la senda: ¿está puesto ya lo de alrededor?
+function ribListo(x,z){if(window.__RIB_OFF||RIB.err)return true;for(const k in RIB.A){const A=RIB.A[k],C=A.C;if(x>C[0]&&x<C[2]&&z>C[1]&&z<C[3]&&!A.G)return false}return true}
+function ribChk(){if(window.__RIB_OFF||!MAPA||!MI)return;const px=driving?P.x:ctl.target.x,pz=driving?P.y:ctl.target.z;for(const id in RIB.A)ribZona(id,RIB.A[id],px,pz)}
+function ribZona(id,A,px,pz){const C=A.C,d=Math.hypot(Math.max(C[0]-px,0,px-C[2]),Math.max(C[1]-pz,0,pz-C[3]));
+ // por cuadros de 6 puntos: los que quedan tras la niebla no se dibujan, y solo dan sombra los cercanos
+ if(A.G){A.G.visible=d<13;if(d<13)for(const o of A.G.children){const c=o.userData.rbc;if(!c)continue;const e=Math.hypot(c[0]-px,c[1]-pz);o.visible=e<17;if(o.userData.som)o.castShadow=e<9}}
+ if(d>4)return;
+ if(!A.carga)A.carga=Promise.all([`ribeira_${id}.json`,`ribeira_${id}_jardin.json`].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}))).then(([a,b])=>{const T=A.T=new Uint8Array(a.tn[0]*a.tn[1]);let k=0;for(let i=0;i<a.tip.length;i+=2){T.fill(a.tip[i],k,k+a.tip[i+1]);k+=a.tip[i+1]}A.D=a;A.J=b}).catch(e=>{A.carga=null;console.warn('ribeira json',e)});
+ if(!A.D)return;A.t=(A.t||0)+1;
+ if(!A.G||A.t%4===0)for(const q of ZROOTS){const r=q.root;if(!r||!r.parent||!(id==='l'?/^(este|centro)$/:/^(sur|oeste|centro|samil|hueco1)$/).test(r.name))continue;
+  A.mm=A.mm||new WeakSet();r.traverse(o=>{if(!o.isMesh||o.userData.trozo||A.mm.has(o)||!/^(tierra|aceras|edificios)/.test(o.name))return;A.mm.add(o);
+   if(!o.isInstancedMesh){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);if(b.max.x<C[0]||b.min.x>C[2]||b.max.z<C[1]||b.min.z>C[3])return}
+   const real=o.userData.__trozosListos&&o.userData.materialReal?o.userData.materialReal:o.material;for(const m of[].concat(real))try{if(/^aceras/.test(o.name))ribTinte(m,0);else if(/^tierra/.test(o.name))(id==='l'?ribSueloL:ribSueloN)(m,A.J,'ribeira_'+id);else if(m&&m.color&&/^#/.test(m.name||'')&&m.color.r>m.color.b*1.5&&m.color.r>m.color.g*1.25)ribTinte(m,1)}catch(e){RIB.err='suelo '+e}})}
+ if(A.pen&&A.pen.length&&(!A.rep||A.t%8===0))ribCubiertas(A);
+ if(!A.G&&!A.haz){A.esp=A.esp||performance.now();if(performance.now()-A.esp<45000&&A.p.some(s=>sueloRap(s[0],s[1])==null))return;
+  A.haz=1;setTimeout(async ()=>{try{const q=tzMonta(()=>ribCrea(id,A));/* delante de lo de otros barrios: es lo que se tiene a la vista */if(TRZ.L.length>1)TRZ.L.unshift(TRZ.L.pop());await q}catch(e){RIB.err=String(e)+' '+String(e.stack).slice(0,600);console.warn('ribeira',e)}},400)}}
+setInterval(()=>{try{ribChk()}catch(e){RIB.err=String(e)}},1250);
+// cubiertas con su color: solo si el edificio sigue ahí a esa altura (otros módulos quitan y ponen)
+function ribCubiertas(A){const t0=performance.now(),F=A.F||(A.F=new Map()),C=new THREE.Color(),H={},Q=A.fal||(A.fal=[]);
+ while(A.pen.length&&performance.now()-t0<14){const e=A.pen.pop(),[y,r,g,b,nv,c]=e;let k=0,T;const V=[];for(let i=0;i<c.length;i+=2)V.push(new THREE.Vector2(c[i],c[i+1]));T=THREE.ShapeUtils.triangulateShape(V,[]);if(!T.length)continue;
+  const s=T.map(t=>[t,Math.abs((V[t[1]].x-V[t[0]].x)*(V[t[2]].y-V[t[0]].y)-(V[t[2]].x-V[t[0]].x)*(V[t[1]].y-V[t[0]].y))]).sort((a,b)=>b[1]-a[1])[0][0],x=(V[s[0]].x+V[s[1]].x+V[s[2]].x)/3,z=(V[s[0]].y+V[s[1]].y+V[s[2]].y)/3,h=repAltura(x,z,repMallas(x,z));
+  if(h<0||Math.abs(h-y)>.02){if(h<y-.02)Q.push(e);continue}
+  C.setRGB(r/255,g/255,b/255,THREE.SRGBColorSpace);C.getHSL(H);C.setHSL(H.h,Math.min(.6,H.s*1.25),Math.min(.66,H.l*.94));const q=Math.floor(x/6)+','+Math.floor(z/6)+(nv?'n':'a');if(!F.has(q))F.set(q,{p:[],u:[],c:[],n:[],nv});const f=F.get(q);let L=0,ux=1,uz=0;for(let i=0;i<V.length;i++){const a=V[i],b=V[(i+1)%V.length],l=a.distanceTo(b);if(l>L){L=l;ux=(b.x-a.x)/l;uz=(b.y-a.y)/l}}
+  for(let t of T){const[a,b,c]=t.map(i=>V[i]);if((b.y-a.y)*(c.x-a.x)-(b.x-a.x)*(c.y-a.y)<0)t=[t[0],t[2],t[1]];for(const i of t){const v=V[i];f.p.push(v.x,h+.003,v.y);f.n.push(0,1,0);f.u.push((v.x*ux+v.y*uz)*14,(v.y*ux-v.x*uz)*14);f.c.push(C.r,C.g,C.b)}}A.cub=(A.cub||0)+1}
+ if(A.pen.length)return;for(const[k,f]of F)ribMalla(A,f,f.nv?A.CHV:A.VCP,k,false);A.F=null;A.fal=null;A.rep=(A.rep||0)+1;if(A.rep<5)A.pen=Q/* su barrio aún no ha cargado */}
+function ribMalla(A,f,m,k,som){if(!f.p.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(f.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(f.n,3));if(m.map)g.setAttribute('uv',new THREE.Float32BufferAttribute(f.u,2));if(m.vertexColors)g.setAttribute('color',new THREE.Float32BufferAttribute(f.c,3));const o=new THREE.Mesh(g,m);o.name='ribeira_casas';o.castShadow=o.userData.som=som&&!window.LITE;o.receiveShadow=true;o.userData.noLote=true;const c=k.split(',').map(v=>parseInt(v));o.userData.rbc=[c[0]*6+3,c[1]*6+3];A.G.add(o);return o}
+// en el móvil (sin las copas de arbolado.js): una bola facetada o un cono con su tronco, 36 a 50 triángulos; los de la orilla todos y los de lejos, uno de cada dos
+function ribArbolitos(L,G){const geo=co=>{const P=[],C=[],N=[],mete=(g,c,f)=>{g=g.index?g.toNonIndexed():g;const p=g.attributes.position;for(let i=0;i<p.count;i++)if(f)f(p,i);g.computeVertexNormals();const n=g.attributes.normal;for(let i=0;i<p.count;i++){const s=f?.72+.5*Math.max(0,p.getY(i)):1;P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(c[0]*s,c[1]*s,c[2]*s)}},T=new THREE.CylinderGeometry(.05,.09,.4,5,1,true);T.translate(0,.18,0);mete(T,[.75,.42,.35]);
+  if(co)for(const[y,r,h]of[[.45,1,.6],[.74,.72,.52]]){const g=new THREE.ConeGeometry(r,h,7,1,true);g.translate(0,y,0);mete(g,[1,1,1],()=>{})}
+  else for(const[x,y,z,r,h]of[[0,.62,0,1,.36],[.42,.5,.3,.68,.25]]){const g=new THREE.IcosahedronGeometry(1,0);g.rotateY(x*3);g.scale(r,h,r);g.translate(x,y,z);mete(g,[1,1,1],()=>{})}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g};
+ const mt=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1,flatShading:false}),GE=[geo(0),geo(1)],K=new Map(),PA=[[0x5f7f5a,0x6b8a60],[0x356b30,0x3f7436],[0x4f7d3a,0x5c8a3f,0x47703a,0x6a9146],[0x3f6f38,0x4a7a3c],[0x2f5a30,0x3a6636]];let n=0;
+ L.forEach(([x,z,y,e,r,h],i)=>{if(i>1100&&i%2||cell(x,z).t===3)return;const co=e===1||e===4?1:0,k=co+','+Math.floor(x/6)+','+Math.floor(z/6);if(!K.has(k))K.set(k,[]);K.get(k).push([x,z,y,e,r,h]);n++});
+ const M=new THREE.Matrix4(),q=new THREE.Quaternion(),V=new THREE.Vector3(),S=new THREE.Vector3(),U=new THREE.Vector3(0,1,0),C=new THREE.Color();
+ for(const[k,l]of K){const[co,a,b]=k.split(',').map(Number),im=new THREE.InstancedMesh(GE[co],mt,l.length);im.name='ribeira_arb';im.userData.noLote=true;im.userData.arrB=1;im.userData.rbc=[a*6+3,b*6+3];l.forEach(([x,z,y,e,r,h],i)=>{const u=Math.abs(Math.sin(x*53.1+z*17.7)*1e4)%1;q.setFromAxisAngle(U,u*6.283);M.compose(V.set(x,y-.006,z),q,S.set(r*1.15,h,r*1.15));im.setMatrixAt(i,M);im.setColorAt(i,C.set(PA[e][(u*PA[e].length)|0]))});im.computeBoundingSphere();G.add(im)}
+ return n}
+async function ribCrea(id,A){const t0=performance.now(),LT=!!window.LITE,CD=A.D,G=new THREE.Group(),EM=.025,FH=.075;G.name='ribeira_detalle';await tzCede();
+ const M=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.88},o));
+ // ---- muros, sebes, parras y postes, con las piezas de bouzas.js; y los árboles
+ try{const r=new THREE.Group(),pz={id:'ribeira_'+id};bzCrea(r,A.J,pz);if(pz.G){r.remove(pz.G);G.add(pz.G)}}catch(e){RIB.err='jardín '+e}
+ await tzCede();{const ES=['eu','pi','fr','ma','ab'];let n=0;CD.arb.forEach(([x,z,y,e,r,h],i)=>{if(cell(x,z).t===3)return;if(arbPon(x,y-.004,z,r,h,ES[e]))n++});A.arb=n;if(!ARR.on)A.arb=ribArbolitos(CD.arb,G)}
+ // ---- casas: mismas paredes y tejas que Beade (srdAtlas, sardoma.js)
+ await tzCede();const AT=srdAtlas(),MT=AT.MAT,CHT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');for(let i=0;i<8;i++){const g=x.createLinearGradient(i*8,0,i*8+8,0);g.addColorStop(0,'#b9b9b9');g.addColorStop(.4,'#ffffff');g.addColorStop(1,'#b0b0b0');x.fillStyle=g;x.fillRect(i*8,0,8,64)}x.fillStyle='rgba(40,40,40,.18)';x.fillRect(0,0,64,1.5);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t})(),
+  MTJ=M({map:AT.tTeja,vertexColors:true,roughness:.92,side:THREE.DoubleSide}),MZC=M({map:AT.tZoc,roughness:.95}),VCO=M({vertexColors:true}),PO={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},CHV=A.CHV=M(Object.assign({roughness:.6,metalness:.1,map:CHT,vertexColors:true,side:THREE.DoubleSide},PO));A.VCP=M(Object.assign({vertexColors:true,side:THREE.DoubleSide,roughness:.95},PO));
+ const AC=new Map(),cub=(m,x,z)=>{let t=AC.get(m);if(!t)AC.set(m,t=new Map());const k=Math.floor(x/6)+','+Math.floor(z/6);let q=t.get(k);if(!q)t.set(k,q={p:[],u:[],c:[],n:[]});return q};
+ const tr3=(q,A,B,C,ua,ub,uc,col,n)=>{const ax=B[0]-A[0],ay=B[1]-A[1],az=B[2]-A[2],bx=C[0]-A[0],by=C[1]-A[1],bz=C[2]-A[2],ok=(ay*bz-az*by)*n[0]+(az*bx-ax*bz)*n[1]+(ax*by-ay*bx)*n[2]>=0;for(const[P,U]of ok?[[A,ua],[B,ub],[C,uc]]:[[A,ua],[C,uc],[B,ub]]){q.p.push(P[0],P[1],P[2]);q.u.push(U[0],U[1]);q.c.push(col[0],col[1],col[2]);q.n.push(n[0],n[1],n[2])}};
+ const qd=(m,A,B,C,D_,ua,ub,uc,ud,col,n)=>{const q=cub(m,A[0],A[2]);tr3(q,A,B,C,ua,ub,uc,col,n);tr3(q,A,C,D_,ua,uc,ud,col,n)};
+ const C3=new THREE.Color(),lin=h=>{C3.set(h);return[C3.r,C3.g,C3.b]},BL=[1,1,1],hs=(x,z,k)=>Math.abs(Math.sin(x*127.1+z*311.7+k*53.7)*43758.5453)%1,met=(x,z)=>Math.hypot(x,z)/.0139,w4=[[0,0],[1,0],[1,1],[0,1]];
+ const caja=(x,z,w,y0,y1,c)=>{const P=[[x-w,z-w],[x+w,z-w],[x+w,z+w],[x-w,z+w]],N=[[0,0,-1],[1,0,0],[0,0,1],[-1,0,0]];for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4];qd(VCO,[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],...w4,c,N[i])}qd(VCO,...P.map(p=>[p[0],y1,p[1]]),...w4,c,[0,1,0])};
+ const PE=['#efede6','#e9e4d6','#f1efe9','#e6dcc2','#e0c6bc','#d9d7d0','#e0c590','#cfd8dc','#efe9da','#d0a48e'].map(lin),PG=['#c2b9a6','#b6ad9b','#cbc2b0','#bcb3a3'].map(lin),TJC=['#c58f78','#b8806a','#cf9a82','#a97762','#bf8c76','#ca9078'].map(lin);
+ let nC=0;const PU=[];for(const[nf,tj,yi,ys,R,G_,B,am,H,TJ,wi,ce_]of CD.ed){if(nC%12===0)await tzCede();const n=H.length/2,P=[];let mx_=0,mz_=0;for(let i=0;i<n;i++){P.push([H[2*i],H[2*i+1]]);mx_+=H[2*i]/n;mz_+=H[2*i+1]/n}if(cell(mx_,mz_).t===3)continue;nC++;PU.push(H);
+  let A2=0;for(let i=0;i<n;i++){const k=(i+1)%n;A2+=P[i][0]*P[k][1]-P[k][0]*P[i][1]}const sg=A2>0?1:-1,X=P[0][0],Z=P[0][1];
+   const y0=Math.min(ys,yi+.030)+.003,yt=y0+nf*FH-(am<48?.016:0),h0=hs(X,Z,1),nav=(am>600||ce_>2)&&nf<3,gran=h0<.20&&nf<4&&am<420,fam=gran?1:h0<.5&&nf<4?0:2,col=gran?PG[(hs(X,Z,2)*4)|0]:PE[(hs(X,Z,2)*10)|0],of0=(hs(X,Z,3)*8)|0;
+   for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<1e-4)continue;const nr=[sg*dz/L,0,-sg*dx/L],nb=L<.026?L/.042:Math.max(1,Math.round(L/.042)),of=(of0+i*3)%8,mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;
+    if(y0-yi>.002)qd(MZC,[a[0],yi-.012,a[1]],[b[0],yi-.012,b[1]],[b[0],y0,b[1]],[a[0],y0,a[1]],[0,0],[L/.03,0],[L/.03,(y0-yi+.01)/.03],[0,(y0-yi+.01)/.03],BL,nr);
+    if(am<48||nav){const g=!nav&&hs(X,Z,4)<.35;qd(g?MT[1][0]:CHV,[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],yt,b[1]],[a[0],yt,a[1]],[0,0],[L/.07,0],[L/.07,.8],[0,.8],g?PG[1]:nav?[[.62,.64,.64],[.70,.69,.64],[.45,.52,.56],[.60,.58,.52]][(h0*4)|0]:[.55,.54,.5],nr);continue}
+    const calle=ce_&&L>.03&&[.03,.06,.09,.13,.17].some(d=>cell(mx+nr[0]*d,mz+nr[2]*d).t===2),mb=calle?MT[fam===1?1:0][2]:MT[gran?1:2][0],pl=MT[fam][calle&&fam<2&&hs(X,Z,5)<.45?1:0];qd(mb,[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y0+FH,b[1]],[a[0],y0+FH,a[1]],[of,0],[of+nb,0],[of+nb,1],[of,1],col,nr);
+    if(nf>1)qd(pl,[a[0],y0+FH,a[1]],[b[0],y0+FH,b[1]],[b[0],yt,b[1]],[a[0],yt,a[1]],[of,0],[of+nb,0],[of+nb,nf-1],[of,nf-1],col,nr)}
+   // alero (de cerca) y tejado: a cuatro o dos aguas si la planta tiene cuatro lados; faldones metidos en las demás; azoteas y chapa, planas
+   const VU=am<48?.003:.0058,O=P.map((p,i)=>{const a=P[(i+n-1)%n],b=P[(i+1)%n],la=Math.hypot(p[0]-a[0],p[1]-a[1])||1,lb=Math.hypot(b[0]-p[0],b[1]-p[1])||1,n1=[sg*(p[1]-a[1])/la,-sg*(p[0]-a[0])/la],n2=[sg*(b[1]-p[1])/lb,-sg*(b[0]-p[0])/lb],c2=Math.max(.45,1+n1[0]*n2[0]+n1[1]*n2[1]);return[p[0]+(n1[0]+n2[0])/c2*VU,p[1]+(n1[1]+n2[1])/c2*VU]}),CO=[.80,.77,.70];
+   if(ce_)for(let i=0;i<n;i++){const k=(i+1)%n,a=P[i],b=P[k],u=O[i],v=O[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-4)continue;const nr=[sg*(b[1]-a[1])/L,0,-sg*(b[0]-a[0])/L];qd(VCO,[a[0],yt-.005,a[1]],[b[0],yt-.005,b[1]],[v[0],yt-.003,v[1]],[u[0],yt-.003,u[1]],...w4,CO,[nr[0]*.3,-.95,nr[2]*.3]);qd(VCO,[u[0],yt-.003,u[1]],[v[0],yt-.003,v[1]],[v[0],yt+.001,v[1]],[u[0],yt+.001,u[1]],...w4,CO,nr)}
+   C3.setRGB(Math.min(1,R/255*.95),Math.min(1,G_/255*.95),Math.min(1,B/255*.95),THREE.SRGBColorSpace);const ort=[C3.r,C3.g,C3.b],mr=tj===2?CHV:MTJ,cr=tj===2?[.055,.062,.075]:TJC[(hs(X,Z,6)*6)|0];
+   const fal=(A,B_,C,D_)=>{const L=Math.hypot(B_[0]-A[0],B_[2]-A[2])||1,ux=(B_[0]-A[0])/L,uz=(B_[2]-A[2])/L,t=p=>{const e=(p[0]-A[0])*ux+(p[2]-A[2])*uz,f=Math.abs((p[0]-A[0])*uz-(p[2]-A[2])*ux);return[e/.026,f/.026]},nx=-uz,nz=ux,s=((C[0]-A[0])*nx+(C[2]-A[2])*nz)>0?-1:1,nr=[nx*s*.5,.86,nz*s*.5],q=cub(mr,A[0],A[2]);tr3(q,A,B_,C,t(A),t(B_),t(C),cr,nr);if(D_)tr3(q,A,C,D_,t(A),t(C),t(D_),cr,nr)};
+   if((tj===1||tj===2)&&n===4){const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),q=d(O[0],O[1])+d(O[2],O[3])>=d(O[1],O[2])+d(O[3],O[0])?O:[O[1],O[2],O[3],O[0]],me=(a,b,t=.5)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],e1=me(q[1],q[2]),e0=me(q[3],q[0]),an=met(q[1][0]-q[2][0],q[1][1]-q[2][1]),l=d(e0,e1),dos=hs(X,Z,7)<.5||am<48,t=dos?0:Math.min(.48,d(q[1],q[2])*.5/Math.max(1e-4,l)),c0=me(e0,e1,t),c1=me(e0,e1,1-t),yb=yt+.001,yc=yb+Math.min(3.2,an*.24)*EM,V=(p,y)=>[p[0],y,p[1]];
+    fal(V(q[0],yb),V(q[1],yb),V(c1,yc),V(c0,yc));fal(V(q[2],yb),V(q[3],yb),V(c0,yc),V(c1,yc));
+    if(ce_&&!LT&&am>=60&&hs(X,Z,8)<.55){const c=me(c0,c1,.2+.6*hs(X,Z,9)),q0=.35*.0139,y9=Math.min(3.2,an*.24)*EM+.0225,cx=c[0]+(q[0][0]-c[0])*.25,cz=c[1]+(q[0][1]-c[1])*.25;caja(cx,cz,q0,yt,yt+y9,gran?[.45,.40,.33]:[.72,.69,.62]);caja(cx,cz,q0*1.3,yt+y9,yt+y9+.004,[.25,.10,.06])}}
+   else if((tj===1||tj===2)&&TJ.length===H.length){const hr=Math.min(.055,wi*1.05+.004),Q=[];for(let i=0;i<n;i++)Q.push([TJ[2*i],TJ[2*i+1]]);for(let i=0;i<n;i++){const k=(i+1)%n;fal([O[i][0],yt+.001,O[i][1]],[O[k][0],yt+.001,O[k][1]],[Q[k][0],yt+hr,Q[k][1]],[Q[i][0],yt+hr,Q[i][1]])}
+    const q=cub(mr,X,Z);for(const[i,j,k]of THREE.ShapeUtils.triangulateShape(Q.map(p=>new THREE.Vector2(p[0],p[1])),[])){const f=p=>[p[0]/.03,p[1]/.03];tr3(q,[Q[i][0],yt+hr,Q[i][1]],[Q[j][0],yt+hr,Q[j][1]],[Q[k][0],yt+hr,Q[k][1]],f(Q[i]),f(Q[j]),f(Q[k]),cr,[0,1,0])}}
+   else{const te=tj===1,m=te?MTJ:CHV,c=te?cr:ort,q=cub(m,X,Z);for(const[i,j,k]of THREE.ShapeUtils.triangulateShape(O.map(p=>new THREE.Vector2(p[0],p[1])),[])){const f=p=>[p[0]/.05,p[1]/.05];tr3(q,[O[i][0],yt+.0015,O[i][1]],[O[j][0],yt+.0015,O[j][1]],[O[k][0],yt+.0015,O[k][1]],f(O[i]),f(O[j]),f(O[k]),c,[0,1,0])}}}
+ for(const[m,T]of AC)for(const[k,q]of T){await tzCede();const o=ribMalla({G},q,m,k,true);if(o)o.userData.choca=m!==MTJ}
+ // ---- celdas del mapa: casa donde hay casa; en la raya de la acera, solo lo de dentro
+ {let k=0;for(const Q of PU){if(++k%60===0)await tzCede();const X=Q.filter((_,i)=>i%2===0),Z=Q.filter((_,i)=>i%2),r=MAPA.res,i0=Math.floor((Math.min(...X)-MAPA.ox)*r),i1=Math.ceil((Math.max(...X)-MAPA.ox)*r),j0=Math.floor((Math.min(...Z)-MAPA.oy)*r),j1=Math.ceil((Math.max(...Z)-MAPA.oy)*r);
+   for(let j=Math.max(0,j0);j<=Math.min(MAPA.h-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(MAPA.w-1,i1);i++){const x=MAPA.ox+i/r,z=MAPA.oy+j/r,o=(j*MAPA.w+i)*4;if(!srdDen(Q,x,z))continue;if(Math.round(MI[o]/40)!==2||[[.03,0],[-.03,0],[0,.03],[0,-.03]].every(([a,b])=>srdDen(Q,x+a,z+b)))MI[o]=120}}try{EDR.clear()}catch(e){}}
+ await tzCede();await tzPara(G,o=>{o.userData.noLote=true});scene.add(G);A.pen=CD.cub.slice();A.G=G;A.casas=nC;A.ms=Math.round(performance.now()-t0)}
+// ---------- fin de ribeira.js
