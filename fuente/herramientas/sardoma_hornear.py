@@ -1,7 +1,7 @@
 # Sárdoma (sardoma.js): hornea sardoma_jardin.json, sardoma_suelo.png y sardoma_detalle.json.
 # uso: python3 sardoma_hornear.py DIR RAIZ
 #  DIR: centro_tris.json (bouzas_glbtris.mjs con todas las mallas del glb de la zona 'centro'), osm.json ([{id,t:{tags},p:[[lon,lat],...]}] de
-#       OpenStreetMap, © colaboradores, ODbL; caja -8.735,42.198,-8.685,42.228) y orto_juego.jpg (PNOA del IGN llevada al mapa del juego,
+#       OpenStreetMap, © colaboradores, ODbL; caja -8.745,42.198,-8.685,42.236) y orto_juego.jpg (PNOA del IGN llevada al mapa del juego,
 #       100 px/u, origen X0,Z0; solo para clasificar el suelo, encontrar las copas de los árboles y el color de las cubiertas de las naves:
 #       no va dentro del juego). Si además está tops.json ({"x,z":altura}, medido en el juego con __dbg.top), las cubiertas que ya llevan
 #       encima un tejado del juego no se repiten.
@@ -22,7 +22,7 @@ A=json.load(open(AQ+'/sardoma_ajuste.json'));f=RBFInterpolator(np.array(A['src']
 MX=111320*math.cos(math.radians(A['lat0']));MZ=111195
 pl=lambda ll:(lambda q:np.c_[(q[:,0]-A['lon0'])*MX,-(q[:,1]-A['lat0'])*MZ]*.0139)(np.asarray(ll,float).reshape(-1,2))
 Wj=lambda ll:f(pl(ll))
-X0,Z0,X1,Z1,R=94.5,39,111.5,56.5,50
+X0,Z0,X1,Z1,R=90,35,113.5,56.5,50
 r4=lambda v:round(float(v),4);r3=lambda v:round(float(v),3);r6=lambda v:round(float(v),7)
 M={}
 for n,v in json.load(open(DT+'/centro_tris.json')).items():
@@ -41,12 +41,34 @@ if os.path.exists(DT+'/srd_casas.npy'):
 O=json.load(open(DT+'/osm.json'));ID={o['id']:o for o in O}
 # ---- marcos de los edificios singulares: metros de verdad (u hacia el ángulo th, v 90º a la derecha) llevados al juego con la TPS,
 #      que aquí inclina y aplasta; así cada modelo cae justo encima de su planta
-def marco(lon,lat,th):
-    p=pl([lon,lat])[0];t=math.radians(th);U=np.array([math.cos(t),-math.sin(t)])*.0139;V=np.array([math.sin(t),math.cos(t)])*.0139;e=8
+def marco(lon,lat,th,e=8):
+    p=pl([lon,lat])[0];t=math.radians(th);U=np.array([math.cos(t),-math.sin(t)])*.0139;V=np.array([math.sin(t),math.cos(t)])*.0139
     a,b,c,d=f(np.array([p+U*e,p-U*e,p+V*e,p-V*e]));o=f(p[None])[0];u=(a-b)/2/e;v=(c-d)/2/e
     return [r4(o[0]),r4(o[1]),r6(u[0]),r6(u[1]),r6(v[0]),r6(v[1])]
 S={'ig':marco(-8.71176,42.21727,15),'cep':marco(-8.70787,42.20741,0),'cam':marco(-8.709039,42.207111,18.1),'sau':marco(-8.716217,42.216771,-75.4),'pav':marco(-8.710527,42.219936,42.7),
    'paz':marco(-8.701663,42.214329,-46),'cru':marco(-8.71442,42.21708,0)}
+# hipermercado, gasolinera, concesionarios y supermercados de la Avenida de Madrid, y la iglesia de Santa Lucía: [lon, lat, rumbo, brazo, rectángulos
+# u0,u1,v0,v1 en metros]; +v mira a la avenida. El origen se corre lo justo para no pisar la calzada del juego, que es más ancha que la de verdad
+AV={'hip':(-8.70134,42.215228,131,45,[(-68,68,-53,53)]),'gas':(-8.70073,42.214068,-3.2,10,[(-14,14,-11.5,11.5)]),'fro':(-8.704206,42.218299,131,14,[(-14,19,-10,14)]),'lid':(-8.702103,42.216434,126,20,[(-20,20,-36,18),(-2,20,18,27)]),
+    'kia':(-8.706717,42.221721,-49,20,[(-2.5,14.5,-34.5,30.5),(-12,-2.5,4,30.5)]),'sko':(-8.706341,42.221388,-49,18,[(-18,15.5,-11,27.5)]),'ren':(-8.705339,42.220526,-49,25,[(-32,-3.7,-37,24),(-3.7,4,-37,14),(4,30.5,-37,-13)]),
+    'fle':(-8.704529,42.219719,-49,20,[(-47,-25,13,31)]),'spo':(-8.704529,42.219719,-49,20,[(-20,18,-19,20)]),'peu':(-8.703455,42.218995,-49,25,[(-33,27,-4,35),(-33,-4,-23,-4),(-58,-33,10,34)]),
+    'aud':(-8.702809,42.218322,-49,18,[(-15.5,15.5,-24.4,24.4)]),'vws':(-8.702474,42.218056,-49,20,[(-13,8.2,-24.4,24.4)]),'sea':(-8.702263,42.21788,-49,20,[(-13,13,-24.4,24.4)]),'luc':(-8.71945,42.222904,-5,15,[(-12,16.5,-8.5,11.5),(16.5,36,-7,12)])}
+RECT={k:v[4] for k,v in AV.items()}
+_c=np.zeros((int((Z1-Z0)*200),int((X1-X0)*200)),np.uint8)
+for q in M['calzada']:cv2.fillPoly(_c,[np.int32((q.reshape(3,3)[:,[0,2]]-[X0,Z0])*200*16)],1,8,4)
+def pisa(s,R_):
+    a=t=0
+    for u0,u1,v0,v1 in R_:
+        uu,vv=np.meshgrid(np.arange(u0+.2,u1,.5),np.arange(v0+.2,v1,.5));i=((s[0]+uu*s[2]+vv*s[4]-X0)*200).astype(int);j=((s[1]+uu*s[3]+vv*s[5]-Z0)*200).astype(int);a+=_c[j,i].sum();t+=uu.size
+    return a/t
+for k,(lo,la,th,e,R_) in AV.items():
+    s=marco(lo,la,th,e);p0=pisa(s,R_);best=(p0*100,0,0)
+    if p0>.004:
+        for du in np.arange(-9,9.1,1):
+            for dv in np.arange(-14,6.1,1):
+                c=pisa([s[0]+du*s[2]+dv*s[4],s[1]+du*s[3]+dv*s[5]]+s[2:],R_)*100+.14*math.hypot(du*1.6,dv)
+                if c<best[0]-1e-6:best=(c,du,dv)
+    du,dv=best[1:];s[0],s[1]=r4(s[0]+du*s[2]+dv*s[4]),r4(s[1]+du*s[3]+dv*s[5]);S[k]=s;print('avenida',k,'pisa %.3f -> %.3f'%(p0,pisa(s,R_)),'corrido',du,dv)
 EN=lambda s,Q:[[s[0]+u*s[2]+v*s[4],s[1]+u*s[3]+v*s[5]] for u,v in Q]
 LL=lambda i:Wj(ID[i]['p'])
 def en_ll(lon,lat,Q):   # puntos (este, norte) en metros alrededor de un sitio
@@ -58,6 +80,7 @@ inf=en_ll(*CE,[(-56,42),(9,42),(9,61),(-56,61)]);cam=LL('w293526586')
 # cada solar: [polígono, quita catastro]
 SOL=[Polygon(LL('w116039353')).buffer(.03),Polygon(ceip).buffer(.0),Polygon(inf),Polygon(LL('w961409182')).buffer(.035),Polygon(LL('w1282657129')).buffer(.03),Polygon(en_ll(*IG,[(12,-12),(19,-12),(19,-6),(12,-6)]))]
 HUE=[Polygon(q).buffer(.01) for q in(atrio,cem,ceip,inf,cam,LL('w961409182'),LL('w1208724104'),LL('w1282657129'))]+[SOL[0],SOL[3],Polygon(en_ll(*PZ,[(-42,18),(-20,18),(-20,38),(-42,38)])),Polygon(en_ll(*PV,[(-62,-28),(-38,-12),(-8,-44),(-30,-60)]))]
+RE={k:[Polygon(EN(S[k],[(u0,v0),(u1,v0),(u1,v1),(u0,v1)])) for u0,u1,v0,v1 in L] for k,L in RECT.items()};SOL+=[q.buffer(.012) for k,L in RE.items() if k not in('gas',) for q in L];HUE+=[q.buffer(.03) for L in RE.values() for q in L]
 HUE=[q.buffer(0) for q in HUE]
 hm=np.zeros((H,W),np.uint8)
 for q in HUE:
@@ -84,7 +107,16 @@ for m in(ces,pra,pav):m&=~fu
 cv2.imwrite(DT+'/srd_clases.png',np.dstack([pav,pra,ces]).astype(np.uint8)*255)
 subprocess.run([sys.executable,AQ+'/bouzas_hornear.py',json.dumps({'zona':'sardoma','tris':DT+'/srd_tris.json','pre':DT+'/srd_','rect':[X0,X1,Z0,Z1],'out':RAIZ,'clases':DT+'/srd_clases.png','nave':.05,'pav':1,
  'fuera':f'(ZZ>{Z1-.5})|(ZZ<{Z0+.5})|(XX>{X1-.5})|(XX<{X0+.5})','prob':.03,'pmonte':0,'postes':.55,'madera':.35,'parras':.12,'huerta':.34,'tiposMuro':[0,0,0,0,1,3,1,2]})],check=True)
-D={'v':1,'s':S}
+D={'v':1,'s':S,'rec':RECT,'pis':[],'pcol':[],'pil':[]}
+# pistas y piscinas de OSM, con su suelo; las que ya tienen modelo, no
+for o in O:
+    k=o['t'].get('leisure')
+    if k not in('pitch','swimming_pool') or len(o['p'])<4:continue
+    q=Wj(o['p']);g=Polygon(q).buffer(0);c=g.centroid
+    if not(X0+.6<c.x<X1-.6 and Z0+.6<c.y<Z1-.6) or any(h.intersects(g) for h in HUE) or g.area<(.002 if k=='pitch' else .0006):continue
+    D['pis' if k=='pitch' else 'pil'].append([r4(v) for p in q[:-1] for v in p])
+    if k=='pitch':D['pcol'].append({'tennis':0,'basketball':1,'handball':1,'soccer':2,'paddle':0}.get(o['t'].get('sport'),1))
+print('pistas',len(D['pis']),'piscinas',len(D['pil']))
 # ---- alturas del suelo
 G=np.full((H,W),np.nan,np.float32)
 for n in('tierra','verde','verde_paseo','aceras'):
@@ -144,11 +176,11 @@ def borde(p,n,mx=.45):
     o=0
     while o<mx and en(CA,*(p+n*o)):o+=.004
     return o
-PRI=('Estrada de Miraflores','Estrada Moledo','Estrada do Marco','Estrada do Freixo','Camiño de Quirós','Estrada Fragosiño','Estrada do Lameiro','Baixada á Laxe','Camiño da Raposeira','Camiño do Pontillón','Rúa dos Continos','Rúa de Dona Cristina','Estrada Miraflores-Sárdoma','Travesía de Campelos')
+PRI=('Estrada de Miraflores','Estrada Moledo','Estrada do Marco','Estrada do Freixo','Camiño de Quirós','Estrada Fragosiño','Estrada do Lameiro','Baixada á Laxe','Camiño da Raposeira','Camiño do Pontillón','Rúa dos Continos','Rúa de Dona Cristina','Estrada Miraflores-Sárdoma','Travesía de Campelos','Avenida de Madrid','Rúa da Finca dos Aires','Camiño da Finca dos Aires','Baixada á Laxe','Barrio da Salgueira','Barrio da Salgueira Grupo Sindical','Rúa da Entrada a Salgueira','Rúa Santa Lucía','Rúa das Coutadas','Rúa de Gandarón','Camiño do Raviso','Rúa Emilia Pardo Bazán','Rúa da Fonte Santa','Rúa da Costa','Camiño de Viloura','Camiño da Ramona')
 print('calles en OSM',sorted({w['t']['name'] for w in O if w['t'].get('highway') and w['t'].get('name') and len(w['p'])>1 and (lambda c:X0<c[0]<X1 and Z0<c[1]<Z1)(Wj(w['p']).mean(0))}))
-CAL=[w for w in O if w['t'].get('highway') in('secondary','tertiary','residential','unclassified') and len(w['p'])>1]
+CAL=[w for w in O if w['t'].get('highway') in('trunk','secondary','tertiary','residential','unclassified') and len(w['p'])>1]
 for w in CAL:
-    if w['t'].get('name') not in PRI and w['t']['highway'] not in('tertiary','secondary'):continue
+    if w['t'].get('name') not in PRI and w['t']['highway'] not in('tertiary','secondary') or (w['t']['highway']=='trunk' and w['t'].get('name')!='Avenida de Madrid'):continue
     P=Wj(w['p']);sg=np.hypot(*np.diff(P,axis=0).T);ac=np.r_[0,np.cumsum(sg)]
     for s in np.arange(.1,ac[-1],.05):
         k=min(len(sg)-1,max(0,np.searchsorted(ac,s)-1))
@@ -223,7 +255,7 @@ for y,L in grp.items():
         k=1 if(rr>bb*1.12 and p.area<.06) else 2
         TEJ.append([k,r4(y),r3(q.x),r3(q.y),round(rr),round(gg),round(bb),r3(an),[r4(v) for c_ in list(p.simplify(.003).exterior.coords)[:-1] for v in c_]])
 if os.path.exists(DT+'/tops.json'):
-    PL=json.load(open(DT+'/tops.json'));n0=len(TEJ);TEJ=[t for t in TEJ if PL.get(f'{t[2]},{t[3]}') is not None and abs(PL[f'{t[2]},{t[3]}']-t[1])<.006];print('cubiertas con tejado propio del juego',n0-len(TEJ))
+    PL=json.load(open(DT+'/tops.json'));n0=len(TEJ);json.dump([t[2:4] for t in TEJ if f'{t[2]},{t[3]}' not in PL],open(DT+'/tej_pts.json','w'));print('sin medir',sum(f'{t[2]},{t[3]}' not in PL for t in TEJ));TEJ=[t for t in TEJ if abs((PL.get(f'{t[2]},{t[3]}') or t[1])-t[1])<.006];print('cubiertas con tejado propio del juego',n0-len(TEJ))
 else:json.dump([t[2:4] for t in TEJ],open(DT+'/tej_pts.json','w'))
 D['tej']=TEJ;print('cubiertas',len(TEJ),collections.Counter(t[0] for t in TEJ))
 pol=lambda p:[r4(v) for c_ in list(p.simplify(.002).exterior.coords)[:-1] for v in c_]
