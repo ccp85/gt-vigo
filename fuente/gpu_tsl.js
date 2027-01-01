@@ -114,7 +114,8 @@ function gpuAgua(glob,surfM,mar3){GT.ini();const{vec2,vec3,float,normalize,max,m
  const whc=smoothstep(.66,.88,Ox.add(GT.U(MAR3.uA).sub(1).mul(.10))).mul(smoothstep(.50,.78,GT.vn(p.mul(1.3).add(vec2(uT.mul(.1),uT.mul(.04)))))).mul(smoothstep(.5,.8,GT.vn(p.mul(7).add(uT.mul(.2))))).mul(calma.mul(.6).oneMinus()).mul(prof).mul(enc.mul(.9).add(.35)).mul(mo.mul(.65).add(.35));
  col=mix(col,vec3(.03,.27,.24),max(sFace,0).mul(.75).mul(uN.mul(.7).oneMinus()));col=col.mul(min(sFace,0).mul(.9).add(1));
  const aS=clamp(aS0.mul(tx.mul(.8).add(.45)),0,1);col=mix(col,vec3(.88,.91,.93),aS.mul(uN.mul(.6).oneMinus()));
- const aF=clamp(foam.add(whc.mul(tx)),0,1);col=mix(col,vec3(.78,.82,.84),aF.mul(uN.mul(.6).oneMinus()));const aFS=max(aF,aS);
+ /*acl*/const AC=aclNodos(aN,dP,smoothstep(.55,.75,cs).mul(aw)),eC=AC?AC.toca.mul(tx.mul(.35).add(enc.mul(.75)).add(.12)).mul(smoothstep(.88,.96,cs).mul(aw).oneMinus()):float(0);/*fin acl*/
+ const aF=clamp(foam.add(whc.mul(tx)).add(eC),0,1);col=mix(col,vec3(.78,.82,.84),aF.mul(uN.mul(.6).oneMinus()));const aFS=max(aF,aS);
  // reflejo del cielo (Fresnel) y destellos del sol
  const N=normalize(mix(aN,vec3(0,1,0),aF)),V=normalize(cameraPosition.sub(positionWorld)),nv=max(dot(N,V),0);
  const R0=reflect(V.negate(),N),Rf=vec3(R0.x,abs(R0.y),R0.z);
@@ -126,9 +127,15 @@ function gpuAgua(glob,surfM,mar3){GT.ini();const{vec2,vec3,float,normalize,max,m
  const sg=mix(float(.050),float(.170),mo).mul(calma.mul(.4).add(.75)),F=min(pow(nv.oneMinus(),exp(sg.mul(-2.69)).mul(5)).mul(.98).div(pow(sg,1.5).mul(22.7).add(1)).add(.02),.80).mul(aFS.oneMinus());   // aguaviva: Fresnel según lo picada que está la mar: abierta, honda y azul; al abrigo, espejo
  const Ls=normalize(uSun),sd=max(dot(Rf,Ls),0),up=smoothstep(-.02,.12,Ls.y).mul(uN.oneMinus());
  const sc=mix(vec3(1,.5,.25),vec3(1,.95,.86),smoothstep(.05,.4,Ls.y));
- const glint=sc.mul(pow(sd,700).mul(10).add(pow(sd,60).mul(.35))).mul(up).mul(aFS.oneMinus());
+ /*acl*/const Hs=normalize(V.add(Ls)).toVar(),hy=max(Hs.y,.05),dh=Hs.xz.div(hy).add(gr.mul(aF.oneMinus())).toVar(),s2=mix(float(.0040),float(.0170),mo).mul(smoothstep(.0001,.010,fw)).add(.0010).toVar();
+ const Ds=exp(dot(dh,dh).div(s2.mul(-2))).div(s2.mul(6.2832).mul(pow(hy,4))),Fs=pow(max(dot(V,Hs),0).oneMinus(),5).mul(.98).add(.02);
+ let br=Ds.mul(Fs).div(max(V.y,.06).mul(4)).mul(mix(float(.40),float(2.4),smoothstep(.05,.5,Ls.y))).toVar();br=br.div(br.div(mix(float(1.7),float(7),smoothstep(.1,.6,Ls.y))).add(1));
+ if(!LT){const chis=(q0,c)=>{const q=q0.div(c).toVar(),i=TSL.floor(q).toVar(),h=GT.h21(TSL.mod(i,4096)).toVar(),s=sin(h.mul(43).add(uT.mul(TSL.fract(h.mul(7.3)).mul(3.5).add(1.5)))).mul(.5).add(.5);return pow(s,6).mul(9).mul(smoothstep(.18,.5,length(q.sub(i).sub(.5))).oneMinus())};
+  const ce=TSL.log2(max(TSL.sqrt(fw.mul(length(cameraPosition.sub(positionWorld))).mul(.0012)).mul(3),2e-5)).toVar(),c0=TSL.floor(ce);   // chispas: unas del tamaño de un par de píxeles, a cualquier distancia
+  br=br.mul(mix(float(1),mix(chis(p,TSL.exp2(c0)),chis(p.add(3.7),TSL.exp2(c0.add(1))),ce.sub(c0)),.8))}
+ const glint=sc.mul(br).mul(up).mul(aFS.oneMinus()).mul(GT.U(SKYU.uCov).mul(.85).oneMinus());/*fin acl*/
  const m=new THREE.MeshStandardNodeMaterial({roughness:.6,metalness:0});
- m.colorNode=col.mul(F.oneMinus());m.normalNode=transformNormalToView(normalize(mix(aN,vec3(0,1,0),aF.mul(.8))));m.emissiveNode=rfl.mul(F).add(glint);
+ m.colorNode=/*acl*/(AC?mix(col,mix(cinf,col,aFS),AC.k).mul(AC.T.mul(aFS.oneMinus()).oneMinus()):col)/*fin acl*/.mul(F.oneMinus());m.normalNode=transformNormalToView(normalize(mix(aN,vec3(0,1,0),aF.mul(.8))));m.emissiveNode=rfl.mul(F).add(glint)/*acl*/.add(AC?AC.rgb.mul(AC.T).mul(aFS.oneMinus()).mul(F.oneMinus()):vec3(0,0,0))/*fin acl*/;
  if(glob){m.alphaTest=.5;m.opacityNode=select(cs.greaterThan(.97).or(C.b.greaterThan(.5).and(dentro)),float(0),float(1))}   // la lámina global no tapa la tierra
  if(mar3){m.alphaTest=.5;m.opacityNode=select(dentro.and(tA.b.greaterThan(.012)),float(1),float(0));   // mar3d: la malla que sigue al jugador
   const{positionLocal,modelWorldMatrix,vec4}=TSL,wp=modelWorldMatrix.mul(vec4(positionLocal,1)).xz,uv=wp.sub(uCoR.xy).div(uCoR.zw),tV=texture(aguaProfTex(),uv);UPF.nodos.push(tV);

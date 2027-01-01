@@ -270,3 +270,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Playa viva: después de edit_arenafina.py, en las siete páginas: python3 fuente/edit_playaviva.py (se puede repetir; ?playaviva=0 compara)
 
 # Sárdoma: al final de todo, en las siete páginas: python3 fuente/edit_sardoma.py (se puede repetir; ?sardoma=0 compara; datos con herramientas/sardoma_hornear.py)
+
+# Agua clara (transparencia del mar y camino del sol): al final de todo, en las siete páginas: python3 fuente/edit_aguaclara.py (se puede repetir; ?aguaclara=0 compara)

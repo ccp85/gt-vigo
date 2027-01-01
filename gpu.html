@@ -7289,7 +7289,8 @@ function gpuAgua(glob,surfM,mar3){GT.ini();const{vec2,vec3,float,normalize,max,m
  const whc=smoothstep(.66,.88,Ox.add(GT.U(MAR3.uA).sub(1).mul(.10))).mul(smoothstep(.50,.78,GT.vn(p.mul(1.3).add(vec2(uT.mul(.1),uT.mul(.04)))))).mul(smoothstep(.5,.8,GT.vn(p.mul(7).add(uT.mul(.2))))).mul(calma.mul(.6).oneMinus()).mul(prof).mul(enc.mul(.9).add(.35)).mul(mo.mul(.65).add(.35));
  col=mix(col,vec3(.03,.27,.24),max(sFace,0).mul(.75).mul(uN.mul(.7).oneMinus()));col=col.mul(min(sFace,0).mul(.9).add(1));
  const aS=clamp(aS0.mul(tx.mul(.8).add(.45)),0,1);col=mix(col,vec3(.88,.91,.93),aS.mul(uN.mul(.6).oneMinus()));
- const aF=clamp(foam.add(whc.mul(tx)),0,1);col=mix(col,vec3(.78,.82,.84),aF.mul(uN.mul(.6).oneMinus()));const aFS=max(aF,aS);
+ /*acl*/const AC=aclNodos(aN,dP,smoothstep(.55,.75,cs).mul(aw)),eC=AC?AC.toca.mul(tx.mul(.35).add(enc.mul(.75)).add(.12)).mul(smoothstep(.88,.96,cs).mul(aw).oneMinus()):float(0);/*fin acl*/
+ const aF=clamp(foam.add(whc.mul(tx)).add(eC),0,1);col=mix(col,vec3(.78,.82,.84),aF.mul(uN.mul(.6).oneMinus()));const aFS=max(aF,aS);
  // reflejo del cielo (Fresnel) y destellos del sol
  const N=normalize(mix(aN,vec3(0,1,0),aF)),V=normalize(cameraPosition.sub(positionWorld)),nv=max(dot(N,V),0);
  const R0=reflect(V.negate(),N),Rf=vec3(R0.x,abs(R0.y),R0.z);
@@ -7301,9 +7302,15 @@ function gpuAgua(glob,surfM,mar3){GT.ini();const{vec2,vec3,float,normalize,max,m
  const sg=mix(float(.050),float(.170),mo).mul(calma.mul(.4).add(.75)),F=min(pow(nv.oneMinus(),exp(sg.mul(-2.69)).mul(5)).mul(.98).div(pow(sg,1.5).mul(22.7).add(1)).add(.02),.80).mul(aFS.oneMinus());   // aguaviva: Fresnel según lo picada que está la mar: abierta, honda y azul; al abrigo, espejo
  const Ls=normalize(uSun),sd=max(dot(Rf,Ls),0),up=smoothstep(-.02,.12,Ls.y).mul(uN.oneMinus());
  const sc=mix(vec3(1,.5,.25),vec3(1,.95,.86),smoothstep(.05,.4,Ls.y));
- const glint=sc.mul(pow(sd,700).mul(10).add(pow(sd,60).mul(.35))).mul(up).mul(aFS.oneMinus());
+ /*acl*/const Hs=normalize(V.add(Ls)).toVar(),hy=max(Hs.y,.05),dh=Hs.xz.div(hy).add(gr.mul(aF.oneMinus())).toVar(),s2=mix(float(.0040),float(.0170),mo).mul(smoothstep(.0001,.010,fw)).add(.0010).toVar();
+ const Ds=exp(dot(dh,dh).div(s2.mul(-2))).div(s2.mul(6.2832).mul(pow(hy,4))),Fs=pow(max(dot(V,Hs),0).oneMinus(),5).mul(.98).add(.02);
+ let br=Ds.mul(Fs).div(max(V.y,.06).mul(4)).mul(mix(float(.40),float(2.4),smoothstep(.05,.5,Ls.y))).toVar();br=br.div(br.div(mix(float(1.7),float(7),smoothstep(.1,.6,Ls.y))).add(1));
+ if(!LT){const chis=(q0,c)=>{const q=q0.div(c).toVar(),i=TSL.floor(q).toVar(),h=GT.h21(TSL.mod(i,4096)).toVar(),s=sin(h.mul(43).add(uT.mul(TSL.fract(h.mul(7.3)).mul(3.5).add(1.5)))).mul(.5).add(.5);return pow(s,6).mul(9).mul(smoothstep(.18,.5,length(q.sub(i).sub(.5))).oneMinus())};
+  const ce=TSL.log2(max(TSL.sqrt(fw.mul(length(cameraPosition.sub(positionWorld))).mul(.0012)).mul(3),2e-5)).toVar(),c0=TSL.floor(ce);   // chispas: unas del tamaño de un par de píxeles, a cualquier distancia
+  br=br.mul(mix(float(1),mix(chis(p,TSL.exp2(c0)),chis(p.add(3.7),TSL.exp2(c0.add(1))),ce.sub(c0)),.8))}
+ const glint=sc.mul(br).mul(up).mul(aFS.oneMinus()).mul(GT.U(SKYU.uCov).mul(.85).oneMinus());/*fin acl*/
  const m=new THREE.MeshStandardNodeMaterial({roughness:.6,metalness:0});
- m.colorNode=col.mul(F.oneMinus());m.normalNode=transformNormalToView(normalize(mix(aN,vec3(0,1,0),aF.mul(.8))));m.emissiveNode=rfl.mul(F).add(glint);
+ m.colorNode=/*acl*/(AC?mix(col,mix(cinf,col,aFS),AC.k).mul(AC.T.mul(aFS.oneMinus()).oneMinus()):col)/*fin acl*/.mul(F.oneMinus());m.normalNode=transformNormalToView(normalize(mix(aN,vec3(0,1,0),aF.mul(.8))));m.emissiveNode=rfl.mul(F).add(glint)/*acl*/.add(AC?AC.rgb.mul(AC.T).mul(aFS.oneMinus()).mul(F.oneMinus()):vec3(0,0,0))/*fin acl*/;
  if(glob){m.alphaTest=.5;m.opacityNode=select(cs.greaterThan(.97).or(C.b.greaterThan(.5).and(dentro)),float(0),float(1))}   // la lámina global no tapa la tierra
  if(mar3){m.alphaTest=.5;m.opacityNode=select(dentro.and(tA.b.greaterThan(.012)),float(1),float(0));   // mar3d: la malla que sigue al jugador
   const{positionLocal,modelWorldMatrix,vec4}=TSL,wp=modelWorldMatrix.mul(vec4(positionLocal,1)).xz,uv=wp.sub(uCoR.xy).div(uCoR.zw),tV=texture(aguaProfTex(),uv);UPF.nodos.push(tV);
@@ -8224,7 +8231,7 @@ function gppTick(dt){if(!GPP.ini&&driving)gppIni();if(!GPP.on)return;const rain=
 // ---------- fin de gpu_particulas.js
 function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Object.assign(m.defines||{},{AGUA_LITE:''});m.onBeforeCompile=sh=>{aguaProfTex();Object.assign(sh.uniforms,UW,UCO,aguaProfU(),USURF,URF,{uMv:MAR3.uA,uSun:SKYU.uSun,uZen:SKYU.uZen,uHor:SKYU.uHor});
  sh.vertexShader='varying vec3 vWp;uniform mat4 uRfM;varying vec4 vRfUv;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.0)).xyz;vRfUv=uRfM*vec4(vWp,1.0);');
- sh.fragmentShader='uniform sampler2D uPf;uniform float uPfOn,uPfK;uniform float uT;uniform float uN;uniform sampler2D uCos;uniform vec4 uCoR;uniform vec3 uSun,uZen,uHor;varying vec3 vWp;uniform sampler2D uRf;uniform float uRfOn;varying vec4 vRfUv;vec3 aN;float aF;float aS;\n'+SURF_GLSL+
+ sh.fragmentShader='uniform sampler2D uPf;uniform float uPfOn,uPfK;uniform float uT;uniform float uN;uniform sampler2D uCos;uniform vec4 uCoR;uniform vec3 uSun,uZen,uHor;varying vec3 vWp;uniform sampler2D uRf;uniform float uRfOn;varying vec4 vRfUv;vec3 aN;float aF;float aS;vec2 gS;float fwS;\n'+SURF_GLSL+
  '#ifdef AGUA_LITE\n#define NOLAS 5\n#else\n#define NOLAS 8\n#endif\n'+
  'float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+
  'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}\n'+
@@ -8238,7 +8245,7 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
  ' r.x=sa>0.?r.x/sa:0.;return r;}\n'+
  'float avR(vec2 p){float n=vn(p+1.3*vn(p*.7+4.));n=1.-abs(2.*n-1.);return n*n*n;}\n'+
  'float avC(vec2 u,float t){vec2 p=mod(u*6.2832,6.2832)-250.,i=p;float c=1.;for(int n=0;n<3;n++){float k=t*(1.-3.5/float(n+1));i=p+vec2(cos(k-i.x)+sin(k+i.y),sin(k-i.y)+cos(k+i.x));c+=1./length(vec2(p.x/(sin(i.x+k)/.005),p.y/(cos(i.y+k)/.005)));}c=1.17-pow(c/3.,1.4);return clamp(pow(abs(c),8.),0.,2.5);}\n'+
- 'float costa(){vec2 uv=(vWp.xz-uCoR.xy)/uCoR.zw;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return 0.;return texture2D(uCos,uv).r;}\nfloat ancho(){vec2 uv=(vWp.xz-uCoR.xy)/uCoR.zw;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return 1.;return texture2D(uCos,uv).g;}\n'+
+ 'float chis(vec2 p,float c,float t){vec2 q=p/c,i=floor(q),f=q-i-.5;float h=h21(mod(i,4096.)),s=sin(h*43.+t*(1.5+3.5*fract(h*7.3)))*.5+.5;s*=s*s;return s*s*9.*(1.-smoothstep(.18,.5,length(f)));}\n'+'float costa(){vec2 uv=(vWp.xz-uCoR.xy)/uCoR.zw;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return 0.;return texture2D(uCos,uv).r;}\nfloat ancho(){vec2 uv=(vWp.xz-uCoR.xy)/uCoR.zw;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return 1.;return texture2D(uCos,uv).g;}\n'+
  sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   vec2 p=vWp.xz;float cs=costa();float aw=ancho()*(1.-smoothstep(.985,.999,cs));   // agua que el mapa da por tierra (charcas): sin espuma
   float fw=max(length(fwidth(p)),1e-5);
@@ -8265,6 +8272,7 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
   float eo=smoothstep(.80,.93,cS)*(1.-smoothstep(.985,1.,cs))*aw*(1.-min(surfMask(p),1.))*(.40+.60*h21(vec2(floor(qo),3.)));
   gr+=dc*eo*(.13*fo*fo*fo-.34*(1.-smoothstep(0.,.12,fo)));
   aN=normalize(vec3(-gr.x,1.,-gr.y));
+  gS=gr;fwS=fw;
   float prof=1.-smoothstep(.12,.8,cs);                                             // 1 = ría honda, 0 = orilla
   vec3 deep=vec3(.008,.042,.072),mid=vec3(.012,.080,.100),shal=vec3(.030,.200,.195),arena=vec3(.13,.36,.29);
   float big=vn(p*.12+uT*.004);
@@ -8305,7 +8313,13 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
    outgoingLight=mix(outgoingLight,rfl,F);
    vec3 Ls=normalize(uSun);float sd=max(dot(Rf,Ls),0.);float up=smoothstep(-.02,.12,Ls.y)*(1.-uN);
    vec3 sc=mix(vec3(1.,.5,.25),vec3(1.,.95,.86),smoothstep(.05,.4,Ls.y));
-   outgoingLight+=sc*(pow(sd,700.)*10.+pow(sd,60.)*.35)*up*(1.-max(aF,aS));}               // destellos y camino del sol
+   /*acl*/{vec3 Hs=normalize(V+Ls);vec2 dh=Hs.xz/max(Hs.y,.05)+gS;
+    float s2=.0010+mix(.0040,.0170,mo)*smoothstep(.0001,.010,fwS),Ds=exp(-dot(dh,dh)/(2.*s2))/(6.2832*s2*pow(max(Hs.y,.05),4.)),Fs=.02+.98*pow(1.-max(dot(V,Hs),0.),5.);
+    float br=Ds*Fs/(4.*max(V.y,.06))*mix(.40,2.4,smoothstep(.05,.5,Ls.y));br/=1.+br/mix(1.7,7.,smoothstep(.1,.6,Ls.y));
+    #ifndef AGUA_LITE
+    float ce=log2(max(sqrt(fwS*length(cameraPosition-vWp)*.0012)*3.,2e-5)),c0=floor(ce);br*=mix(1.,mix(chis(vWp.xz,exp2(c0),uT),chis(vWp.xz+3.7,exp2(c0+1.),uT),ce-c0),.8);
+    #endif
+    outgoingLight+=sc*br*up*(1.-max(aF,aS));}/*fin acl*/}               // destellos y camino del sol
   #include <opaque_fragment>`)};m.needsUpdate=true}
 function texturaCosta(){if(!MAPA||UCO.uCos.value.image.width>1)return;const k=4,w=Math.floor(MAPA.w/k),h=Math.floor(MAPA.h/k);
  const land=new Float32Array(w*h),fue=new Uint8Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const t=Math.round(MI[((j*k)*MAPA.w+i*k)*4]/40);land[j*w+i]=(t>=1&&t<=5&&t!==4)?1:0;fue[j*w+i]=t===6?1:0}
@@ -34322,6 +34336,45 @@ async function srdCrea(D,JD){const t0=performance.now(),LT=!!window.LITE,G=new T
 // en el GPS, en «📍 Direcciones frecuentes»: puntos de calle junto a cada sitio
 setTimeout(()=>{try{if(!window.__SRD_OFF&&typeof DESTINOS!=='undefined'&&!DESTINOS.some(d=>/San Pedro de Sárdoma/.test(d[0])))DESTINOS.push(['⛪ Igrexa de San Pedro de Sárdoma',101.19,43.07],['⚽ Campo das Relfas e colexio (Sárdoma)',104.22,51.62],['🏥 Centro de Saúde de Sárdoma',96.16,45.83],['🏀 Pavillón Valentín Bernárdez (Sárdoma)',101.67,40.14],['🏰 Pazo da Raposeira (Sárdoma)',109.45,43.34])}catch(e){}},0);
 // ---------- fin de sardoma.js
+// ---------- agua clara: transparencia de verdad y camino del sol (aguaclara.js)
+// Transparencia (solo WebGPU en calidad alta): las láminas del mar se dibujan después de todo lo opaco; justo antes se copian la
+// imagen y la profundidad, y el agua enseña esa copia refractada y teñida según los metros de agua que atraviesa la vista
+// (Beer-Lambert). Así se ven cascos, pilotes, muros y rocas por debajo de la superficie, con espuma donde la tocan. Donde detrás
+// no hay nada modelado (o está más hondo que el fondo del mapa) sigue el fondo pintado de aguaprof.js.
+// Brillo del sol (las siete páginas): en lugar de una mancha de tamaño fijo, la probabilidad de que una carita de ola refleje el
+// sol hacia la cámara; las olas que ya no caben en un píxel cuentan como rugosidad, y por eso se alarga hacia el horizonte. De
+// cerca se rompe en chispas. Va en el sombreado del mar (edit_aguaclara.py), no aquí.
+// ?aguaclara=0 quita la transparencia. En la consola: __ACL.uTur.value (turbidez, 1 = normal), __ACL.uEsp.value (espuma, 1 = normal).
+var ACL=window.__ACL={off:!!window.LITE||!!window.__ACL_OFF||/[?&]aguaclara=0/.test(location.search),on:false,n:0,err:0,tc:null,td:null,me:null,tO:-1e9,
+ uOn:{value:0},uCam:{value:new THREE.Vector3()},uTur:{value:1},uEsp:{value:1}};
+function aclTex(){if(ACL.tc)return;ACL.tc=new THREE.FramebufferTexture(1,1);ACL.tc.type=THREE.HalfFloatType;ACL.tc.minFilter=ACL.tc.magFilter=THREE.LinearFilter;ACL.tc.generateMipmaps=false;
+ ACL.td=new THREE.DepthTexture(1,1);ACL.td.type=THREE.FloatType;ACL.td.minFilter=ACL.td.magFilter=THREE.NearestFilter;
+ ACL.rt=new THREE.RenderTarget(1,1,{depthTexture:ACL.td,samples:0})}   // con destino propio sin multimuestreo: si no, three la declara con el del lienzo y el sombreado no vale
+// copia la imagen: la llama el motor justo antes de dibujar la primera lámina de agua
+function aclCopia(r,s,c){ACL.uOn.value=0;if(!ACL.on||c!==pcam||window.__BAJO)return;const t=r.getRenderTarget();if(!t||t.samples>1||!t.depthTexture)return;
+ try{for(const x of[ACL.tc,ACL.td]){if(x.image.width!==t.width||x.image.height!==t.height){x.image.width=t.width;x.image.height=t.height;x.needsUpdate=true}r.copyFramebufferToTexture(x)}
+  ACL.uCam.value.setFromMatrixPosition(c.matrixWorld);ACL.uOn.value=1;ACL.n++}
+ catch(e){ACL.off=true;ACL.on=false;ACL.err=String(e);console.warn('aguaclara',e)}}
+// en cada imagen: si toca, y el agua siempre detrás de lo opaco
+function aclTick(){if(ACL.off||typeof TSL==='undefined'||typeof gpuAgua!=='function')return;
+ ACL.on=!!(driving&&POST.on&&POST.comp&&typeof IMF!=='undefined'&&IMF.taa&&R.reversedDepthBuffer&&R.backend&&R.backend.isWebGPUBackend);
+ if(!ACL.me){aclTex();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));const m=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,fog:false}),q=new THREE.Mesh(g,m);
+  q.name='aguaclara_copia';q.frustumCulled=false;q.castShadow=q.receiveShadow=false;q.renderOrder=40;q.raycast=()=>{};q.userData.noLote=1;q.onBeforeRender=aclCopia;scene.add(q);ACL.me=q}
+ ACL.me.visible=ACL.on&&(typeof ARF==='undefined'||ARF.vis);if(!ACL.me.visible)ACL.uOn.value=0;
+ const t=performance.now();if(t-ACL.tO>2500){ACL.tO=t;scene.traverse(o=>{if(o.isMesh&&o.renderOrder<40&&WATERS.includes(o.material))o.renderOrder+=45})}}
+// nudos: color de lo que hay detrás, cuánto vale y espuma de contacto. N = normal de la ola, dP = fondo del mapa, pla = 1 en la
+// orilla de las playas: allí la arena modelada acaba a pocos metros y se funde con el fondo pintado para que no se vea su borde
+function aclNodos(N,dP,pla){if(ACL.off||!R.reversedDepthBuffer)return null;aclTex();const{vec2,vec3,vec4,float,mix,exp,max,min,clamp,smoothstep,step,select,length,texture,positionWorld,positionView,cameraPosition,cameraNear,cameraFar,cameraViewMatrix,screenUV}=TSL;
+ const on=GT.U(ACL.uOn).mul(step(length(cameraPosition.sub(GT.U(ACL.uCam))),.002)).toVar(),zw=positionView.z.negate().toVar(),ray=positionWorld.sub(cameraPosition).toVar();
+ const zs=u=>window.__PROF_VZ(texture(ACL.td,u).r,cameraNear,cameraFar).negate(),hondo=z=>ray.y.negate().mul(z.div(zw).sub(1));   // metros (x.01) que baja lo que se ve detrás
+ const z0=zs(screenUV).toVar(),h0=hondo(z0).toVar();
+ const nv=cameraViewMatrix.mul(vec4(N.x,0,N.z,0)).xy,du=vec2(nv.x,nv.y.negate()).mul(clamp(h0.mul(9),0,.35)).mul(min(float(.35).div(max(zw,.05)),1)).mul(.35);
+ const u1=clamp(screenUV.add(du),.001,.999).toVar(),z1=zs(u1).toVar(),bien=z1.greaterThan(zw.add(.0003)),u=select(bien,u1,screenUV).toVar(),z=select(bien,z1,z0).toVar(),h=hondo(z).toVar();
+ const L=length(ray).mul(max(z.div(zw).sub(1),0)).toVar(),lejos=smoothstep(3,6,zw).oneMinus();
+ const Tr=exp(vec3(.40,.10,.095).mul(-100).mul(GT.U(ACL.uTur)).mul(GT.U(UPF.uPfK)).mul(L.add(h.max(0)).min(4)));
+ const k=on.mul(lejos).mul(smoothstep(.0002,.0008,h)).mul(smoothstep(dP.mul(1.02).add(.002),dP.mul(1.25).add(.006),h).oneMinus()).mul(mix(float(1),smoothstep(.0012,.0055,h).oneMinus(),pla)).toVar();
+ return{rgb:texture(ACL.tc,u).rgb,T:Tr.mul(k),k,toca:on.mul(lejos).mul(smoothstep(.0001,.0005,h0)).mul(smoothstep(.001,.0075,h0).oneMinus()).mul(GT.U(ACL.uEsp))}}
+// ---------- fin de aguaclara.js
 function subePaso(){const tA=performance.now(),bud=window.__PCA?.on?110:driving&&!window.LITE?5:12;while(SUBE.cola.length&&performance.now()-tA<bud)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,window.__PCA?.on?0:30)}
 function subeUno(){
  // primero el edificio más cercano a donde estás
@@ -46784,7 +46837,7 @@ function npFantasma(N_){if(N_.userData.fan)return;const L=[],M=new Map(),F=N_.us
  for(const o of L){const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||!m.color||m.transparent)continue;if(!M.has(m))M.set(m,npFanMat(m));const q=new THREE.Mesh(o.geometry,M.get(m));q.renderOrder=4;q.castShadow=q.receiveShadow=false;q.raycast=()=>{};o.add(q);F.push(q)}}
 // coloca al nadador en el agua: lo llama nadoAnim. Devuelve cuánto subirlo
 function npAltura(B,N_,sup){if(B.sy==null)return 0;try{npFantasma(N_)}catch(e){N_.userData.fan=N_.userData.fan||[];if(!NP.err){NP.err=String(e);console.warn('nadopro',e)}}
- NPU.y.value=B.sy+(B.pisc?0:mvH(P.x,P.y));const v=!window.__BAJO&&NVI.k!==2;for(const q of N_.userData.fan)q.visible=v;
+ NPU.y.value=B.sy+(B.pisc?0:mvH(P.x,P.y));const v=!window.__BAJO&&NVI.k!==2&&!(!B.pisc&&window.__ACL&&__ACL.on);for(const q of N_.userData.fan)q.visible=v;
  const c=Math.max(0,Math.min(1,1-(sup-P.z)/.03));return(B.sy-sup+(NP.v?NP.v.b:0))*c*c*(3-2*c)}
 // ---- vaso para bucear: paredes y fondo alicatados, cáusticas, focos y la superficie desde abajo
 function npVaso(q){const G=new THREE.Group();G.name='vaso_piscina';const h0=q.h0||.046,h1=q.h1||.075,Y=q.y0,al=(x,z)=>{const u=((x-q.cx)*q.co+(z-q.cz)*q.si)/q.hu;const t=Math.max(0,Math.min(1,(u+.55)/1.1));return h0+(h1-h0)*t*t*(3-2*t)};
@@ -47704,7 +47757,7 @@ function gcaMira(){if(GCA.on)return;if(R._isDeviceLost){gcaCae({reason:'perdida'
  else if(c!==GCA.c){GCA.c=c;GCA.mal=0;GCA.tMal=0}}
 // ---------- fin de graficacaida.js
 R.setAnimationLoop(()=>{if(PCA.on){if(PCA.mudo){const n_=performance.now();if(n_-(PCA.td||0)<450)return;PCA.td=n_;setTimeout(()=>{PCA.td=performance.now()},0)}PCA.f++}if(FPSLIM.on){const n_=performance.now();if(n_-FPSLIM.t<29)return;FPSLIM.t=n_}if(window.LITE&&FPSLIM.on){const n_=performance.now();if(n_-(window.__LT||0)<28)return;window.__LT=n_}let dt=Math.min(.25,clock.getDelta());try{hierbaTick(dt)}catch(e){if(!window.__hbE){window.__hbE=1;console.warn('hierba',e)}}try{arbolesTick(dt)}catch(e){if(!window.__avE){window.__avE=1;console.warn('árboles',e)}}try{granoTick(dt)}catch(e){if(!window.__grE){window.__grE=1;console.warn('granos',e)}}try{algasTick()}catch(e){if(!window.__alE){window.__alE=1;console.warn('algas',e)}}try{gppTick(dt)}catch(e){if(!window.__gpE){window.__gpE=1;console.warn('partículas',e)}}reflejosCoches();reflejosTick();zepelinTick(dt);fuentesTick(clock.elapsedTime);fachadasTick();gaviotasTick(dt);try{huellasTick(dt)}catch(e){if(!window.__huE){window.__huE=1;console.warn('huellas',e)}}try{restosTick()}catch(e){if(!window.__rpE){window.__rpE=1;console.warn('restos',e)}}try{pvTick(dt)}catch(e){if(PVI.err++<3)console.warn('playaviva',e)}try{nieveTick(dt)}catch(e){if(!window.__nvErr){window.__nvErr=1;console.error(e)}}try{delfinesTick(dt)}catch(e){if(!window.__delErr){window.__delErr=1;console.error(e)}}fondoTick();farosTick();resolucionAdaptativa(dt);if(MAPA&&UCO.uCos.value.image.width===1)texturaCosta();gestionarZonas(dt);const t=clock.elapsedTime;UW.uT.value=t;try{surfTick()}catch(e){if(!window.__surfErr){window.__surfErr=1;console.error(e)}}cielo(dt);nubesTick(dt,t);tiempoTick(dt,t);luzEntorno(dt);riaTick(dt,t);audioTick(t,dt);foco();semaforosTick(dt);paseoTick(t);try{playaSolTick(dt);if(!driving&&PAL.chica&&PAL.chica.visible)palasTick(0)}catch(e){}if(!driving&&F.vida)updateTraffic(Math.min(dt,.05));else if(!driving&&PEA_G){PEA_G.vis(false);for(const c of TRAF)c.g.visible=false}
- if(!driving)cabOff();if(driving){pcam.up.set(0,1,0);car.scale.setScalar(.6*(RACE.on?1:VSC));proJugador();const d0=PCA.on&&PCA.rep?1e-4:Math.min(dt,.05);if(RACE.on){carreraTick(d0);if(RACE.nav)navLuz()}else{updateTraffic(d0);const ns=d0>1/45?2:1;for(let i=0;i<ns;i++)updateCar(d0/ns);nvaTick(d0);if(REP.on&&!(PCA.on&&PCA.intro))repTick(d0)}try{palasTick(d0)}catch(e){console.error(e)}try{mundoNavTick(d0)}catch(e){console.error(e)}}for(const w of WATERS)w.emissive?.setRGB(.02+.02*Math.sin(t*1.3),.03+.02*Math.sin(t*1.3),.08+.03*Math.sin(t*1.1));if(window.__CAM)window.__CAM(dt,window.__G);if(driving){recortar(dt);nombreCalle(dt);try{zonaTick(dt)}catch(e){if(!window.__znErr){window.__znErr=1;console.warn('zonas',e)}}gpsTick(dt);try{taxiTick(dt)}catch(e){console.error(e)}try{aeTick(dt)}catch(e){console.error(e)}try{surfgTick(dt)}catch(e){if(!window.__sgErr){window.__sgErr=1;console.error(e)}}try{basketTick(dt)}catch(e){if(!window.__bkErr){window.__bkErr=1;console.error(e)}}try{golfTick(dt)}catch(e){if(!window.__gjErr){window.__gjErr=1;console.error(e)}}try{galTick(dt)}catch(e){if(!window.__galErr){window.__galErr=1;console.error(e)}}try{motosTick(dt)}catch(e){if(!window.__mrErr){window.__mrErr=1;console.error(e)}}try{salvamentoTick(dt)}catch(e){if(!window.__svErr){window.__svErr=1;console.error(e)}}try{navmisTick(dt)}catch(e){if(!window.__nvmErr){window.__nvmErr=1;console.error(e)}}pcam.far=MR.on?260:GJ.on?240:BK.on?200:SG.on?230:/*fondoheli*/FONDO.m&&!window.LITE?260:FOG.far+4;UCUT.uCut.value=MODO==='heli'||MODO==='nado'||window.__CAM||MR.on||BK.on||GJ.on?0:1;{const vh=MODO==='moto'?moto:MODO==='pie'?persona:MODO==='skate'&&(SKC.sk||SKT.sk)?(SKC.sk||SKT.sk):car;UCUT.uCar.value.set(P.x,vh.position.y+.03,P.y)}UCUT.uCamP.value.copy(pcam.position)}else UCUT.uCut.value=0;if(driving)drawMini();if(PCA.on&&PCA.mudo||!driving&&!document.getElementById('selz').hidden){scene.updateMatrixWorld();return}if(PCA.on&&PCA.mudo){scene.updateMatrixWorld();return}if(!driving){URF.uRfOn.value=0;ctl.update();R.render(scene,cam)}else{try{mvPon(dt)}catch(e){MAR3.off=true;mvQuita();if(MAR3.m)MAR3.m.visible=false;MAR3.err=String(e);console.warn('mar3d',e)}try{espTick(dt)}catch(e){ESPA.off=true;ESPA.err=String(e);console.warn('espuma',e)}pcam.aspect=cv.clientWidth/cv.clientHeight;pcam.updateProjectionMatrix();if(window.__CAMO){const o=window.__CAMO;pcam.position.set(o[0],o[1],o[2]);pcam.lookAt(o[3],o[4],o[5]);FONDO.U.uCam.value.copy(pcam.position)}espVer(false);try{nubesVolTick(dt)}catch(e){IMF.nub=false;NVB.uOn&&(NVB.uOn.value=0);if(!IMF.err++)console.warn('nubes con volumen',e)}imfVigila(dt);try{aguaReflejo()}catch(e){ARF.mal=true;URF.uRfOn.value=0;console.warn('reflejo agua',e)}espVer(true);try{mflTick()}catch(e){MFL.err=String(e)}sombrasTick();try{csmTick()}catch(e){if(!window.__csmE){window.__csmE=1;console.warn('sombras en cascada',e)}}if(COMIC.on)comicRender();else if(POST.on)postRender();else R.render(scene,pcam);mvQuita()}});
+ if(!driving)cabOff();if(driving){pcam.up.set(0,1,0);car.scale.setScalar(.6*(RACE.on?1:VSC));proJugador();const d0=PCA.on&&PCA.rep?1e-4:Math.min(dt,.05);if(RACE.on){carreraTick(d0);if(RACE.nav)navLuz()}else{updateTraffic(d0);const ns=d0>1/45?2:1;for(let i=0;i<ns;i++)updateCar(d0/ns);nvaTick(d0);if(REP.on&&!(PCA.on&&PCA.intro))repTick(d0)}try{palasTick(d0)}catch(e){console.error(e)}try{mundoNavTick(d0)}catch(e){console.error(e)}}for(const w of WATERS)w.emissive?.setRGB(.02+.02*Math.sin(t*1.3),.03+.02*Math.sin(t*1.3),.08+.03*Math.sin(t*1.1));if(window.__CAM)window.__CAM(dt,window.__G);if(driving){recortar(dt);nombreCalle(dt);try{zonaTick(dt)}catch(e){if(!window.__znErr){window.__znErr=1;console.warn('zonas',e)}}gpsTick(dt);try{taxiTick(dt)}catch(e){console.error(e)}try{aeTick(dt)}catch(e){console.error(e)}try{surfgTick(dt)}catch(e){if(!window.__sgErr){window.__sgErr=1;console.error(e)}}try{basketTick(dt)}catch(e){if(!window.__bkErr){window.__bkErr=1;console.error(e)}}try{golfTick(dt)}catch(e){if(!window.__gjErr){window.__gjErr=1;console.error(e)}}try{galTick(dt)}catch(e){if(!window.__galErr){window.__galErr=1;console.error(e)}}try{motosTick(dt)}catch(e){if(!window.__mrErr){window.__mrErr=1;console.error(e)}}try{salvamentoTick(dt)}catch(e){if(!window.__svErr){window.__svErr=1;console.error(e)}}try{navmisTick(dt)}catch(e){if(!window.__nvmErr){window.__nvmErr=1;console.error(e)}}pcam.far=MR.on?260:GJ.on?240:BK.on?200:SG.on?230:/*fondoheli*/FONDO.m&&!window.LITE?260:FOG.far+4;UCUT.uCut.value=MODO==='heli'||MODO==='nado'||window.__CAM||MR.on||BK.on||GJ.on?0:1;{const vh=MODO==='moto'?moto:MODO==='pie'?persona:MODO==='skate'&&(SKC.sk||SKT.sk)?(SKC.sk||SKT.sk):car;UCUT.uCar.value.set(P.x,vh.position.y+.03,P.y)}UCUT.uCamP.value.copy(pcam.position)}else UCUT.uCut.value=0;if(driving)drawMini();if(PCA.on&&PCA.mudo||!driving&&!document.getElementById('selz').hidden){scene.updateMatrixWorld();return}if(PCA.on&&PCA.mudo){scene.updateMatrixWorld();return}if(!driving){URF.uRfOn.value=0;ctl.update();R.render(scene,cam)}else{try{mvPon(dt)}catch(e){MAR3.off=true;mvQuita();if(MAR3.m)MAR3.m.visible=false;MAR3.err=String(e);console.warn('mar3d',e)}try{espTick(dt)}catch(e){ESPA.off=true;ESPA.err=String(e);console.warn('espuma',e)}pcam.aspect=cv.clientWidth/cv.clientHeight;pcam.updateProjectionMatrix();if(window.__CAMO){const o=window.__CAMO;pcam.position.set(o[0],o[1],o[2]);pcam.lookAt(o[3],o[4],o[5]);FONDO.U.uCam.value.copy(pcam.position)}espVer(false);try{nubesVolTick(dt)}catch(e){IMF.nub=false;NVB.uOn&&(NVB.uOn.value=0);if(!IMF.err++)console.warn('nubes con volumen',e)}imfVigila(dt);try{aclTick()}catch(e){ACL.off=true;ACL.on=false;ACL.uOn.value=0;ACL.err=String(e);console.warn('aguaclara',e)}try{aguaReflejo()}catch(e){ARF.mal=true;URF.uRfOn.value=0;console.warn('reflejo agua',e)}espVer(true);try{mflTick()}catch(e){MFL.err=String(e)}sombrasTick();try{csmTick()}catch(e){if(!window.__csmE){window.__csmE=1;console.warn('sombras en cascada',e)}}if(COMIC.on)comicRender();else if(POST.on)postRender();else R.render(scene,pcam);mvQuita()}});
 // ---------- GPS con mapa (gpsmapa.js) ----------
 // El menú «🧭 GPS» (y la tecla Tab) es un mapa de la ría con los nombres de los sitios, los minijuegos en su lugar real, tu posición
 // y la ruta marcada. Rueda, pellizco o + − acercan; arrastrando se mueve. Al tocar un sitio o un minijuego se elige entre ir por
