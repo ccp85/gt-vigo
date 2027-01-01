@@ -32,22 +32,32 @@ function ciesChk(){if(!MAPA||!MI)return;const z=ZROOTS.find(q=>q.root&&q.root.na
 // suelo dibujado de las islas: lámina vista desde arriba y grano (hierba, granito con grietas, arena) que en lo empinado va por las paredes
 function ciesTex(f,rep){const t=new THREE.TextureLoader().load(f,q=>{q.needsUpdate=true});t.flipY=false;t.colorSpace=rep?THREE.NoColorSpace:THREE.SRGBColorSpace;t.wrapS=t.wrapT=rep?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=window.LITE?2:8;return t}
 function ciesSuelo(m,R){if(m.userData.cie)return m;m.userData.cie=1;const T=CIE.tx||(CIE.tx=[ciesTex('cies_suelo.jpg',false),ciesTex('cies_grano.jpg',true)]);
- const U={uCiM:{value:T[0]},uCiG:{value:T[1]},uCiR:{value:new THREE.Vector4(R[0],R[1],R[2],R[3])}},prev=m.onBeforeCompile;
+ const U={uCiM:{value:T[0]},uCiG:{value:T[1]},uCiR:{value:new THREE.Vector4(R[0],R[1],R[2],R[3])},uCiA:{value:ORI.tx('arena_c')}},prev=m.onBeforeCompile;
  m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);Object.assign(sh.uniforms,U);
   sh.vertexShader='varying vec3 vWci;varying vec3 vNci;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWci=(modelMatrix*vec4(transformed,1.)).xyz;vNci=mat3(modelMatrix)*objectNormal;');
-  sh.fragmentShader='uniform sampler2D uCiM,uCiG;uniform vec4 uCiR;varying vec3 vWci;varying vec3 vNci;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  sh.fragmentShader='uniform sampler2D uCiM,uCiG,uCiA;uniform vec4 uCiR;varying vec3 vWci;varying vec3 vNci;\nfloat hCi(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat nCi(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hCi(i),hCi(i+vec2(1,0)),f.x),mix(hCi(i+vec2(0,1)),hCi(i+vec2(1,1)),f.x),f.y);}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    {vec3 cn=abs(normalize(vNci+vec3(0.,1e-5,0.)));float cl=(1.-smoothstep(.05,.6,cn.y))*4.;   // en las paredes, la lámina borrosa: sin rayas verticales
     vec3 cb=texture2D(uCiM,(vWci.xz-uCiR.xy)/uCiR.zw,cl).rgb;vec3 cw=pow(cn,vec3(4.));cw/=cw.x+cw.y+cw.z;
     vec3 cg=vec3(0.);for(int k=0;k<2;k++){float e=k==0?1.1:7.3;cg+=.5*(texture2D(uCiG,vWci.zy*e).rgb*cw.x+texture2D(uCiG,vWci.xz*e).rgb*cw.y+texture2D(uCiG,vWci.xy*e).rgb*cw.z);}
     float kr=smoothstep(-.01,.035,cb.r-cb.g),ka=smoothstep(.42,.6,cb.g),dt=mix(mix(cg.r,cg.g,kr),cg.b,ka)*2.;
-    diffuseColor.rgb*=cb*mix(1.,dt,mix(1.15,.8,ka));}`)};
- m.customProgramCacheKey=()=>'cieSuelo';m.needsUpdate=true;
+    diffuseColor.rgb*=cb*mix(1.,dt,mix(1.15,.8,ka));
+    // arena: la misma que la de la playa (orilla.js), con sus manchas y su grano
+    float ar=smoothstep(.50,.66,cb.g)*(1.-smoothstep(.16,.30,cb.r-cb.b))*smoothstep(.72,.9,cn.y);
+    if(ar>.003){vec2 q=vWci.xz;vec3 ac=mix(vec3(.47,.355,.215),vec3(.60,.48,.315),smoothstep(.22,.78,nCi(q*1.7)*.55+nCi(q*6.3+3.1)*.45))*vec3(${ORI.TONO[0].slice(3).map(v=>v.toFixed(3)).join(',')})*(.93+.12*nCi(q*23.+9.7));
+     float fa=max(length(fwidth(q)),1e-6);vec2 qa=q*19.,qb=vec2(q.y,-q.x)*5.3+.31;vec3 ba=textureLod(uCiA,qa,max(6.,log2(fa*13760.))).rgb,bb=textureLod(uCiA,qb,max(6.,log2(fa*3838.))).rgb;
+     if(ba.g>.01)ac*=clamp(texture2D(uCiA,qa).rgb/max(ba,vec3(.01)),.72,1.24)*mix(1.,clamp(dot(texture2D(uCiA,qb).rgb/max(bb,vec3(.01)),vec3(.33)),.84,1.14),.8);
+     diffuseColor.rgb=mix(diffuseColor.rgb,ac,ar);}}`)};
+ m.customProgramCacheKey=()=>'cieSuelo2';m.needsUpdate=true;
  // lo mismo en TSL para las páginas con WebGPU
  if(typeof gpuFx==='function'&&typeof GT!=='undefined'&&typeof TSL!=='undefined')try{const{vec2,vec3,float,texture,positionWorld:W,normalWorld,abs,pow,mix,smoothstep}=TSL;
   GT.cadena(m,b=>{const cb=texture(T[0],W.xz.sub(vec2(R[0],R[1])).div(vec2(R[2],R[3]))).bias(smoothstep(.05,.6,abs(normalWorld.y)).oneMinus().mul(4)).rgb,p4=pow(abs(normalWorld),vec3(4)),cw=p4.div(p4.x.add(p4.y).add(p4.z).max(1e-4));let cg=vec3(0);
    for(const e of[1.1,7.3])cg=cg.add(texture(T[1],W.zy.mul(e)).rgb.mul(cw.x).add(texture(T[1],W.xz.mul(e)).rgb.mul(cw.y)).add(texture(T[1],W.xy.mul(e)).rgb.mul(cw.z)).mul(.5));
    const kr=smoothstep(-.01,.035,cb.r.sub(cb.g)),ka=smoothstep(.42,.6,cb.g),dt=mix(mix(cg.r,cg.g,kr),cg.b,ka).mul(2);
-   return b.mul(cb).mul(mix(float(1),dt,mix(1.15,.8,ka)))})}catch(e){console.warn('cies gpu',e)}
+   const q=W.xz,vn=GT.vn,ar=smoothstep(.50,.66,cb.g).mul(smoothstep(.16,.30,cb.r.sub(cb.b)).oneMinus()).mul(smoothstep(.72,.9,abs(normalWorld.y))),tA=ORI.tx('arena_c'),qa=q.mul(19),qb=vec2(q.y,q.x.negate()).mul(5.3).add(.31),fa=TSL.max(TSL.length(TSL.fwidth(q)),1e-6);
+   const ba=texture(tA,qa).level(TSL.max(6,TSL.log2(fa.mul(13760)))).rgb,bb=texture(tA,qb).level(TSL.max(6,TSL.log2(fa.mul(3838)))).rgb,tk=TSL.step(.01,ba.g),mn=vec3(.01,.01,.01);   // arena: la misma que la de la playa (orilla.js)
+   const ac=mix(vec3(.47,.355,.215),vec3(.60,.48,.315),smoothstep(.22,.78,vn(q.mul(1.7)).mul(.55).add(vn(q.mul(6.3).add(3.1)).mul(.45)))).mul(vec3(...ORI.TONO[0].slice(3))).mul(vn(q.mul(23).add(9.7)).mul(.12).add(.93))
+    .mul(mix(vec3(1,1,1),TSL.clamp(texture(tA,qa).rgb.div(TSL.max(ba,mn)),.72,1.24),tk)).mul(mix(float(1),TSL.clamp(TSL.dot(texture(tA,qb).rgb.div(TSL.max(bb,mn)),vec3(.33,.33,.33)),.84,1.14),tk.mul(.8)));
+   return mix(b.mul(cb).mul(mix(float(1),dt,mix(1.15,.8,ka))),ac,ar)})}catch(e){console.warn('cies gpu',e)}
  return m}
 // mar más allá del borde oeste y sur del mapa (antes, desde el Monte Faro, el agua se cortaba en línea recta)
 function ciesMar(){if(CIE.mar||typeof MARG==='undefined'||!MARG||!MAPA)return;const m=new THREE.MeshStandardMaterial({color:0x2a3f9a});aguaSamil(m);WATERS.push(m);const x0=MAPA.ox,z0=MAPA.oy,z1=z0+MAPA.h/MAPA.res,L=[];
