@@ -32,7 +32,8 @@ const BNU={};window.__BNU=BNU;
 // tejados con el color de la ortofoto, plátanos de la Alameda, terrazas con sombrillas y coches en los aparcamientos.
 // y en Moaña, dos: el casco y el porto rehechos con sus calles reales (moana_casco.json, paleta 'cangas', herramientas/moana_casco_hornear.py)
 // y el resto, del paseo a Meira, con las calles del juego (moana_nucleo.json, paleta 'panxon', herramientas/moana_hornear.py).
-const BNU_F={baiona:['baiona_nucleo.json','sabaris_nucleo.json','panxon_nucleo.json','canido_nucleo.json'],cangas:['cangas_nucleo.json'],moana:['moana_casco.json','moana_nucleo.json']};BNU.z={};BNU.r={};
+// O Hío, Nerga, Barra, Donón y Vilanova (hio_nucleo.json, en la zona «ria») y Aldán (aldan_nucleo.json, en «cangas»): herramientas/hio_hornear.py.
+const BNU_F={baiona:['baiona_nucleo.json','sabaris_nucleo.json','panxon_nucleo.json','canido_nucleo.json'],cangas:['cangas_nucleo.json','aldan_nucleo.json'],ria:['hio_nucleo.json'],moana:['moana_casco.json','moana_nucleo.json']};BNU.z={};BNU.r={};
 function bnuChk(){if(!window.__BNU_ON||!MAPA||!MI)return;for(const id in BNU_F){const z=ZROOTS.find(q=>q.root&&q.root.name===id&&q.root.parent);if(!z||BNU.r[id]===z.root)continue;
  const r=z.root;BNU.r[id]=r;if(id==='baiona')BNU.root=r;
  for(const fn of BNU_F[id]){const E=BNU.z[fn]||(BNU.z[fn]={});
