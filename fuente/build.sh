@@ -272,3 +272,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Sárdoma: al final de todo, en las siete páginas: python3 fuente/edit_sardoma.py (se puede repetir; ?sardoma=0 compara; datos con herramientas/sardoma_hornear.py)
 
 # Agua clara (transparencia del mar y camino del sol): al final de todo, en las siete páginas: python3 fuente/edit_aguaclara.py (se puede repetir; ?aguaclara=0 compara)
+
+# Freixeiro: al final de todo, después de edit_moana.py, en las siete páginas: python3 fuente/edit_freixeiro.py (se puede repetir; ?freixeiro=0 compara; datos con herramientas/freixeiro_hornear.py)
