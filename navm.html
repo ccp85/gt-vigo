@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- GT Vigo © 2026-2027 ccp85, autor de GT Vigo. Todos los derechos reservados. Prohibido copiar, modificar o publicar sin permiso. Ver LICENSE. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14102c">
@@ -5487,7 +5488,18 @@ body.edn #selCar .opt.nveh:not(.nvr){display:none!important}
 </style>
 <div id="portada" aria-live="polite"><div class="copos"></div>
  <div class="tit"><b class="gt">GT <span>VIGO</span></b><span class="ed"><i>★</i>EDICIÓN NAVIDEÑA<i>★</i></span></div>
- <div class="pie"><div class="pb"><i></i></div><div class="est">Encendiendo las luces de Vigo…</div></div>
+ <div class="pie"><div class="pb"><i></i></div><div class="est">Encendiendo las luces de Vigo…</div><!-- derechos --><style>
+.gtvDer{font:500 12px/1.45 system-ui,sans-serif;color:rgba(255,255,255,.72);text-shadow:0 1px 2px rgba(0,0,0,.7);letter-spacing:0;text-transform:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px}
+.gtvDer span{white-space:nowrap}.gtvDer a{color:inherit;text-decoration:underline}.gtvDer a:hover{color:#fff}
+#selz.v2>.gtvDer{position:absolute;z-index:6;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));justify-content:flex-end}
+#selz.v2.pan>.gtvDer{visibility:hidden}
+#portada .gtvDer{margin-top:10px}
+@media (orientation:portrait) and (max-width:900px){
+ #selz.v2>.gtvDer{left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));justify-content:center;font-size:11px}
+ html body #selz.v2 #iNav{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-height:520px){.iFoot .gtvDer{display:none}#selz.v2>.gtvDer{font-size:11px;bottom:6px}}
+</style><div class="gtvDer"><span>© 2026–2027 GT Vigo. Todos los derechos reservados</span> <span>Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a></span></div><!-- /derechos --></div>
 </div>
 <script>/* GT Vigo · Edición Navideña: portada con la ilustración durante las cargas */
 (()=>{const P=document.getElementById('portada');
