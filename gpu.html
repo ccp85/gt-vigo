@@ -7286,7 +7286,19 @@ function gpuAgua(glob,surfM,mar3){GT.ini();const{vec2,vec3,float,normalize,max,m
  const enc0=clamp(smoothstep(.30,.85,avR(p.mul(23).add(vec2(uT.mul(.05),uT.mul(-.03))))).add(smoothstep(.35,.9,avR(p.mul(67).sub(uT.mul(.06)))).mul(.7)),0,1),enc=mix(enc0,float(.40),smoothstep(.004,.02,fw)).toVar();   // aguaviva: encaje de espuma
  const frente=max(smoothstep(.02,.13,fo).oneMinus(),smoothstep(.93,1,fo)),cola=smoothstep(.10,.95,fo);
  const foam=eo.mul(frente.mul(tx.mul(.75).add(.45)).add(cola.mul(cola).mul(enc).mul(.75))).add(smoothstep(.945,.985,cs).mul(aw).mul(tx.mul(.25).add(enc.mul(.75))));
- const whc=smoothstep(.66,.88,Ox.add(GT.U(MAR3.uA).sub(1).mul(.10))).mul(smoothstep(.50,.78,GT.vn(p.mul(1.3).add(vec2(uT.mul(.1),uT.mul(.04)))))).mul(smoothstep(.5,.8,GT.vn(p.mul(7).add(uT.mul(.2))))).mul(calma.mul(.6).oneMinus()).mul(prof).mul(enc.mul(.9).add(.35)).mul(mo.mul(.65).add(.35));
+ let whc=smoothstep(.66,.88,Ox.add(GT.U(MAR3.uA).sub(1).mul(.10))).mul(smoothstep(.50,.78,GT.vn(p.mul(1.3).add(vec2(uT.mul(.1),uT.mul(.04)))))).mul(smoothstep(.5,.8,GT.vn(p.mul(7).add(uT.mul(.2))))).mul(calma.mul(.6).oneMinus()).mul(prof).mul(enc.mul(.9).add(.35)).mul(mo.mul(.65).add(.35));
+ /*esv*/let eV=float(0);if(!LT&&!/[?&]espumaviva=0/.test(location.search)){const O4=MAR3_O.slice(0,4),S4=O4.reduce((s,o)=>s+o.A,0),um=GT.U(MAR3.uA).sub(1.1).mul(-.15).add(.53).toVar(),DT=.9,N_=6,t0=TSL.floor(uT.div(DT)).mul(DT).toVar(),vx=.94,vz=.34;
+  // ¿rompía aquí el mar en el instante T? (crestas altas, a rodales)
+  const rompe=(q,T)=>{let h=float(0);for(const o of O4)h=h.add(sin(dot(q,vec2(o.gx,o.gz)).add(T.mul(.05)).add(o.f*2)).mul(.38).add(.62).mul(o.A/S4).mul(exp(sin(dot(q,vec2(o.x*o.k,o.z*o.k)).sub(T.mul(o.w)).add(o.f)).sub(1))));
+   return smoothstep(um.sub(.05),um.add(.13),h).mul(smoothstep(.34,.66,GT.vn(q.mul(1.9).add(vec2(T.mul(.1),T.mul(.04)))))).mul(smoothstep(.40,.74,GT.vn(vec2(q.x.mul(vx).add(q.y.mul(vz)).mul(9),q.y.mul(vx).sub(q.x.mul(vz)).mul(5)).add(T.mul(.13)))))};
+  const ahora=rompe(p,uT).toVar();let vida=ahora;
+  for(let k=0;k<N_;k++){const T=t0.sub(k*DT).toVar(),ed=uT.sub(T).toVar(),q=p.sub(vec2(vx,vz).mul(ed.mul(.022)));   // la espuma vieja se va con el viento
+   vida=max(vida,TSL.sqrt(rompe(q,T)).mul(smoothstep(0,DT*.8,ed)).mul(ed.div(-N_*DT).add(1)))}
+  vida=vida.mul(mo).mul(select(dentro,tA.b,float(1))).toVar();
+  const pw=vec2(p.x.mul(vx).add(p.y.mul(vz)).mul(.45),p.y.mul(vx).sub(p.x.mul(vz))),l0=clamp(avR(pw.mul(17).sub(uT.mul(.02))).mul(.75).add(avR(pw.mul(53).add(uT.mul(.05))).mul(.5)).add(GT.vn(p.mul(150)).mul(.15)),0,1),lz=mix(l0,float(.34),smoothstep(.004,.02,fw));   // encaje estirado por el viento
+  eV=clamp(lz.add(vida.mul(1.05)).sub(.78).mul(1.7),0,1).mul(lz.mul(.5).add(.62)).mul(TSL.sqrt(vida)).mul(mix(float(.78),float(.95),ahora)).toVar();
+  col=mix(col,vec3(.035,.17,.18),vida.mul(.42).mul(uN.mul(.85).oneMinus()));   // burbujas bajo la espuma: el agua se aclara
+  whc=max(whc.mul(.45),eV.div(max(tx,.08)))}/*fin esv*/
  col=mix(col,vec3(.03,.27,.24),max(sFace,0).mul(.75).mul(uN.mul(.7).oneMinus()));col=col.mul(min(sFace,0).mul(.9).add(1));
  const aS=clamp(aS0.mul(tx.mul(.8).add(.45)),0,1);col=mix(col,vec3(.88,.91,.93),aS.mul(uN.mul(.6).oneMinus()));
  /*acl*/const AC=aclNodos(aN,dP,smoothstep(.55,.75,cs).mul(aw)),eC=AC?AC.toca.mul(tx.mul(.35).add(enc.mul(.75)).add(.12)).mul(smoothstep(.88,.96,cs).mul(aw).oneMinus()):float(0);/*fin acl*/
@@ -8236,7 +8248,7 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
  'float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+
  'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}\n'+
  // oleaje: x = altura relativa (0 valle … 1 cresta), yz = pendiente; 1 unidad ≈ 100 m, g = 0.098 u/s²
- mvGLSL()+
+ mvGLSL()+/*esv*/(()=>{const O=MAR3_O.slice(0,4),S=O.reduce((s,o)=>s+o.A,0),f=v=>v.toFixed(5);return 'float rompeM(vec2 q,float T,float um){float h=0.;\n'+O.map(o=>` h+=${f(o.A/S)}*(.62+.38*sin(dot(q,vec2(${f(o.gx)},${f(o.gz)}))+T*.05+${f(o.f*2)}))*exp(sin(dot(q,vec2(${f(o.x*o.k)},${f(o.z*o.k)}))-T*${f(o.w)}+${f(o.f)})-1.);\n`).join('')+' return smoothstep(um-.05,um+.13,h)*smoothstep(.34,.66,vn(q*1.9+T*vec2(.1,.04)))*smoothstep(.40,.74,vn(vec2((q.x*.94+q.y*.34)*9.,(q.y*.94-q.x*.34)*5.)+T*.13));}\n'})()+/*fin esv*/
  'vec3 olas(vec2 p,float t,float fw,float calma,float aw){vec3 r=vec3(0.);float ang=.22,L=1.15,sa=0.;float wp=vn(p*.45+t*.01)*2.-1.;\n'+
  ' for(int i=0;i<NOLAS;i++){if(i<3){ang+=2.39996;L*=.66;continue;}vec2 d=vec2(cos(ang),sin(ang));float k=6.2832/L;float w=sqrt(.098*k)*1.15;\n'+
  '  float A=.075/k*smoothstep(2.,6.,L/fw)*(i>2?mix(.3,1.,calma):1.)*mix(.35,1.,aw);\n'+
@@ -8302,6 +8314,16 @@ function aguaSamil(m){m.roughness=.6;m.metalness=.0;if(window.LITE)m.defines=Obj
   float frente=max(1.-smoothstep(.02,.13,fo),smoothstep(.93,1.,fo)),cola=smoothstep(.10,.95,fo);
   float foam=eo*(frente*(.45+.75*tx)+cola*cola*enc*.75)+smoothstep(.945,.985,cs)*aw*(.25*tx+.75*enc);
   float whc=smoothstep(.66,.88,O.x+.10*(uMv-1.))*smoothstep(.50,.78,vn(p*1.3+uT*vec2(.1,.04)))*smoothstep(.5,.8,vn(p*7.+uT*.2))*(1.-.6*calma)*prof*(.35+.9*enc)*mix(.35,1.,mo);   // borreguillos mar adentro
+  /*esv*/
+  #ifndef AGUA_LITE
+  {float um=.53-.15*(uMv-1.1),t0=floor(uT/.9)*.9,aho=rompeM(p,uT,um),vida=aho;vec2 vi=vec2(.94,.34);
+   for(int k=0;k<6;k++){float T=t0-float(k)*.9,ed=uT-T;vida=max(vida,sqrt(rompeM(p-vi*ed*.022,T,um))*smoothstep(0.,.72,ed)*(1.-ed/5.4));}   // espuma vieja, llevada por el viento
+   vec2 uA=(p-uCoR.xy)/uCoR.zw;vida*=mo*((uA.x>0.&&uA.y>0.&&uA.x<1.&&uA.y<1.)?kM:1.);
+   vec2 pw=vec2(dot(p,vi)*.45,dot(p,vec2(-vi.y,vi.x)));float lz=mix(clamp(avR(pw*17.-uT*.02)*.75+avR(pw*53.+uT*.05)*.5+vn(p*150.)*.15,0.,1.),.34,smoothstep(.004,.02,fw));
+   float eV=clamp((lz+vida*1.05-.78)*1.7,0.,1.)*(.62+.5*lz)*sqrt(vida)*mix(.78,.95,aho);
+   col=mix(col,vec3(.035,.17,.18),vida*.42*(1.-.85*uN));whc=max(whc*.45,eV/max(tx,.08));}
+  #endif
+  /*fin esv*/
   aF=clamp(foam+whc*tx,0.,1.);aS=clamp(aS*(.45+.8*tx),0.,1.);col=mix(col,vec3(.88,.91,.93),aS*(1.0-uN*.6));
   col=mix(col,vec3(.78,.82,.84),aF*(1.0-uN*.6));
   diffuseColor.rgb=col;`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>

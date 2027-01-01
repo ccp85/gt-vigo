@@ -275,3 +275,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Borde de Rodas: después de edit_arenafina.py, en las siete páginas: python3 fuente/edit_rodasborde.py (se puede repetir)
 
 # Freixeiro: al final de todo, después de edit_moana.py, en las siete páginas: python3 fuente/edit_freixeiro.py (se puede repetir; ?freixeiro=0 compara; datos con herramientas/freixeiro_hornear.py)
+
+# Espuma que dura en mar abierto: al final de todo, después de edit_aguaclara.py, en las siete páginas: python3 fuente/edit_espumaviva.py (se puede repetir; ?espumaviva=0 compara)
