@@ -25,7 +25,7 @@ function glnChk(){if(window.__GLN_OFF||!MAPA||!MI)return;const px=driving?P.x:ct
  if(!GLN.D)return;GLN.t=(GLN.t||0)+1;
  if(!GLN.G||GLN.t%4===0)for(const q of ZROOTS){const r=q.root;if(!r||!r.parent||r.name!=='vincios')continue;
   r.traverse(o=>{if(!o.isMesh||o.userData.trozo||GLN.mm.has(o)||!/^(tierra|verde|roca)/.test(o.name))return;GLN.mm.add(o);if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);if(b.max.x<GLN_CAJA[0]||b.min.x>GLN_CAJA[2]||b.max.z<GLN_CAJA[1]||b.min.z>GLN_CAJA[3])return;
-   const real=o.userData.__trozosListos&&o.userData.materialReal?o.userData.materialReal:o.material;for(const m of[].concat(real))try{glnSuelo(m,GLN.D,/^verde/.test(o.name)?1.75:1)}catch(e){GLN.err='suelo '+e}});
+   const real=o.userData.__trozosListos&&o.userData.materialReal?o.userData.materialReal:o.material;for(const m of[].concat(real))try{glnSuelo(m,GLN.D,/^verde/.test(o.name)?1.75:1.001)}catch(e){GLN.err='suelo '+e}});
   if(GLN.G&&!GLN.ocu.has(r)){let hay=false;r.traverse(o=>{if(/^tierra/.test(o.name))hay=true});if(hay){GLN.ocu.add(r);glnQuita(r)}}}
  if(!GLN.G&&!GLN.haz){GLN.esp=GLN.esp||performance.now();if(performance.now()-GLN.esp<60000&&[[89.9,96.5],[84,108],[97,98],[107.5,88.8]].some(p=>sueloRap(p[0],p[1])==null))return;
   GLN.haz=1;setTimeout(async ()=>{try{await tzMonta(()=>glnCrea(GLN.D));for(const q of ZROOTS)if(q.root&&q.root.parent&&q.root.name==='vincios'&&!GLN.ocu.has(q.root)){GLN.ocu.add(q.root);glnQuita(q.root)}glnCeldas()}catch(e){GLN.err=String(e)+' '+String(e.stack).slice(0,600);console.warn('galineiro',e)}},400)}}
