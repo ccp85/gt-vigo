@@ -1,6 +1,6 @@
 // ---------- sombras en cascada con WebGPU (gpu_csm.js) ----------
 // Al conducir (calidad alta y de día, y en las carreras con sombras): el sol usa sombras en cascada de three.js
-// (CSMShadowNode) atadas a la cámara del coche. Tres mapas: hasta ~1,2 u (unos 50 m) uno muy nítido de 2048 px que se
+// (CSMShadowNode) atadas a la cámara del coche. Tres mapas: hasta ~1,2 u (unos 50 m; .9 con edit_sombracoche.py) uno muy nítido de 2048 px que se
 // rehace en cada imagen; hasta ~6 u otro de 2048 px cada dos imágenes; y hasta la niebla uno barato de 1024 px al girar o avanzar
 // (edit_mundofluido.py; la ría, los montes lejanos). Fundido entre cascadas para que no se vea el corte. Sustituye a la cascada lejana
 // del motor viejo (sol_cascada_lejana), que con WebGPU no hacía nada y se dibujaba igual.
