@@ -405,14 +405,14 @@ function gpuFx(tipo,m,k){try{if(!m||m.userData['g_'+tipo])return;m.userData['g_'
   const wr=exp(pow(hw.sub(.021).sub(vn(q.mul(3)).sub(.5).mul(.005)).div(.0022),2).negate()).mul(smoothstep(.42,.75,vn(q.mul(85)).mul(.6).add(vn(q.mul(260)).mul(.4)))).mul(smoothstep(.25,.5,vn(q.mul(9).add(8)))).mul(c1)
    .add(exp(pow(hw.sub(.029).sub(vn(q.mul(2).add(4)).sub(.5).mul(.006)).div(.0016),2).negate()).mul(smoothstep(.5,.75,vn(q.mul(120).add(6)))).mul(c1).mul(.45));
   col=mix(col,vec3(.17,.135,.08),clamp(wr,0,1).mul(.55));
-  const wetH=vn(q.mul(4)).sub(.5).mul(.004).add(.012),aWet=smoothstep(wetH.mul(.55),wetH,hw).oneMinus();
+  const uMa=GT.U(ORI.uMa),wetH=vn(q.mul(4)).sub(.5).mul(.004).add(uMa.x),aWet=smoothstep(wetH.mul(.55),wetH,hw).oneMinus();
   col=col.mul(smoothstep(wetH,wetH.add(.011).add(vn(q.mul(17)).sub(.5).mul(.005)),hw).oneMinus().mul(.2).oneMinus());
   const sw=sin(uT.mul(.7).add(vn(q.mul(3)).mul(6.2832))).mul(.5).add(.5).mul(.003).add(.0035).add(vn(q.mul(40).add(uT.mul(.3))).sub(.5).mul(.0008));
-  const aFilm=smoothstep(sw.sub(.0008),sw.add(.0002),hw).oneMinus();
+  let aFilm=smoothstep(sw.sub(.0008),sw.add(.0002),hw).oneMinus();const cha=smoothstep(.60,.66,vn(q.mul(13).add(2)).mul(.7).add(vn(q.mul(41)).mul(.3))).mul(aWet).mul(smoothstep(.004,.009,uMa.x.sub(uMa.y))).mul(smoothstep(.0035,.006,hw));   // charcos que deja la marea
   let fo=smoothstep(sw.sub(.0017),sw.sub(.0004),hw).mul(smoothstep(sw.sub(.0001),sw.add(.0007),hw).oneMinus());
   fo=fo.mul(smoothstep(.3,.7,vn(q.mul(260).add(vec2(uT.mul(.05),0))).mul(.6).add(vn(q.mul(60)).mul(.4))).mul(.7).add(.3));
   fo=fo.add(aFilm.mul(smoothstep(.62,.8,vn(q.mul(180).add(vec2(0,uT.mul(.08)))))).mul(.45).mul(smoothstep(-.003,.002,sw.sub(hw).sub(.002)).oneMinus()));
-  const wc=col.mul(vec3(.56,.52,.47));col=mix(col,wc,aWet);col=mix(col,wc.mul(vec3(.78,.9,.92)),aFilm);
+  const wc=col.mul(vec3(.56,.52,.47));col=mix(col,wc,aWet);col=mix(col,wc.mul(vec3(.78,.9,.92)),max(aFilm,cha));gx=gx.mul(cha.oneMinus());
   {const uSn=GT.U(SKYU.uSun),uNn=GT.U(UW.uN),cs_=smoothstep(.02,.35,normalize(uSn).y).mul(uNn.oneMinus()).mul(GT.U(SKYU.uCov).mul(.85).oneMinus()).mul(uWet.mul(.7).oneMinus());   // cáusticas en la lámina de agua que sube y baja por la arena
    const cq=q.div(.022).add(vec2(sw.mul(9),0)),ca=GT.caus(cq,uT.mul(.8)).mul(LT?1:.65).add(LT?float(0):GT.caus(cq.mul(1.41).add(.3),uT.mul(.71).add(4)).mul(.4));
    col=col.add(vec3(.95,1,.9).mul(ca).mul(aFilm).mul(smoothstep(.0028,.0009,fw)).mul(cs_).mul(.14))}col=mix(col,vec3(.9,.93,.92),clamp(fo,0,1).mul(.9));
@@ -423,11 +423,11 @@ function gpuFx(tipo,m,k){try{if(!m||m.userData['g_'+tipo])return;m.userData['g_'
    col=col.mul(rim.mul(.08).oneMinus()).mul(dep.mul(.24).oneMinus());col=mix(col,col.mul(vec3(.62,.66,.7)),dep.mul(aWet));
    if(!LT){const e=1/H.N,tx=texture(H.tex,hu.add(vec2(e,0))),tz=texture(H.tex,hu.add(vec2(0,e))),h0=t0.g.mul(.35).sub(t0.r),h1=tx.g.mul(.35).sub(tx.r),h2=tz.g.mul(.35).sub(tz.r);
     gx=gx.add(vec2(h0.sub(h1),h0.sub(h2)).mul(.7).mul(hin))}}
-  m.colorNode=col;m.roughnessNode=mix(mix(mix(mix(float(.95),.24,aSp),.32,aWet),.07,aFilm),.4,uWet.mul(aWet.oneMinus()).mul(aFilm.oneMinus()).mul(.6));m.metalnessNode=float(0);
+  aFilm=max(aFilm,cha.mul(.92));m.colorNode=col;m.roughnessNode=mix(mix(mix(mix(float(.95),.24,aSp),.32,aWet),.07,aFilm),.4,uWet.mul(aWet.oneMinus()).mul(aFilm.oneMinus()).mul(.6));m.metalnessNode=float(0);
   const Ng=m.userData.nv?T.normalWorldGeometry:normalize(cross(dFdx(W),dFdy(W))),Nu=select(Ng.y.lessThan(0),Ng.negate(),Ng);
   m.normalNode=transformNormalToView(normalize(Nu.add(vec3(gx.x,0,gx.y))));
   const V=normalize(cameraPosition.sub(W)),frs=pow(clamp(V.y,0,1).oneMinus(),5).mul(.98).add(.02);
-  GT.em(m,mix(uHor,uZen,.35).mul(frs).mul(aWet.mul(.1).add(aFilm.mul(.28))))}
+  GT.em(m,mix(uHor,uZen,.35).mul(frs).mul(aWet.mul(.34).add(aFilm.mul(.5))))}
  else if(tipo==='oriT'){const uR=GT.U(k.uOriR),uq=q.sub(uR.xy).div(uR.zw);   // franja nueva de la orilla: lo viejo no se dibuja
   const den=uq.x.greaterThan(0).and(uq.y.greaterThan(0)).and(uq.x.lessThan(1)).and(uq.y.lessThan(1));
   m.maskNode=den.and(texture(k.uOriM.value,clamp(uq,0,1)).r.greaterThan(.5)).not()}

@@ -13,7 +13,7 @@
 // oscura y brillante, la lámina de agua que sube y baja por la orilla (resaca) con su encaje de espuma, y con lluvia
 // toda la playa se oscurece. Todo es GLSL estándar de three.js (WebGL2), sin extensiones.
 const ORI={WY:-.03,Z:[],G:.02};window.__ORI=ORI;
-ORI.h=function(x,z){for(const e of ORI.Z){if(x<e.x0||z<e.z0||x>=e.x1||z>=e.z1||!e.root.parent)continue;
+ORI.h=function(x,z){for(const e of ORI.Z){if(x<e.x0||z<e.z0||x>=e.x1||z>=e.z1||!(e.root.parent||e.root===ORI.car))continue;
   const mi=Math.floor((x-e.x0)/e.mr),mj=Math.floor((z-e.z0)/e.mr);if(!e.M[mj*e.mw+mi])continue;
   for(const c of e.C){const fx=(x-c.x0)/c.g,fz=(z-c.z0)/c.g,i=Math.floor(fx),j=Math.floor(fz);if(i<0||j<0||i>=c.nx-1||j>=c.nz-1)continue;
    const H=c.H,k=j*c.nx+i,a=H[k],b=H[k+1],d=H[k+c.nx],f=H[k+c.nx+1];if(a!==a||b!==b||d!==d||f!==f)continue;
@@ -36,11 +36,21 @@ function oriRuido(x,z){const i=Math.floor(x),j=Math.floor(z),a=x-i,b=z-j,u=a*a*(
 function oriRelieve(x,z,s,o){const w=oriSS(.07,.17,s)*(1-oriSS(.40,.5,s))*oriSS(.03,.14,o);if(w<=0)return 0;
  const a=oriRuido(x*4.6+3,z*4.6)-.5,b=oriRuido(x*11.3,z*11.3+7)-.5,c=Math.exp(-Math.pow((s-.15-.05*a)/.03,2));
  return w*(.0085*a+.0042*b+.0026*c*oriRuido(x*2.1+9,z*2.1))}
+// marea (la mueve playaviva.js): x = hasta dónde está mojada la arena, y = nivel del agua ahora (alturas sobre ORI.WY)
+ORI.uMa={value:new THREE.Vector2(.012,.002)};
+// contorno de un campo S (rejilla) en S = nv: lista de líneas [[x,z],…] solo donde ok(k); sirve para la línea de la orilla y el borde de las dunas
+function oriContorno(S,nx,nz,g,x0,z0,nv,ok){const A=new Map(),P=new Map(),une=(a,b)=>{(A.get(a)||A.set(a,[]).get(a)).push(b);(A.get(b)||A.set(b,[]).get(b)).push(a)};
+ for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const k=j*nx+i,a=S[k]>nv,b=S[k+1]>nv,c=S[k+nx]>nv,d=S[k+nx+1]>nv;if(a===b&&b===c&&c===d)continue;if(!ok(k))continue;const E=[];
+  const cr=(p,q,id,dx,dz,i_,j_)=>{const t=(nv-S[p])/((S[q]-S[p])||1e-9);P.set(id,[x0+(i_+dx*t)*g,z0+(j_+dz*t)*g]);E.push(id)};
+  if(a!==b)cr(k,k+1,2*k,1,0,i,j);if(a!==c)cr(k,k+nx,2*k+1,0,1,i,j);if(c!==d)cr(k+nx,k+nx+1,2*(k+nx),1,0,i,j+1);if(b!==d)cr(k+1,k+nx+1,2*(k+1)+1,0,1,i+1,j);
+  if(E.length>=2)une(E[0],E[1]);if(E.length===4)une(E[2],E[3])}
+ const V=new Set(),R_=[],anda=s=>{const L=[];let c=s;while(c!==undefined&&!V.has(c)){V.add(c);L.push(P.get(c));c=A.get(c).find(q=>!V.has(q))}if(L.length>4)R_.push(L)};
+ for(const[k,v]of A)if(v.length===1&&!V.has(k))anda(k);for(const k of A.keys())if(!V.has(k))anda(k);return R_}
 // arena realista en el sombreado
 function arenaReal(m,nv){if(!m||m.userData.arena)return m;m.userData.arena=1;if(nv)m.userData.nv=1;const prev=m.onBeforeCompile;const pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;const LT=!!window.LITE;
- m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);Object.assign(sh.uniforms,{uAT:UW.uT,uAWet:UMO.uWet,uAZen:SKYU.uZen,uAHor:SKYU.uHor,uArC:{value:ORI.tx('arena_c')},uArN:{value:ORI.tx('arena_n')}},window.__HU?__HU.U:{uHT:{value:null},uHC:{value:new THREE.Vector4()}});
+ m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);Object.assign(sh.uniforms,{uAMa:ORI.uMa,uAT:UW.uT,uAWet:UMO.uWet,uAZen:SKYU.uZen,uAHor:SKYU.uHor,uArC:{value:ORI.tx('arena_c')},uArN:{value:ORI.tx('arena_n')}},window.__HU?__HU.U:{uHT:{value:null},uHC:{value:new THREE.Vector4()}});
   sh.vertexShader='varying vec3 vWa;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWa=(modelMatrix*vec4(transformed,1.)).xyz;');
-  sh.fragmentShader='uniform float uAT,uAWet;uniform vec3 uAZen,uAHor;uniform sampler2D uHT,uArC,uArN;uniform vec4 uHC;varying vec3 vWa;\nfloat hA(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat nA(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hA(i),hA(i+vec2(1,0)),f.x),mix(hA(i+vec2(0,1)),hA(i+vec2(1,1)),f.x),f.y);}\nfloat h2A(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}\nfloat aWet,aFilm,aSp;vec2 aGr;\n'+sh.fragmentShader
+  sh.fragmentShader='uniform float uAT,uAWet;uniform vec2 uAMa;uniform vec3 uAZen,uAHor;uniform sampler2D uHT,uArC,uArN;uniform vec4 uHC;varying vec3 vWa;\nfloat hA(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat nA(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hA(i),hA(i+vec2(1,0)),f.x),mix(hA(i+vec2(0,1)),hA(i+vec2(1,1)),f.x),f.y);}\nfloat h2A(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}\nfloat aWet,aFilm,aSp;vec2 aGr;\n'+sh.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
     {vec2 q=vWa.xz;float fw=max(length(fwidth(q)),1e-6);float hw=vWa.y-(${ORI.WY.toFixed(3)});
      float m1=nA(q*1.7),m2=nA(q*6.3+3.1),m3=nA(q*23.+9.7);                          // manchas de 60 a 4 m
@@ -72,15 +82,16 @@ ${LT?'':`     vec2 na=(texture2D(uArN,qa).xy*2.-1.)*tok,nb=(texture2D(uArN,qb).x
      float wr=exp(-pow((hw-.021-.005*(nA(q*3.)-.5))/.0022,2.))*smoothstep(.42,.75,nA(q*85.)*.6+nA(q*260.)*.4)*smoothstep(.25,.5,nA(q*9.+8.))*c1;
      wr+=.45*exp(-pow((hw-.029-.006*(nA(q*2.+4.)-.5))/.0016,2.))*smoothstep(.5,.75,nA(q*120.+6.))*c1;   // la de la marea viva
      col=mix(col,vec3(.17,.135,.08),min(wr,1.)*.55);                                                                    // restos secos de la pleamar
-     float wetH=.012+.004*(nA(q*4.)-.5);aWet=1.-smoothstep(wetH*.55,wetH,hw);          // arena mojada
+     float wetH=uAMa.x+.004*(nA(q*4.)-.5);aWet=1.-smoothstep(wetH*.55,wetH,hw);          // arena mojada
      col*=1.-.20*(1.-smoothstep(wetH,wetH+.011+.005*(nA(q*17.)-.5),hw));                 // húmeda: a medio secar
      float sw=.0035+.003*(.5+.5*sin(uAT*.7+nA(q*3.)*6.2832))+.0008*(nA(q*40.+uAT*.3)-.5); // la resaca sube y baja
      aFilm=1.-smoothstep(sw-.0008,sw+.0002,hw);
      float fo=smoothstep(sw-.0017,sw-.0004,hw)*(1.-smoothstep(sw-.0001,sw+.0007,hw));  // borde de espuma
      fo*=.3+.7*smoothstep(.3,.7,nA(q*260.+vec2(uAT*.05,0.))*.6+nA(q*60.)*.4);
      fo+=aFilm*smoothstep(.62,.8,nA(q*180.+vec2(0.,uAT*.08)))*.45*(1.-smoothstep(-.003,.002,sw-hw-.002)); // encaje que se retira
+     float cha=smoothstep(.60,.66,nA(q*13.+2.)*.7+nA(q*41.)*.3)*aWet*smoothstep(.004,.009,uAMa.x-uAMa.y)*smoothstep(.0035,.006,hw);   // charcos que deja la marea
      vec3 wc=col*vec3(.56,.52,.47);col=mix(col,wc,aWet);
-     col=mix(col,wc*vec3(.78,.9,.92),aFilm);
+     col=mix(col,wc*vec3(.78,.9,.92),max(aFilm,cha));aGr*=1.-cha;aFilm=max(aFilm,cha*.92);
      col=mix(col,vec3(.90,.93,.92),clamp(fo,0.,1.)*.9);
      col=mix(col,col*.62,uAWet*(1.-aWet));                                             // lluvia
      aGr*=1.-.92*aWet;aSp*=1.-aWet;
@@ -94,8 +105,8 @@ ${LT?'':`     vec2 na=(texture2D(uArN,qa).xy*2.-1.)*tok,nb=(texture2D(uArN,qb).x
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n    normal=normalize(normal+(viewMatrix*vec4(aGr.x,0.,aGr.y,0.)).xyz);')
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
     {vec3 aV=isOrthographic?vec3(0.,.8,0.):normalize(cameraPosition-vWa);float fr=.02+.98*pow(1.-clamp(aV.y,0.,1.),5.);
-     totalEmissiveRadiance+=mix(uAHor,uAZen,.35)*fr*(aWet*.1+aFilm*.28);}`)};
- m.customProgramCacheKey=()=>(pk?pk():'')+'|arena3'+(LT?'L':'');m.needsUpdate=true;return m}
+     totalEmissiveRadiance+=mix(uAHor,uAZen,.35)*fr*(aWet*.34+aFilm*.5);}`)};
+ m.customProgramCacheKey=()=>(pk?pk():'')+'|arena4'+(LT?'L':'');m.needsUpdate=true;return m}
 // lo viejo que queda dentro de la franja nueva no se dibuja (máscara de la zona)
 function oriTapa(m,U){if(!m||m.userData.oriT)return;m.userData.oriT=1;const prev=m.onBeforeCompile;const pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;
  m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);Object.assign(sh.uniforms,U);
@@ -148,7 +159,7 @@ function oriPlaya(T,ids,bb){const WY=ORI.WY;let g=ORI.G;const x0=Math.floor((bb[
    H[k]=hb+(Math.min(sm,hb)-hb)*tap+oriRelieve(x0+(k%nx)*g,z0+((k/nx)|0)*g,s,dO[k]);nin++}
   else if(W[k]&&dB[k]<.12&&tap>.5&&s>-.2){H[k]=Math.max(WY+.25*s,WY-.05);nin++}}
  if(!nin)return null;
- const c={x0,z0,nx,nz,g,H};if(window.ORIDBG)c.dbg={Hb,S,dO,W};return c}
+ const c={x0,z0,nx,nz,g,H};if(!window.LITE)try{c.L=oriContorno(S,nx,nz,g,x0,z0,0,k=>dB[k]<.05&&dO[k]>.045);c.S=S}catch(e){console.warn('contorno',e)}if(window.ORIDBG)c.dbg={Hb,S,dO,W};return c}
 // malla de la arena nueva (solo los cuadros con sus cuatro esquinas dentro) y núcleo para la máscara
 function oriMalla(c,mat){const {nx,nz,g,H,x0,z0}=c,ok=k=>H[k]===H[k];const id=new Int32Array(nx*nz).fill(-1),P=[],N=[],I=[];let nv=0;
  const vid=(i,j)=>{const k=j*nx+i;if(id[k]<0){id[k]=nv++;const h=H[k];P.push(x0+i*g,h,z0+j*g);
@@ -194,4 +205,5 @@ function orillaZona(root){if(!MAPA||!MI||root.userData.orilla)return;root.userDa
  root.traverse(o=>{if(o.isMesh&&ORI_RE.test(o.name))for(const mm of [].concat(o.material))oriTapa(mm,U)});
  for(const c of CL)delete c.core;
  ORI.Z=ORI.Z.filter(e=>e.root.parent||performance.now()-e.t<60000);ORI.Z.push({t:performance.now(),root,x0,z0,x1:x0+mw*mr,z1:z0+mh*mr,mr,mw,mh,M,C:CL});
+ ORI.car=root;setTimeout(()=>{if(ORI.car===root)ORI.car=null},20000);   // la gente de la playa se coloca antes de añadir la zona a la escena
  root.userData.oriMs=Math.round(performance.now()-t0)}
