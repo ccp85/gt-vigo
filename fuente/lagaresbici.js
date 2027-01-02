@@ -43,7 +43,8 @@ function lbMat(key,L,nom){if(LB.mat[key])return LB.mat[key];const N=(window.LITE
   // placa del manillar
   caja(x,H+W/4,H,W/4,W/4,(w,h)=>{x.fillStyle='#f6f4ee';x.fillRect(0,0,w,h);x.fillStyle=c0;x.fillRect(0,0,w,h*.24);x.fillRect(0,h*.86,w,h*.14);letra(x,'SENDA DO LAGARES',w*.5,h*.125,h*.12,'#fff',{e:[.68,1]});letra(x,L.n,w*.5,h*.56,h*.56,'#17191d')});
  }),q=lgrTex(128,128,(x,W)=>{const p=(a,b,w,h,[r,m])=>{x.fillStyle=`rgb(255,${Math.round(r*255)},${Math.round(m*255)})`;x.fillRect(a*W,b*W,w*W,h*W)};p(0,0,1,1,LB_S.tela);p(0,.5,.5,.125,LB_S.pintura);p(0,.625,.5,.0625,LB_S.carbono);p(.75,.5,.25,.25,LB_S.plast);LB_K.forEach((k,i)=>p(i%8/8,.875+Math.floor(i/8)/16,1/8,1/16,LB_S[k]))},null,false);
- t.anisotropy=8;const m=new THREE.MeshStandardMaterial({vertexColors:true,map:t,roughnessMap:q,metalnessMap:q,roughness:1,metalness:1,side:THREE.DoubleSide});m.userData.lb=1;try{REFLEJAN.add(m);if(ENVC.tex)m.envMap=ENVC.tex}catch(e){}return LB.mat[key]=m}
+ t.anisotropy=8;const m=new THREE.MeshStandardMaterial({vertexColors:true,map:t,roughnessMap:q,metalnessMap:q,roughness:1,metalness:1,side:THREE.DoubleSide});m.userData.lb=1;m.userData.lrb=1;   // lrb: sin reflejos de pantalla (luzrebote.js), que los neumáticos y la ropa no son un espejo
+ try{REFLEJAN.add(m);if(ENVC.tex)m.envMap=ENVC.tex}catch(e){}return LB.mat[key]=m}
 // ---- piezas: cada una lleva su color y su pastilla; z(...) las gira y coloca
 function lbP(g,c,sw){g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count,a=new Float32Array(n*3),q=new THREE.Color(c);for(let i=0;i<n;i++){a[i*3]=q.r;a[i*3+1]=q.g;a[i*3+2]=q.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));
  if(sw){const[u,v]=lbSw(sw),b=new Float32Array(n*2);for(let i=0;i<n;i++){b[i*2]=u;b[i*2+1]=v}g.setAttribute('uv',new THREE.BufferAttribute(b,2))}for(const k in g.attributes)if(!/^(position|normal|uv|color)$/.test(k))g.deleteAttribute(k);return g}
