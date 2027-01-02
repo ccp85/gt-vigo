@@ -85,7 +85,7 @@ if(window.LITE)(()=>{
   if(m.map){const t=m.map.clone();t.offset.set(0,0);t.repeat.set(1,1);t.rotation=0;t.center.set(0,0);t.matrixAutoUpdate=true;t.needsUpdate=true;mm.map=t}
   mm.needsUpdate=true;return mm}
  const LIB=new WeakSet();
- function soltar(o){o.layers.mask=1;EN.delete(o)}
+ function soltar(o){o.layers.mask=1;o.__fijo=false;EN.delete(o)}
  const fz=L=>L.r?(o=>firmaR(o,L.r)):firma;
  function rehacer(L){if(L.mesh){L.mesh.removeFromParent();L.mesh.geometry.dispose();L.mesh=null}
   L.srcs=L.srcs.filter(o=>EN.get(o)===L);
@@ -96,7 +96,7 @@ if(window.LITE)(()=>{
   if(L.r)L.r.updateMatrixWorld(true);
   const me=new THREE.Mesh(unir(L.srcs,L.pl,L.r?(o=>relM(o,L.r)):(o=>o.matrixWorld)),L.mat);me.raycast=noop;me.name='lote';me.receiveShadow=L.srcs[0].receiveShadow;me.castShadow=L.srcs[0].castShadow;me.renderOrder=L.srcs[0].renderOrder;me.userData.noLote=1;
   const F=fz(L);me.userData.firmas=new Map(L.srcs.map(o=>[o,F(o)]));
-  if(L.r){L.r.add(me)}else{me.matrixAutoUpdate=false;RAIZ.add(me)}L.mesh=me;for(const o of L.srcs){o.layers.mask=HID;if(!LIB.has(o.geometry)){LIB.add(o.geometry);o.geometry.dispose()}}}   // la copia de la pieza en la tarjeta gráfica ya no hace falta (si vuelve a dibujarse, se sube otra vez)
+  if(L.r){L.r.add(me)}else{me.matrixAutoUpdate=false;RAIZ.add(me)}L.mesh=me;for(const o of L.srcs){o.layers.mask=HID;o.__fijo=!L.r;if(!LIB.has(o.geometry)){LIB.add(o.geometry);o.geometry.dispose()}}}   // la copia de la pieza en la tarjeta gráfica ya no hace falta (si vuelve a dibujarse, se sube otra vez)
  // revisión: ¿alguna pieza de un lote se ha movido, ocultado o ya no está? (por turnos, unos pocos lotes cada vez)
  function revisa1(L){if(!L.mesh||LOTES.get(L.k)!==L)return;const FS=L.mesh.userData.firmas,F=fz(L);let mal=false;
   if(L.r&&!enEscena(L.r)){if(L.r.parent&&raizEnEscena(L.r))return;for(const o of L.srcs)soltar(o);rehacer(L);return}   // coche oculto: el lote se queda dentro y se oculta con él

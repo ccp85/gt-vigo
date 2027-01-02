@@ -268,19 +268,21 @@ function chaDuerme(){if(CHA.zz)return;CHA.zz=1;const d=document.createElement('d
  setTimeout(()=>{const h=((CIELO.h%24)+24)%24,no=h<7.5||h>20.5;if(CIELO.modo!=='fijo'){CIELO.modo='auto';CIELO.h=no?9:21.8;CIELO.txt='';try{cielo(0)}catch(e){}mostrar(no?'☀️ Buenos días, Vigo':'🌙 Ya es de noche en Vigo')}else mostrar('El clima está fijo (📌): la hora no cambia');d.style.opacity=0;setTimeout(()=>{d.remove();CHA.zz=0},900)},1000)}
 // ---------- quitar lo que había en la parcela (árboles sueltos, tapias, trozos de casa); se repasa al llegar piezas nuevas
 const CHA_V=new WeakSet();
-function chaDespeja(){if(!CHA.G)return;const x0=CHA.x0-.004,x1=chaX(CHA.W)+.006,z0=CHA.z0-.004,z1=chaZ(CHA.D)+.006,Y=CHA.Y0+.0015,M4=new THREE.Matrix4(),W4=new THREE.Matrix4(),v=[0,1,2].map(()=>new THREE.Vector3()),cero=new THREE.Matrix4().makeScale(0,0,0);let n=0,ni=0;
+const CHA_VI=new WeakMap();
+function chaDespeja(){if(!CHA.G||CHA.gd)return;CHA.gd=1;fluTanda(chaDespejaG(),()=>{CHA.gd=0})}
+function*chaDespejaG(){let nv=0;const x0=CHA.x0-.004,x1=chaX(CHA.W)+.006,z0=CHA.z0-.004,z1=chaZ(CHA.D)+.006,Y=CHA.Y0+.0015,M4=new THREE.Matrix4(),W4=new THREE.Matrix4(),v=[0,1,2].map(()=>new THREE.Vector3()),cero=new THREE.Matrix4().makeScale(0,0,0);let n=0,ni=0;
  const den=(x,z,k=0)=>x>x0-k&&x<x1+k&&z>z0-k&&z<z1+k&&chaCorte(chaU(x),chaV(z))<k/CHA.m;
  const veh=new Set([car,moto,persona,heli]);for(const a of APARC)veh.add(a.g);for(const t of TRAF)veh.add(t.g);
  // los lotes (lotes_pc.js) funden piezas de coches aparcados con otras: esos trozos no se tocan (se borraban las ruedas y lo negro)
  const deVeh=o=>{for(;o;o=o.parent)if(veh.has(o))return true;return false},salta=o=>{const F=o.userData.firmas;if(!F)return null;const L=[];let a=0;for(const s of F.keys()){const q=s.geometry,k=q.index?q.index.count:q.attributes.position.count;if(deVeh(s))L.push([a,a+k]);a+=k}return L.length?L:null};
- const visita=o=>{if(o.userData.cha||veh.has(o))return;
-  if(o.isInstancedMesh){if(o.count<=20000){let ch=false;for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);const e=M4.elements;if(e[0]===0&&e[5]===0&&e[10]===0)continue;W4.multiplyMatrices(o.matrixWorld,M4);const w=W4.elements;if(w[13]<Y+.9&&w[13]>Y-.35&&den(w[12],w[14],.02)){o.setMatrixAt(i,cero);ch=true;ni++}}if(ch)o.instanceMatrix.needsUpdate=true}}
+ const visita=function*(o){if(o.userData.cha||veh.has(o))return;if(++nv%40===0)yield;
+  if(o.isInstancedMesh){const kv=o.instanceMatrix.version*1e6+o.count;if(o.count<=20000&&CHA_VI.get(o)!==kv){let ch=false;for(let i=0;i<o.count;i++){if(i%1500===1499)yield;o.getMatrixAt(i,M4);const e=M4.elements;if(e[0]===0&&e[5]===0&&e[10]===0)continue;W4.multiplyMatrices(o.matrixWorld,M4);const w=W4.elements;if(w[13]<Y+.9&&w[13]>Y-.35&&den(w[12],w[14],.02)){o.setMatrixAt(i,cero);ch=true;ni++}}if(ch)o.instanceMatrix.needsUpdate=true;else CHA_VI.set(o,kv)}}
   else if(o.isMesh&&!GROUND.includes(o)&&o.geometry&&o.geometry.attributes.position&&!CHA_V.has(o.geometry)){const g=o.geometry,p=g.attributes.position,ix=g.index;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);CHA_V.add(g);
-   if(!(bb.max.x<x0||bb.min.x>x1||bb.max.z<z0||bb.min.z>z1||bb.max.y<Y||bb.min.y>Y+1)){let ch=0;const N=ix?ix.count:p.count,SV=salta(o);for(let t=0;t+2<N;t+=3){if(SV){const z=SV.find(z=>t>=z[0]&&t<z[1]);if(z){t=z[1]-3;continue}}const I=[0,1,2].map(k=>ix?ix.getX(t+k):t+k);v[0].fromBufferAttribute(p,I[0]).applyMatrix4(o.matrixWorld);if(Math.abs(v[0].x-(x0+x1)/2)>1.6||Math.abs(v[0].z-(z0+z1)/2)>1.6)continue;v[1].fromBufferAttribute(p,I[1]).applyMatrix4(o.matrixWorld);v[2].fromBufferAttribute(p,I[2]).applyMatrix4(o.matrixWorld);
+   if(!(bb.max.x<x0||bb.min.x>x1||bb.max.z<z0||bb.min.z>z1||bb.max.y<Y||bb.min.y>Y+1)){let ch=0;const N=ix?ix.count:p.count,SV=salta(o);for(let t=0;t+2<N;t+=3){if(t%3000===0)yield;if(SV){const z=SV.find(z=>t>=z[0]&&t<z[1]);if(z){t=z[1]-3;continue}}const I=[0,1,2].map(k=>ix?ix.getX(t+k):t+k);v[0].fromBufferAttribute(p,I[0]).applyMatrix4(o.matrixWorld);if(Math.abs(v[0].x-(x0+x1)/2)>1.6||Math.abs(v[0].z-(z0+z1)/2)>1.6)continue;v[1].fromBufferAttribute(p,I[1]).applyMatrix4(o.matrixWorld);v[2].fromBufferAttribute(p,I[2]).applyMatrix4(o.matrixWorld);
      const my=Math.max(v[0].y,v[1].y,v[2].y);if(my<Y||my>Y+1||!den((v[0].x+v[1].x+v[2].x)/3,(v[0].z+v[1].z+v[2].z)/3))continue;if(ix){ix.setX(t+1,I[0]);ix.setX(t+2,I[0])}else for(const k of[1,2])p.setXYZ(I[k],p.getX(I[0]),p.getY(I[0]),p.getZ(I[0]));ch++}
     if(ch){n+=ch;if(ix)ix.needsUpdate=true;else p.needsUpdate=true;if(g.boundsTree)try{g.computeBoundsTree()}catch(e){}}}}
-  for(const c of o.children)visita(c)};
- for(const o of scene.children)visita(o);CHA.oc=(CHA.oc||0)+n;CHA.oi=(CHA.oi||0)+ni;if(n)try{EDR.clear()}catch(e){}}
+  for(const c of[...o.children])yield*visita(c)};
+ for(const o of[...scene.children])yield*visita(o);CHA.oc=(CHA.oc||0)+n;CHA.oi=(CHA.oi||0)+ni;if(n)try{EDR.clear()}catch(e){}}
 // montar al acercarse, repasar lo que tapa y apagar lo de dentro de lejos
 setInterval(()=>{if(CHA.off||!driving)return;const d=Math.hypot(P.x-chaX(17),P.y-chaZ(14));if(!CHA.hecho){if(d<9&&MAPA&&sueloRap(chaX(33),chaZ(8))!=null)try{chaCrea()}catch(e){console.warn('chalet',e);CHA.err=String(e&&e.stack||e)}return}
  if(CHA.G&&d<12){CHA.rep=(CHA.rep||0)+1;if(CHA.rep<12||CHA.rep%6===0)try{chaDespeja()}catch(e){console.warn('chalet despeja',e)}}},2500);
