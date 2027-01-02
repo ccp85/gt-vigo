@@ -42337,7 +42337,7 @@ function lgrPista(D){const n=D.x.length,X=Float32Array.from(D.x),Z=Float32Array.
  D.pisa=new Set();for(let i=0;i<n;i++)for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)D.pisa.add(Math.round(X[i]/.04+a)*8192+Math.round(Z[i]/.04+b));
  LGR.D=D;{const[s,H,,,l]=D.gran,v=.58;if(s<D.L){const y0=lgrAt(s+l).y+H,vy=v*(1.5*H/l+lgrAt(s+l).sl),mo=D.mo;for(let t=.3;t<2.4;t+=.24){const S=s+l+v*t,h=y0+vy*t-LGR_G*t*t/2-lgrAt(S).y;if(h<.05||S>D.fin)break;mo.push([S,0,h+.012])}}   // arco de monedas del salto grande
  D.mon=D.mo.sort((a,b)=>a[0]-b[0]).map(q=>({s:q[0],d:q[1],h:q[2],t:0,cog:false}))}
- const N=Math.ceil(D.L/6);for(let i=0;i<N;i++){const a=i*6,b=Math.min(D.L,a+6),m=Math.min(n-1,Math.round((a+b)/2/p));LGR.TR.push({a,b,x:X[m],z:Z[m],G:null,lim:0})}if(typeof sfoCarga==='function')sfoCarga()}
+ const N=Math.ceil(D.L/6);for(let i=0;i<N;i++){const a=i*6,b=Math.min(D.L,a+6),m=Math.min(n-1,Math.round((a+b)/2/p));LGR.TR.push({a,b,x:X[m],z:Z[m],G:null})}if(typeof sfoCarga==='function')sfoCarga()}
 const LGR_P={x:0,z:0,y:0,tx:1,tz:0,k:0,sl:0};
 function lgrAt(s,o=LGR_P){const D=LGR.D,u=s/D.p,i=Math.max(0,Math.min(D.n-2,Math.floor(u))),f=u-i,g=Math.max(0,Math.min(1,f)),j=i+1;
  o.x=D.X[i]+(D.X[j]-D.X[i])*f;o.z=D.Z[i]+(D.Z[j]-D.Z[i])*f;{const h=D.p,f2=g*g,f3=f2*g;o.y=(2*f3-3*f2+1)*D.Y[i]+(f3-2*f2+g)*h*D.S[i]+(3*f2-2*f3)*D.Y[j]+(f3-f2)*h*D.S[j]}   // altura suave: sin escalones entre punto y punto
@@ -42411,7 +42411,7 @@ function lgrTrozo(T){const D=LGR.D,M=lgrMats(),G=new THREE.Group();G.name='senda
  for(const t of[[D.ini,'SENDA DO LAGARES','#2c5a3b','#58a05f'],[D.fin,'META · SAMIL','#0b6fb8','#21b3c9']])if(t[0]>=T.a&&t[0]<T.b)lgrArco(RA,...t);
  // árboles de ribera, plantados una sola vez
  if(!T.plantado){T.plantado=1;for(const[x,z,y,r,h,e]of D.ar)if(Math.floor(e/10)===LGR.TR.indexOf(T))try{arbPon(x,y,z,r,h,e%10===1?'ma':'fr')}catch(q){}}
- scene.add(G);T.lim=3;T.limT=0}
+ scene.add(G)}
 function lgrArco(G,s,txt,c1,c2,al=.16){const p=lgrAt(s,{}),a=new THREE.Group(),y=p.y,mt=new THREE.MeshStandardMaterial({color:0x24302a,roughness:.5,metalness:.4});a.position.set(p.x,y,p.z);a.rotation.y=-Math.atan2(p.tz,p.tx);for(const sd of[-1,1]){const t=new THREE.Mesh(new THREE.BoxGeometry(.012,al+.01,.012),mt);t.position.set(0,al/2-.005,sd*.125);t.castShadow=true;a.add(t)}
  const m=new THREE.MeshBasicMaterial({map:lgrTex(1024,160,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='italic 900 88px Arial Black,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+5,w-60)})}),b=new THREE.Mesh(new THREE.BoxGeometry(.014,.042,.262),[m,m,mt,mt,mt,mt]);b.position.y=al;a.add(b);G.add(a)}
 // Cova da Serpe: la cascada del Lagares bajo la Rúa Severino Cobas, entre peñas [s, lado, distancia, alto]
@@ -42423,12 +42423,31 @@ function lgrFervenza(G,M,fv=LGR.D.fv){const[s,sd,dist,H,dy=-.05]=fv,p=lgrAt(s,{}
  const ag=new THREE.BufferGeometry();ag.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));ag.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));ag.setIndex(I);ag.computeVertexNormals();const am=new THREE.Mesh(ag,M.agua);am.renderOrder=4;g.add(am);
  const po=new THREE.Mesh(new THREE.CircleGeometry(.12,24),new THREE.MeshStandardMaterial({color:0x35565a,roughness:.1,metalness:.1,transparent:true,opacity:.88}));po.rotation.x=-Math.PI/2;po.scale.y=.7;po.position.set(0,.012,.06);g.add(po);
  const es=new THREE.Mesh(new THREE.CircleGeometry(.055,20),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,depthWrite:false}));es.rotation.x=-Math.PI/2;es.position.set(0,.015,.03);es.renderOrder=5;g.add(es);LGR.esp=es;g.traverse(q=>q.userData.noLote=true);G.add(g)}
-// árboles que ya había encima de la senda: se quitan de la zona en la que están
-function lgrLimpia(T){const D=LGR.D,mm=new THREE.Matrix4(),v=new THREE.Vector3(),S=new THREE.Sphere();let n=0;scene.traverse(o=>{const u=o.userData;if(!o.isInstancedMesh||!(u.arr||u.arrE||u.cst||u.c2||u.c3||u.c4||/^(arboles|copas|sombrilla_calzoa|palo_calzoa|toalla_calzoa)/.test(o.name))||/hoja|peat|farol|seto/i.test(o.name)||!o.count)return;
-  if(o.boundingSphere){S.copy(o.boundingSphere).applyMatrix4(o.matrixWorld);if(Math.hypot(S.center.x-T.x,S.center.z-T.z)>S.radius+3.6)return}
-  let ch=false;const A=o.instanceMatrix.array;for(let k=0;k<o.count;k++){if(!A[k*16+5]&&!A[k*16+4]&&!A[k*16+6])continue;v.set(A[k*16+12],A[k*16+13],A[k*16+14]).applyMatrix4(o.matrixWorld);if(Math.abs(v.x-T.x)>3.6||Math.abs(v.z-T.z)>3.6||!D.pisa.has(Math.round(v.x/.04)*8192+Math.round(v.z/.04)))continue;o.getMatrixAt(k,mm);const e=mm.elements;for(let q=0;q<12;q++)e[q]=0;o.setMatrixAt(k,mm);ch=true;n++}if(ch)o.instanceMatrix.needsUpdate=true});LGR.quit=(LGR.quit||0)+n}
-function lgrMundo(dt){if(typeof SFO!=='undefined'&&!SFO.listo&&!SFO.off)return;const D=LGR.D,X=P.x,Y=P.y;let hecho=false;if(LGR.on&&!LGR.go&&typeof sfoPrevia==='function')sfoPrevia();for(const T of LGR.TR){const d=Math.hypot(T.x-X,T.z-Y),ver=d<(window.LITE?6:10)&&!RACE.on;if(ver&&!T.G&&!hecho){hecho=true;try{lgrTrozo(T)}catch(e){console.warn('lagares trozo',e);T.G=new THREE.Group()}}
-  if(T.G){T.G.visible=ver;if(T.RA)T.RA.visible=LGR.on;if(ver&&T.lim>0&&!hecho&&(T.limT-=dt)<0){hecho=true;T.lim--;T.limT=5;lgrLimpia(T)}}}
+// árboles, matas y postes plantados por otros módulos encima de la senda o que tapan la vista: fuera. Cada malla se mira entera cuando aparece (y otra vez a los
+// 5 y a los 15 s), porque hay barrios (ribeira.js, coruxo.js…) que terminan de cargar cuando la senda ya lleva rato montada.
+//  · el tronco, a menos de LGR_TR del centro (D.pisa, que además lleva los hitos) · la copa baja, si se mete en el pasillo por el que se mira: la senda y,
+//    en las curvas, la línea recta desde la cámara hasta donde se estará en segundo y medio (D.ojo: celda de 4 cm -> altura de la senda)
+const LGR_TR=.105,LGR_PAS=.085,LGR_ALT=.135;
+function lgrOjo(D){const O=D.ojo=new Map(),G=D.ojoG=new Set(),p=D.p,pon=(x,z,y)=>{const k=Math.round(x/.04)*8192+Math.round(z/.04),v=O.get(k);if(v===undefined||y>v)O.set(k,y);const a=Math.round(x/.4),b=Math.round(z/.4);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)G.add((a+i)*8192+b+j)};
+ for(let i=0;i<D.n;i++){pon(D.X[i],D.Z[i],D.Y[i]);if(i%2)continue;const a=Math.max(0,i-Math.round(.2/p)),b=Math.min(D.n-1,i+Math.round(.8/p)),dx=D.X[b]-D.X[a],dz=D.Z[b]-D.Z[a],n=Math.ceil(Math.hypot(dx,dz)/.035);for(let q=1;q<n;q++){const f=q/n;pon(D.X[a]+dx*f,D.Z[a]+dz*f,D.Y[a]+(D.Y[b]-D.Y[a])*f)}}
+ for(let i=0;i<D.n;i++){const x=Math.round(D.X[i]/.04),z=Math.round(D.Z[i]/.04);for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)if(Math.hypot((x+a)*.04-D.X[i],(z+b)*.04-D.Z[i])<LGR_TR)D.pisa.add((x+a)*8192+z+b)}}
+// de una geometría de árbol: dónde empieza la copa, dónde acaba y su radio
+function lgrCopa(g){if(g.userData.lgrC)return g.userData.lgrC;const p=g.attributes.position,B=new Float32Array(24);let y0=1e9,y1=-1e9,R=0;for(let i=0;i<p.count;i++){const y=p.getY(i);y0=Math.min(y0,y);y1=Math.max(y1,y)}const h=(y1-y0)/24||1;for(let i=0;i<p.count;i++){const r=Math.hypot(p.getX(i),p.getZ(i)),k=Math.min(23,Math.floor((p.getY(i)-y0)/h));B[k]=Math.max(B[k],r);R=Math.max(R,r)}let k=0;while(k<23&&B[k]<R*.45)k++;return g.userData.lgrC=[y0+k*h,y1,R]}
+const LGR_ARB=/arb|copa|pino|palm|eucal|bosque|sombrilla_calzoa|palo_calzoa|toalla_calzoa/i,LGR_POS=/^(farolas?|postes?|baculos?|charcos)$/i,LGR_NO=/hoja|peat|seto|cerca|lagares|senda/i;
+function lgrLimpia(o){const D=LGR.D,u=o.userData,pos=LGR_POS.test(o.name),A=o.instanceMatrix.array,g=o.geometry;o.updateWorldMatrix(true,false);const W=o.matrixWorld.elements,C=pos?null:lgrCopa(g);let n=0;
+ for(let i=0,N=o.instanceMatrix.count;i<N;i++){const k=i*16,a=A[k+12],b=A[k+13],c=A[k+14];if(!A[k+5]&&!A[k+4]&&!A[k+6])continue;const x=W[0]*a+W[4]*b+W[8]*c+W[12],z=W[2]*a+W[6]*b+W[10]*c+W[14];if(!D.ojoG.has(Math.round(x/.4)*8192+Math.round(z/.4)))continue;
+  const cx=Math.round(x/.04),cz=Math.round(z/.04);let f=D.pisa.has(cx*8192+cz);
+  if(!f&&C){const y=W[1]*a+W[5]*b+W[9]*c+W[13];let M=A,q=k;if(A[k+5]<2e-5&&ARR.cerca)for(const e in ARR.cerca){const s=ARR.cerca[e].S.get(o.id+':'+i);if(s&&s.M){M=s.M;q=0}}   // los de al lado están dibujados en copas_cerca: su tamaño de verdad está allí
+   const sy=Math.hypot(M[q+4],M[q+5],M[q+6]),R=C[2]*Math.max(Math.hypot(M[q],M[q+1],M[q+2]),Math.hypot(M[q+8],M[q+9],M[q+10])),y0=y+C[0]*sy,y1=y+C[1]*sy,l=LGR_PAS+R*.85,r=Math.ceil(l/.04);
+   for(let s=-r;s<=r&&!f;s++)for(let t=-r;t<=r;t++){if((s*s+t*t)*.0016>l*l)continue;const h=D.ojo.get((cx+s)*8192+cz+t);if(h!==undefined&&y0<h+LGR_ALT&&y1>h+.03){f=true;break}}}
+  if(f){for(let q=0;q<12;q++)A[k+q]=0;n++}}
+ if(n)o.instanceMatrix.needsUpdate=true;LGR.quit=(LGR.quit||0)+n}
+function lgrPoda(dt){const D=LGR.D,V=LGR.pod||(LGR.pod={m:new WeakMap(),q:[],t:0});if(!D.ojo)lgrOjo(D);const ya=performance.now();
+ if(!V.q.length&&(V.t-=dt)<0){V.t=1.2;scene.traverse(o=>{if(!o.isInstancedMesh||!o.instanceMatrix)return;const u=o.userData,e=V.m.get(o);if(e&&(e.n>2||ya<e.t))return;if(!e&&(LGR_NO.test(o.name)||!(u.arr||u.arrE||u.cst||u.c2||u.c3||u.c4||LGR_ARB.test(o.name)||LGR_POS.test(o.name)))){V.m.set(o,{n:9});return}V.q.push(o)})}
+ while(V.q.length&&performance.now()-ya<2.5){const o=V.q.pop(),e=V.m.get(o)||{n:0,t:0};e.n++;e.t=ya+(e.n<2?5000:10000);V.m.set(o,e);try{lgrLimpia(o)}catch(q){console.warn('lagares poda',o.name,q)}}}
+function lgrMundo(dt){if(typeof SFO!=='undefined'&&!SFO.listo&&!SFO.off)return;const D=LGR.D,X=P.x,Y=P.y;let hecho=false,cer=false;if(LGR.on&&!LGR.go&&typeof sfoPrevia==='function')sfoPrevia();for(const T of LGR.TR){const d=Math.hypot(T.x-X,T.z-Y),ver=d<(window.LITE?6:10)&&!RACE.on;if(ver&&!T.G&&!hecho){hecho=true;try{lgrTrozo(T)}catch(e){console.warn('lagares trozo',e);T.G=new THREE.Group()}}
+  if(T.G){T.G.visible=ver;if(T.RA)T.RA.visible=LGR.on;cer=cer||ver}}
+ if(cer)lgrPoda(dt);
  if(LGR.M&&LGR.M.agua)LGR.M.agua.map.offset.y=(LGR.M.agua.map.offset.y+dt*.9)%1;if(typeof SFO!=='undefined'&&SFO.cae)SFO.cae.offset.y=(SFO.cae.offset.y+dt*.7)%1;if(LGR.esp)LGR.esp.scale.setScalar(1+.08*Math.sin(performance.now()/130))}
 // ---- la bici y el ciclista (lagaresbici.js, lo mete edit_lagares.py): doble suspensión de 29" que trabaja de verdad, transmisión con cadena,
 // frenos de disco y cubiertas de tacos; el ciclista es una malla viva (columna, caderas, brazos y piernas doblan sin costuras, con arrugas en la ropa)
