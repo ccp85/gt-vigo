@@ -111,7 +111,10 @@ function bcmUpdate(dt){const o=BCM.o;dt=Math.min(dt,.05);if(!P.tun){FOG.far=20*(
  if(!LGR.eng&&soundOn)lgrSon(true);{const D=LGR.D;if(BCM.sA==null&&D){BCM.sA=0;BCM.sT=0;for(let i=0;i<D.n;i++){if(!BCM.sA&&D.k[i]==='2')BCM.sA=i*D.p;if(!BCM.sT&&D.k[i]==='0')BCM.sT=i*D.p+.001}}BCM.sn=Object.assign(BCM.sn||{},{v:vv,air:o.air,caida:null,der:false,s:asf||!hier&&!en?BCM.sA:en?S0:BCM.sT,d:hier?.1:0});lgrSonTick(BCM.sn,dt)}
  // cámara
  const d=.155+.045*vv,w=LGR_V1.set(P.x-X*d,o.y+.085,P.y-Z*d),cs=document.getElementById('vel').firstChild,kmh=Math.round(vv/LGR_E*3.6*LGR_KMH);
- if(CAMC===2){camCenital(dt,o.y,Math.min(1,vv),.6);hudAccion(dt);cs.nodeValue=kmh;return}cabOff();pcam.up.set(0,1,0);if(!camInit){pcam.position.copy(w);camInit=true}else pcam.position.lerp(w,Math.min(1,dt*7));pcam.lookAt(P.x+X*.12,o.y+.035,P.y+Z*.12);pcam.fov=(cv.clientWidth<cv.clientHeight?70:58)+10*vv;pcam.updateProjectionMatrix();hudAccion(dt);if(__PRO.pide)proCam(dt,o.y);cs.nodeValue=kmh}
+ if(CAMC===2){camCenital(dt,o.y,Math.min(1,vv),.6);hudAccion(dt);cs.nodeValue=kmh;return}cabOff();
+ // primera persona (bicipov.js)
+ if(bpvMundo()){bpvCam(W,dt,{a:P.a,pit:o.air?rz:o.pitch,gira:0,rx,giro:o.giro,v:vv/LGR_E,vib:asf||o.air?.15:1,fr:frn,h:PRO.h*BCM_K,su:gy,kmh,kk:.001*LGR_KMH,en:o.en,spr:spr&&!o.air,ago:o.ago});hudAccion(dt);cs.nodeValue=kmh;return}
+pcam.up.set(0,1,0);if(!camInit){pcam.position.copy(w);camInit=true}else pcam.position.lerp(w,Math.min(1,dt*7));pcam.lookAt(P.x+X*.12,o.y+.035,P.y+Z*.12);pcam.fov=(cv.clientWidth<cv.clientHeight?70:58)+10*vv;pcam.updateProjectionMatrix();hudAccion(dt);if(__PRO.pide)proCam(dt,o.y);cs.nodeValue=kmh}
 // barandilla: quien va por una pasarela no se sale de ella hasta que se acaba
 function bcmTabla(m){const q=bcmSitio(P.x,P.y);if(!q||q.t!==1||Math.abs(q.d)>.12){BCM.tab=false;return false}if(!BCM.tab){if(Math.abs(q.d)<.07)BCM.tab=true;else return false}if(Math.abs(q.d)<=m)return false;const p=lgrAt(q.s),d=Math.sign(q.d)*m;P.x=p.x-p.tz*d;P.y=p.z+p.tx*d;return true}
 {const u0=updateCar;updateCar=function(dt){if(BCM.off)return u0(dt);const j=bcmJuega();if(MODO==='bici'){if(BCM.G)BCM.G.visible=!j;if(!j&&BCM.o){bcmUpdate(dt);return}u0(dt);return}

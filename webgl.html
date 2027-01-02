@@ -38405,7 +38405,7 @@ function mpvCuadro(kmh){const{c,g,t}=MPV.cu,W=c.width,H=c.height,i=MPV.i,TAU=Mat
   // retrovisores: la imagen de cabina.js, al doble de resolución que en el coche
   if(MPV.me.length){qy.setFromAxisAngle(Y,P.a);if(CAB.rt&&CAB.rt.width<640&&!window.LITE)CAB.rt.setSize(640,192);cabEspejo(MPV.eye,qy);const E=CAB.espMat;for(const m of MPV.me){if(m.material.map!==E.map){m.material.map=E.map;m.material.needsUpdate=true}m.material.color.copy(E.color)}}}}
 // ---------- fin de motopov.js
-function camCambia(){if(MODO==='nado'){nviCambia();return}CAMC=CAMC===0?1:CAMC===1&&cabOK()?3:0;try{localStorage.setItem('gtvigo_cam',CAMC)}catch(e){}if(CAMC!==3)cabOff();camInit=false;window.CD=undefined;const t_=CAMC===3?(mpvMoto()?'🎥 Primera persona':'🎥 Vista interior'):CAMC?(__PRO.act?'🎥 Cámara alta':'🎥 Cámara pegada al coche'):__PRO.act?'🎥 Cámara cercana':'🎥 Cámara de persecución';if(RACE.on)aviso(t_,1.1,'peq');else mostrar(t_)}
+function camCambia(){if(MODO==='nado'){nviCambia();return}CAMC=CAMC===0?1:CAMC===1&&cabOK()?3:0;try{localStorage.setItem('gtvigo_cam',CAMC)}catch(e){}if(CAMC!==3)cabOff();camInit=false;window.CD=undefined;const t_=CAMC===3?(mpvMoto()||MODO==='bici'?'🎥 Primera persona':'🎥 Vista interior'):CAMC?(__PRO.act?'🎥 Cámara alta':'🎥 Cámara pegada al coche'):__PRO.act?'🎥 Cámara cercana':'🎥 Cámara de persecución';if(RACE.on)aviso(t_,1.1,'peq');else mostrar(t_)}
 document.getElementById('bCam').onclick=camCambia;addEventListener('keydown',e=>{if(driving&&e.code==='KeyC'&&!e.repeat)camCambia()});
 // ---------- Choques con otros coches: sí / no (choques.js)
 // Botón en la barra de conducción (y tecla O). Por defecto "sí" (dic 2026; antes atravesabas el tráfico);
@@ -41975,7 +41975,7 @@ function svTorno(dt){SV.tT=(SV.tT||0)-dt;if(SV.tT<=0){SV.tT=.12;svSnd('torno')}}
 // (datos en lagares.json): misma orilla, puentes, pasos de calle y nombres. La senda está siempre en el mundo: se monta por trozos al acercarse.
 //  - Recorrido: ruta completa (12 km reales, unos 5 minutos) o uno de los tres tramos: Cova da Serpe, Castrelos y Samil.
 //  - Modos: Carrera (contra 5 ciclistas) y Contrarreloj (oro, plata y bronce).
-//  - ▲ / W pedalear · ▼ / S freno · ◀ ▶ girar · Espacio saltar · Mayús esprintar · H timbre · C cámara · R volver a la senda · Retroceso reiniciar · Esc pausa.
+//  - ▲ / W pedalear · ▼ / S freno · ◀ ▶ girar · Espacio saltar · Mayús esprintar · H timbre · C cámara (lejos, cerca y primera persona) · R volver a la senda · Retroceso reiniciar · Esc pausa.
 //  - La senda no gira sola: en cada curva hay que girar, y el agarre tiene un límite (LGR_AG): deprisa, la bici se abre. Freno + giro = derrape, que cierra
 //    la curva y da energía y puntos. Cuesta abajo se coge velocidad de verdad. Las curvas fuertes (D.cur) llevan paneles de flechas.
 //  - El esprint se agota y hay que dejar que se recupere. Las medallas (LGR_MED) están medidas con una simulación que conduce bien.
@@ -42216,7 +42216,7 @@ function lbBascu(key,L,q){return lbHaz(key+'-ba',()=>{const G=[],{RA,PV,BB}=LB,C
 // ---- dirección, en los ejes de la pipa (y hacia arriba): tijas de la horquilla, potencia, manillar, puños, mandos, placa y las manos con guantes
 const lbDirQ=(()=>{let M=null;return()=>M||(M=new THREE.Matrix4().makeRotationZ(LB.TAU).setPosition(LB.HB[0],LB.HB[1],0).invert())})();
 const LB_PU=[.398,1.052,.335];   // centro del puño derecho con la dirección recta
-function lbDir(key,L,q,sola){return lbHaz(key+(sola?'-ds':'-di'),()=>{const G=[],N=0x17191d,V=new THREE.Vector3(),loc=p=>{V.set(...p).applyMatrix4(lbDirQ());return[V.x,V.y,V.z]},T=(p,s,o)=>lbTubo(p.map(loc),s,o),Q=(a,b,r,l=10)=>lbCil(loc(a),loc(b),r,l),m=q?14:8;
+function lbDir(key,L,q,sola){return lbHaz(key+(sola==='m'?'-dm':sola?'-ds':'-di'),()=>{const G=[],N=0x17191d,V=new THREE.Vector3(),loc=p=>{V.set(...p).applyMatrix4(lbDirQ());return[V.x,V.y,V.z]},T=(p,s,o)=>lbTubo(p.map(loc),s,o),Q=(a,b,r,l=10)=>lbCil(loc(a),loc(b),r,l),m=q?14:8;
  // en los ejes de la pipa, la horquilla baja recta y va adelantada .044
  const of=.044;for(const s of[-1,1])G.push(lbP(lbCil([of,-.02,s*.067],[of,-.3,s*.067],.0175,m),L.ba,'anod'),lbP(lbCil([of,-.008,s*.067],[of,.012,s*.067],.0195,m),s>0?0x2f7fd6:N,'anod'));
  G.push(lbP(lbTubo([[of,-.014,-.08],[of*.55,-.006,-.04],[of*.2,-.002,0],[of*.55,-.006,.04],[of,-.014,.08]],[[0,.02,.018],[.5,.026,.018],[1,.02,.018]],{n:12,m:10,ref:[0,1,0]}),L.ho,'pintura'),lbP(lbCil([0,0,0],[0,.155,0],.0143,12),N,'anod'),lbP(lbCil([0,.11,0],[0,.122,0],.021,12),L.ba,'anod'));
@@ -42229,15 +42229,18 @@ function lbDir(key,L,q,sola){return lbHaz(key+(sola?'-ds':'-di'),()=>{const G=[]
   if(q)G.push(lbP(T([[.442,1.04,z(.155)],[.49,1.06,z(.09)],[.5,1.0,z(.02)],[.455,.92,s>0?.034:-.034]],[[0,.0027,.0027],[1,.0027,.0027]],{n:9,m:5,ref:[0,1,0]}),0x101113,'goma'))}
  // placa con el dorsal
  if(!sola){const g=lbMalla(4,4,(u,v)=>{const z=(u-.5)*.19,y=(v-.5)*.15;return[.497-z*z*1.4+y*-.42,1.028+y*.92,z*(1-.12*Math.max(0,-y)/.075)]},(u,v)=>[.75+.25*(1-u),1-(.5+.25*(1-v))]);g.applyMatrix4(lbDirQ());G.push(lbP(g,0xffffff))}
+ // sola 'm': nada más que las manos, sin guantes (bicipov.js)
+ const des=sola==='m',tm=des?'piel':'tela';if(des)G.length=0;
  // manos: palma, dedos cerrados sobre el puño, índice en la maneta y pulgar por debajo
- if(!sola)for(const s of[-1,1]){const g=L.gu,B=LB_PU,bz=s*(B[2]-.002),c=[B[0],B[1]];const ded=(z,a0,a1,r,t,tip)=>{const p=[];for(let i=0;i<=5;i++){const a=a0+(a1-a0)*i/5;p.push([c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r,z])}return T(p,[[0,t*1.1,t*1.05],[.8,t,t],[1,t*.55,t*.6]],{n:q?9:5,m:q?8:5,ref:[0,0,1]})};
-  G.push(lbP(T([[c[0]-.062,c[1]+.030,bz+s*.006],[c[0]-.034,c[1]+.030,bz+s*.003],[c[0]-.004,c[1]+.027,bz],[c[0]+.014,c[1]+.02,bz]],[[0,.02,.028],[.3,.019,.037],[.8,.0145,.041],[1,.009,.038]],{n:q?9:5,m:q?14:8,e:.85}),g,'tela'));
-  G.push(lbP(lbZ(new THREE.SphereGeometry(.024,10,8),...loc([c[0]-.02,c[1]+.006,bz+s*.014]),0,0,0,1,.8,1.5),g,'tela'));   // base de la palma
-  G.push(lbP(T([[c[0]-.05,c[1]+.053,bz+s*.004],[c[0]-.01,c[1]+.045,bz]],[[0,.004,.02],[1,.003,.03]],{n:3,m:8}),N,'plast'));   // refuerzo del dorso
-  for(const[z,k]of[[.012,1],[.032,1],[.05,.9]])G.push(lbP(ded(bz+s*(z-.014),1.25,-2.2,.0265,.0105*k),g,'tela'));
-  G.push(lbP(T([[c[0]+.012,c[1]+.024,bz-s*.026],[c[0]+.042,c[1]+.016,bz-s*.03],[c[0]+.068,c[1]-.008,bz-s*.03],[c[0]+.064,c[1]-.028,bz-s*.029]],[[0,.0115,.011],[.7,.0095,.0095],[1,.006,.006]],{n:q?8:5,m:q?8:5}),g,'tela'));
-  G.push(lbP(T([[c[0]-.03,c[1]+.012,bz-s*.034],[c[0]-.014,c[1]-.012,bz-s*.046],[c[0]+.012,c[1]-.02,bz-s*.046]],[[0,.013,.013],[.6,.011,.011],[1,.007,.007]],{n:q?7:4,m:q?8:5}),g,'tela'));
-  G.push(lbP(T([[c[0]-.088,c[1]+.033,bz+s*.006],[c[0]-.055,c[1]+.031,bz+s*.006]],[[0,.0255,.032],[1,.0235,.031]],{m:q?14:8}),N,'tela'))}   // puño del guante
+ if(!sola||des)for(const s of[-1,1]){const g=des?L.piel:L.gu,B=LB_PU,bz=s*(B[2]-.002),c=[B[0],B[1]];const ded=(z,a0,a1,r,t,tip)=>{const p=[];for(let i=0;i<=5;i++){const a=a0+(a1-a0)*i/5;p.push([c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r,z])}return T(p,[[0,t*1.1,t*1.05],[.8,t,t],[1,t*.55,t*.6]],{n:q?9:5,m:q?8:5,ref:[0,0,1]})};
+  G.push(lbP(T([[c[0]-.062,c[1]+.030,bz+s*.006],[c[0]-.034,c[1]+.030,bz+s*.003],[c[0]-.004,c[1]+.027,bz],[c[0]+.014,c[1]+.02,bz]],[[0,.02,.028],[.3,.019,.037],[.8,.0145,.041],[1,.009,.038]],{n:q?9:5,m:q?14:8,e:.85}),g,tm));
+  G.push(lbP(lbZ(new THREE.SphereGeometry(.024,10,8),...loc([c[0]-.02,c[1]+.006,bz+s*.014]),0,0,0,1,.8,1.5),g,tm));   // base de la palma
+  if(!des)G.push(lbP(T([[c[0]-.05,c[1]+.053,bz+s*.004],[c[0]-.01,c[1]+.045,bz]],[[0,.004,.02],[1,.003,.03]],{n:3,m:8}),N,'plast'));   // refuerzo del dorso
+  for(const[z,k]of[[.012,1],[.032,1],[.05,.9]])G.push(lbP(ded(bz+s*(z-.014),1.25,-2.2,.0265,.0105*k),g,tm));
+  G.push(lbP(T([[c[0]+.012,c[1]+.024,bz-s*.026],[c[0]+.042,c[1]+.016,bz-s*.03],[c[0]+.068,c[1]-.008,bz-s*.03],[c[0]+.064,c[1]-.028,bz-s*.029]],[[0,.0115,.011],[.7,.0095,.0095],[1,.006,.006]],{n:q?8:5,m:q?8:5}),g,tm));
+  G.push(lbP(T([[c[0]-.03,c[1]+.012,bz-s*.034],[c[0]-.014,c[1]-.012,bz-s*.046],[c[0]+.012,c[1]-.02,bz-s*.046]],[[0,.013,.013],[.6,.011,.011],[1,.007,.007]],{n:q?7:4,m:q?8:5}),g,tm));
+  if(des)G.push(lbP(T([[c[0]-.112,c[1]+.036,bz+s*.007],[c[0]-.08,c[1]+.033,bz+s*.006],[c[0]-.04,c[1]+.03,bz+s*.003]],[[0,.026,.029],[.5,.0235,.0295],[1,.0205,.036]],{n:6,m:q?14:8}),g,tm));   // muñeca
+  else G.push(lbP(T([[c[0]-.088,c[1]+.033,bz+s*.006],[c[0]-.055,c[1]+.031,bz+s*.006]],[[0,.0255,.032],[1,.0235,.031]],{m:q?14:8}),N,'tela'))}   // puño del guante
  return G})}
 // ---- botellas de la horquilla: suben y bajan con la rueda
 function lbBote(key,L,q){return lbHaz(key+'-bo',()=>{const G=[],of=.044,y1=-.549,N=0x17191d,m=q?14:8;
@@ -42290,7 +42293,7 @@ function lbCabeza(key,L,m,q){return lbHaz(key+'-ca',()=>{const G=[],N=0x17191d,{
 function lbMochila(key,L,q){return lbHaz(key+'-mo',()=>{const G=[],nu=q?20:12,nv=q?20:12;G.push(lbP(lbMalla(nu,nv,(u,v)=>{const a=(u-.5)*Math.PI,y=-.17+v*.35,f=Math.pow(Math.max(0,1-Math.pow(Math.abs(2*v-1),6)),.34),w=(.1+.02*Math.sin(v*2.6))*f,d=(.085+.03*Math.sin((1-v)*2.5))*f*(v<.43?1.12:v<.47?.96:1);return[-Math.cos(a)*d-.004,y,Math.sign(Math.sin(a))*Math.pow(Math.abs(Math.sin(a)),.75)*w]},(u,v)=>[.5+.25*u,1-(.5+.25*(1-v))]),0xffffff));
  G.push(lbP(lbTubo([[-.03,.165,-.022],[-.045,.2,0],[-.03,.165,.022]],[[0,.005,.005],[1,.005,.005]],{n:7,m:6,ref:[1,0,0]}),0x17191d,'tela'));for(const k of[-1,1])G.push(lbP(lbTubo([[-.045,-.12,k*.1],[-.075,-.02,k*.106],[-.04,.1,k*.1]],[[0,.006,.002],[1,.006,.002]],{n:5,m:5,ref:[1,0,0]}),0x17191d,'tela'));return G})}
 // ---- el cuerpo vivo: tubos con anillos que se recolocan en cada fotograma sobre la columna, las piernas y los brazos
-function lbCuerpo(L,q){const p=[],mas=(k,n,m,co,sw,uv)=>{const o={k,n,m,i0:p.length?p[p.length-1].i0+p[p.length-1].n*(p[p.length-1].m+1):0,co,sw,uv};p.push(o);return o},k=q?1:.6,R_=x=>Math.max(5,Math.round(x*k));
+function lbCuerpo(L,q){const p=[],mas=(k,n,m,co,sw,uv)=>{if(L.liso&&!sw){co=L.liso;sw='tela'}const o={k,n,m,i0:p.length?p[p.length-1].i0+p[p.length-1].n*(p[p.length-1].m+1):0,co,sw,uv};p.push(o);return o},k=q?1:.6,R_=x=>Math.max(5,Math.round(x*k));
  mas('pelvis',R_(12),R_(26),0xffffff,null,(u,v)=>[.75+.25*(.1+.1*u),1-(.02+.2*v)]);mas('torso',R_(26),R_(34),0xffffff,null,(u,v)=>[.5*u,1-.5*(1-v)]);mas('cuello',5,R_(14),L.piel,'piel');
  for(const s of[0,1]){mas('pierna'+s,R_(20),R_(16),L.piel,'piel');mas('calcetin'+s,5,R_(14),L.fl,'tela');mas('pernera'+s,R_(18),R_(22),0xffffff,null,(u,v)=>[.75+.25*(s?u:1-u),1-.5*v]);if(L.rod)mas('rodillera'+s,R_(10),R_(18),0x1b1d21,'plast');
   mas('manga'+s,R_(L.corta?12:24),R_(18),0xffffff,null,(u,v)=>[.5+.25*(s?u:1-u),1-.5*(L.corta?v*.42:v)]);if(L.corta)mas('antebrazo'+s,R_(14),R_(14),L.piel,'piel')}
@@ -42351,7 +42354,7 @@ function lgrPosturaBici(W,{dt=.016,pie=0,spr=0,air=0,baj=0,giro=0,rx=0,pit=0,v=0
  // columna: cuatro tramos que se van inclinando de la pelvis al cuello; se ajusta hasta que llegan las manos
  const u1=.3*f,u2=.265*f,hz=.172*an,Y=S.lat*.12;let P0,P1,P2,P3,P4,HO;for(let it=0;it<14;it++){const d=(p,a,l,z)=>[p[0]+Math.sin(a)*l*f,p[1]+Math.cos(a)*l*f,p[2]+z];P1=H;P0=d(H,g1,-.1,0);P2=d(H,g1,.14,lz*.1);P3=d(P2,g2,.17,lz*.2);P4=d(P3,g3,.2,lz*.15-pedal*.008*sp);HO=[-1,1].map(s=>[P4[0]-Math.sin(g3)*.035*f+Math.cos(g3)*.0-.0,P4[1]-Math.cos(g3)*.035*f-.012-s*Y*.5,P4[2]+s*hz]);
   let e=0;for(let i=0;i<2;i++)e=Math.max(e,Math.hypot(mu[i][0]-HO[i][0],mu[i][1]-HO[i][1],mu[i][2]-HO[i][2]));if(e>(u1+u2)*.965){g1+=.02;g2+=.035;g3+=.03}else if(e<(u1+u2)*.6){g1-=.02;g2-=.03;g3-=.03}else break}
- U.J={H,mu,P4};if(U.solo)return;   // solo la bici: quien la lleva se coloca con estos puntos (bicimundo.js)
+ U.J={H,mu,P4};if(U.solo&&!U.pov)return;   // solo la bici: quien la lleva se coloca con estos puntos (bicimundo.js)
  const CO=[P0,P1,P2,P3,P4],LC=[.1,.14,.17,.2].map(x=>x*f),cz_=(s,o)=>{let i=0,q=s*f;while(i<3&&q>LC[i]){q-=LC[i];i++}const u=q/LC[i],a=CO[Math.max(0,i-1)],b=CO[i],c=CO[i+1],d=CO[Math.min(4,i+2)];let l=0;for(let j=0;j<3;j++){const m0=(c[j]-a[j])*(i?.5:1),m1=(d[j]-b[j])*(i<3?.5:1),u2_=u*u,u3=u2_*u;o.c[j]=(2*u3-3*u2_+1)*b[j]+(u3-2*u2_+u)*m0+(3*u2_-2*u3)*c[j]+(u3-u2_)*m1;o.t[j]=(6*u2_-6*u)*b[j]+(3*u2_-4*u+1)*m0+(6*u-6*u2_)*c[j]+(3*u2_-2*u)*m1;l+=o.t[j]*o.t[j]}l=Math.sqrt(l)||1;for(let j=0;j<3;j++)o.t[j]/=l;return o};
  const esc=T=>T,ai_=Math.min(1,v/14),tv=U.tv,nT=[0,0,-1],p=B.p;
  // ropa: arrugas donde dobla y la espalda del maillot, que flamea con el viento
@@ -42361,12 +42364,14 @@ function lgrPosturaBici(W,{dt=.016,pie=0,spr=0,air=0,baj=0,giro=0,rx=0,pit=0,v=0
  // cabeza: mira a la salida de la curva y se mantiene más derecha que la bici
  {const q=cu(.1,LB_Q),hr=-.04-S.pr*.55-U.g.rotation.z,yw=-S.giro*1.1,c=Math.cos(hr),n=Math.sin(hr),ox=-.012,oy=.052;U.cab.position.set(q.c[0]-(ox*c-oy*n),q.c[1]-(ox*n+oy*c),q.c[2]);U.cab.rotation.set(-S.lat*.5,yw,hr+ai_*.02*Math.sin(tv*13)*(1-se))}
  if(U.mo){const q=cz_(.385,LB_Q),a=Math.atan2(q.t[0],q.t[1]),d=.112;U.mo.position.set(q.c[0]-Math.cos(a)*d,q.c[1]+Math.sin(a)*d,q.c[2]);U.mo.rotation.set(0,0,-a+.03*Math.sin(tv*9)*(1-se))}
+ // en primera persona (bicipov.js) los hombros van detrás y por fuera de los ojos, y los brazos dan lo que haga falta para llegar
+ let bz=1;if(U.pov){const c=U.cab.position;HO=[-1,1].map(s=>[c.x-.2,c.y-.17,c.z+s*.235]);for(let i=0;i<2;i++)bz=Math.max(bz,Math.hypot(mu[i][0]-HO[i][0],mu[i][1]-HO[i][1],mu[i][2]-HO[i][2])*1.05/(u1+u2))}
  for(let i=0;i<2;i++){const s=i?1:-1,ab=(S.giro*s>0?S.giro*s*.9:0)+.1+.16*(de+bj+ai),C=lbIK([H[0],H[1],H[2]+s*cz],to[i],l1,l2,[1,.35,s*ab]),en=(q,o)=>lbCad(C,q*f,.07,o),F1=Math.min(1.6,C.fl);
   const n=C.n[2]<0?[-C.n[0],-C.n[1],-C.n[2]]:C.n;
   lbAnillos(B,p['pierna'+i],p['pierna'+i].T,.34,.87,en,n);lbAnillos(B,p['calcetin'+i],p['calcetin'+i].T,.69,.875,en,n,(q)=>.0012*Math.sin(q*330));if(p['rodillera'+i])lbAnillos(B,p['rodillera'+i],p['rodillera'+i].T,.355,.571,en,n,(q,w)=>Math.cos(w)>.2?.005*Math.exp(-Math.pow((q-.44)/.035,2))-.0025*(Math.abs(q-.405)<.008||Math.abs(q-.478)<.008?1:0):0);
   lbAnillos(B,p['pernera'+i],p['pernera'+i].T,-.06,.426,en,n,(q,w)=>{const c=Math.cos(w),in_=Math.exp(-Math.pow((q-.03)/.09,2)),ba=Math.exp(-Math.pow((q-.37)/.07,2));return in_*Math.max(0,c)*.006*Math.sin(q*120+w)*F1+ba*(c<0?.007*F1*Math.sin(q*135+Math.sin(w*2)):.002*Math.sin(q*80+w*3))+.0022*Math.sin(q*38+w*3+i)+(c<0&&q>.3?ai_*.004*Math.sin(tv*23+w*2+i*2):0)});
   // brazos: codos abiertos y hacia fuera cuando va de pie
-  const E=lbIK(HO[i],mu[i],u1,u2,[-.45-.2*se,-.5+.35*(1-se),s*(.35+.75*(1-se)+(-S.lat*s>0?.3:0))]),eb=(q,o)=>lbCad(E,q*f,.055,o),m=E.n,G1=Math.min(1.5,E.fl),T=p['manga'+i].T;
+  const E=lbIK(HO[i],mu[i],u1*bz,u2*bz,[-.45-.2*se,-.5+.35*(1-se),s*(.35+.75*(1-se)+(-S.lat*s>0?.3:0))]),eb=(q,o)=>lbCad(E,q*f*bz,.055,o),m=E.n,G1=Math.min(1.5,E.fl),T=p['manga'+i].T;
   lbAnillos(B,p['manga'+i],T,T[0][0],T[T.length-1][0],eb,m,(q,w)=>{const c=Math.cos(w);return Math.exp(-Math.pow((q-.3)/.07,2))*(c<0?.0065*G1*Math.sin(q*150+w):.0015*Math.sin(q*90))+.0018*Math.sin(q*48+w*3+i)+(q>.04?ai_*.0025*Math.sin(tv*25+q*40+w*2):0)});if(p['antebrazo'+i])lbAnillos(B,p['antebrazo'+i],p['antebrazo'+i].T,.13,.56,eb,m)}
  for(const q in p)lbNormales(B,p[q],1);B.g.attributes.position.needsUpdate=B.g.attributes.normal.needsUpdate=true}
 // ---- fin de la bici y el ciclista
@@ -42399,6 +42404,7 @@ function lgrSombra(){const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6),new
 #lgrHud .tip{position:absolute;bottom:calc(94px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);font:600 12.5px var(--body);background:rgba(12,28,18,.6);padding:5px 11px;border-radius:10px;white-space:nowrap;transition:opacity .6s}
 #lgrHud button.b{position:absolute;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(12,28,18,.55);color:#fff;font:800 11px var(--body);touch-action:none;pointer-events:auto;cursor:pointer;padding:0;width:64px;height:64px}#lgrHud button.b span{display:block;font:400 23px/1 system-ui}#lgrHud button.b.on{background:rgba(47,122,69,.95)}
 #lgrHud .bG{width:90px;height:90px;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}#lgrHud .bF{right:calc(max(12px,env(safe-area-inset-right,0px)) + 98px);bottom:calc(10px + env(safe-area-inset-bottom,0px))}#lgrHud .bJ{right:calc(max(12px,env(safe-area-inset-right,0px)) + 82px);bottom:calc(84px + env(safe-area-inset-bottom,0px))}#lgrHud .bT{right:max(12px,env(safe-area-inset-right,0px));bottom:calc(114px + env(safe-area-inset-bottom,0px))}#lgrHud .bH{left:max(12px,env(safe-area-inset-left,0px));bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+#lgrHud .bC{left:calc(max(12px,env(safe-area-inset-left,0px)) + 74px);bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 #lgrHud .bL{width:76px;height:76px;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px))}#lgrHud .bR{width:76px;height:76px;left:calc(max(12px,env(safe-area-inset-left,0px)) + 86px);bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 #lgrHud .est{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(112px + env(safe-area-inset-top,0px));font:800 18px var(--body);color:#ffdc5e;text-shadow:0 2px 6px rgba(0,0,0,.75);opacity:0;transition:opacity .25s}#lgrHud .est.on{opacity:1}
 #lgrHud .ra{color:#ffc21a;font-size:13px;margin-left:4px}#lgrHud .di{font-style:normal;font-size:13px;margin-left:5px;color:#7fe39a}#lgrHud .di.ma{color:#ff9c86}#lgrFicha .dif[hidden]{display:none}#lgrHud .tb.ago i{background:#c9564a}
@@ -42408,19 +42414,19 @@ function lgrSombra(){const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6),new
 const LGRF=document.createElement('div');LGRF.id='lgrFicha';LGRF.hidden=true;document.body.appendChild(LGRF);
 const LGRH=document.createElement('div');LGRH.id='lgrHud';LGRH.hidden=true;LGRH.innerHTML=`<div class="mar"></div><canvas class="rut" width="1240" height="88"></canvas><button class="x" title="Pausa" aria-label="Pausa">⏸</button><div class="hit"></div><div class="est" aria-live="polite"></div><div class="msg"></div><div class="cta"></div><div class="tip"></div>
 <div class="vel"><b class="kmh">0</b><small>km/h</small><div class="tb"><i></i></div></div>
-<button class="b bL" data-k="l" aria-label="Izquierda"><span>◀</span></button><button class="b bR" data-k="r" aria-label="Derecha"><span>▶</span></button><button class="b bH" data-k="h" aria-label="Timbre"><span>🔔</span></button>
+<button class="b bL" data-k="l" aria-label="Izquierda"><span>◀</span></button><button class="b bR" data-k="r" aria-label="Derecha"><span>▶</span></button><button class="b bH" data-k="h" aria-label="Timbre"><span>🔔</span></button><button class="b bC" data-k="c" aria-label="Cambiar cámara"><span>🎥</span></button>
 <button class="b bF" data-k="f"><span>▼</span>Freno</button><button class="b bJ" data-k="s"><span>⤴</span>Salto</button><button class="b bT" data-k="t"><span>⚡</span>Esprint</button><button class="b bG" data-k="g"><span>▲</span>Pedal</button>`;document.body.appendChild(LGRH);
 LGRH.querySelector('.x').onclick=()=>lgrPausa();
-LGRH.querySelectorAll('button.b').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');if(k==='h')lgrTimbre();else if(k==='s')LGR.salta=.16;else LGR.k[k]=1});for(const t of['pointerup','pointercancel','pointerleave'])b.addEventListener(t,()=>{if(!b.classList.contains('on'))return;b.classList.remove('on');if(k in LGR.k)LGR.k[k]=0})});
+LGRH.querySelectorAll('button.b').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');if(k==='h')lgrTimbre();else if(k==='c')bpvCambia();else if(k==='s')LGR.salta=.16;else LGR.k[k]=1});for(const t of['pointerup','pointercancel','pointerleave'])b.addEventListener(t,()=>{if(!b.classList.contains('on'))return;b.classList.remove('on');if(k in LGR.k)LGR.k[k]=0})});
 const LGR_TECLAS={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'g',KeyW:'g',ArrowDown:'f',KeyS:'f',ShiftLeft:'t',ShiftRight:'t'};
 addEventListener('keydown',e=>{if(!LGR.on&&!LGR.ficha)return;const c=e.code;
  if(LGR.ficha){if(c==='Escape'){if(!e.repeat){const b=LGRF.querySelector(LGR.pausa?'.go':'.no');b&&b.click()}}else if(LGR.pausa&&c==='Backspace')lgrReinicia();else if(c==='Enter'&&!e.repeat&&(document.activeElement===document.body||document.activeElement.classList.contains('go'))){const b=LGRF.querySelector('.go');b&&b.click();e.preventDefault()}if(!/^(Tab|Enter|Space)$/.test(c))e.preventDefault();e.stopImmediatePropagation();return}
- if(c==='KeyM'||c==='KeyN'||/^F\d/.test(c))return;if(c==='Escape'){if(!e.repeat)lgrPausa()}else if(c==='Backspace'){if(!e.repeat&&LGR.go&&!LGR.acaba)lgrReinicia()}else if(LGR_TECLAS[c])LGR.k[LGR_TECLAS[c]]=1;else if(!e.repeat){if(c==='Space')LGR.salta=.16;else if(c==='KeyH')lgrTimbre();else if(c==='KeyC')LGR.cam.lejos=!LGR.cam.lejos;else if(c==='KeyR'&&LGR.yo&&!LGR.yo.caida&&LGR.go)lgrCaer(LGR.yo,'reset')}
+ if(c==='KeyM'||c==='KeyN'||/^F\d/.test(c))return;if(c==='Escape'){if(!e.repeat)lgrPausa()}else if(c==='Backspace'){if(!e.repeat&&LGR.go&&!LGR.acaba)lgrReinicia()}else if(LGR_TECLAS[c])LGR.k[LGR_TECLAS[c]]=1;else if(!e.repeat){if(c==='Space')LGR.salta=.16;else if(c==='KeyH')lgrTimbre();else if(c==='KeyC')bpvCambia();else if(c==='KeyR'&&LGR.yo&&!LGR.yo.caida&&LGR.go)lgrCaer(LGR.yo,'reset')}
  e.preventDefault();e.stopImmediatePropagation()},true);
 addEventListener('keyup',e=>{if(!LGR.on)return;const k=LGR_TECLAS[e.code];if(k)LGR.k[k]=0;e.stopImmediatePropagation()},true);
 addEventListener('blur',()=>{for(const k in LGR.k)LGR.k[k]=0});
 // mando: stick o cruceta ◀ ▶ · RT pedalear · LT o Ⓑ freno · Ⓐ saltar · Ⓧ o RB esprintar · LB timbre · Ⓨ cámara · Vista reiniciar · Menú pausa
-function lgrPad(b,ax,dn){const p=k=>!!(b[k]&&b[k].pressed),V=k=>b[k]?b[k].value||(b[k].pressed?1:0):0;let x=Math.abs(ax[0]||0)<.18?0:ax[0],y=Math.abs(ax[1]||0)<.35?0:ax[1];if(p(14))x=-1;if(p(15))x=1;if(p(12))y=-1;if(p(13))y=1;LGR.padX=x;LGR.padY=y;LGR.padG=V(7);LGR.padF=Math.max(V(6),p(1)?1:0);LGR.padT=p(2)||p(5)?1:0;if(dn(0))LGR.salta=.16;if(dn(4))lgrTimbre();if(dn(3))LGR.cam.lejos=!LGR.cam.lejos;if(dn(8)&&LGR.go&&!LGR.acaba)lgrReinicia();else if(dn(9))lgrPausa()}
+function lgrPad(b,ax,dn){const p=k=>!!(b[k]&&b[k].pressed),V=k=>b[k]?b[k].value||(b[k].pressed?1:0):0;let x=Math.abs(ax[0]||0)<.18?0:ax[0],y=Math.abs(ax[1]||0)<.35?0:ax[1];if(p(14))x=-1;if(p(15))x=1;if(p(12))y=-1;if(p(13))y=1;LGR.padX=x;LGR.padY=y;LGR.padG=V(7);LGR.padF=Math.max(V(6),p(1)?1:0);LGR.padT=p(2)||p(5)?1:0;if(dn(0))LGR.salta=.16;if(dn(4))lgrTimbre();if(dn(3))bpvCambia();if(dn(8)&&LGR.go&&!LGR.acaba)lgrReinicia();else if(dn(9))lgrPausa()}
 // ---- sonidos: rodadura sobre la gravilla, piñón libre y timbre; los demás, los de las motos de agua
 function lgrSon(on){try{if(!on){if(LGR.eng){const E=LGR.eng;E.g.gain.setTargetAtTime(0,AC.currentTime,.05);setTimeout(()=>{try{E.s.stop()}catch(e){}},300);LGR.eng=null}return}if(LGR.eng||typeof AC==='undefined'||!AC||!master)return;
   const n=AC.sampleRate*2,bf=AC.createBuffer(1,n,AC.sampleRate),d=bf.getChannelData(0);let q=0;for(let i=0;i<n;i++){q=q*.82+(Math.random()*2-1)*.18;d[i]=q*2.2+(Math.random()<.0016?(Math.random()*2-1)*1.6:0)}const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=bf;s.loop=true;f.type='bandpass';f.frequency.value=900;f.Q.value=.5;g.gain.value=0;s.connect(f);f.connect(g);g.connect(master);s.start();LGR.eng={s,f,g,c:0}}catch(e){}}
@@ -42492,7 +42498,7 @@ function lgrEmpezar(re){if(!driving||!LGR.D)return;const D=LGR.D,T=lgrTramo(),M=
  const tp=LGRH.querySelector('.tip');tp.textContent='▲ pedalear · ◀ ▶ girar · Espacio saltar · Mayús esprintar · H timbre · ▼ freno · ▼ + ◀ ▶ derrape · Retroceso reiniciar · Esc pausa';tp.style.opacity=1;LGRH.querySelector('.cta').textContent='';if(!re)lgrMsg('⏳','Preparando la senda…',60);lgrHud(true);
  if(!re)try{gtvEv('minijuego/lagares-'+M+'-'+T.id,'Senda do Lagares '+M+' '+T.id)}catch(e){}}
 function lgrSuelta(g){g.traverse(q=>{if(q.isMesh){q.geometry&&!q.geometry.userData.lb&&q.geometry.dispose();for(const m of[].concat(q.material||[]))if(!m.userData.lb){try{REFLEJAN.delete(m);FAROMATS.delete(m)}catch(e){}m.dispose&&m.dispose()}}})}
-function lgrLimpiaJuego(){if(LGR.fan){LGR.bicis.push(LGR.fan.o);LGR.fan=null}for(const o of LGR.bicis){LGR.G.remove(o.g);LGR.G.remove(o.sh);lgrSuelta(o.g);o.sh.geometry.dispose();o.sh.material.dispose()}LGR.bicis=[];LGR.yo=null;for(const q of LGR.pool||[])q.visible=false;if(LGR.pol)for(const q of LGR.pol.P)q.t=9}
+function lgrLimpiaJuego(){bpvSale();if(LGR.fan){LGR.bicis.push(LGR.fan.o);LGR.fan=null}for(const o of LGR.bicis){LGR.G.remove(o.g);LGR.G.remove(o.sh);lgrSuelta(o.g);o.sh.geometry.dispose();o.sh.material.dispose()}LGR.bicis=[];LGR.yo=null;for(const q of LGR.pool||[])q.visible=false;if(LGR.pol)for(const q of LGR.pol.P)q.t=9}
 // al acabar, el vehículo queda en la calle más cercana a la bici (o donde estaba, si no se llegó a salir)
 function lgrVuelve(o){const A=LGR.antes;LGR.antes=null;try{if(o&&LGR.go&&MODO!=='pie'){const G=gpsGrafo(),i=G?gpsNodo(o.wx,o.wz):-1;if(i>=0){const q=G.ADJ[i],j=q&&q.length?(q[0].length?q[0][0]:q[0]):-1,a=j>=0?Math.atan2(-(G.Y[j]-G.Y[i]),G.X[j]-G.X[i]):0;Object.assign(P,{x:G.X[i],y:G.Y[i],a:isFinite(a)?a:0,v:0});P.z=groundY(P.x,P.y);return}}
   if(o&&LGR.go){P.x=o.wx;P.y=o.wz;P.z=groundY(P.x,P.y);return}if(A)Object.assign(P,A,{v:0})}catch(e){if(A)Object.assign(P,A,{v:0})}}
@@ -42582,7 +42588,9 @@ function lgrPose(o,dt){const p=lgrAt(o.s),x=p.x-p.tz*o.d,z=p.z+p.tx*o.d,U=o.g.us
 function lgrCamara(dt){const o=LGR.yo,C=LGR.cam;let hx=Math.cos(o.phi),hz=Math.sin(o.phi);{const a=lgrAt(o.s+.28,{});const dx=a.x-o.wx,dz=a.z-o.wz,l=Math.hypot(dx,dz)||1;hx=hx*.35+dx/l*.65;hz=hz*.35+dz/l*.65}if(!C.ini)C.hd=[hx,hz];const q=1-Math.exp(-dt*4.5);C.hd=[C.hd[0]+(hx-C.hd[0])*q,C.hd[1]+(hz-C.hd[1])*q];const l=Math.hypot(...C.hd)||1,dx=C.hd[0]/l,dz=C.hd[1]/l,lj=C.lejos?1:.68;
  let bk=(.17+o.v*.045)*(C.lejos?1:.59),up=(.072+(o.air?.02:0))*lj;if(o.gran){bk=.34;up=.07}if(LGR.fase==='carga'||!LGR.go){bk*=1.15;up*=1.1}const sa=Math.max(LGR.T.a-.5,o.s-bk),wp=LGR_V1.set(o.wx-dx*bk,Math.max(o.y+up,lgrAt(sa).y+.045),o.wz-dz*bk),wl=LGR_V2.set(o.wx+dx*.16,o.y+.036-Math.max(-.02,Math.min(.03,-lgrAt(o.s+.3).sl*.05)),o.wz+dz*.16);
  if(!C.ini){C.p.copy(wp);C.l.copy(wl);C.ini=true}else{C.p.lerp(wp,1-Math.exp(-dt*9));C.l.lerp(wl,1-Math.exp(-dt*12))}C.sh=Math.max(0,(C.sh||0)-dt*1.5);const sh=C.sh+(LGR.sust>0?.15:0);pcam.position.copy(C.p);if(sh>0){pcam.position.x+=(Math.random()-.5)*.004*sh;pcam.position.y+=(Math.random()-.5)*.004*sh}pcam.lookAt(C.l);
- const fov=(cv.clientWidth<cv.clientHeight?76:60)+Math.min(19,o.v*18)+(o.spr?5:0);pcam.fov+=(fov-pcam.fov)*(1-Math.exp(-dt*4));pcam.updateProjectionMatrix();{const W=TIEMPO.W;FOG.far=30*(1-.7*W.fog)*(1-.3*W.rain);FOG.near=7*(1-.85*W.fog)}}
+ const fov=(cv.clientWidth<cv.clientHeight?76:60)+Math.min(19,o.v*18)+(o.spr?5:0);pcam.fov+=(fov-pcam.fov)*(1-Math.exp(-dt*4));pcam.updateProjectionMatrix();{const W=TIEMPO.W;FOG.far=30*(1-.7*W.fog)*(1-.3*W.rain);FOG.near=7*(1-.85*W.fog)}
+ // primera persona (bicipov.js)
+ if(bpvJuego()){const r=o.g.rotation,cae=!!o.caida&&o.caida.tipo!=='reset';o.g.visible=true;bpvCam(o.g,dt,{a:r.y,pit:o.air?r.z-o.p:o.pitch,gira:o.p,rx:r.x,giro:o.giro,v:o.v/LGR_E,vib:o.air||lgrTipo(o.s)===2?.1:1,fr:!!LGR.k.f&&!o.air&&o.v>.1,cae,h:1,su:lgrSuelo(o.s,o.d),kmh:Math.round(o.v/LGR_K*3.6*LGR_KMH),km:Math.max(0,o.s-LGR.T.a)/(LGR.D.fin-LGR.D.ini)*12,en:o.en,spr:!!o.spr&&!o.air,ago:!!o.ago})}}
 function lgrHud(todo){const o=LGR.yo,q=LGRH,T=LGR.T;if(!o)return;if(todo||LGR.hudT<=0){LGR.hudT=.1;const pos=lgrOrden().indexOf(o)+1,f=Math.max(0,Math.min(1,(o.s-T.a)/(T.b-T.a))),km=(T.b-T.a)/(LGR.D.fin-LGR.D.ini)*12*(1-f);
   q.querySelector('.mar').innerHTML=(LGR.modo==='carrera'?`<div class="po"><small>Puesto</small><b>${pos}º<span style="font-size:12px;opacity:.75">/${LGR.bicis.length}</span></b></div>`:`<div class="po"><small>Medalla</small><b>${['🥇','🥈','🥉','—'][(k=>k<0?3:k)(lgrMed(T).findIndex(m=>LGR.t+(1-f)*lgrMed(T)[1]<=m))]}</b></div>`)+`<div><small>Tiempo</small><b>${lgrT(LGR.go?o.fin??LGR.t:0)}${LGR.go&&LGR.fan&&LGR.fan.dif!=null&&LGR.t>1?`<i class="di${LGR.fan.dif>0?' ma':''}">${LGR.fan.dif>0?'+':'−'}${Math.abs(LGR.fan.dif).toFixed(1).replace('.',',')}</i>`:''}</b></div><div><small>Quedan</small><b>${km.toFixed(1).replace('.',',')} km</b></div><div><small>Estilo</small><b>${LGR.pts.toLocaleString('es')}${LGR.rch>1?`<span class="ra">×${LGR.rch}</span>`:''}</b></div><div><small>Monedas</small><b>${LGR.mon}</b></div>`;
   // la ruta, de Lavadores a Samil, con los sitios y los ciclistas
@@ -42903,7 +42911,10 @@ function bcmUpdate(dt){const o=BCM.o;dt=Math.min(dt,.05);if(!P.tun){FOG.far=20*(
  if(!LGR.eng&&soundOn)lgrSon(true);{const D=LGR.D;if(BCM.sA==null&&D){BCM.sA=0;BCM.sT=0;for(let i=0;i<D.n;i++){if(!BCM.sA&&D.k[i]==='2')BCM.sA=i*D.p;if(!BCM.sT&&D.k[i]==='0')BCM.sT=i*D.p+.001}}BCM.sn=Object.assign(BCM.sn||{},{v:vv,air:o.air,caida:null,der:false,s:asf||!hier&&!en?BCM.sA:en?S0:BCM.sT,d:hier?.1:0});lgrSonTick(BCM.sn,dt)}
  // cámara
  const d=.155+.045*vv,w=LGR_V1.set(P.x-X*d,o.y+.085,P.y-Z*d),cs=document.getElementById('vel').firstChild,kmh=Math.round(vv/LGR_E*3.6*LGR_KMH);
- if(CAMC===2){camCenital(dt,o.y,Math.min(1,vv),.6);hudAccion(dt);cs.nodeValue=kmh;return}cabOff();pcam.up.set(0,1,0);if(!camInit){pcam.position.copy(w);camInit=true}else pcam.position.lerp(w,Math.min(1,dt*7));pcam.lookAt(P.x+X*.12,o.y+.035,P.y+Z*.12);pcam.fov=(cv.clientWidth<cv.clientHeight?70:58)+10*vv;pcam.updateProjectionMatrix();hudAccion(dt);if(__PRO.pide)proCam(dt,o.y);cs.nodeValue=kmh}
+ if(CAMC===2){camCenital(dt,o.y,Math.min(1,vv),.6);hudAccion(dt);cs.nodeValue=kmh;return}cabOff();
+ // primera persona (bicipov.js)
+ if(bpvMundo()){bpvCam(W,dt,{a:P.a,pit:o.air?rz:o.pitch,gira:0,rx,giro:o.giro,v:vv/LGR_E,vib:asf||o.air?.15:1,fr:frn,h:PRO.h*BCM_K,su:gy,kmh,kk:.001*LGR_KMH,en:o.en,spr:spr&&!o.air,ago:o.ago});hudAccion(dt);cs.nodeValue=kmh;return}
+pcam.up.set(0,1,0);if(!camInit){pcam.position.copy(w);camInit=true}else pcam.position.lerp(w,Math.min(1,dt*7));pcam.lookAt(P.x+X*.12,o.y+.035,P.y+Z*.12);pcam.fov=(cv.clientWidth<cv.clientHeight?70:58)+10*vv;pcam.updateProjectionMatrix();hudAccion(dt);if(__PRO.pide)proCam(dt,o.y);cs.nodeValue=kmh}
 // barandilla: quien va por una pasarela no se sale de ella hasta que se acaba
 function bcmTabla(m){const q=bcmSitio(P.x,P.y);if(!q||q.t!==1||Math.abs(q.d)>.12){BCM.tab=false;return false}if(!BCM.tab){if(Math.abs(q.d)<.07)BCM.tab=true;else return false}if(Math.abs(q.d)<=m)return false;const p=lgrAt(q.s),d=Math.sign(q.d)*m;P.x=p.x-p.tz*d;P.y=p.z+p.tx*d;return true}
 {const u0=updateCar;updateCar=function(dt){if(BCM.off)return u0(dt);const j=bcmJuega();if(MODO==='bici'){if(BCM.G)BCM.G.visible=!j;if(!j&&BCM.o){bcmUpdate(dt);return}u0(dt);return}
@@ -42911,6 +42922,62 @@ function bcmTabla(m){const q=bcmSitio(P.x,P.y);if(!q||q.t!==1||Math.abs(q.d)>.12
 // en táctil, los dos botones de la derecha: saltar y esprintar
 {const st=document.createElement('style');st.textContent='body.bici #pad .alt [data-k]{display:block}body.bici.heli #pad .alt [data-k],body.bkg #pad .alt [data-k]{display:block}@media (min-width:700px) and (pointer:fine){body.bici #pad .alt [data-k]{display:none}}';document.head.appendChild(st)}
 // ---------- fin de bicimundo.js
+// ---------- La bici en primera persona (bicipov.js) ----------
+// 🎥 Cámara (tecla C) llega también a la vista en primera persona en bici: en el mundo abierto (bicimundo.js) y en el minijuego (lagares.js).
+// La cámara va en los ojos del ciclista de lagaresbici.js: el cuerpo es el mismo, así que los brazos, las manos, las piernas y la horquilla se
+// mueven de verdad. Mientras dura, la cabeza, la mochila y el pecho solo dan sombra, y el manillar y la rueda de delante salen con el detalle
+// alto. En el mundo abierto la bici la lleva tu personaje (bcmJinete): de cintura para arriba solo da sombra, y los brazos que se ven son
+// los del ciclista, con su camiseta y sus manos (BPV.PJ). En la potencia va un ciclocomputador con la velocidad, el recorrido y la energía del esprint. La cabeza se inclina en las curvas menos
+// que la bici, mira a la salida, sigue las cuestas, tiembla con el firme y, en los mortales, da la vuelta entera.
+// window.__BICIPOV_OFF=true la quita. Va detrás de bicimundo.js. Estado en window.__BPV.
+const BPV={on:false,W:null,sw:[],p:new THREE.Vector3(),ini:false,pit:0,rol:0,mir:0,fov:0,t:0,km:0,
+ OJO:[-.2,.12],MIRA:-.55,   // ojo respecto al cuello (adelante, arriba, en metros) y lo que baja la mirada
+ PJ:{piel:0xf0bf94,liso:0xf6f5f1,corta:1,fl:0xf6f5f1,gu:0xf0bf94},   // los colores de mkPersona
+ nada:new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}),v:new THREE.Vector3(),s:new THREE.Vector3(),e:new THREE.Euler(0,0,0,'YZX'),q:new THREE.Quaternion(),ba:new THREE.Quaternion(),co:null};window.__BPV=BPV;
+const bpvMundo=()=>!BCM.off&&!window.__BICIPOV_OFF&&driving&&MODO==='bici'&&CAMC===3&&!!BCM.o&&!bcmJuega();
+const bpvJuego=()=>!window.__BICIPOV_OFF&&LGR.on&&!!LGR.cam.pov&&!!LGR.yo&&!LGR.acaba;
+try{LGR.cam.pov=localStorage.getItem('gtvigo_lagares_pov')==='1'}catch(e){}
+{const k0=cabOK;cabOK=function(){return MODO==='bici'&&!bcmJuega()?!BCM.off&&!window.__BICIPOV_OFF:k0()}}
+{const p0=proDentro;proDentro=function(){return BPV.on&&!LGR.on||p0()}}
+// C en el minijuego: lejos → cerca → primera persona
+function bpvCambia(){const C=LGR.cam;if(C.pov){C.pov=false;C.lejos=true}else if(C.lejos)C.lejos=false;else if(!window.__BICIPOV_OFF)C.pov=true;else C.lejos=true;C.ini=false;try{localStorage.setItem('gtvigo_lagares_pov',C.pov?'1':'0')}catch(e){}if(LGR.go)lgrMsg('',C.pov?'🎥 Primera persona':C.lejos?'🎥 Cámara de lejos':'🎥 Cámara de cerca',1)}
+// el ciclocomputador, en la potencia (en los ejes de la dirección)
+function bpvCompu(){const c=document.createElement('canvas');c.width=192;c.height=256;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;
+ const G=new THREE.Group(),n=new THREE.MeshStandardMaterial({color:0x15171a,roughness:.45}),caja=new THREE.Mesh(new THREE.BoxGeometry(.062,.084,.014),n),pan=new THREE.Mesh(new THREE.PlaneGeometry(.054,.072),new THREE.MeshBasicMaterial({map:t,color:0xd8d8d8})),sop=new THREE.Mesh(new THREE.BoxGeometry(.02,.03,.03),n);pan.position.z=.0076;sop.position.z=-.02;G.add(caja,pan,sop);
+ G.traverse(m=>{m.userData.noLote=true;if(m.isMesh)m.receiveShadow=true});const M=new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,1),new THREE.Vector3(.77,.64,0),new THREE.Vector3(-.64,.77,0)).setPosition(.446,1.068,0).premultiply(lbDirQ());M.decompose(G.position,G.quaternion,G.scale);G.scale.setScalar(1.3);return BPV.co={G,c,t,g:c.getContext('2d')}}
+function bpvPinta(d){const{g,t}=BPV.co,F='system-ui,sans-serif';g.fillStyle='#0c1512';g.fillRect(0,0,192,256);g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#f3fff6';g.font='900 112px '+F;g.fillText(d.kmh,96,112);g.fillStyle='#8fb8a0';g.font='700 24px '+F;g.fillText('km/h',96,138);g.fillStyle='#f3fff6';g.font='800 46px '+F;g.fillText(d.km.toFixed(d.km<10?2:1).replace('.',','),96,190);
+ g.fillStyle='#23332b';g.fillRect(16,212,160,24);g.fillStyle=d.ago?'#e0523e':d.spr?'#ff8a2f':'#ffc21a';g.fillRect(16,212,160*Math.max(0,Math.min(1,d.en)),24);t.needsUpdate=true}
+function bpvPon(o,k,v){BPV.sw.push([o,k,o[k]]);o[k]=v}
+function bpvEntra(W){bpvSale();if(BPV.ult!==W){BPV.ult=W;BPV.km=0}const U=W.userData,L=U.B.L,q=!window.LITE,key=Object.keys(LB).find(k=>LB[k]===L)||'f',ma=g=>g.children.find(m=>m.isMesh);
+ const oc=g=>g&&g.traverse(m=>{if(m.isMesh)bpvPon(m,'material',BPV.nada)}),so=!!U.solo;
+ if(so)bpvPersonaje(U,ma,oc);else{oc(U.cab);oc(U.mo)}
+ // el cuerpo: brazos y piernas se ven; pecho y cuello, solo en la sombra
+ const B=U.B,m=!so&&U.g.children.find(x=>x.geometry===B.g),c=o=>(o.n-1)*o.m*6;if(m){if(!B.g.groups.length){let i=0;for(const k in B.p){const o=B.p[k],n=c(o);B.g.addGroup(i,n,/torso|cuello|pelvis/.test(k)?1:0);i+=n}}bpvPon(m,'material',[m.material,BPV.nada])}
+ // los demás ciclistas van con menos detalle: de cerca, manillar, manos, horquilla y rueda finos
+ if(q&&key!=='yo'){const K=key+'pv';bpvPon(ma(U.dir),'geometry',lbDir(K,L,true,so?1:0));bpvPon(ma(U.bo),'geometry',lbBote(K,L,true));bpvPon(ma(U.rd),'geometry',lbRueda(K,L,false,true))}
+ if(!BPV.co)bpvCompu();U.dir.add(BPV.co.G);U.pov=true;document.body.classList.add('bpv');Object.assign(BPV,{on:true,W,ini:false,t:0});lgrPosturaBici(W,{dt:0})}
+// tu personaje: cabeza, tronco y brazos pasan a ser solo sombra; en su lugar, las mangas, los antebrazos y las manos finos
+function bpvPersonaje(U,ma,oc){const u=BCM.pj&&BCM.pj.userData;if(u){oc(u.tronco);oc(u.cabeza)}const q=!window.LITE,L=BPV.PJ,M=ma(U.dir).material;let E=BPV.br;
+ if(!E){const B=lbCuerpo(L,q);for(const k in B.p){const n=k.replace(/\d/,'');lbReparte(B.p[k],LB_PF[n==='manga'?'mangaC':n])}let i=0;for(const k in B.p){const o=B.p[k],n=(o.n-1)*o.m*6;B.g.addGroup(i,n,/manga|antebrazo/.test(k)?0:1);i+=n}
+  E=BPV.br={B,a:new THREE.Mesh(B.g,[M,BPV.nada]),m:new THREE.Mesh(lbDir('pj',L,q,'m'),M)};for(const m of[E.a,E.m]){m.userData.noLote=true;m.receiveShadow=true}}
+ E.a.material=[M,BPV.nada];E.m.material=M;bpvPon(U,'B',E.B);U.g.add(E.a);U.dir.add(E.m)}
+function bpvSale(){if(!BPV.on)return;for(const[o,k,v]of BPV.sw.reverse())o[k]=v;BPV.sw=[];if(BPV.co)BPV.co.G.removeFromParent();if(BPV.br){BPV.br.a.removeFromParent();BPV.br.m.removeFromParent()}BPV.W.userData.pov=false;document.body.classList.remove('bpv');BPV.on=false;BPV.W=null;pcam.near=.01;pcam.updateProjectionMatrix();camInit=false;LGR.cam.ini=false}
+// d: a rumbo · pit cuesta · gira vuelta del mortal · rx inclinación · giro dirección · v en m/s · vib firme (0 liso, 1 tierra) · fr frenando · cae · h estrechamiento · su suelo · kmh, en, spr, ago · km recorridos, o kk km por metro
+function bpvCam(W,dt,d){if(BPV.W!==W)bpvEntra(W);const U=W.userData,f=k=>1-Math.exp(-dt*k),v=BPV.v,vn=Math.min(1,d.v/16);
+ W.updateWorldMatrix(true,true);v.set(BPV.OJO[0]+(d.fr?.03:0),BPV.OJO[1],0);v.applyAxisAngle(BPV.s.set(0,0,1),U.cab.rotation.z*.5).add(U.cab.position);U.g.localToWorld(v);W.worldToLocal(v);
+ if(!BPV.ini){BPV.p.copy(v);BPV.pit=d.pit;BPV.rol=d.rx*.5;BPV.mir=0;BPV.ini=true}else BPV.p.lerp(v,f(16));
+ BPV.pit+=(d.pit*.75-BPV.pit)*f(7);BPV.rol+=(d.rx*(d.cae?.85:.5)-BPV.rol)*f(d.cae?14:9);BPV.mir+=(-d.giro*1.1-BPV.mir)*f(6);BPV.t+=dt;
+ const t=BPV.t,tb=d.vib*vn*.0045;v.copy(BPV.p);v.y+=(Math.sin(t*43)+.6*Math.sin(t*71+1))*tb*LGR_E;v.z+=Math.sin(t*31+2)*tb*.5*LGR_E;W.localToWorld(v);if(v.y<d.su+.007)v.y=d.su+.007;
+ BPV.e.set(BPV.rol,d.a,BPV.pit+d.gira);BPV.q.setFromEuler(BPV.e).multiply(BPV.ba.setFromEuler(BPV.e2.set(BPV.MIRA+.1*vn+Math.sin(t*37)*tb*.5,BPV.mir-Math.PI/2,0)));
+ pcam.up.set(0,1,0);pcam.position.copy(v);pcam.quaternion.copy(BPV.q);const asp=cv.clientWidth/Math.max(1,cv.clientHeight);pcam.near=LGR_E*d.h*.1;pcam.fov=Math.min(104,(asp<1?2*Math.atan(Math.tan(.62)/asp)*180/Math.PI:74)+10*vn+(d.spr?3:0));pcam.updateProjectionMatrix();camInit=false;window.CD=undefined;
+ if(d.km!=null)BPV.km=d.km;else BPV.km+=d.v*dt*d.kk;if((BPV.tp=(BPV.tp||0)-dt)<=0){BPV.tp=.15;bpvPinta({...d,km:BPV.km})}}
+BPV.e2=new THREE.Euler(0,0,0,'YXZ');
+// el marcador de velocidad del minijuego tapaba el manillar: a un lado en el ordenador y solo la energía en táctil
+{const st=document.createElement('style');st.textContent='@media (pointer:fine){body.bpv #lgrHud .vel{left:auto;right:16px;transform:none;min-width:150px}}@media (pointer:coarse){body.bpv #lgrHud .vel{background:none;padding:0}body.bpv #lgrHud .vel b,body.bpv #lgrHud .vel small{display:none}}';document.head.appendChild(st)}
+// la quita en cuanto deja de tocar: otra cámara, bajarse, empezar o acabar el minijuego
+{const u0=updateCar;updateCar=function(dt){u0(dt);if(BPV.on&&!bpvMundo()&&!bpvJuego())bpvSale()}}
+{const s0=setDrive;setDrive=function(...a){if(!a[0])bpvSale();return s0(...a)}}
+// ---------- fin de bicipov.js
 // ---------- minimapa ----------
 let MINI=null,miniZoom=14;
 document.getElementById('mini').onclick=()=>{miniZoom=miniZoom===14?7:14};
