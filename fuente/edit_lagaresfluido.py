@@ -14,4 +14,22 @@ for f in FILES:
         a='R.setAnimationLoop(()=>{';assert s.count(a)==1,(f,s.count(a));s=s.replace(a,JS+a);q='ok'
         # por debajo de 45 fps la conducción se calcula dos veces por imagen; la senda ya lleva sus propios pasos
         b='const ns=d0>1/45?2:1';assert s.count(b)==1,(f,s.count(b));s=s.replace(b,'const ns=d0>1/45&&!LGR.on?2:1')
+    # un punto sin coordenadas (NaN) recorría todos los triángulos del suelo de Vigo: hasta 0,7 s por punto
+    a='function sueloRap(x,z){let best=null;'
+    if a in s:s=s.replace(a,'function sueloRap(x,z){if(x!==x||z!==z)return null;let best=null;')
+    # la altura de las fachadas, en una función que puede parar a medias (subeMallaG)
+    if 'function*subeMallaG(o){' not in s:
+        i=s.index("function subeMalla(o){const g=");j=s.index("SUBE.n+=sh.size}",i);S0=s;s=s[i:j]
+        def r(a,b):
+            global s
+            assert s.count(a)==1,(f,s.count(a),a[:80]);s=s.replace(a,b)
+        r("function subeMalla(o){const g=o.geometry,","function subeMalla(o){for(const _ of subeMallaG(o));}\nfunction*subeMallaG(o){const g=o.geometry,")
+        r("if(ix)for(let t=0;t<ix.count;t+=3){const a=fd(ix.getX(t));","if(ix)for(let t=0;t<ix.count;t+=3){if(t%12288===0)yield;const a=fd(ix.getX(t));")
+        r("{const key=new Map();for(let i=0;i<n;i++){const k=((Math.round(pos.getX(i)*2048)","{const key=new Map();for(let i=0;i<n;i++){if(i%4096===0)yield;const k=((Math.round(pos.getX(i)*2048)")
+        r("const C=new Map();for(let i=0;i<n;i++){const c=fd(i),y=pos.getY(i);","const C=new Map();for(let i=0;i<n;i++){if(i%8192===0)yield;const c=fd(i),y=pos.getY(i);")
+        r("for(const[c,e] of C){const fsL=[],ev=","let nY=0;for(const[c,e] of C){if(++nY%6===0)yield;const fsL=[],ev=")
+        r("_gc=new THREE.Vector3();for(const[c,e] of C){V.fromBufferAttribute(pos,e.v[0]).applyMatrix4(mw);","_gc=new THREE.Vector3();for(const[c,e] of C){if(++nY%40===0)yield;V.fromBufferAttribute(pos,e.v[0]).applyMatrix4(mw);")
+        s=S0[:i]+s+S0[j:]
+        # quitar triángulos: el árbol de búsqueda de la pieza nueva es el mismo, reajustado
+        r("if(bt)g.boundsTree=null;const h=g.clone();if(bt)try{h.computeBoundsTree()}catch(e){}o.geometry=h","if(bt)g.boundsTree=null;const h=g.clone();if(bt)try{if(LGF.on&&bt.refit){bt.geometry=h;bt.refit();h.boundsTree=bt;LGF.ar.set(bt,(h.index||h.attributes.position).array)}else h.computeBoundsTree()}catch(e){}o.geometry=h")
     open(f,'w',encoding='utf8',newline='').write(s);print(q,'lagares fluida',f)

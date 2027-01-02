@@ -67,10 +67,10 @@ function srdChk(){if(window.__SRD_OFF||!MAPA||!MI)return;const px=driving?P.x:ct
 setInterval(()=>{try{srdChk()}catch(e){SRD.err=String(e)}},1300);
 // lo del catastro que cae en los solares de los singulares, triángulo a triángulo, y los árboles sueltos donde la ortofoto no tiene copas
 function srdOculta(root,D){const a=new THREE.Vector3();root.updateMatrixWorld(true);const CJ=D.sol.map(Q=>{const X=Q.filter((_,i)=>i%2===0),Z=Q.filter((_,i)=>i%2);return[Math.min(...X),Math.min(...Z),Math.max(...X),Math.max(...Z)]});
- const en=(x,z)=>D.sol.some((Q,k)=>x>CJ[k][0]&&x<CJ[k][2]&&z>CJ[k][1]&&z<CJ[k][3]&&srdDen(Q,x,z));
+ const CB=CJ.reduce((a,c)=>[Math.min(a[0],c[0]),Math.min(a[1],c[1]),Math.max(a[2],c[2]),Math.max(a[3],c[3])],[1e9,1e9,-1e9,-1e9]),en=(x,z)=>D.sol.some((Q,k)=>x>CJ[k][0]&&x<CJ[k][2]&&z>CJ[k][1]&&z<CJ[k][3]&&srdDen(Q,x,z));
  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.trozo||!/^(edificios|piezas|tejado|cubierta|faldon|zocalo)/.test(o.name))return;const g=o.geometry,ix=g.index,pos=g.attributes.position;if(!pos)return;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);
-  if(!CJ.some(c=>!(bb.max.x<c[0]||bb.min.x>c[2]||bb.max.z<c[1]||bb.min.z>c[3])))return;const I=j=>ix?ix.getX(j):j,cnt=ix?ix.count:pos.count;let ch=0;
-  for(let i=0;i+2<cnt;i+=3){let x=0,z=0;for(let k=0;k<3;k++){a.fromBufferAttribute(pos,I(i+k)).applyMatrix4(o.matrixWorld);x+=a.x/3;z+=a.z/3}if(!en(x,z))continue;
+  if(!CJ.some(c=>!(bb.max.x<c[0]||bb.min.x>c[2]||bb.max.z<c[1]||bb.min.z>c[3])))return;const I=j=>ix?ix.getX(j):j,cnt=ix?ix.count:pos.count,M=o.matrixWorld.elements;let ch=0;
+  for(let i=0;i+2<cnt;i+=3){const p=I(i),q=I(i+1),s=I(i+2),X=(pos.getX(p)+pos.getX(q)+pos.getX(s))/3,Y=(pos.getY(p)+pos.getY(q)+pos.getY(s))/3,Z=(pos.getZ(p)+pos.getZ(q)+pos.getZ(s))/3,x=M[0]*X+M[4]*Y+M[8]*Z+M[12],z=M[2]*X+M[6]*Y+M[10]*Z+M[14];if(x<CB[0]||x>CB[2]||z<CB[1]||z>CB[3]||!en(x,z))continue;
    if(ix){const i0=ix.getX(i);ix.setX(i+1,i0);ix.setX(i+2,i0)}else for(const j of[i+1,i+2])pos.setXYZ(j,pos.getX(i),pos.getY(i),pos.getZ(i));ch++}
   if(ch){if(ix)ix.needsUpdate=true;else pos.needsUpdate=true;SRD.quitados+=ch;if(g.boundsTree)try{g.computeBoundsTree()}catch(e){}}});
  const SB=new Set();for(let i=0;i<D.sob.length;i+=2){const x=Math.round(D.sob[i]*100),z=Math.round(D.sob[i+1]*100);for(const p of[-1,0,1])for(const q of[-1,0,1])SB.add((x+p)*1e5+z+q)}
@@ -130,7 +130,7 @@ async function srdCrea(D,JD,CD){const t0=performance.now(),LT=!!window.LITE,G=ne
   if(!P.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.computeVertexNormals();add(m,g,col)};
  const pol=(F,L)=>L.flatMap(q=>F.W(...q));
  // muro que sigue el terreno entre puntos de un marco, en metros; rej: [color, alto] de la verja; cu: albardilla
- const muro=async(F,L,alto,mat=MAM,{rej=null,g=.45,cu=GRA,col,paso=3.4}={})=>{for(let i=0;i+1<L.length;i++){await tzCede();const[ua,va]=L[i],[ub,vb]=L[i+1],l=Math.hypot(ub-ua,vb-va),n=Math.max(1,Math.round(l/paso)),gr=Math.atan2(vb-va,ub-ua)*180/Math.PI;
+ const muro=async(F,L,alto,mat=MAM,{rej=null,g=.45,cu=GRA,col,paso=3.4}={})=>{for(let i=0;i+1<L.length;i++){await tzCede();const[ua,va]=L[i],[ub,vb]=L[i+1],l=Math.hypot(ub-ua,vb-va),n=Math.max(1,Math.round(l/paso)),gr=Math.atan2(vb-va,ub-ua)*180/Math.PI;if(!(l>1e-4))continue;   // dos puntos iguales: salían coordenadas NaN y un parón de más de un segundo
   for(let k=0;k<n;k++){const t=(k+.5)/n,u=ua+(ub-ua)*t,v=va+(vb-va)*t,w=l/n/2;if(cell(...F.W(u,v)).t===2)continue;const y=Math.max(...[-1,0,1].map(e=>suelo(...F.W(u+(ub-ua)/l*w*e,v+(vb-va)/l*w*e)))),N=F.sub(u,v,gr,y);N.caja(mat,-w-.02,w+.02,-g/2,g/2,-1.6,alto,col);if(cu)N.caja(cu,-w-.02,w+.02,-g/2-.06,g/2+.06,alto,alto+.14);
    if(rej){const c=Array.isArray(rej[0])?rej[0][k%rej[0].length]:rej[0];N.pano(RED,-w,0,w,0,alto+.1,alto+rej[1],Math.round(w*2/.9),c);N.caja(VCO,-w,w,-.04,.04,alto+rej[1]-.05,alto+rej[1]+.05,c);N.caja(VCO,-w-.05,-w+.05,-.05,.05,alto,alto+rej[1]+.1,c)}}}};
  // fachada dibujada: an x al metros, pisos [{h0,h1,vanos,w,marco}], sobre un color o un fondo
