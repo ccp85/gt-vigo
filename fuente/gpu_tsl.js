@@ -3,7 +3,7 @@
 // profundidad, espuma de orilla, borreguillos, reflejo del cielo y destellos del sol), escrito en TSL para que funcione
 // con WebGPU (y con WebGL2 si no hay WebGPU). Los bucles se desenrollan en JavaScript.
 const GT={};
-GT.U=o=>TSL.uniform(o.value).onRenderUpdate(()=>o.value);
+GT.U=o=>TSL.uniform(o.value).setGroup(TSL.renderGroup).onRenderUpdate(()=>o.value);
 GT.ini=()=>{if(GT.h21)return;const{Fn,vec2,float,floor,fract,sin,dot,mix}=TSL;
  // funciones de verdad en el shader (setLayout): menos código y sin mezclar nudos entre materiales
  GT.h21=Fn(([p])=>fract(sin(dot(p,vec2(127.1,311.7))).mul(43758.5453))).setLayout({name:'gtH21',type:'float',inputs:[{name:'p',type:'vec2'}]});

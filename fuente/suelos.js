@@ -16,25 +16,25 @@ SL.ancho=t=>{if(t.w)return;const I=[],D=[],k=.0125,es=(x,y)=>cell(x,y).t===2;for
  if(!I.length){t.w=.045;return}const md=a=>a.sort((p,q)=>p-q)[a.length>>1],i=md(I),d=md(D);t.w=Math.max(.02,(i+d)/2);t.o=(d-i)/2};
 // a qué tramo pertenece cada punto de la ventana, en dos vueltas: 1) el más cercano; 2) de los que van casi encima y en el mismo sentido
 // (callejero y tráfico repiten calles), siempre el primero de la lista, para que las losas no salten; conf baja a 0 donde se cruza otra calle
-SL.barre=(ox,oy,todo,R,f)=>{const N=SL.N,D=SL.D,vis=new Set(),W=N*D;
- for(let gx=Math.floor(ox/4);gx<=Math.floor((ox+W)/4);gx++)for(let gy=Math.floor(oy/4);gy<=Math.floor((oy+W)/4);gy++)for(const t of SL.G.get(gx+','+gy)||[]){if(vis.has(t)||(!todo&&!t.cal))continue;vis.add(t);
+SL.barre=function*(ox,oy,todo,R,f){const N=SL.N,D=SL.D,vis=new Set(),W=N*D;let nq=0;
+ for(let gx=Math.floor(ox/4);gx<=Math.floor((ox+W)/4);gx++)for(let gy=Math.floor(oy/4);gy<=Math.floor((oy+W)/4);gy++)for(const t of SL.G.get(gx+','+gy)||[]){if(vis.has(t)||(!todo&&!t.cal))continue;vis.add(t);if(++nq%4===0)yield;
   const x2=t.x+t.c*t.L,y2=t.y+t.s*t.L,i0=Math.max(0,Math.floor((Math.min(t.x,x2)-R-ox)/D)),i1=Math.min(N-1,Math.ceil((Math.max(t.x,x2)+R-ox)/D)),j0=Math.max(0,Math.floor((Math.min(t.y,y2)-R-oy)/D)),j1=Math.min(N-1,Math.ceil((Math.max(t.y,y2)+R-oy)/D));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const px=ox+(i+.5)*D-t.x,py=oy+(j+.5)*D-t.y,s=px*t.c+py*t.s,e=s<0?-s:s>t.L?s-t.L:0,l=py*t.c-px*t.s,d=e*e+l*l;if(d<R*R)f(j*N+i,Math.sqrt(d),t)}}};
-SL.pinta1=(ox,oy,todo,R)=>{const n=SL.N*SL.N,D1=new Float32Array(n).fill(9),Q1=new Array(n);SL.barre(ox,oy,todo,R,(k,d,t)=>{if(d<D1[k]-1e-6||(d<D1[k]+1e-6&&Q1[k]&&t.n<Q1[k].n)){D1[k]=d;Q1[k]=t}});SL.v1={D1,Q1}};
-SL.pinta2=(ox,oy,todo,dst,R)=>{const N=SL.N,{D1,Q1}=SL.v1,D2=new Float32Array(N*N).fill(9),DQ=new Float32Array(N*N).fill(9),Q=new Array(N*N);SL.v1=null;
- SL.barre(ox,oy,todo,R,(k,d,t)=>{const q=Q1[k];if(Math.abs(q.c*t.c+q.s*t.s)<.9){if(d<D2[k])D2[k]=d}else if(d<=D1[k]+.03&&(!Q[k]||t.n<Q[k].n||(t.n===Q[k].n&&d<DQ[k]))){Q[k]=t;DQ[k]=d}});
- for(const t of new Set(Q))if(t&&t.cal)SL.ancho(t);
- const a=dst[0].image.data,b=dst[1].image.data,io=Math.round(ox/SL.D),jo=Math.round(oy/SL.D);for(let k=0;k<N*N;k++){const t=Q[k],o=(((jo+(k/N|0))%N+N)%N*N+((io+k%N)%N+N)%N)*4;if(!t){b[o+3]=0;b[o+2]=1;b[o+1]=.05;a[o]=a[o+1]=0;a[o+2]=1;a[o+3]=0;b[o]=0;continue}
+SL.pinta1=function*(ox,oy,todo,R){const n=SL.N*SL.N,D1=new Float32Array(n).fill(9),Q1=new Array(n);yield*SL.barre(ox,oy,todo,R,(k,d,t)=>{if(d<D1[k]-1e-6||(d<D1[k]+1e-6&&Q1[k]&&t.n<Q1[k].n)){D1[k]=d;Q1[k]=t}});SL.v1={D1,Q1}};
+SL.pinta2=function*(ox,oy,todo,dst,R){const N=SL.N,{D1,Q1}=SL.v1,D2=new Float32Array(N*N).fill(9),DQ=new Float32Array(N*N).fill(9),Q=new Array(N*N);SL.v1=null;
+ yield*SL.barre(ox,oy,todo,R,(k,d,t)=>{const q=Q1[k];if(Math.abs(q.c*t.c+q.s*t.s)<.9){if(d<D2[k])D2[k]=d}else if(d<=D1[k]+.03&&(!Q[k]||t.n<Q[k].n||(t.n===Q[k].n&&d<DQ[k]))){Q[k]=t;DQ[k]=d}});
+ for(const t of new Set(Q))if(t&&t.cal&&!t.w){SL.ancho(t);yield}
+ const a=dst[0].image.data,b=dst[1].image.data,io=Math.round(ox/SL.D),jo=Math.round(oy/SL.D);for(let k=0;k<N*N;k++){if(k%16384===0)yield;const t=Q[k],o=(((jo+(k/N|0))%N+N)%N*N+((io+k%N)%N+N)%N)*4;if(!t){b[o+3]=0;b[o+2]=1;b[o+1]=.05;a[o]=a[o+1]=0;a[o+2]=1;a[o+3]=0;b[o]=0;continue}
   a[o]=t.x-t.s*t.o;a[o+1]=t.y+t.c*t.o;a[o+2]=t.c;a[o+3]=t.s;b[o]=t.s0;b[o+1]=t.w||.05;b[o+2]=Math.max(1,Math.min(8,Math.round(2*t.w/.0445)))+16*Math.ceil(t.L*20);b[o+3]=.001+Math.max(0,Math.min(1,(D2[k]-.05)/.06))}
  dst[0].needsUpdate=dst[1].needsUpdate=true};
 // cercanía de la calzada (R) y de los edificios (G), suavizada: polvo junto al bordillo y humedad al pie de las casas
-SL.masc=(ox,oy)=>{const n=SL.NM,io=Math.round(ox/SL.DM),jo=Math.round(oy/SL.DM),a=new Float32Array(n*n),b=new Float32Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const t=cell(ox+(i+.5)*SL.DM,oy+(j+.5)*SL.DM).t;a[j*n+i]=t===2?1:0;b[j*n+i]=t===3||t===6?1:0}
- const p=SL.M.image.data;for(let j=0;j<n;j++)for(let i=0;i<n;i++){let u=0,v=0;for(let q=-1;q<2;q++)for(let r=-1;r<2;r++){const k=Math.max(0,Math.min(n-1,j+q))*n+Math.max(0,Math.min(n-1,i+r)),w=(q?1:2)*(r?1:2)/16;u+=a[k]*w;v+=b[k]*w}const o=(((jo+j)%n+n)%n*n+((io+i)%n+n)%n)*4;p[o]=u*255;p[o+1]=v*255;p[o+3]=255}SL.M.needsUpdate=true};
+SL.masc=function*(ox,oy){const n=SL.NM,io=Math.round(ox/SL.DM),jo=Math.round(oy/SL.DM),a=new Float32Array(n*n),b=new Float32Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(!i&&j%12===0)yield;const t=cell(ox+(i+.5)*SL.DM,oy+(j+.5)*SL.DM).t;a[j*n+i]=t===2?1:0;b[j*n+i]=t===3||t===6?1:0}
+ const p=SL.M.image.data;for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(!i&&j%12===0)yield;let u=0,v=0;for(let q=-1;q<2;q++)for(let r=-1;r<2;r++){const k=Math.max(0,Math.min(n-1,j+q))*n+Math.max(0,Math.min(n-1,i+r)),w=(q?1:2)*(r?1:2)/16;u+=a[k]*w;v+=b[k]*w}const o=(((jo+j)%n+n)%n*n+((io+i)%n+n)%n)*4;p[o]=u*255;p[o+1]=v*255;p[o+3]=255}SL.M.needsUpdate=true};
 // la ventana se vuelve a centrar cada ~150 m; se pinta por partes, en imágenes distintas, y se estrena entera
 SL.tick=()=>{if(!SL.on||SL.err||!SL.A||SL.paso||typeof RUTAS==='undefined'||!RUTAS||!CALLES||!MAPA||!MI)return;const x=P.x,y=P.y;if(!isFinite(x)||Math.max(Math.abs(x-SL.cx),Math.abs(y-SL.cy))<2.2)return;
  const S=SL.N*SL.D/2,ox=Math.round((x-S)/SL.D)*SL.D,oy=Math.round((y-S)/SL.D)*SL.D,mx=Math.round((x-SL.NM*SL.DM/2)*20)/20,my=Math.round((y-SL.NM*SL.DM/2)*20)/20;
- const L=[()=>{if(!SL.G)SL.tramos()},()=>SL.pinta1(ox,oy,false,.35),()=>SL.pinta2(ox,oy,false,SL.A,.35),()=>SL.pinta1(ox,oy,true,.6),()=>SL.pinta2(ox,oy,true,SL.B,.6),()=>{SL.masc(mx,my);SL.cx=x;SL.cy=y;SL.n++;SL.paso=0}];SL.paso=1;
- const sig=()=>{const t=performance.now();try{L.shift()()}catch(e){SL.err=String(e.stack||e);SL.paso=0;console.warn('suelos',e);return}(SL.ms=SL.ms||[]).push(Math.round(performance.now()-t));if(SL.ms.length>8)SL.ms.shift();if(L.length)setTimeout(sig,30)};sig()};
+ const L=[()=>{if(!SL.G)SL.tramos()},()=>SL.pinta1(ox,oy,false,.35),()=>SL.pinta2(ox,oy,false,SL.A,.35),()=>SL.pinta1(ox,oy,true,.6),()=>SL.pinta2(ox,oy,true,SL.B,.6),()=>(function*(){yield*SL.masc(mx,my);SL.cx=x;SL.cy=y;SL.n++;SL.paso=0})()];SL.paso=1;
+ const sig=()=>{const t=performance.now();try{const r=SL.it||L[0]();if(r&&r.next){SL.it=r;for(;;){if(r.next().done){SL.it=null;L.shift();break}if(driving&&performance.now()-t>2.5)break}}else L.shift()}catch(e){SL.it=null;SL.err=String(e.stack||e);SL.paso=0;console.warn('suelos',e);return}(SL.ms=SL.ms||[]).push(Math.round(performance.now()-t));if(SL.ms.length>8)SL.ms.shift();if(L.length)setTimeout(sig,SL.it?12:30)};sig()};
 if(SL.on)setInterval(()=>SL.tick(),250);
 // ---- en el sombreador: s = metros a lo largo de la calle, d = metros desde el centro de la calzada
 // Las texturas dan la vuelta sobre sí mismas (celda = posición módulo N), así no dependen de ningún origen que pueda llegar una imagen tarde;

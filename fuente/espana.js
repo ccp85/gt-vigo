@@ -21,7 +21,7 @@ function pzeOculta(cx,cz,r,skip,raiz=scene){const a=new THREE.Vector3(),b=new TH
   let p=o;while(p){if(p===skip||p===PZE.G||p===PZE.GR||(typeof RAMPA!=='undefined'&&p===RAMPA.G))return;p=p.parent}
   const g=o.geometry,ix=g.index,pos=g.attributes&&g.attributes.position;if(!ix||!pos)return;if(!g.boundingBox)g.computeBoundingBox();o.updateMatrixWorld(true);
   const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bb.max.x<cx-r||bb.min.x>cx+r||bb.max.z<cz-r||bb.min.z>cz+r)return;const mw=o.matrixWorld;let ch=0;
-  for(let t=0;t<ix.count;t+=3){a.fromBufferAttribute(pos,ix.getX(t)).applyMatrix4(mw);b.fromBufferAttribute(pos,ix.getX(t+1)).applyMatrix4(mw);c.fromBufferAttribute(pos,ix.getX(t+2)).applyMatrix4(mw);
+  for(const t of fluTris(o,cx-r,cz-r,cx+r,cz+r)){a.fromBufferAttribute(pos,ix.getX(t)).applyMatrix4(mw);b.fromBufferAttribute(pos,ix.getX(t+1)).applyMatrix4(mw);c.fromBufferAttribute(pos,ix.getX(t+2)).applyMatrix4(mw);
    const mx=(a.x+b.x+c.x)/3,mz=(a.z+b.z+c.z)/3,my=Math.max(a.y,b.y,c.y);if(Math.hypot(mx-cx,mz-cz)>r)continue;
    let gy=null;try{gy=sueloRap(mx,mz)}catch(e){}if(gy==null)continue;if(my>gy+.006){const i0=ix.getX(t);ix.setX(t+1,i0);ix.setX(t+2,i0);ch++}}
   if(ch){ix.needsUpdate=true;k+=ch;if(g.boundsTree){try{g.computeBoundsTree()}catch(e){}}}});return k}

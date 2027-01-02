@@ -297,3 +297,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # El río Lagares (cauce, orillas, hierba, muros y puentes): al final de todo, después de edit_xunqueira.py y edit_sonsenda.py, en las siete páginas: python3 fuente/edit_riolagares.py (se puede repetir; ?riolagares=0 compara; datos con herramientas/riolagares/)
 # Cámara pegada detrás de cualquier vehículo: después de edit_proporcion.py, edit_salvamento.py, edit_bicipov.py y edit_postatm.py, en index, indexm, webgl y gpu: python3 fuente/edit_camdetras.py (se puede repetir)
 # Repaso de los recortes al volver a cargarse una zona: python3 fuente/edit_recarga.py (al final, después de edit_balaidosb.py)
+# Fluidez del mundo abierto: al final de todo, después de edit_lagaresfluido.py, en index, indexm, webgl y gpu: python3 fuente/edit_fluidez.py (se puede repetir; ?fluidez=0 compara). Si se vuelve a lanzar otro edit_*.py, lanzar este después

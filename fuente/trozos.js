@@ -57,6 +57,6 @@
  // el relieve lejano (montes de la ría) solo se dibuja más allá de uNear; si la vista acaba antes, no se manda a la tarjeta
  const fondo=()=>{try{if(typeof FONDO!=='undefined'&&FONDO.m&&window.pcam){const fuera=!!driving&&pcam.far<FONDO.U.uNear.value-.5;FONDO.m.geometry.setDrawRange(0,fuera?0:Infinity)}}catch(e){}};
  const lejos=()=>{if(!LEJOS.length||!window.pcam)return;const x=pcam.position.x,z=pcam.position.z;for(let i=LEJOS.length-1;i>=0;i--){const [m,cx,cz]=LEJOS[i];if(!m.parent){LEJOS.splice(i,1);continue}m.visible=Math.hypot(cx-x,cz-z)<CERCA+2.9}};
- const cola=[];setInterval(()=>{fondo();revisar();lejos();if(!cola.length){scene.traverse(o=>{if(candidato(o))cola.push(o)});return}
+ const cola=[];setInterval(()=>{fondo();revisar();lejos();if(!cola.length){const n=performance.now();if(n-(window.__TZB||0)<1500)return;window.__TZB=n;scene.traverse(o=>{if(candidato(o))cola.push(o)});return}
   const t0=performance.now();while(cola.length&&performance.now()-t0<12){const o=cola.shift();if(o.parent&&candidato(o))try{partir(o)}catch(e){HECHO.add(o);console.warn('trozos',o.name,e)}}},120);
 })();
