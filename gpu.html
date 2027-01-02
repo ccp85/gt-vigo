@@ -6582,10 +6582,17 @@ function nvbCielo(d,col,cs,U){nvbU();const T=TSL,{float,vec2,vec3,max,min,mix,po
  const aire=exp(km.div(-46)),v=aire.mul(smoothstep(.004,.05,d.y));                                    // lo lejano se funde con el aire del horizonte
  return col.mul(a.mul(v).oneMinus()).add(nube.mul(v))}
 // ---- 1) TAA
+// Las bicis se mueven por su cuenta: la tuya en la Senda do Lagares (donde P no lleva ni su postura ni su altura) y en el mundo abierto, y las de
+// los rivales. Cada una se reproyecta con su propio movimiento; si no, las ruedas, los radios y los brazos se mezclan con el camino y parecen transparentes.
+const IMFB=6,IMFC={L:[],yo:false,m:new Map(),n:new Map()};
+// bicis que se ven, la tuya primero: {k: la bici, M: su matriz en el mundo, en metros de bici}
+function imfBicis(){IMFC.L.length=0;IMFC.yo=false;if(window.__TAABICIS_OFF)return IMFC.L;const pon=W=>{if(!W||IMFC.L.length>=IMFB)return;W.updateWorldMatrix(true,false);const M=W.userData.mT||(W.userData.mT=new THREE.Matrix4());M.copy(W.matrixWorld).multiply(IMFC.E||(IMFC.E=new THREE.Matrix4().makeScale(LGR_E,LGR_E,LGR_E)));IMFC.L.push({k:W,M})};
+ try{if(LGR.on&&LGR.yo){pon(LGR.yo.g);IMFC.yo=true;const s=LGR.yo.s;for(const b of LGR.bicis)if(b!==LGR.yo&&b.s>s-.6&&b.s<s+5)pon(b.g)}else if(MODO==='bici'&&BCM.W){pon(BCM.W);IMFC.yo=true}}catch(e){}return IMFC.L}
 const _hal=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r},IMFJ=Array.from({length:16},(_,i)=>[_hal(i+1,2)-.5,_hal(i+1,3)-.5]);
 // entra: imagen de la escena (HDR) y su profundidad; sale: nodo de textura con la imagen acumulada
 function imfTAA(ent,dep,vz){const T=TSL,{float,vec2,vec3,vec4,Fn,If,max,min,mix,clamp,abs,texture,uniform,step,smoothstep}=T;
- const U={mez:uniform(0),rep:uniform(new THREE.Matrix4()),veh:uniform(new THREE.Matrix4()),aVeh:uniform(new THREE.Matrix4()),p00:uniform(1),p11:uniform(1),px:uniform(new THREE.Vector2(1,1)),r:uniform(.06),on:uniform(0),off:uniform(new THREE.Vector2())};
+ const U={mez:uniform(0),rep:uniform(new THREE.Matrix4()),veh:uniform(new THREE.Matrix4()),aVeh:uniform(new THREE.Matrix4()),p00:uniform(1),p11:uniform(1),px:uniform(new THREE.Vector2(1,1)),r:uniform(.06),on:uniform(0),off:uniform(new THREE.Vector2()),
+  bN:uniform(0,'int'),bI:T.uniformArray(Array.from({length:IMFB},()=>new THREE.Matrix4()),'mat4'),bR:T.uniformArray(Array.from({length:IMFB},()=>new THREE.Matrix4()),'mat4')};   // bicis: a sus ejes y a la imagen anterior
  const op={type:THREE.HalfFloatType,depthBuffer:false},hist=new THREE.RenderTarget(1,1,op),sal=new THREE.RenderTarget(1,1,op),H=texture(hist.texture);
  let vp=null,va=null,pa=null,da=null,ma='',ji=0,sig=null;const n_={n:0,a:0};   // sig: lo de esta imagen, que solo pasa a «anterior» cuando de verdad se ha acumulado
  const mat=new THREE.NodeMaterial();mat.depthTest=mat.depthWrite=false;const q=new THREE.QuadMesh(mat);
@@ -6593,7 +6600,7 @@ function imfTAA(ent,dep,vz){const T=TSL,{float,vec2,vec3,vec4,Fn,If,max,min,mix,
   getTextureNode(){return this.texS}
   updateBefore({renderer:r}){const s=r.getDrawingBufferSize(new THREE.Vector2()),w=s.x|0,h=s.y|0;
    if(sal.width!==w||sal.height!==h){sal.setSize(w,h);hist.setSize(w,h);U.on.value=0}U.px.value.set(1/w,1/h);
-   this.guarda=THREE.RendererUtils.resetRendererState(r,this.guarda);r.setRenderTarget(sal);q.render(r);r.setRenderTarget(null);r.copyTextureToTexture(sal.texture,hist.texture);THREE.RendererUtils.restoreRendererState(r,this.guarda);if(sig){[vp,va,pa,da,ma]=sig;sig=null}n_.n++}
+   this.guarda=THREE.RendererUtils.resetRendererState(r,this.guarda);r.setRenderTarget(sal);q.render(r);r.setRenderTarget(null);r.copyTextureToTexture(sal.texture,hist.texture);THREE.RendererUtils.restoreRendererState(r,this.guarda);if(sig){[vp,va,pa,da,ma,IMFC.m]=sig;sig=null}n_.n++}
   setup(b){ent.build(b);dep.build(b);
    mat.contextNode=T.context(b.getSharedContext());
    // los colores se comparan comprimidos (sin que un brillo aislado mande) y en YCoCg
@@ -6606,8 +6613,10 @@ function imfTAA(ent,dep,vz){const T=TSL,{float,vec2,vec3,vec4,Fn,If,max,min,mix,
      const z=vz(dep.sample(u).r).toVar();If(z.lessThan(cerca),()=>{cerca.assign(z);uc.assign(u)})}
     // dónde estaba este punto en la imagen anterior: con la cámara, o con tu vehículo si pertenece a él
     const z=cerca,ndc=vec2(uc.x.mul(2).sub(1),float(1).sub(uc.y.mul(2))),pv=vec4(ndc.x.mul(z).div(U.p00),ndc.y.mul(z).div(U.p11),z.negate(),1),
-     lv=U.aVeh.mul(pv).xyz,esVeh=step(lv.xz.length(),U.r).mul(step(-.004,lv.y)).mul(step(lv.y,U.r.mul(1.6))),pc=mix(U.rep.mul(pv),U.veh.mul(pv),esVeh).toVar(),
-     ua=vec2(pc.x.div(pc.w).mul(.5).add(.5),float(.5).sub(pc.y.div(pc.w).mul(.5))),mov=ua.sub(uc),hu=s0.add(mov).toVar();
+     lv=U.aVeh.mul(pv).xyz,esVeh=step(lv.xz.length(),U.r).mul(step(-.004,lv.y)).mul(step(lv.y,U.r.mul(1.6))),pc=mix(U.rep.mul(pv),U.veh.mul(pv),esVeh).toVar(),esBi=float(0).toVar();
+    // y si es de una bici, con la suya (caja de 2,1 × 1 × 2 m, sin el suelo)
+    T.Loop({start:T.int(0),end:U.bN,type:'int',condition:'<'},({i})=>{const q=U.bI.element(i).mul(pv).xyz.toVar();If(abs(q.x.sub(.12)).lessThan(1.05).and(abs(q.z).lessThan(.5)).and(q.y.greaterThan(.012)).and(q.y.lessThan(2)),()=>{pc.assign(U.bR.element(i).mul(pv));esBi.assign(1)})});
+    const ua=vec2(pc.x.div(pc.w).mul(.5).add(.5),float(.5).sub(pc.y.div(pc.w).mul(.5))),mov=ua.sub(uc),hu=s0.add(mov).toVar();
     // historia con filtro Catmull-Rom (5 lecturas): no se emborrona al moverse
     const sz=vec2(1).div(px),sp=hu.mul(sz),t1=T.floor(sp.sub(.5)).add(.5),f=sp.sub(t1),w0=f.mul(f.mul(f.mul(-.5).add(1)).sub(.5)),w1=f.mul(f).mul(f.mul(1.5).sub(2.5)).add(1),w2=f.mul(f.mul(f.mul(-1.5).add(2)).add(.5)),w3=f.mul(f).mul(f.mul(.5).sub(.5)),
      w12=w1.add(w2),a0=t1.sub(1).mul(px),a3=t1.add(2).mul(px),a12=t1.add(w2.div(w12)).mul(px);
@@ -6620,9 +6629,9 @@ function imfTAA(ent,dep,vz){const T=TSL,{float,vec2,vec3,vec4,Fn,If,max,min,mix,
      // se ve el fondo de ahora) casi no se recorta y no parpadea; algo ancho que se mueve (un coche) sí se recorta y no deja estela
      fuera=(x,y)=>{const w=ycc(com(max(H.sample(hu.add(px.mul(vec2(x,y)))).rgb,0))),e=abs(w.sub(ce)).sub(ex);return smoothstep(.015,.06,max(e.x,max(e.y,e.z)))},
      fino=max(max(fuera(-2,0),fuera(2,0)).oneMinus(),max(fuera(0,-2),fuera(0,2)).oneMinus()),
-     hr=mix(ce.add(v.div(max(mr,1))),hc,fino.mul(mix(float(.7),float(.25),smoothstep(0,5,pix))));
+     hr=mix(ce.add(v.div(max(mr,1))),hc,fino.mul(mix(float(.7),float(.25),smoothstep(0,5,pix))).mul(esBi.oneMinus()));   // en las bicis no: radios, piernas y manillar giran y dejarían rastro
     const den=step(0,hu.x).mul(step(hu.x,1)).mul(step(0,hu.y)).mul(step(hu.y,1)).mul(step(1e-6,pc.w)).mul(U.on);
-    const pe=mix(float(1),max(mix(float(.07),float(.2),smoothstep(3,50,pix)),U.mez.mul(esVeh.oneMinus())),den);   // mez: con agua que corre (surf) se fía menos de lo anterior
+    const pe=mix(float(1),max(mix(float(.07),float(.2),smoothstep(3,50,pix)),max(U.mez.mul(esVeh.oneMinus()),esBi.mul(.16))),den);   // mez: con agua que corre (surf) se fía menos de lo anterior
     const o=mix(hr,c0.xyz,pe),res=des(clamp(rgb(o),0,.996));
     return vec4(res,mix(h0.a,c0.a,pe))})();
    return this.texS}}
@@ -6636,8 +6645,11 @@ function imfTAA(ent,dep,vz){const T=TSL,{float,vec2,vec3,vec4,Fn,If,max,min,mix,
    const F_=window.__TAAFOC||null,M=F_?F_.m.clone():new THREE.Matrix4().makeRotationY(P.a||0).setPosition(P.x,yv,P.y),cab=typeof CAB!=='undefined'&&CAB.on,md=MODO+cab+(F_?F_.id:'');U.mez.value=F_?F_.mez||0:0;
    const corte=!vp||pcam.position.distanceTo(pa)>Math.max(.4,foc*3)||_d.dot(da)<.8||ma!==md;U.on.value=corte?0:1;
    if(!corte){U.rep.value.multiplyMatrices(vp,pcam.matrixWorld);U.veh.value.multiplyMatrices(vp,_b.multiplyMatrices(va,_c.copy(M).invert())).multiply(pcam.matrixWorld)}
-   if(F_){const e_=F_.m.elements;U.aVeh.value.makeTranslation(-e_[12],-e_[13]-(F_.y||0),-e_[14])}else U.aVeh.value.makeTranslation(-P.x,-yv,-P.y);U.aVeh.value.multiply(pcam.matrixWorld);U.r.value=F_?F_.r:cab?0:MODO==='pie'?.012:MODO==='heli'?.13:MODO==='coche'?.045:.03;
-   sig=[vpA,M,pcam.position.clone(),_d.clone(),md];n_.a++;
+   // bicis: la que no estaba en la imagen anterior (o ha saltado de sitio) va como el fondo
+   {const B=imfBicis();let n=0;IMFC.n.clear();for(const b of B){const M0=IMFC.m.get(b.k);if(!corte){const sal=!M0||Math.hypot(M0.elements[12]-b.M.elements[12],M0.elements[13]-b.M.elements[13],M0.elements[14]-b.M.elements[14])>.2;
+      _b.copy(b.M).invert();U.bI.array[n].multiplyMatrices(_b,pcam.matrixWorld);if(sal)U.bR.array[n].copy(U.rep.value);else U.bR.array[n].multiplyMatrices(vp,_c.multiplyMatrices(M0,_b)).multiply(pcam.matrixWorld);n++}IMFC.n.set(b.k,b.M.clone())}U.bN.value=n}
+   if(F_){const e_=F_.m.elements;U.aVeh.value.makeTranslation(-e_[12],-e_[13]-(F_.y||0),-e_[14])}else U.aVeh.value.makeTranslation(-P.x,-yv,-P.y);U.aVeh.value.multiply(pcam.matrixWorld);U.r.value=F_?F_.r:cab||IMFC.yo?0:MODO==='pie'?.012:MODO==='heli'?.13:MODO==='coche'?.045:.03;
+   sig=[vpA,M,pcam.position.clone(),_d.clone(),md,new Map(IMFC.n)];n_.a++;
    const s=R.getDrawingBufferSize(new THREE.Vector2()),j=IMFJ[ji=(ji+1)%IMFJ.length];pcam.setViewOffset(s.x,s.y,j[0],j[1],s.x,s.y)},
   despues(){pcam.clearViewOffset()}}}
 // imagen acumulada con un toque de nitidez (el TAA ablanda un poco); no se pasa de los colores vecinos, así que no deja halos
