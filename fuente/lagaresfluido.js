@@ -8,10 +8,10 @@
 //     tampoco recalculan la posición de sus piezas.
 //  5) Los barrios que quedan a más de ~400 m de la senda (Gran Vía, el centro, el puerto, Coia...) no se montan hasta acabar: al pasar por Castrelos
 //     se ponían a construirse todos a la vez, tapados por las casas, con parones de hasta 0,7 s.
-//  6) Lo que aparece por primera vez se prepara poco a poco (LGF.CUPO piezas por imagen; lo que se ve grande, siempre), y los barrios que se van
+//  6) Lo que aparece por primera vez se prepara poco a poco (LGF.CUPO piezas por segundo, antes lo que se ve grande; la senda y las bicis no esperan), y los barrios que se van
 //     montando por el camino trabajan a ratos más cortos. Antes, un barrio nuevo entraba entero en una sola imagen: ese era el parón.
 // Al terminar todo vuelve a como estaba. ?lagfluido=0 lo quita para comparar; estado en __LGF.
-const LGF={off:/[?&]lagfluido=0/.test(location.search),on:false,L:[],R:[],hv:[],hc:[],rf:new Set(),k:0,tL:0,cupo:-1,visto:new WeakSet(),vistoC:new WeakSet(),cc:0,CUPO:10,gra:0,px:1e9,pz:0,v:new THREE.Vector3(),tc:0,nL:0,nP:0,cola:[],pv:[],sg:null,ar:new WeakMap()};window.__LGF=LGF;
+const LGF={off:/[?&]lagfluido=0/.test(location.search),on:false,L:[],R:[],hv:[],hc:[],rf:new Set(),k:0,tL:0,cupo:-1,visto:new WeakSet(),vistoC:new WeakSet(),cc:0,CUPO:480,gra:0,tR:0,dt:.016,px:1e9,pz:0,v:new THREE.Vector3(),tc:0,nL:0,nP:0,cola:[],pv:[],sg:null,ar:new WeakMap()};window.__LGF=LGF;
 const lgfSi=()=>!LGF.off&&LGR.on,lgfJuega=()=>LGF.on&&LGR.go;
 const lgfNada=function(){};
 // lista de piezas que se dibujan, con la rama de la escena a la que pertenecen
@@ -29,11 +29,11 @@ function lgfAcaba(){const hv=[],hc=[];for(const r of LGF.R)r.o=0;for(const e of 
  for(const e of LGF.L){const f=LGF.rf.has(e.r);if(e.v&&!f)hv.push(e.o);else if(e.c&&!e.v)hc.push(e.o)}for(const r of LGF.rf)hv.push(r.g);LGF.hv=hv;LGF.hc=hc;LGF.nP++}
 function lgfSuelta(r){LGF.rf.delete(r);if(Object.prototype.hasOwnProperty.call(r.g,'updateMatrixWorld'))delete r.g.updateMatrixWorld}
 // una parte de la lista en cada imagen; entera si la cámara ha dado un salto
-function lgfRepasa(){const n=performance.now(),c=pcam.position,salto=Math.hypot(c.x-LGF.px,c.z-LGF.pz)>1;LGF.px=c.x;LGF.pz=c.z;
+function lgfRepasa(){const n=performance.now(),dt=LGF.dt=Math.min(1,Math.max(.004,(n-LGF.tR)/1000));LGF.tR=n;const c=pcam.position,salto=Math.hypot(c.x-LGF.px,c.z-LGF.pz)>1;LGF.px=c.x;LGF.pz=c.z;
  if(salto||!LGF.L.length||(LGF.k===0&&n-LGF.tL>2500)){LGF.tL=n;
   // los barrios parados ponen al día sus piezas de vez en cuando, por si algo se mueve en ellos
   for(const r of LGF.rf){delete r.g.updateMatrixWorld;r.g.updateMatrixWorld();r.g.updateMatrixWorld=lgfNada}lgfLista()}
- const L=LGF.L,fin=salto?L.length:Math.min(L.length,LGF.k+Math.max(300,Math.ceil(L.length/14)));for(;LGF.k<fin;LGF.k++){lgfMide(L[LGF.k]);if(!salto&&LGF.k%64===0&&performance.now()-n>2.5)break}if(LGF.k>=L.length){LGF.k=0;lgfAcaba()}}
+ const L=LGF.L,fin=salto?L.length:Math.min(L.length,LGF.k+Math.max(300,Math.ceil(L.length*Math.min(1,dt*4.2))));for(;LGF.k<fin;LGF.k++){lgfMide(L[LGF.k]);if(!salto&&LGF.k%64===0&&performance.now()-n>Math.max(2.5,dt*120))break}if(LGF.k>=L.length){LGF.k=0;lgfAcaba()}}
 function lgfEmpieza(){LGF.on=true;LGF.L=[];LGF.R=[];LGF.hv=[];LGF.hc=[];LGF.px=1e9;LGF.k=0;if(typeof CMG!=='undefined'){LGF.cmg=CMG.MAX;CMG.MAX=2}
  try{if(PEA_G)PEA_G.vis(false)}catch(e){}for(const c of TRAF)if(c.g.visible){c.g.visible=false;c.inact=true}LGF.aparta()}
 function lgfFin(){LGF.on=false;for(const r of[...LGF.rf])lgfSuelta(r);LGF.L=[];LGF.R=[];LGF.hv=[];LGF.hc=[];LGF.cupo=-1;if(LGF.cmg!=null){CMG.MAX=LGF.cmg;LGF.cmg=null}
@@ -45,14 +45,20 @@ const lgfErr=e=>{LGF.off=true;LGF.err=String(e)+' '+String(e.stack).slice(0,300)
   const cubo=!!(c.parent&&c.parent.type==='CubeCamera'),mia=c===pcam;
   if(mia)try{if(lgfSi()!==LGF.on)LGF.on?lgfFin():lgfEmpieza();if(LGF.on)lgfRepasa()}catch(e){lgfErr(e)}
   if(!LGF.on||sin.length)return r0.apply(this,arguments);
-  tapa(LGF.hv);if(cubo)tapa(LGF.hc);LGF.cupo=mia?(LGR.go?LGF.CUPO:1e9):cubo?-2:-1;LGF.cc=LGR.go?4:1e9;LGF.gra=2;const t=performance.now();
-  try{return r0.apply(this,arguments)}finally{LGF.cupo=-1;if(mia&&LGR.go)LGF.CUPO=performance.now()-t>18?Math.max(3,LGF.CUPO-2):Math.min(10,LGF.CUPO+1);for(const o of sin)o.visible=true;sin.length=0}}}
-// piezas nuevas a la vista: unas pocas por imagen. Las que se ven grandes pasan antes (dejarían un hueco)
-{const F=THREE.Frustum.prototype,f0=F.intersectsObject;F.intersectsObject=function(o){if(LGF.cupo===-2){if(LGF.vistoC.has(o))return f0.call(this,o);if(LGF.cc<=0||!LGF.visto.has(o)||!f0.call(this,o))return false;LGF.cc--;LGF.vistoC.add(o);return true}
- if(LGF.cupo>=0&&LGR.go&&!LGF.visto.has(o)){const g=o.geometry;if(g&&!(o.isInstancedMesh?o.boundingSphere:g.boundingSphere)&&o.frustumCulled&&!o.boundingSphere&&o.parent!==LGR.G)return false}   // recién llegada: la mide antes lgfRepasa, a ratos
- const v=f0.call(this,o);if(!v||LGF.cupo<0||LGF.visto.has(o))return v;
- if(LGF.cupo>0){LGF.cupo--;LGF.visto.add(o);return v}
- const g=o.geometry,s=o.isInstancedMesh?o.boundingSphere:g&&g.boundingSphere;if(!s||o.parent===LGR.G)return v;const p=LGF.v.copy(s.center).applyMatrix4(o.matrixWorld);if(LGF.gra>0&&s.radius*o.matrixWorld.getMaxScaleOnAxis()>.3*p.distanceTo(pcam.position)){LGF.gra--;LGF.visto.add(o);return v}LGF.nL++;return false}}
+  tapa(LGF.hv);if(cubo)tapa(LGF.hc);const t=performance.now(),q=LGR.go?Math.max(3,Math.ceil(LGF.CUPO*LGF.dt)):1e9;LGF.cupo=mia?q:cubo?-2:-1;LGF.gra=q;LGF.cc=LGR.go?4:1e9;
+  try{return r0.apply(this,arguments)}finally{LGF.cupo=-1;if(mia)LGF.CUPO=performance.now()-t>18?Math.max(300,LGF.CUPO-60):Math.min(600,LGF.CUPO+20);for(const o of sin)o.visible=true;sin.length=0}}}
+// piezas nuevas a la vista: unas pocas cada vez (por tiempo, no por imagen: en un equipo lento tardarían mucho en salir todas). Dos cupos: lo que se
+// ve grande y lo pequeño. La senda, las bicis y los paseantes, siempre
+const lgfMia=o=>{while(o&&o!==scene){if(o===LGR.G||o.name==='senda_lagares')return true;o=o.parent}return false};
+{const F=THREE.Frustum.prototype,f0=F.intersectsObject;F.intersectsObject=function(o){
+ if(LGF.cupo===-2){if(LGF.vistoC.has(o))return f0.call(this,o);if(LGF.cc<=0||!LGF.visto.has(o)||!f0.call(this,o))return false;LGF.cc--;LGF.vistoC.add(o);return true}
+ if(LGF.cupo<0||LGF.visto.has(o))return f0.call(this,o);
+ if(lgfMia(o)){LGF.visto.add(o);return f0.call(this,o)}
+ const g=o.geometry;if(!g)return f0.call(this,o);
+ let s=o.isInstancedMesh||o.isSkinnedMesh||o.isBatchedMesh?o.boundingSphere:g.boundingSphere;if(!s&&LGR.go)return false;   // recién llegada: la mide antes lgfRepasa, a ratos
+ if(!f0.call(this,o))return false;s=s||g.boundingSphere;
+ const gr=s&&s.radius*o.matrixWorld.getMaxScaleOnAxis()>.12*LGF.v.copy(s.center).applyMatrix4(o.matrixWorld).distanceTo(pcam.position);
+ if(gr?LGF.gra>0:LGF.cupo>0){if(gr)LGF.gra--;else LGF.cupo--;LGF.visto.add(o);return true}LGF.nL++;return false}}
 // ---- lo que no hace falta mientras se pedalea
 {const f=aguaReflejo;aguaReflejo=function(){if(LGF.on){URF.uRfOn.value=0;return}return f.apply(this,arguments)}}
 {const f=reflejosCoches;reflejosCoches=function(){if(lgfJuega()&&RCUBO.out){const n=performance.now();if(n-LGF.tc<400)return;LGF.tc=n}return f.apply(this,arguments)}}

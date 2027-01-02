@@ -292,3 +292,5 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 
 # Barrio de Balaídos (Fragoso, Avenida de Balaídos y Portanet, a la orilla de la senda): python3 fuente/edit_balaidosb.py (después de edit_travesas.py)
 # Bicis sin transparencias (el TAA sigue a cada bici): después de edit_imagenfinal.py y edit_lagares.py, en index y gpu: python3 fuente/edit_taabicis.py (se puede repetir; window.__TAABICIS_OFF=true compara)
+
+# Senda do Lagares fluida: al final de todo, después de edit_mundofluido.py, edit_lagares.py, edit_xunqueira.py y edit_taabicis.py: python3 fuente/edit_lagaresfluido.py (se puede repetir; ?lagfluido=0 compara; también retoca sueloRap y costuras en las siete páginas)
