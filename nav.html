@@ -6519,7 +6519,7 @@ function arrPar(G,it,ic){if(!ARR.on)return;const f=()=>{const ico=ic.geometry.ty
 function arbPon(x,y,z,r,h,e='fr',col=null){if(!ARR.on||!(r>0)||!(h>0)||y==null)return false;const k=x.toFixed(3)+','+z.toFixed(3);if(ARR.suK.has(k))return true;ARR.suK.add(k);ARR.su.push([x,y,z,r,h,e,col]);return true}
 const ARB_COL={fr:[0x4f7d3a,0x5c8a3f,0x47703a],pi:[0x356b30],eu:[0x5f7f5a],ab:[0x2f5a30],pa:[0x5d7f3a],wa:[0x5a7a3c,0x66853f],ma:[0x2f5a2c,0x335f2f],ce:[0x3f6350,0x4a6d58]};
 function arrSuelta(){if(ARR.su.length!==ARR.suN){ARR.suN=ARR.su.length;return}   // espera a que el módulo acabe de plantar
- const K=new Map();for(const a of ARR.su){const k=a[5]+Math.floor(a[0]/3)+','+Math.floor(a[2]/3);if(!K.has(k))K.set(k,[]);K.get(k).push(a)}ARR.su=[];ARR.suN=0;
+ const K=new Map();for(const a of ARR.su){const k=a[5]+Math.floor(a[0]/6)+','+Math.floor(a[2]/6);if(!K.has(k))K.set(k,[]);K.get(k).push(a)}ARR.su=[];ARR.suN=0;
  const M=new THREE.Matrix4(),q=new THREE.Quaternion(),V=new THREE.Vector3(),S=new THREE.Vector3(),mt=ARR.ok?ARR.mat:new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.9});
  for(const L of K.values()){const e=L[0][5],im=new THREE.InstancedMesh(TREE_R,mt,L.length);im.name='copas_barrio';im.userData.arrE=e;im.userData.noLote=true;im.userData.cha=1;im.userData.arrB=1;let sx=0,sz=0;   // arrB: los módulos que limpian los árboles genéricos de su zona no tocan estos
  
@@ -14257,8 +14257,8 @@ const MTD={"iglesia":{"c":[70.7832,70.7222],"ax":[-0.88285,0.46966],"a0":-0.1563
 const MT={hecha:0,root:null};window.__MT=MT;
 function mtChk(){if(!MAPA||!MI)return;const z=ZROOTS.find(q=>q.root&&q.root.name==='sur'&&q.root.parent);if(!z||MT.root===z.root)return;
  const r=z.root;const c=MTD.iglesia.c;if(sueloRap(c[0],c[1])==null)return;MT.root=r;
- setTimeout(()=>{if(!r.parent)return;try{mtCrea(r)}catch(e){console.warn('matama',e);MT.err=String(e)+' '+String(e.stack).slice(0,600)}},2600)}
-function mtCrea(root){const t0=performance.now(),LT=!!window.LITE,D=MTD,G=new THREE.Group();G.name='matama_detalle';
+ setTimeout(async()=>{if(!r.parent)return;try{await tzMonta(()=>mtCrea(r))}catch(e){console.warn('matama',e);MT.err=String(e)+' '+String(e.stack).slice(0,600)}},2600)}
+async function mtCrea(root){const t0=performance.now(),LT=!!window.LITE,D=MTD,G=new THREE.Group();G.name='matama_detalle';
  const K=.0139,m=v=>v*K;// 1 metro en unidades del juego
  const T=(x,z)=>cell(x,z).t,gy=(x,z)=>{const v=sueloRap(x,z);return v==null?groundY(x,z):v};
  let rs=1904;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
@@ -14317,9 +14317,9 @@ function mtCrea(root){const t0=performance.now(),LT=!!window.LITE,D=MTD,G=new TH
  const dentroP=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
  const dSeg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1;let u=((x-a[0])*dx+(y-a[1])*dy)/l;u=Math.max(0,Math.min(1,u));return Math.hypot(a[0]+dx*u-x,a[1]+dy*u-y)};
  const dPol=(P,x,y)=>{let d=9;for(let i=0;i<P.length;i++)d=Math.min(d,dSeg(x,y,P[i],P[(i+1)%P.length]));return d};
- const losa=(P,mat,h=.003,paso=.006,h0=null,uvk=1/m(3),fuera=null)=>{let x0=9e9,x1=-9e9,y0=9e9,y1=-9e9;for(const[x,y]of P){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
-  const nx=Math.ceil((x1-x0)/paso),ny=Math.ceil((y1-y0)/paso),H=[];for(let j=0;j<=ny;j++){H[j]=[];for(let i=0;i<=nx;i++){const x=x0+i*paso,y=y0+j*paso;H[j][i]=h0!=null?h0:gy(x,y)+h}}
-  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=x0+i*paso,y=y0+j*paso;if(!dentroP(P,x+paso/2,y+paso/2)||(fuera&&fuera(x+paso/2,y+paso/2)))continue;
+ const losa=async(P,mat,h=.003,paso=.006,h0=null,uvk=1/m(3),fuera=null)=>{let x0=9e9,x1=-9e9,y0=9e9,y1=-9e9;for(const[x,y]of P){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  const nx=Math.ceil((x1-x0)/paso),ny=Math.ceil((y1-y0)/paso),H=[];for(let j=0;j<=ny;j++){await tzCede();H[j]=[];for(let i=0;i<=nx;i++){const x=x0+i*paso,y=y0+j*paso;H[j][i]=h0!=null?h0:gy(x,y)+h}}
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){if(!i)await tzCede();const x=x0+i*paso,y=y0+j*paso;if(!dentroP(P,x+paso/2,y+paso/2)||(fuera&&fuera(x+paso/2,y+paso/2)))continue;
    const a=[x,H[j][i],y],b=[x+paso,H[j][i+1],y],c=[x+paso,H[j+1][i+1],y+paso],d=[x,H[j+1][i],y+paso];raw(mat,[...a,...d,...c,...a,...c,...b],[x*uvk,y*uvk,x*uvk,(y+paso)*uvk,(x+paso)*uvk,(y+paso)*uvk,x*uvk,y*uvk,(x+paso)*uvk,(y+paso)*uvk,(x+paso)*uvk,y*uvk])}};
  // marco local: origen (x0,z0), u a lo largo de ax, v a su izquierda; devuelve [x,z] y el giro para add()
  const MARCO=(x0,z0,ax)=>{const ux=ax[0],uz=ax[1],vx=-uz,vz=ux;return{p:(u,v)=>[x0+ux*u+vx*v,z0+uz*u+vz*v],ry:-Math.atan2(uz,ux)}};
@@ -14350,7 +14350,7 @@ function mtCrea(root){const t0=performance.now(),LT=!!window.LITE,D=MTD,G=new TH
  const banco=(x,z,a)=>{const y=gy(x,z);for(const s of[-1,1])add(cub(m(.4),m(.42),m(.45)),GRA,x+Math.cos(-a)*s*m(.75),y+m(.21),z+Math.sin(-a)*s*m(.75),a);add(cub(m(2),m(.1),m(.5)),GRA,x,y+m(.47),z,a)};
  const panel=(x,z,a)=>{const y=gy(x,z);for(const s of[-1,1])add(cub(m(.1),m(1.5),m(.1)),MAD2,x+Math.cos(-a)*s*m(.6),y+m(.75),z+Math.sin(-a)*s*m(.6),a);
   const p=new THREE.PlaneGeometry(m(1.4),m(.7));add(p,PAN,x,y+m(1.35),z,a);const p2=new THREE.PlaneGeometry(m(1.4),m(.7));p2.rotateY(Math.PI);add(p2,PAN,x,y+m(1.35),z,a);add(cub(m(1.6),m(.08),m(.25)),MAD2,x,y+m(1.75),z,a)};
- // =========================================================== 1) Igrexa de San Pedro
+ await tzCede(); // =========================================================== 1) Igrexa de San Pedro
  const IG=D.iglesia,FI=MARCO(IG.c[0],IG.c[1],IG.ax);
  {const a0=IG.a0,a1=IG.a1,b0=IG.b0,b1=IG.b1,L=a1-a0,Wt=b1-b0,sac=IG.sac;
   // la nave ocupa la parte del polígono sin la sacristía; la capilla mayor, más estrecha, al fondo
@@ -14401,9 +14401,9 @@ function mtCrea(root){const t0=performance.now(),LT=!!window.LITE,D=MTD,G=new TH
    MT.torre=[tq[0],yx,tq[1]]}
   MT.iglesia=[IG.c[0],IG.c[1]];
  }
- // =========================================================== 2) adro, muros, cruceiro y árboles
+ await tzCede(); // =========================================================== 2) adro, muros, cruceiro y árboles
  {const A=D.adro,dentroIg=(x,z)=>{const p=[x-IG.c[0],z-IG.c[1]],u=p[0]*IG.ax[0]+p[1]*IG.ax[1],v=-p[0]*IG.ax[1]+p[1]*IG.ax[0];return u>IG.a0-.006&&u<IG.a1+.012&&v>IG.b0-.006&&v<IG.b1+.006};
-  losa(A,LOS,.0035,.005,null,1/m(3),(x,z)=>dentroIg(x,z)||T(x,z)===2);huella(A);
+  await losa(A,LOS,.0035,.005,null,1/m(3),(x,z)=>dentroIg(x,z)||T(x,z)===2);huella(A);
   for(const L of D.muros){cintaMuro(L,m(1.15),m(.55))}
   // cruceiro delante de la fachada, camelios y cipreses junto al muro, farolas
   const cf=FI.p(IG.a1+m(9),(IG.b0+IG.b1)/2);if(dentroP(A,cf[0],cf[1]))cruceiro(cf[0],cf[1],FI.ry);else{const c2=FI.p(IG.a1+m(5),(IG.b0+IG.b1)/2);if(dentroP(A,c2[0],c2[1]))cruceiro(c2[0],c2[1],FI.ry)}
@@ -14415,10 +14415,10 @@ function mtCrea(root){const t0=performance.now(),LT=!!window.LITE,D=MTD,G=new TH
  function cintaMuro(L,H,W,mat=SIL,cap=GRA){for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1e-4)continue;const n=Math.max(1,Math.ceil(l/m(4)));
    for(let k=0;k<n;k++){const x0=a[0]+(b[0]-a[0])*k/n,z0=a[1]+(b[1]-a[1])*k/n,x1=a[0]+(b[0]-a[0])*(k+1)/n,z1=a[1]+(b[1]-a[1])*(k+1)/n,xm=(x0+x1)/2,zm=(z0+z1)/2,ll=l/n,ang=-Math.atan2(z1-z0,x1-x0);
     const y=Math.min(gy(x0,z0),gy(x1,z1),gy(xm,zm));add(cajaUV(ll+W*.5,H+m(.3),W,m(3)),mat,xm,y-m(.3)+(H+m(.3))/2,zm,ang,true);add(cub(ll+W*.5,m(.14),W+m(.12)),cap,xm,y+H+m(.07),zm,ang)}}}
- // =========================================================== 3) Cemiterio de Matamá
+ await tzCede(); // =========================================================== 3) Cemiterio de Matamá
  {const C=D.cemiterio,Cn=C[0][0]===C[C.length-1][0]&&C[0][1]===C[C.length-1][1]?C.slice(0,-1):C;MT.cemOc=quitaBloque(crece(Cn,.004));huella(crece(Cn,.006));
   // suelo de grava y muro perimetral encalado
-  losa(Cn,GRV,.0035,.006,null,1/m(3));const Lm=[...Cn,Cn[0]];cintaMuro(Lm,m(2.3),m(.4),CAL,GRA);
+  await losa(Cn,GRV,.0035,.006,null,1/m(3));const Lm=[...Cn,Cn[0]];cintaMuro(Lm,m(2.3),m(.4),CAL,GRA);
   // lado más largo: las filas de nichos van paralelas a él
   let best=0,bi=0;for(let i=0;i<Cn.length;i++){const a=Cn[i],b=Cn[(i+1)%Cn.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>best){best=l;bi=i}}
   const a=Cn[bi],b=Cn[(bi+1)%Cn.length],ax=[(b[0]-a[0])/best,(b[1]-a[1])/best];let cx=0,cz=0;for(const q of Cn){cx+=q[0];cz+=q[1]}cx/=Cn.length;cz/=Cn.length;
@@ -14449,13 +14449,13 @@ function mtCrea(root){const t0=performance.now(),LT=!!window.LITE,D=MTD,G=new TH
    // el cruceiro, fuera, a un lado de la puerta (lado de la calle)
    let cx_=x+Math.cos(an)*m(4.5),cz_=z+Math.sin(an)*m(4.5);for(const sg of[1,-1]){const tx=x+Math.cos(an)*m(4.5)+nx*sg*m(2.5),tz=z+Math.sin(an)*m(4.5)+nz*sg*m(2.5);if(!dentroP(Cn,tx,tz)&&T(tx,tz)!==2){cx_=tx;cz_=tz;break}}
    cruceiro(cx_,cz_,ry,m(3.6));MT.puertaCem=[x,z]}}
- // =========================================================== 4) colegio, pistas y parque infantil
+ await tzCede(); // =========================================================== 4) colegio, pistas y parque infantil
  {const Co=D.colexio;// valla del recinto (malla verde) por fuera de los edificios
   const Lv=[...Co];for(let i=0;i<Lv.length-1;i++){const a=Lv[i],b=Lv[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1e-4)continue;const n=Math.max(1,Math.ceil(l/m(2.5)));
    for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;if(T(x,z)===2)continue;const y=gy(x,z);add(cil(m(.04),m(.04),m(2),5),VERJ,x,y+m(1),z,0,k===0)}
    const xm=(a[0]+b[0])/2,zm=(a[1]+b[1])/2;if(T(xm,zm)===2)continue;const y=Math.min(gy(a[0],a[1]),gy(b[0],b[1]));add(new THREE.PlaneGeometry(l,m(1.8)),VERJM,xm,y+m(1.05),zm,-Math.atan2(b[1]-a[1],b[0]-a[0]))}
   for(const P of D.pistas){const F=MARCO(P.c[0],P.c[1],P.ax),L=P.L,W=P.W,Q=rect(F,-L/2,L/2,-W/2,W/2);let hs=0;for(const q of Q)hs+=gy(q[0],q[1]);const h0=hs/4+.004;
-   losa(Q,P.t==='b'?PIS:PIS2,0,.005,h0,1/m(3));huella(crece(Q,.01));
+   await losa(Q,P.t==='b'?PIS:PIS2,0,.005,h0,1/m(3));huella(crece(Q,.01));
    // muro de contención donde el terreno queda por debajo
    for(let i=0;i<4;i++){const a=Q[i],b=Q[(i+1)%4];const xm=(a[0]+b[0])/2,zm=(a[1]+b[1])/2,l=Math.hypot(b[0]-a[0],b[1]-a[1]),lo=Math.min(gy(a[0],a[1]),gy(b[0],b[1]),gy(xm,zm));if(h0-lo>m(.15))add(cajaUV(l,h0-lo+m(.2),m(.3),m(3)),SIL,xm,lo-m(.2)+(h0-lo+m(.2))/2,zm,-Math.atan2(b[1]-a[1],b[0]-a[0]),true)}
    // líneas
@@ -14473,7 +14473,7 @@ function mtCrea(root){const t0=performance.now(),LT=!!window.LITE,D=MTD,G=new TH
    for(const s of[-1,1]){const A=F.p(s*(L/2+m(.3)),-W/2),B=F.p(s*(L/2+m(.3)),W/2),l=Math.hypot(B[0]-A[0],B[1]-A[1]);for(let k=0;k<=4;k++){const x=A[0]+(B[0]-A[0])*k/4,z=A[1]+(B[1]-A[1])*k/4;add(cil(m(.05),m(.05),m(4),5),VERJ,x,h0+m(2),z)}
     const net=new THREE.PlaneGeometry(l,m(3.8));add(net,VERJM,(A[0]+B[0])/2,h0+m(2),(A[1]+B[1])/2,-Math.atan2(B[1]-A[1],B[0]-A[0]))}}
   // parque infantil: caucho, dos juegos de columpios, torre con tobogán, cúpula de cuerdas, balancín y muelles
-  {const X=D.xogos.slice(0,-1);losa(X,CAU2,.004,.005,null,1/m(3));huella(X);let cx=0,cz=0;for(const q of X){cx+=q[0];cz+=q[1]}cx/=X.length;cz/=X.length;
+  {const X=D.xogos.slice(0,-1);await losa(X,CAU2,.004,.005,null,1/m(3));huella(X);let cx=0,cz=0;for(const q of X){cx+=q[0];cz+=q[1]}cx/=X.length;cz/=X.length;
    const e=[X[1][0]-X[0][0],X[1][1]-X[0][1]],le=Math.hypot(e[0],e[1]),F=MARCO(cx,cz,[e[0]/le,e[1]/le]);let u0=9,u1=-9,v0=9,v1=-9;for(const q of X){const p=[q[0]-cx,q[1]-cz],u=p[0]*e[0]/le+p[1]*e[1]/le,v=-p[0]*e[1]/le+p[1]*e[0]/le;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
    const y=gy(cx,cz)+.004,P=(fu,fv)=>F.p(u0+(u1-u0)*fu,v0+(v1-v0)*fv);
    const columpio=(fu,fv,col)=>{const c=P(fu,fv),A=F.p(0,0),du=[F.p(1,0)[0]-A[0],F.p(1,0)[1]-A[1]],dv=[F.p(0,1)[0]-A[0],F.p(0,1)[1]-A[1]],Lc=m(3.2),H=m(2.4);
@@ -14489,11 +14489,11 @@ function mtCrea(root){const t0=performance.now(),LT=!!window.LITE,D=MTD,G=new TH
    {const q=P(.84,.75);add(cub(m(.3),m(.5),m(.3)),AMA,q[0],y+m(.25),q[1],F.ry);add(cub(m(3),m(.08),m(.28)),AZU,q[0],y+m(.54),q[1],F.ry);for(const s of[-1,1]){const h=F.p(0,0),d=[F.p(1,0)[0]-h[0],F.p(1,0)[1]-h[1]];add(cub(m(.08),m(.3),m(.5)),NEG,q[0]+d[0]*s*m(1.3),y+m(.72),q[1]+d[1]*s*m(1.3),F.ry)}}
    for(const[fu,fv,c]of[[.45,.12,VER],[.45,.88,AMA],[.62,.12,ROJ]]){const q=P(fu,fv);add(cil(m(.08),m(.08),m(.5),6),GRI,q[0],y+m(.25),q[1]);const g=new THREE.SphereGeometry(m(.35),8,6);g.scale(1.5,1,.8);add(g,c,q[0],y+m(.7),q[1],F.ry)}
    for(const[fu,fv]of[[-.06,.35],[-.06,.65],[1.06,.5]]){const q=P(fu,fv);if(T(q[0],q[1])!==2)banco(q[0],q[1],F.ry+Math.PI/2)}}
-  for(const A of D.aparca){const Ac=A[0][0]===A[A.length-1][0]?A.slice(0,-1):A;losa(Ac,ASF,.0032,.006,null,1/m(4));huella(Ac)}
+  for(const A of D.aparca){const Ac=A[0][0]===A[A.length-1][0]?A.slice(0,-1):A;await losa(Ac,ASF,.0032,.006,null,1/m(4));huella(Ac)}
   }
- // =========================================================== 5) Capela de San Amaro y su praza
+ await tzCede(); // =========================================================== 5) Capela de San Amaro y su praza
  {const Pz=D.praza,CA=D.capela,FC=MARCO(CA.c[0],CA.c[1],CA.ax),L=Math.max(CA.L,m(7)),W=Math.max(CA.W,m(4.8));
-  const PZ=Pz.slice(0,Pz.length);losa(PZ,LOS,.0035,.005,null,1/m(3),(x,z)=>{const p=[x-CA.c[0],z-CA.c[1]],u=p[0]*CA.ax[0]+p[1]*CA.ax[1],v=-p[0]*CA.ax[1]+p[1]*CA.ax[0];return T(x,z)===2||(Math.abs(u)<L/2+.004&&Math.abs(v)<W/2+.004)});huella(PZ);
+  const PZ=Pz.slice(0,Pz.length);await losa(PZ,LOS,.0035,.005,null,1/m(3),(x,z)=>{const p=[x-CA.c[0],z-CA.c[1]],u=p[0]*CA.ax[0]+p[1]*CA.ax[1],v=-p[0]*CA.ax[1]+p[1]*CA.ax[0];return T(x,z)===2||(Math.abs(u)<L/2+.004&&Math.abs(v)<W/2+.004)});huella(PZ);
   const Q=rect(FC,-L/2,L/2,-W/2,W/2);quitaBloque(crece(Q,.004));huella(crece(Q,.008));let hmin=9,hmax=-9;for(const q of Q){const h=gy(q[0],q[1]);hmin=Math.min(hmin,h);hmax=Math.max(hmax,h)}const y0=hmax+m(.2),H=m(4.6),ry=FC.ry;
   add(cub(L+m(.4),y0-hmin+m(.2),W+m(.4)),GRA2,CA.c[0],hmin-m(.2)+(y0-hmin+m(.2))/2,CA.c[1],ry,true);add(cajaUV(L,H,W,m(3)),SIL,CA.c[0],y0+H/2,CA.c[1],ry,true);add(cub(L+m(.3),m(.25),W+m(.3)),GRA,CA.c[0],y0+H+m(.12),CA.c[1],ry);
   add(tejado(L,W,m(1.9),m(.3)),TEJ,CA.c[0],y0+H+m(.25),CA.c[1],ry);
@@ -14510,12 +14510,12 @@ function mtCrea(root){const t0=performance.now(),LT=!!window.LITE,D=MTD,G=new TH
   for(let k=0;k<60&&(nb<4||nc<2);k++){const x=cx+(rn()-.5)*.18,z=cz+(rn()-.5)*.18;if(!dentroP(Pz,x,z)||dPol(Pz,x,z)<m(1.5))continue;const p=[x-CA.c[0],z-CA.c[1]],u=p[0]*CA.ax[0]+p[1]*CA.ax[1],v=-p[0]*CA.ax[1]+p[1]*CA.ax[0];if(Math.abs(u)<L/2+m(3)&&Math.abs(v)<W/2+m(3))continue;
    if(nc<2&&dPol(Pz,x,z)>m(3)){carballo(x,z,.9);nc++}else if(nb<4){banco(x,z,ry+(rn()<.5?0:Math.PI/2));nb++}}
   const fl=FC.p(uf+m(4),W/2+m(1.5));if(dentroP(Pz,fl[0],fl[1]))farola(fl[0],fl[1])}
- // =========================================================== 6) Camiño Real empedrado y escaleras de Rúa da Parada
+ await tzCede(); // =========================================================== 6) Camiño Real empedrado y escaleras de Rúa da Parada
  for(const L of D.camreal)cinta(L,m(3.2),LOS,.0036,1/m(3));
  {const E=D.escaleira,a=E[0],b=E[1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(4,Math.round(l/m(.4))),ang=-Math.atan2(b[1]-a[1],b[0]-a[0]);const ya=gy(a[0],a[1]),yb=gy(b[0],b[1]);
   for(let k=0;k<n;k++){const t=(k+.5)/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,y=ya+(yb-ya)*(k+1)/n;add(cub(l/n+m(.05),Math.max(m(.2),y-Math.min(ya,yb)+m(.1)),m(2.4)),GRA,x,(y+Math.min(ya,yb)-m(.1))/2,z,ang,true)}
   for(const s of[-1,1]){const nx=-(b[1]-a[1])/l*s*m(1.3),nz=(b[0]-a[0])/l*s*m(1.3);barra([a[0]+nx,ya+m(.9),a[1]+nz],[b[0]+nx,yb+m(.9),b[1]+nz],m(.03),HIE)}}
- // =========================================================== 7) marquesinas de Vitrasa y fuentes
+ await tzCede(); // =========================================================== 7) marquesinas de Vitrasa y fuentes
  const MAR=[];for(const[x0,z0,nom]of D.bus){// el punto de OSM cae en la calzada o en la acera: se busca el borde de la acera más cercano, mirando a la calle
   let best=null;for(let k=0;k<36;k++){const a=k/36*6.283;for(let r=.004;r<.05;r+=.003){const x=x0+Math.cos(a)*r,z=z0+Math.sin(a)*r;if(T(x,z)===2)continue;let ok=true;for(const d of[.006,.012])if(T(x+Math.cos(a)*d,z+Math.sin(a)*d)===2)ok=false;if(!ok)continue;
     let road=0;for(const d of[.012,.02,.03])if(T(x-Math.cos(a)*d,z-Math.sin(a)*d)===2)road++;if(road>=2&&(!best||r<best[1]))best=[a,r];break}}
@@ -14527,7 +14527,7 @@ function mtCrea(root){const t0=performance.now(),LT=!!window.LITE,D=MTD,G=new TH
  MT.marquesinas=MAR.length;
  for(const[x0,z0]of D.fontes){let x=x0,z=z0;for(let k=0;k<12&&T(x,z)===2;k++){x=x0+Math.cos(k)*.012;z=z0+Math.sin(k)*.012}if(T(x,z)===2)continue;const y=gy(x,z);
   add(cub(m(.9),m(.15),m(.6)),GRA2,x,y+m(.07),z,0);add(cub(m(.45),m(1.05),m(.35)),GRA,x,y+m(.6),z,0,true);add(cub(m(.55),m(.12),m(.45)),GRA,x,y+m(1.16),z);add(cil(m(.02),m(.02),m(.18),5).rotateZ(Math.PI/2),BRO,x+m(.28),y+m(.9),z);add(cub(m(.4),m(.12),m(.4)),GRA2,x+m(.45),y+m(.3),z)}
- // =========================================================== 8) petróglifo de Redondelos y castro de Matamá
+ await tzCede(); // =========================================================== 8) petróglifo de Redondelos y castro de Matamá
  {const[x,z]=D.petroglifo;const y=gy(x,z),g=new THREE.DodecahedronGeometry(m(2.4),1);const p=g.attributes.position;for(let i=0;i<p.count;i++){const vy=p.getY(i);p.setY(i,vy*(vy>0?.32:.5));p.setX(i,p.getX(i)*(1.2+Math.sin(i)*.08));p.setZ(i,p.getZ(i)*(.95+Math.cos(i*1.7)*.08))}
   add(g,GRA2,x,y+m(.15),z,.6,true);for(let k=0;k<4;k++){const r=m(.25+k*.22),c=new THREE.TorusGeometry(r,m(.035),4,24);c.rotateX(Math.PI/2);add(c,GRAO,x-m(.5),y+m(.92)-k*m(.025),z+m(.2))}
   for(let k=0;k<3;k++){const c=new THREE.TorusGeometry(m(.18+k*.16),m(.03),4,20);c.rotateX(Math.PI/2);add(c,GRAO,x+m(.9),y+m(.8),z-m(.4))}add(new THREE.CircleGeometry(m(.08),8).rotateX(-Math.PI/2),GRAO,x-m(.5),y+m(.95),z+m(.2));
@@ -14536,7 +14536,7 @@ function mtCrea(root){const t0=performance.now(),LT=!!window.LITE,D=MTD,G=new TH
    const l=Math.hypot(xb-xa,zb-za),y=Math.min(gy(xa,za),gy(xb,zb)),h=m(.6+rn()*.9);add(cajaUV(l,h+m(.3),m(1.1),m(2)),SIL,(xa+xb)/2,y-m(.3)+(h+m(.3))/2,(za+zb)/2,-Math.atan2(zb-za,xb-xa),true);
    if(rn()<.4)add(new THREE.DodecahedronGeometry(m(.4),0),MUS,(xa+xb)/2+m(.8),y+m(.15),(za+zb)/2)}
   panel(x+R_+m(3),z,Math.PI/2)}
- // =========================================================== 9) hórreos
+ await tzCede(); // =========================================================== 9) hórreos
  const HOR=[];for(const[x,z,an,tipo]of D.horreos){if(T(x,z)!==1)continue;const ax=[Math.cos(an),Math.sin(an)],F=MARCO(x,z,ax),L=tipo===2?m(7.5):m(4.6),W=m(1.5),y=Math.max(gy(F.p(L/2,0)[0],F.p(L/2,0)[1]),gy(F.p(-L/2,0)[0],F.p(-L/2,0)[1]),gy(x,z));
   const np=tipo===2?3:2,ry=F.ry,piedra=tipo!==1;
   // pegollos (pies) con su tornarratos (losa redonda) y la soleira de granito
@@ -24328,13 +24328,13 @@ async function pazCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new T
    if(ch){pos.needsUpdate=true;baj+=ch;nom.add(o.name+':'+ch);if(g.boundsTree)try{g.computeBoundsTree()}catch(e){}if(o.layers.mask!==1&&o.material&&o.material.clone)o.material=o.material.clone()}});
   (PAZ.llano=PAZ.llano||[]).push([baj,[...nom].slice(0,12)]);return alt};
  // recorta aceras, bordillos y calzada por el borde de P: lo de dentro se quita y lo que queda a caballo se trocea
- await tzCede();const CORTES=[];const recorta=P=>{let x0=9e9,x1=-9e9,z0=9e9,z1=-9e9;for(const[x,z]of P){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}const L=[...CORTES];root.updateMatrixWorld(true);root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!/^(aceras|faldon|calzada|lineas|verde|tierra)/.test(o.name))return;for(let q=o;q;q=q.parent)if(q===G)return;L.push(o)});let n=0;
+ await tzCede();const CORTES=[];const recorta=async P=>{let x0=9e9,x1=-9e9,z0=9e9,z1=-9e9;for(const[x,z]of P){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}const L=[...CORTES];root.updateMatrixWorld(true);root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!/^(aceras|faldon|calzada|lineas|verde|tierra)/.test(o.name))return;for(let q=o;q;q=q.parent)if(q===G)return;L.push(o)});let n=0;
   for(const o of L){const g=o.geometry,at=g.attributes,pos=at.position,ix=g.index;if(!pos||pos.isInterleavedBufferAttribute)continue;const cnt=ix?ix.count:pos.count,I=j=>ix?ix.getX(j):j,v=[0,1,2].map(()=>new THREE.Vector3()),nm=Object.keys(at),out={};for(const k of nm)out[k]=[];let ch=0;
    const lee=i=>{const q={};for(const k of nm){const A=at[k],w=[];for(let c=0;c<A.itemSize;c++)w.push(A.getComponent(i,c));q[k]=w}return q},med=(a,b)=>{const q={};for(const k of nm)q[k]=a[k].map((x,i)=>(x+b[k][i])/2);return q},pw=q=>{const w=new THREE.Vector3(...q.position).applyMatrix4(o.matrixWorld);return w};
    const parte=(a,b,c,d)=>{const A=pw(a),B=pw(b),C=pw(c),fu=Math.max(A.x,B.x,C.x)<x0||Math.min(A.x,B.x,C.x)>x1||Math.max(A.z,B.z,C.z)<z0||Math.min(A.z,B.z,C.z)>z1,l=[A.distanceTo(B),B.distanceTo(C),C.distanceTo(A)],m_=Math.max(...l);
     if(!fu&&m_>.012&&d<18&&!(dentroP(P,A.x,A.z)&&dentroP(P,B.x,B.z)&&dentroP(P,C.x,C.z)&&m_<.06)){if(l[0]===m_){const e=med(a,b);parte(a,e,c,d+1);parte(e,b,c,d+1)}else if(l[1]===m_){const e=med(b,c);parte(a,b,e,d+1);parte(a,e,c,d+1)}else{const e=med(c,a);parte(a,b,e,d+1);parte(e,b,c,d+1)}return}
     if(!fu&&dentroP(P,(A.x+B.x+C.x)/3,(A.z+B.z+C.z)/3))return;for(const q of[a,b,c])for(const k of nm)out[k].push(...q[k])};
-   for(let i=0;i+2<cnt;i+=3){for(let k=0;k<3;k++)v[k].fromBufferAttribute(pos,I(i+k)).applyMatrix4(o.matrixWorld);if(Math.max(v[0].x,v[1].x,v[2].x)<x0||Math.min(v[0].x,v[1].x,v[2].x)>x1||Math.max(v[0].z,v[1].z,v[2].z)<z0||Math.min(v[0].z,v[1].z,v[2].z)>z1)continue;if(v[0].equals(v[1]))continue;
+   for(let i=0;i+2<cnt;i+=3){if(i%1536===0)await tzCede();for(let k=0;k<3;k++)v[k].fromBufferAttribute(pos,I(i+k)).applyMatrix4(o.matrixWorld);if(Math.max(v[0].x,v[1].x,v[2].x)<x0||Math.min(v[0].x,v[1].x,v[2].x)>x1||Math.max(v[0].z,v[1].z,v[2].z)<z0||Math.min(v[0].z,v[1].z,v[2].z)>z1)continue;if(v[0].equals(v[1]))continue;
     // ¿toca el polígono? se mira con una rejilla de puntos del triángulo
     let toca=false;for(let a=0;a<=12&&!toca;a++)for(let b=0;a+b<=12;b++){const c=12-a-b;if(dentroP(P,(v[0].x*a+v[1].x*b+v[2].x*c)/12,(v[0].z*a+v[1].z*b+v[2].z*c)/12)){toca=true;break}}if(!toca)continue;
     const Q=[lee(I(i)),lee(I(i+1)),lee(I(i+2))];parte(Q[0],Q[1],Q[2],0);if(ix){const i0=ix.getX(i);ix.setX(i+1,i0);ix.setX(i+2,i0)}else for(const j of[i+1,i+2])pos.setXYZ(j,pos.getX(i),pos.getY(i),pos.getZ(i));ch++}
@@ -24400,7 +24400,7 @@ async function pazCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new T
  await tzCede();const YB=PAZ.yb=med([B(10,20),B(50,20),B(90,20),B(20,50),B(70,50),B(120,50),B(50,-30),B(100,-60)])+.006,YF=med([W(1470,1375),W(1520,1375),W(1570,1375)])+.004,yG=gy(...W(1660,792))+.004;await tzCede();PAZ.yf=YF;
  const al=(x,z)=>{const v=960+(z-54.87)/PX,k=Math.min(1,Math.max(0,(v-1068)/310)),h=YB+(YF-YB)*k,g=Math.min(1,Math.max(0,(v-800)/34));return yG*(1-g)+h*g};
  const fuera=PC.map((p,i)=>{const q=PC[(i+1)%PC.length],n=outN(PC,p,q);return[p,q,n]}).map(([p,q,n])=>{const L=Math.hypot(q[0]-p[0],q[1]-p[1]),N=Math.max(1,Math.round(L/.04)),r=[];for(let k=0;k<=N;k++){const x=p[0]+(q[0]-p[0])*k/N,z=p[1]+(q[1]-p[1])*k/N;r.push([x,z,gy(x+n[0]*.022,z+n[1]*.022)])}return[r,n]});
- await tzCede();recorta(PC);
+ await tzCede();await recorta(PC);
  // zonas del suelo
  const D=(p,c,r)=>Math.hypot(p[0]-c[0],p[1]-c[1])/PX<r,FU=W(1639,871),PRA=[[[485,680],[612,715],[598,825],[425,1022],[405,1012]],[[632,720],[760,750],[690,1075],[660,1085],[608,850]],[[592,862],[612,960],[618,1010],[560,995],[500,992],[470,998]],[[398,1068],[412,1078],[455,1325],[428,1440],[316,1440],[316,1330]],[[452,1170],[500,1158],[560,1158],[592,1160],[482,1286]],[[655,1140],[500,1300],[476,1440],[580,1440],[652,1180]]].map(P=>P.map(p=>Zm(...p))),
   CI=Zm(530,1075),PAR=[[1545,989],[1661,1016],[1649,1070],[1534,1043]].map(p=>W(...p));
@@ -31306,10 +31306,10 @@ function srdChk(){if(window.__SRD_OFF||!MAPA||!MI)return;const px=driving?P.x:ct
 setInterval(()=>{try{srdChk()}catch(e){SRD.err=String(e)}},1300);
 // lo del catastro que cae en los solares de los singulares, triángulo a triángulo, y los árboles sueltos donde la ortofoto no tiene copas
 function srdOculta(root,D){const a=new THREE.Vector3();root.updateMatrixWorld(true);const CJ=D.sol.map(Q=>{const X=Q.filter((_,i)=>i%2===0),Z=Q.filter((_,i)=>i%2);return[Math.min(...X),Math.min(...Z),Math.max(...X),Math.max(...Z)]});
- const en=(x,z)=>D.sol.some((Q,k)=>x>CJ[k][0]&&x<CJ[k][2]&&z>CJ[k][1]&&z<CJ[k][3]&&srdDen(Q,x,z));
+ const CB=CJ.reduce((a,c)=>[Math.min(a[0],c[0]),Math.min(a[1],c[1]),Math.max(a[2],c[2]),Math.max(a[3],c[3])],[1e9,1e9,-1e9,-1e9]),en=(x,z)=>D.sol.some((Q,k)=>x>CJ[k][0]&&x<CJ[k][2]&&z>CJ[k][1]&&z<CJ[k][3]&&srdDen(Q,x,z));
  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.trozo||!/^(edificios|piezas|tejado|cubierta|faldon|zocalo)/.test(o.name))return;const g=o.geometry,ix=g.index,pos=g.attributes.position;if(!pos)return;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);
-  if(!CJ.some(c=>!(bb.max.x<c[0]||bb.min.x>c[2]||bb.max.z<c[1]||bb.min.z>c[3])))return;const I=j=>ix?ix.getX(j):j,cnt=ix?ix.count:pos.count;let ch=0;
-  for(let i=0;i+2<cnt;i+=3){let x=0,z=0;for(let k=0;k<3;k++){a.fromBufferAttribute(pos,I(i+k)).applyMatrix4(o.matrixWorld);x+=a.x/3;z+=a.z/3}if(!en(x,z))continue;
+  if(!CJ.some(c=>!(bb.max.x<c[0]||bb.min.x>c[2]||bb.max.z<c[1]||bb.min.z>c[3])))return;const I=j=>ix?ix.getX(j):j,cnt=ix?ix.count:pos.count,M=o.matrixWorld.elements;let ch=0;
+  for(let i=0;i+2<cnt;i+=3){const p=I(i),q=I(i+1),s=I(i+2),X=(pos.getX(p)+pos.getX(q)+pos.getX(s))/3,Y=(pos.getY(p)+pos.getY(q)+pos.getY(s))/3,Z=(pos.getZ(p)+pos.getZ(q)+pos.getZ(s))/3,x=M[0]*X+M[4]*Y+M[8]*Z+M[12],z=M[2]*X+M[6]*Y+M[10]*Z+M[14];if(x<CB[0]||x>CB[2]||z<CB[1]||z>CB[3]||!en(x,z))continue;
    if(ix){const i0=ix.getX(i);ix.setX(i+1,i0);ix.setX(i+2,i0)}else for(const j of[i+1,i+2])pos.setXYZ(j,pos.getX(i),pos.getY(i),pos.getZ(i));ch++}
   if(ch){if(ix)ix.needsUpdate=true;else pos.needsUpdate=true;SRD.quitados+=ch;if(g.boundsTree)try{g.computeBoundsTree()}catch(e){}}});
  const SB=new Set();for(let i=0;i<D.sob.length;i+=2){const x=Math.round(D.sob[i]*100),z=Math.round(D.sob[i+1]*100);for(const p of[-1,0,1])for(const q of[-1,0,1])SB.add((x+p)*1e5+z+q)}
@@ -31426,7 +31426,7 @@ async function srdCrea(D,JD,CD){const t0=performance.now(),LT=!!window.LITE,G=ne
   if(!P.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.computeVertexNormals();add(m,g,col)};
  const pol=(F,L)=>L.flatMap(q=>F.W(...q));
  // muro que sigue el terreno entre puntos de un marco, en metros; rej: [color, alto] de la verja; cu: albardilla
- const muro=async(F,L,alto,mat=MAM,{rej=null,g=.45,cu=GRA,col,paso=3.4}={})=>{for(let i=0;i+1<L.length;i++){await tzCede();const[ua,va]=L[i],[ub,vb]=L[i+1],l=Math.hypot(ub-ua,vb-va),n=Math.max(1,Math.round(l/paso)),gr=Math.atan2(vb-va,ub-ua)*180/Math.PI;
+ const muro=async(F,L,alto,mat=MAM,{rej=null,g=.45,cu=GRA,col,paso=3.4}={})=>{for(let i=0;i+1<L.length;i++){await tzCede();const[ua,va]=L[i],[ub,vb]=L[i+1],l=Math.hypot(ub-ua,vb-va),n=Math.max(1,Math.round(l/paso)),gr=Math.atan2(vb-va,ub-ua)*180/Math.PI;if(!(l>1e-4))continue;   // dos puntos iguales: salían coordenadas NaN y un parón de más de un segundo
   for(let k=0;k<n;k++){const t=(k+.5)/n,u=ua+(ub-ua)*t,v=va+(vb-va)*t,w=l/n/2;if(cell(...F.W(u,v)).t===2)continue;const y=Math.max(...[-1,0,1].map(e=>suelo(...F.W(u+(ub-ua)/l*w*e,v+(vb-va)/l*w*e)))),N=F.sub(u,v,gr,y);N.caja(mat,-w-.02,w+.02,-g/2,g/2,-1.6,alto,col);if(cu)N.caja(cu,-w-.02,w+.02,-g/2-.06,g/2+.06,alto,alto+.14);
    if(rej){const c=Array.isArray(rej[0])?rej[0][k%rej[0].length]:rej[0];N.pano(RED,-w,0,w,0,alto+.1,alto+rej[1],Math.round(w*2/.9),c);N.caja(VCO,-w,w,-.04,.04,alto+rej[1]-.05,alto+rej[1]+.05,c);N.caja(VCO,-w-.05,-w+.05,-.05,.05,alto,alto+rej[1]+.1,c)}}}};
  // fachada dibujada: an x al metros, pisos [{h0,h1,vanos,w,marco}], sobre un color o un fondo
@@ -31639,7 +31639,7 @@ async function srdCrea(D,JD,CD){const t0=performance.now(),LT=!!window.LITE,G=ne
    C3.setRGB(r/255,g/255,b/255,THREE.SRGBColorSpace);const H={};C3.getHSL(H);C3.setHSL(H.h,Math.min(.6,H.s*1.25),Math.min(.68,H.l*.95));add(k===1?TEV:CHV,q,'#'+C3.getHexString())}SRD.naves=D.tej.length}
  // ================= casas que faltaban (sardoma_casas.json): huellas del IGN con sus plantas; las de la Estrada de Miraflores y su praza, con ficha =================
  await tzCede();if(CD){const AT=srdAtlas(),MT=AT.MAT,MTJ=M({map:AT.tTeja,vertexColors:true,roughness:.92,side:THREE.DoubleSide}),MZC=M({map:AT.tZoc,roughness:.95}),FH=.075,AC=new Map();
-  const cub=(m,x,z)=>{let t=AC.get(m);if(!t)AC.set(m,t=new Map());const k=Math.floor(x/4)+','+Math.floor(z/4);let q=t.get(k);if(!q)t.set(k,q={p:[],u:[],c:[],n:[]});return q};
+  const cub=(m,x,z)=>{let t=AC.get(m);if(!t)AC.set(m,t=new Map());const k=Math.floor(x/9)+','+Math.floor(z/9);let q=t.get(k);if(!q)t.set(k,q={p:[],u:[],c:[],n:[]});return q};
   const tr3=(q,A,B,C,ua,ub,uc,col,n)=>{const ax=B[0]-A[0],ay=B[1]-A[1],az=B[2]-A[2],bx=C[0]-A[0],by=C[1]-A[1],bz=C[2]-A[2],ok=(ay*bz-az*by)*n[0]+(az*bx-ax*bz)*n[1]+(ax*by-ay*bx)*n[2]>=0;for(const[P,U]of ok?[[A,ua],[B,ub],[C,uc]]:[[A,ua],[C,uc],[B,ub]]){q.p.push(P[0],P[1],P[2]);q.u.push(U[0],U[1]);q.c.push(col[0],col[1],col[2]);q.n.push(n[0],n[1],n[2])}};
   const qd=(m,A,B,C,D_,ua,ub,uc,ud,col,n)=>{const q=cub(m,A[0],A[2]);tr3(q,A,B,C,ua,ub,uc,col,n);tr3(q,A,C,D_,ua,uc,ud,col,n)};
   const lin=h=>{C3.set(h);return[C3.r,C3.g,C3.b]},BL=[1,1,1],hs=(x,z,k)=>Math.abs(Math.sin(x*127.1+z*311.7+k*53.7)*43758.5453)%1;
@@ -31739,8 +31739,8 @@ async function srdCrea(D,JD,CD){const t0=performance.now(),LT=!!window.LITE,G=ne
  await tzCede();const TVI=cara(256,256,(x,W,H)=>{x.fillStyle='#f4f4f1';x.fillRect(0,0,W,H);x.fillStyle='#1c7a4a';x.fillRect(0,0,W,70);x.fillStyle='#fff';x.font='bold 46px Arial,sans-serif';x.textAlign='center';x.fillText('vitrasa',W/2,51);x.fillStyle='#24383f';x.font='bold 30px Arial,sans-serif';x.fillText('PARADA',W/2,122);x.fillStyle='#8a9397';for(let i=0;i<6;i++)x.fillRect(34,146+i*16,W-68-rn()*60,6)});
  for(const[x,z,y0,a]of D.bus){await tzCede();const F=suelto(x,z,a-Math.PI/2,suelo(x,z,y0));/* +v mira al otro lado de la calle */for(const u of[-2.4,2.4])F.caja(VCO,u-.08,u+.08,.65,.82,0,2.5,'#5d666a');F.caja(VID,-2.4,2.4,.7,.76,.3,2.3);F.caja(VID,-2.45,-2.4,-.55,.7,.3,2.3);F.caja(VCO,-2.7,2.7,-1,.95,2.5,2.63,'#4b5458');F.caja(VCO,-1.6,1.6,.07,.5,.42,.5,'#8b6a48');for(const u of[-1.3,1.3])F.caja(VCO,u-.07,u+.07,.2,.36,0,.42,'#5d666a');F.caja(VCO,2.4,2.62,-.65,.65,0,2.25,'#dfe2e0');F.pano(TVI,2.66,.6,2.66,-.6,.25,2.15);F.pano(TVI,2.36,-.6,2.36,.6,.25,2.15)}
  for(const[x,z,y,a]of D.co)for(const o of[-1.6,1.6]){const F=suelto(x,z,-a+Math.PI/2,suelo(x,z,y));F.caja(VCO,o-1.2,o+1.2,-.65,.65,.12,1.05,o<0?'#2f6a45':'#c9a52c');F.caja(VCO,o-1.28,o+1.28,-.72,.72,1.05,1.24,o<0?'#38784f':'#d8b53c')}
- // ---- a mallas: cada pieza por material y por celda de 3 u
- await tzCede();for(const[m,gs]of PZ){await tzCede();const T=new Map();for(const g of gs){if(m!==VCO&&!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));g.computeBoundingBox();const c=g.boundingBox,k=Math.floor(c.min.x/3)+','+Math.floor(c.min.z/3);if(!T.has(k))T.set(k,[]);T.get(k).push(g)}
+ // ---- a mallas: cada pieza por material y por celda de 9 u (con 3 eran ~800 dibujos por imagen desde la senda del Lagares para 240.000 triángulos)
+ await tzCede();for(const[m,gs]of PZ){await tzCede();const T=new Map();for(const g of gs){if(m!==VCO&&!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));g.computeBoundingBox();const c=g.boundingBox,k=Math.floor(c.min.x/9)+','+Math.floor(c.min.z/9);if(!T.has(k))T.set(k,[]);T.get(k).push(g)}
   for(const L of T.values()){const g=mergeGeometries(L);if(!g){SRD.err='no se juntan piezas';continue}const o=new THREE.Mesh(g,m);o.name='sardoma_piezas';const sue=m===JAB||m===HOR||m.polygonOffsetFactor===-2;o.castShadow=!LT&&!m.transparent&&!sue;o.receiveShadow=true;o.userData.noLote=true;o.userData.choca=!sue&&m!==VID&&m!==RED&&m!==CHV&&m!==TEV;G.add(o)}}
  // ================= farolas: báculo gris con brazo corto =================
  await tzCede();{const M4=new THREE.Matrix4(),QQ=new THREE.Quaternion(),VV=new THREE.Vector3(),S1=new THREE.Vector3(1,1,1),EJ=new THREE.Vector3(0,1,0),tin=(g,col)=>{g=g.index?g.toNonIndexed():g;if(g.attributes.uv)g.deleteAttribute('uv');C3.set(col);const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[3*i]=C3.r;a[3*i+1]=C3.g;a[3*i+2]=C3.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
@@ -32130,8 +32130,8 @@ async function fxCrea(D,JD){const t0=performance.now(),LT=!!window.LITE,G=FXR.G=
  for(const[x,z,y0,a]of D.bus){await tzCede();const F=marco(x,z,a-Math.PI/2,suelo(x,z,y0));for(const u of[-.034,.034])F.caja(VCO,u-.0012,u+.0012,.009,.0114,0,.062,'#5d666a');F.caja(VID,-.034,.034,.0098,.0106,.008,.058);F.caja(VID,-.0346,-.0338,-.008,.010,.008,.058);F.caja(VCO,-.038,.038,-.014,.013,.062,.0655,'#4b5458');F.caja(VCO,-.022,.022,.001,.007,.0105,.0125,'#8b6a48');F.caja(VCO,.0335,.0365,-.009,.009,0,.056,'#dfe2e0');F.pano(TVI,.0372,.0085,.0372,-.0085,.006,.054);F.pano(TVI,.0328,-.0085,.0328,.0085,.006,.054)}
  for(const[x,z,y,a]of D.co){const F=marco(x,z,-a+Math.PI/2,suelo(x,z,y));F.caja(VCO,-.0125,.0125,-.008,.008,.003,.026,'#2f6a45');F.caja(VCO,-.0135,.0135,-.009,.009,.026,.031,'#38784f');for(const u of[-.010,.010])F.cil(VCO,u,-.006,.0016,.0016,0,.004,6,'#1c1d1c');await tzCede()}
  for(const[x,z,y,a]of D.pap){const F=marco(x,z,-a+Math.PI/2,suelo(x,z,y));F.caja(VCO,-.0008,.0008,-.0008,.0008,0,.012,'#3a3d3e');F.cil(VCO,0,0,.0038,.0044,.010,.030,10,'#3a3d3e');F.cil(MET,0,0,.0046,.0022,.030,.0345,10,'#c6cacb')}
- // ---- a mallas: cada material por celdas de 3 u
- await tzCede();for(const[m,gs]of PZ){const T=new Map();for(const g of gs){g.computeBoundingBox();const c=g.boundingBox,k=Math.floor(c.min.x/3)+','+Math.floor(c.min.z/3);if(!T.has(k))T.set(k,[]);T.get(k).push(g)}
+ // ---- a mallas: cada material por celdas de 8 u
+ await tzCede();for(const[m,gs]of PZ){const T=new Map();for(const g of gs){g.computeBoundingBox();const c=g.boundingBox,k=Math.floor(c.min.x/8)+','+Math.floor(c.min.z/8);if(!T.has(k))T.set(k,[]);T.get(k).push(g)}
   for(const L of T.values()){await tzCede();if(m===SET)for(const g of L)if(g.attributes.color)g.deleteAttribute('color');const g=mergeGeometries(L);if(!g){FXR.err='no se juntan piezas '+L.map(q=>Object.keys(q.attributes).join()).filter((v,i,a)=>a.indexOf(v)===i).join(' / ');continue}const o=new THREE.Mesh(g,m);o.name='freixeiro_piezas';o.castShadow=!LT&&!m.transparent&&m!==JAB&&m!==HOR;o.receiveShadow=true;o.userData.noLote=true;G.add(o)}}
  // ---- choques: prismas invisibles, también por celdas
  {const T=new Map();for(let g of CH){g=g.index?g.toNonIndexed():g;for(const k of['uv','uv1'])if(g.attributes[k])g.deleteAttribute(k);g.computeBoundingBox();const c=g.boundingBox,k=Math.floor(c.min.x/3)+','+Math.floor(c.min.z/3);if(!T.has(k))T.set(k,[]);T.get(k).push(g)}
@@ -33817,7 +33817,7 @@ function subeUno(){
  const o=SUBE.cola.splice(bi,1)[0];{let rr=o;while(rr.parent)rr=rr.parent;if(rr!==scene)return}const t0=performance.now();try{subeMalla(o)}catch(e){console.warn('sube',e)}SUBE.ms=(SUBE.ms||0)+performance.now()-t0}
 // suelo rápido: solo se lanzan rayos contra las piezas de suelo cuya caja contiene el punto, y basta el primer impacto
 const _rcS=new THREE.Raycaster();_rcS.firstHitOnly=true;const _oS=new THREE.Vector3(),_dS=new THREE.Vector3(0,-1,0);
-function sueloRap(x,z){let best=null;for(const o of GROUND){let b=o.userData.bbw;if(!b){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b=o.userData.bbw=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)}
+function sueloRap(x,z){if(x!==x||z!==z)return null;let best=null;for(const o of GROUND){let b=o.userData.bbw;if(!b){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b=o.userData.bbw=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)}
   if(x<b.min.x||x>b.max.x||z<b.min.z||z>b.max.z)continue;_oS.set(x,b.max.y+1,z);_rcS.set(_oS,_dS);_rcS.far=b.max.y-b.min.y+2;const h=_rcS.intersectObject(o,false);if(h.length){const yq=oriSuelo(h[0],x,z);if(best==null||yq>best)best=yq}}
  if(best==null&&ORI.Z.length){const v=ORI.h(x,z);if(v!==null)return v}return best}
 const SMC={m:new Map(),t:0,l:new Map(),tl:0};
@@ -35161,7 +35161,7 @@ function costuras(){if(!COS.pts||!GROUND.length)return;if(COS.nG===GROUND.length
  if(COS.mesh){scene.remove(COS.mesh);COS.mesh.geometry.dispose()}const pos=[],idx=[];let v=0;const t=.032,e=.075;
  for(let k=0;k<COS.pts.length;k++){const a=COS.hecho[2*k],b=COS.hecho[2*k+1];if(a!==a)continue;const[x,y,nx,ny]=COS.pts[k];const tx=-ny,ty=nx;
   pos.push(x-nx*e-tx*t,a+.003,y-ny*e-ty*t, x-nx*e+tx*t,a+.003,y-ny*e+ty*t, x+nx*e+tx*t,b+.003,y+ny*e+ty*t, x+nx*e-tx*t,b+.003,y+ny*e-ty*t);idx.push(v,v+1,v+2,v,v+2,v+3,v,v+2,v+1,v,v+3,v+2);v+=4}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);const nr=new Float32Array(pos.length);for(let q=1;q<nr.length;q+=3)nr[q]=1;g.setAttribute('normal',new THREE.BufferAttribute(nr,3));
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);const nr=new Float32Array(pos.length);for(let q=1;q<nr.length;q+=3)nr[q]=1;g.setAttribute('normal',new THREE.BufferAttribute(nr,3));try{g.computeBoundsTree&&g.computeBoundsTree()}catch(e){}
  {const i_=GROUND.indexOf(COS.mesh);if(i_>=0)GROUND.splice(i_,1)}COS.mesh=new THREE.Mesh(g,COS.mat);COS.mesh.name='costuras';GROUND.push(COS.mesh);COS.mesh.receiveShadow=true;scene.add(COS.mesh)}
 setInterval(costuras,3000);
 const SOMBRAS=[];const SOMB_MAT=new THREE.MeshBasicMaterial({color:0x14132a,transparent:true,opacity:.42,depthWrite:false,map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,4,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.55,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})()});
