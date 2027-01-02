@@ -41941,10 +41941,10 @@ function lgrTrozo(T){const D=LGR.D,M=lgrMats(),G=new THREE.Group();G.name='senda
  // vallas de madera del lado del río
  for(const[a0,b0,sd]of D.va){const a=Math.max(a0,T.a),b=Math.min(b0,T.b);if(b-a<.1||(FO&&sfoValla(a,b,sd,FO)))continue;const n=Math.round((b-a)/.12)||1;let ant=null;for(let i=0;i<=n;i++){const s=a+(b-a)*i/n,q=lgrEn(s,sd*.112);q[1]-=.004;MAD.push(lgrPalo([q[0],q[1]-.02,q[2]],[q[0],q[1]+.029,q[2]],.0024,5));if(ant)for(const h of[.013,.025])MAD.push(lgrPalo([ant[0],ant[1]+h,ant[2]],[q[0],q[1]+h,q[2]],.0017,4));ant=q}}
  // troncos atravesados: [s, d, largo]
- for(const[s,d,l]of D.to){if(s<T.a||s>=T.b)continue;const A=lgrEn(s,d-l/2,.0045),B=lgrEn(s+.006,d+l/2,.0055),g=lgrPalo(A,B,.0058,9);pon(g,M.corteza);const t=new THREE.Vector3(B[0]-A[0],B[1]-A[1],B[2]-A[2]).normalize();for(const[q,k]of[[A,-1],[B,1]]){const c=lgrPalo([q[0]+t.x*k*.0002,q[1],q[2]+t.z*k*.0002],[q[0]+t.x*k*.0008,q[1],q[2]+t.z*k*.0008],.0053,9);pon(c,M.corte,false)}}
+ for(const[s,d,l]of D.to){if(s<T.a||s>=T.b)continue;const A=lgrEn(s,d-l/2,.0045),B=lgrEn(s+.006,d+l/2,.0055),g=lgrPalo(A,B,.0058,9);ponR(g,M.corteza);const t=new THREE.Vector3(B[0]-A[0],B[1]-A[1],B[2]-A[2]).normalize();for(const[q,k]of[[A,-1],[B,1]]){const c=lgrPalo([q[0]+t.x*k*.0002,q[1],q[2]+t.z*k*.0002],[q[0]+t.x*k*.0008,q[1],q[2]+t.z*k*.0008],.0053,9);ponR(c,M.corte,false)}}
  // charcos y barro: [s, d, largo, ancho]
- for(const[s,d,l,w]of D.ch){if(s<T.a||s>=T.b)continue;const g=lgrCinta(s,s+l,[[d-w/2,(q,p)=>p.y+.0028,0],[d+w/2,(q,p)=>p.y+.0028,1]],1/l,.04),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,u.getY(i)-s/l);const o=pon(g,M.barro,false);o.renderOrder=3}
- // lo de la carrera (rampas, banderolas, flechas y arcos) va en un grupo aparte, RA: solo se ve jugando al minijuego
+ for(const[s,d,l,w]of D.ch){if(s<T.a||s>=T.b)continue;const g=lgrCinta(s,s+l,[[d-w/2,(q,p)=>p.y+.0028,0],[d+w/2,(q,p)=>p.y+.0028,1]],1/l,.04),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,u.getY(i)-s/l);const o=ponR(g,M.barro,false);o.renderOrder=3}
+ // lo de la carrera (troncos, barro, rampas, banderolas, flechas y arcos) va en un grupo aparte, RA: solo se ve jugando al minijuego
  for(const r of D.ra){if(r[0]<T.a||r[0]>=T.b)continue;const w=r[2],RL=lgrRL(r),y=q=>lgrSuelo(Math.min(q,r[0]+RL-1e-4),0);ponR(lgrCinta(r[0],r[0]+RL-1e-4,[[-w/2,y,0],[w/2,y,1]],5,.02),M.rampa);
   for(const sd of[-1,1]){const P_=[],I=[],n=10;for(let i=0;i<=n;i++){const s=r[0]+(RL-1e-4)*i/n,p=lgrAt(s);P_.push(p.x-p.tz*sd*w/2,y(s),p.z+p.tx*sd*w/2,p.x-p.tz*sd*w/2,p.y-.01,p.z+p.tx*sd*w/2);if(i)I.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(P_.length/3*2),2));g.setIndex(I);g.computeVertexNormals();ponR(g,M.madera)}
   for(const q of[-1,0,1]){const b=lgrEn(r[0]+RL-.004,q*w*.45);OSR.push(lgrPalo([b[0],b[1]-.01,b[2]],[b[0],y(r[0]+RL)-.002,b[2]],.003,5))}
@@ -42352,11 +42352,8 @@ function lagaresIr(){if(REP.on||RACE.on)return;lgrCarga();const E=lgrEntradas(),
  if(typeof TAXI!=='undefined'&&TAXI.on)taxiFin('otro');if(!driving)setDrive(true,'coche');gpsIniciar(['🚵 Senda do Lagares (salida)',...LGR_SAL]);if(GPS.on){LGR.ruta=true;LGR.fin=GPS.pts[GPS.pts.length-1].slice();setTimeout(()=>{if(LGR.ruta)mostrar('🚵 Sigue la línea azul hasta el inicio de la senda ('+fmtD(GPS.acc[GPS.acc.length-1])+')')},400)}}
 function lagaresCancelar(){if(LGR.ruta&&GPS.on&&GPS.dest&&/Lagares/.test(GPS.dest[0]))gpsParar();LGR.ruta=false;mostrar('🚵 Senda do Lagares cancelada')}
 function lagaresTick(dt){if(LGR.off||typeof MAPA==='undefined'||!MAPA)return;if(!LGR.D){if(driving)lgrCarga();return}if(!driving&&!LGR.on)return;lgrMundo(dt);if(LGR.on)return;
- const libre=!RACE.on&&!REP.on&&MODO!=='heli'&&MODO!=='moto'&&![typeof SG!=='undefined'&&SG.on,typeof BK!=='undefined'&&BK.on,typeof GJ!=='undefined'&&GJ.on,MR.on,typeof TAXI!=='undefined'&&TAXI.on].some(Boolean),now=performance.now()/1000;
- if(!LGR.mk){LGR.mk=mrMarca();LGR.ent=lgrEntradas()}let c=null,dm=1e9;for(const q of LGR.ent){const d=Math.hypot(q.x-P.x,q.z-P.y);if(d<dm){dm=d;c=q}}
- const mk=LGR.mk;mk.visible=dm<14&&libre&&!LGR.ficha;if(mk.visible){mk.position.set(c.x,c.y+.004,c.z);mk.userData.b.rotation.y=now*2;mk.userData.b.position.y=.12+Math.sin(now*3)*.02;mk.userData.r.material.opacity=.55+.3*Math.sin(now*4)}
- if(LGR.ruta){if(!GPS.on||!GPS.dest||!/Lagares/.test(GPS.dest[0]))LGR.ruta=false;else if(libre&&!LGR.ficha&&Math.hypot(LGR.fin[0]-P.x,LGR.fin[1]-P.y)<.35){LGR.ruta=false;gpsParar();P.v=0;LGR.cerca=true;LGRD.tramo='todo';lgrFicha('intro');return}}
- if(dm>1.2)LGR.cerca=false;if(!LGR.cerca&&!LGR.ficha&&libre&&dm<.3&&Math.abs(P.v)<.2){LGR.cerca=true;if(LGR.ruta){gpsParar();LGR.ruta=false}P.v=0;LGRD.tramo=c.id;lgrFicha('intro')}}
+ const libre=!RACE.on&&!REP.on&&MODO!=='heli'&&MODO!=='moto'&&![typeof SG!=='undefined'&&SG.on,typeof BK!=='undefined'&&BK.on,typeof GJ!=='undefined'&&GJ.on,MR.on,typeof TAXI!=='undefined'&&TAXI.on].some(Boolean);
+ if(LGR.ruta){if(!GPS.on||!GPS.dest||!/Lagares/.test(GPS.dest[0]))LGR.ruta=false;else if(libre&&!LGR.ficha&&Math.hypot(LGR.fin[0]-P.x,LGR.fin[1]-P.y)<.35){LGR.ruta=false;gpsParar();P.v=0;LGR.cerca=true;LGRD.tramo='todo';lgrFicha('intro');return}}}   // sin marcas en la senda: el minijuego se abre desde el menú, el mapa o al llegar con su ruta del GPS
 // ---- empezar y terminar
 function lgrNueva(col,s,d,nombre,yo,m){const g=lgrBici(col,{yo,m,n:nombre}),sh=lgrSombra();LGR.G.add(g);LGR.G.add(sh);return{g,sh,nombre,yo,s,d,v:0,psi:0,y:lgrSuelo(s,d),vy:0,vh:0,air:false,hop:false,p:0,r:0,lean:0,pitch:0,giro:0,pie:0,en:.7,fin:null,caida:null,inv:0,lane:d*.7,vmax:LGR_V,skill:.5+Math.random()*.5,ai:{},trk:{f:0,b:0,s:0,arm:{}},airT:0}}
 function lgrEmpezar(re){if(!driving||!LGR.D)return;const D=LGR.D,T=lgrTramo(),M=LGRD.modo,dif=LGR_DIF[LGRD.dif]||LGR_DIF.normal;if(typeof GPS!=='undefined'&&GPS.on)gpsParar();LGR.ruta=false;
@@ -42366,7 +42363,7 @@ function lgrEmpezar(re){if(!driving||!LGR.D)return;const D=LGR.D,T=lgrTramo(),M=
  const[s,d]=nR?grid(5):[T.a-.07,0];LGR.yo=lgrNueva(0x2f7a45,s,d,'Tú',true);LGR.bicis.push(LGR.yo);lgrGente();LGR.cinta=M==='crono'?{a:[],n:0,s:0}:null;if(M==='crono')try{LGR.fan=lgrFanCarga(T.id)}catch(e){console.warn('lagares fantasma',e)}
  Object.assign(LGR,{on:true,pausa:false,re:!!re,fase:'carga',fT:0,t:0,cuenta:re?2:3.6,pts:0,rch:1,rMax:1,rT:0,rep:{},estT:0,gran:0,avG:0,go:false,pip:0,acaba:false,finT:0,mon:0,trucos:0,mejorTruco:'',mejorPts:0,saltoMax:0,caidas:0,troncos:0,msgT:0,hitT:0,hi:0,hudT:0,salta:0,sust:0});
  LGR.hits=D.hi.filter(h=>h[0]>T.a+.2&&h[0]<T.b-.3);for(const k in LGR.k)LGR.k[k]=0;for(const k in keys)keys[k]=false;for(const c of D.mon)c.cog=false;
- P.v=0;if(!re)LGR.prevPie=MODO==='pie'&&persona.visible;if(LGR.prevPie)persona.visible=false;if(LGR.mk)LGR.mk.visible=false;window.MR_ON=true;document.body.classList.add('bkg');LGRH.hidden=false;LGR.cam.ini=false;LGRD.partidas++;lgrGuardar();lgrSon(true);
+ P.v=0;if(!re)LGR.prevPie=MODO==='pie'&&persona.visible;if(LGR.prevPie)persona.visible=false;window.MR_ON=true;document.body.classList.add('bkg');LGRH.hidden=false;LGR.cam.ini=false;LGRD.partidas++;lgrGuardar();lgrSon(true);
  const tp=LGRH.querySelector('.tip');tp.textContent='▲ pedalear · ◀ ▶ girar · Espacio saltar · Mayús esprintar · H timbre · ▼ freno · ▼ + ◀ ▶ derrape · Retroceso reiniciar · Esc pausa';tp.style.opacity=1;LGRH.querySelector('.cta').textContent='';if(!re)lgrMsg('⏳','Preparando la senda…',60);lgrHud(true);
  if(!re)try{gtvEv('minijuego/lagares-'+M+'-'+T.id,'Senda do Lagares '+M+' '+T.id)}catch(e){}}
 function lgrSuelta(g){g.traverse(q=>{if(q.isMesh){q.geometry&&!q.geometry.userData.lb&&q.geometry.dispose();for(const m of[].concat(q.material||[]))if(!m.userData.lb){try{REFLEJAN.delete(m);FAROMATS.delete(m)}catch(e){}m.dispose&&m.dispose()}}})}
@@ -42672,8 +42669,8 @@ function sfoTrozo(T,G,C,M){if(SFO.off||!SFO.D)return;const t=LGR.TR.indexOf(T),R
 // Bicis aparcadas en las entradas de la Senda do Lagares, a lo largo de ella, en Samil y en plazas de la ciudad. Se cogen y se dejan como
 // cualquier vehículo (E o el botón Subir) y se va por la senda, las calles, las aceras y los parques, sin tiempo ni rivales:
 //  - ▲ / W pedalear · ▼ / S freno (y atrás a pie) · ◀ ▶ girar · Espacio o ⤒ saltar · Mayús o ⤓ esprintar · H timbre · E bajar.
-// La senda es firme a pie y en bici: pasarelas y puentes con su barandilla, y los troncos (bcmSitio busca el punto en lagares.json).
-// Las rampas, las flechas, las banderolas y los arcos son solo del minijuego (grupo senda_carrera de lagares.js).
+// La senda es firme a pie y en bici: pasarelas y puentes con su barandilla (bcmSitio busca el punto en lagares.json).
+// Los troncos, el barro, las rampas, las flechas, las banderolas y los arcos son solo del minijuego (grupo senda_carrera de lagares.js).
 // La bici es la del minijuego (lagaresbici.js), pero la lleva tu personaje con su ropa de siempre (bcmJinete). Va detrás de sendafotos.js. ?bicis=0 lo quita; estado en __BCM.
 const BCM={off:/[?&]bicis=0/.test(location.search)||LGR.off,G:null,W:null,B:[],HG:[],sen:false,tab:false,o:null,tv:0,cog:0};window.__BCM=BCM;
 const BCM_K=.0251/LGR_E;   // tamaño de la bici para que tu personaje mida lo mismo a pie que montado
@@ -42770,8 +42767,6 @@ function bcmUpdate(dt){const o=BCM.o;dt=Math.min(dt,.05);if(!P.tun){FOG.far=20*(
  const vg=(gy-o.y)/Math.max(dt,1e-3);if(!o.air){if(keys.alt_up&&!o.kS&&P.v>-.01){o.air=true;o.hop=true;o.vy=Math.max(0,Math.min(.25,o.vs||0))+.15;o.air_t=0;mrSnd('aterriza',.25)}
   else if(gy<o.y+(o.vy-LGR_G*dt)*dt-.0025&&o.y-gy>.004&&P.v>.1){o.air=true;o.hop=false;o.vy=Math.min(.34,o.vs||0);o.air_t=0}else{const k=Math.abs(gy-o.y)<.012?1:Math.min(1,dt*22);o.y+=(gy-o.y)*k;o.vs=(o.vs||0)+((Math.abs(vg)<1?vg:0)-(o.vs||0))*Math.min(1,dt*25);o.vy=Math.min(0,o.vs)}}
  if(o.air){o.y+=o.vy*dt;o.vy-=LGR_G*dt;o.air_t+=dt;if(o.y<=gy){if(o.air_t>.3){mrSnd('aterriza',Math.min(1,o.air_t));o.bac=Math.min(.14,o.air_t*.16)}o.y=gy;o.air=false;o.vy=o.vs=0}}o.kS=!!keys.alt_up;o.cu=(o.cu||0)+((o.air?0:Math.max(-.7,Math.min(.7,cu)))-(o.cu||0))*Math.min(1,dt*9);P.gy=gy;BCM.y=o.y;
- // troncos de la senda: se saltan; si no, frenan y levantan la rueda
- if(en){const q=bcmSitio(P.x,P.y);if(q)for(const t of LGR.D.to)if((t[0]-S0)*(t[0]-q.s)<=0&&S0!==q.s&&Math.abs(q.d-t[1])<t[2]/2+.006&&o.y-lgrAt(q.s).y<.0085){P.v*=.4;o.vy=.07;o.air=true;o.hop=true;o.air_t=0;mrSnd('roce',.6);break}}
  o.px=P.x;o.pz=P.y;
  // postura y colocación
  const W=BCM.W,U=W.userData,f=k=>1-Math.exp(-dt*k),vv=Math.abs(P.v);o.pitch+=((o.air?Math.atan2(o.vy,Math.max(.1,vv))*.6:Math.atan(o.cu))-o.pitch)*f(13);o.lean+=((o.air?0:Math.max(-.6,Math.min(.6,-P.v*o.yaw*.55)))-o.lean)*f(8);o.giro+=(Math.max(-.5,Math.min(.5,-o.yaw*.13*(vv<.1?1.6:1)))-o.giro)*f(10);o.bac*=Math.exp(-dt*6);

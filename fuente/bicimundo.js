@@ -2,8 +2,8 @@
 // Bicis aparcadas en las entradas de la Senda do Lagares, a lo largo de ella, en Samil y en plazas de la ciudad. Se cogen y se dejan como
 // cualquier vehículo (E o el botón Subir) y se va por la senda, las calles, las aceras y los parques, sin tiempo ni rivales:
 //  - ▲ / W pedalear · ▼ / S freno (y atrás a pie) · ◀ ▶ girar · Espacio o ⤒ saltar · Mayús o ⤓ esprintar · H timbre · E bajar.
-// La senda es firme a pie y en bici: pasarelas y puentes con su barandilla, y los troncos (bcmSitio busca el punto en lagares.json).
-// Las rampas, las flechas, las banderolas y los arcos son solo del minijuego (grupo senda_carrera de lagares.js).
+// La senda es firme a pie y en bici: pasarelas y puentes con su barandilla (bcmSitio busca el punto en lagares.json).
+// Los troncos, el barro, las rampas, las flechas, las banderolas y los arcos son solo del minijuego (grupo senda_carrera de lagares.js).
 // La bici es la del minijuego (lagaresbici.js), pero la lleva tu personaje con su ropa de siempre (bcmJinete). Va detrás de sendafotos.js. ?bicis=0 lo quita; estado en __BCM.
 const BCM={off:/[?&]bicis=0/.test(location.search)||LGR.off,G:null,W:null,B:[],HG:[],sen:false,tab:false,o:null,tv:0,cog:0};window.__BCM=BCM;
 const BCM_K=.0251/LGR_E;   // tamaño de la bici para que tu personaje mida lo mismo a pie que montado
@@ -100,8 +100,6 @@ function bcmUpdate(dt){const o=BCM.o;dt=Math.min(dt,.05);if(!P.tun){FOG.far=20*(
  const vg=(gy-o.y)/Math.max(dt,1e-3);if(!o.air){if(keys.alt_up&&!o.kS&&P.v>-.01){o.air=true;o.hop=true;o.vy=Math.max(0,Math.min(.25,o.vs||0))+.15;o.air_t=0;mrSnd('aterriza',.25)}
   else if(gy<o.y+(o.vy-LGR_G*dt)*dt-.0025&&o.y-gy>.004&&P.v>.1){o.air=true;o.hop=false;o.vy=Math.min(.34,o.vs||0);o.air_t=0}else{const k=Math.abs(gy-o.y)<.012?1:Math.min(1,dt*22);o.y+=(gy-o.y)*k;o.vs=(o.vs||0)+((Math.abs(vg)<1?vg:0)-(o.vs||0))*Math.min(1,dt*25);o.vy=Math.min(0,o.vs)}}
  if(o.air){o.y+=o.vy*dt;o.vy-=LGR_G*dt;o.air_t+=dt;if(o.y<=gy){if(o.air_t>.3){mrSnd('aterriza',Math.min(1,o.air_t));o.bac=Math.min(.14,o.air_t*.16)}o.y=gy;o.air=false;o.vy=o.vs=0}}o.kS=!!keys.alt_up;o.cu=(o.cu||0)+((o.air?0:Math.max(-.7,Math.min(.7,cu)))-(o.cu||0))*Math.min(1,dt*9);P.gy=gy;BCM.y=o.y;
- // troncos de la senda: se saltan; si no, frenan y levantan la rueda
- if(en){const q=bcmSitio(P.x,P.y);if(q)for(const t of LGR.D.to)if((t[0]-S0)*(t[0]-q.s)<=0&&S0!==q.s&&Math.abs(q.d-t[1])<t[2]/2+.006&&o.y-lgrAt(q.s).y<.0085){P.v*=.4;o.vy=.07;o.air=true;o.hop=true;o.air_t=0;mrSnd('roce',.6);break}}
  o.px=P.x;o.pz=P.y;
  // postura y colocación
  const W=BCM.W,U=W.userData,f=k=>1-Math.exp(-dt*k),vv=Math.abs(P.v);o.pitch+=((o.air?Math.atan2(o.vy,Math.max(.1,vv))*.6:Math.atan(o.cu))-o.pitch)*f(13);o.lean+=((o.air?0:Math.max(-.6,Math.min(.6,-P.v*o.yaw*.55)))-o.lean)*f(8);o.giro+=(Math.max(-.5,Math.min(.5,-o.yaw*.13*(vv<.1?1.6:1)))-o.giro)*f(10);o.bac*=Math.exp(-dt*6);
