@@ -141,7 +141,7 @@ function arrPar(G,it,ic){if(!ARR.on)return;const f=()=>{const ico=ic.geometry.ty
 function arbPon(x,y,z,r,h,e='fr',col=null){if(!ARR.on||!(r>0)||!(h>0)||y==null)return false;const k=x.toFixed(3)+','+z.toFixed(3);if(ARR.suK.has(k))return true;ARR.suK.add(k);ARR.su.push([x,y,z,r,h,e,col]);return true}
 const ARB_COL={fr:[0x4f7d3a,0x5c8a3f,0x47703a],pi:[0x356b30],eu:[0x5f7f5a],ab:[0x2f5a30],pa:[0x5d7f3a],wa:[0x5a7a3c,0x66853f],ma:[0x2f5a2c,0x335f2f],ce:[0x3f6350,0x4a6d58]};
 function arrSuelta(){if(ARR.su.length!==ARR.suN){ARR.suN=ARR.su.length;return}   // espera a que el módulo acabe de plantar
- const K=new Map();for(const a of ARR.su){const k=a[5]+Math.floor(a[0]/3)+','+Math.floor(a[2]/3);if(!K.has(k))K.set(k,[]);K.get(k).push(a)}ARR.su=[];ARR.suN=0;
+ const K=new Map();for(const a of ARR.su){const k=a[5]+Math.floor(a[0]/6)+','+Math.floor(a[2]/6);if(!K.has(k))K.set(k,[]);K.get(k).push(a)}ARR.su=[];ARR.suN=0;
  const M=new THREE.Matrix4(),q=new THREE.Quaternion(),V=new THREE.Vector3(),S=new THREE.Vector3(),mt=ARR.ok?ARR.mat:new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.9});
  for(const L of K.values()){const e=L[0][5],im=new THREE.InstancedMesh(TREE_R,mt,L.length);im.name='copas_barrio';im.userData.arrE=e;im.userData.noLote=true;im.userData.cha=1;im.userData.arrB=1;let sx=0,sz=0;   // arrB: los módulos que limpian los árboles genéricos de su zona no tocan estos
  
