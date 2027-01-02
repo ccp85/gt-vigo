@@ -10,11 +10,13 @@
 // · Vestíbulo nuevo de vidrio bajo el volumen de lamas blancas y la explanada con su escalinata, banderas y arbolado.
 // La ortofoto se pasa al juego con el ajuste de castro_osm.json corregido para esta manzana. ?xustiza=0 lo quita; estado en window.__XUS.
 const XUS={hecha:0,off:/[?&]xustiza=0/.test(location.search)};window.__XUS=XUS;
-function xusChk(){if(XUS.hecha||XUS.off||!MAPA||!MI)return;const t=performance.now();if(t-(XUS.t||0)<800)return;XUS.t=t;
+function xusChk(){if(XUS.off||!MAPA||!MI)return;const t=performance.now();if(t-(XUS.t||0)<800)return;XUS.t=t;
  const z=ZROOTS.find(q=>q.root&&q.root.name==='centro'&&q.root.parent);if(!z)return;
+ // si la zona se descarga al alejarse y vuelve a cargarse, hay que montarlo otra vez en la nueva
+ if(XUS.hecha){if(!XUS.root||XUS.root===z.root)return;XUS.hecha=0;XUS.esp=0;XUS.G=null}
  if(sueloRap(96.12,29.3)==null||sueloRap(96.5,29.3)==null||sueloRap(97.55,29.2)==null)return;
  let k=0,nb=0;z.root.traverse(o=>{if(!o.isMesh||!/^edificios/.test(o.name))return;k++;if(o.geometry.boundsTree)nb++});if(!k||nb<k*.8&&(XUS.esp=(XUS.esp||0)+1)<60)return;
- XUS.hecha=1;const r=z.root;setTimeout(async ()=>{if(!r.parent){XUS.hecha=0;return}try{await tzMonta(()=>xusCrea(r))}catch(e){console.warn('xustiza',e);XUS.err=String(e)+' '+String(e.stack).slice(0,600)}},1500)}
+ XUS.hecha=1;const r=XUS.root=z.root;setTimeout(async ()=>{if(!r.parent){XUS.hecha=0;return}try{await tzMonta(()=>xusCrea(r))}catch(e){console.warn('xustiza',e);XUS.err=String(e)+' '+String(e.stack).slice(0,600)}},1500)}
 async function xusCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group();await tzCede();G.name='xustiza';
  const K=.0139,m=v=>v*K,VM=.025;// horizontal: 1 m = .0139; en vertical las plantas del juego miden .072 (3 m ≈ .075)
  const T=(x,z)=>cell(x,z).t,gy=(x,z)=>{const v=sueloRap(x,z);return v==null?groundY(x,z):v};
