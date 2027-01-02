@@ -112,7 +112,7 @@ function lbBascu(key,L,q){return lbHaz(key+'-ba',()=>{const G=[],{RA,PV,BB}=LB,C
 // ---- dirección, en los ejes de la pipa (y hacia arriba): tijas de la horquilla, potencia, manillar, puños, mandos, placa y las manos con guantes
 const lbDirQ=(()=>{let M=null;return()=>M||(M=new THREE.Matrix4().makeRotationZ(LB.TAU).setPosition(LB.HB[0],LB.HB[1],0).invert())})();
 const LB_PU=[.398,1.052,.335];   // centro del puño derecho con la dirección recta
-function lbDir(key,L,q){return lbHaz(key+'-di',()=>{const G=[],N=0x17191d,V=new THREE.Vector3(),loc=p=>{V.set(...p).applyMatrix4(lbDirQ());return[V.x,V.y,V.z]},T=(p,s,o)=>lbTubo(p.map(loc),s,o),Q=(a,b,r,l=10)=>lbCil(loc(a),loc(b),r,l),m=q?14:8;
+function lbDir(key,L,q,sola){return lbHaz(key+(sola?'-ds':'-di'),()=>{const G=[],N=0x17191d,V=new THREE.Vector3(),loc=p=>{V.set(...p).applyMatrix4(lbDirQ());return[V.x,V.y,V.z]},T=(p,s,o)=>lbTubo(p.map(loc),s,o),Q=(a,b,r,l=10)=>lbCil(loc(a),loc(b),r,l),m=q?14:8;
  // en los ejes de la pipa, la horquilla baja recta y va adelantada .044
  const of=.044;for(const s of[-1,1])G.push(lbP(lbCil([of,-.02,s*.067],[of,-.3,s*.067],.0175,m),L.ba,'anod'),lbP(lbCil([of,-.008,s*.067],[of,.012,s*.067],.0195,m),s>0?0x2f7fd6:N,'anod'));
  G.push(lbP(lbTubo([[of,-.014,-.08],[of*.55,-.006,-.04],[of*.2,-.002,0],[of*.55,-.006,.04],[of,-.014,.08]],[[0,.02,.018],[.5,.026,.018],[1,.02,.018]],{n:12,m:10,ref:[0,1,0]}),L.ho,'pintura'),lbP(lbCil([0,0,0],[0,.155,0],.0143,12),N,'anod'),lbP(lbCil([0,.11,0],[0,.122,0],.021,12),L.ba,'anod'));
@@ -124,9 +124,9 @@ function lbDir(key,L,q){return lbHaz(key+'-di',()=>{const G=[],N=0x17191d,V=new 
   G.push(lbP(T([[.432,1.05,z(.245)],[.436,1.044,z(.19)],[.44,1.04,z(.155)]],[[0,.011,.01],[1,.008,.008]],{n:4,m:8,ref:[0,1,0]}),N,'anod'),lbP(T([[.44,1.045,z(.235)],[.468,1.03,z(.265)],[.462,1.022,z(.31)],[.47,1.02,z(.335)]],[[0,.005,.006],[1,.0035,.006]],{n:7,m:6,ref:[0,1,0]}),0x9da3ab,'metal'),lbP(lbZ(new THREE.BoxGeometry(.03,.02,.03),...loc([.412,1.032,z(.235)])),N,'plast'));
   if(q)G.push(lbP(T([[.442,1.04,z(.155)],[.49,1.06,z(.09)],[.5,1.0,z(.02)],[.455,.92,s>0?.034:-.034]],[[0,.0027,.0027],[1,.0027,.0027]],{n:9,m:5,ref:[0,1,0]}),0x101113,'goma'))}
  // placa con el dorsal
- {const g=lbMalla(4,4,(u,v)=>{const z=(u-.5)*.19,y=(v-.5)*.15;return[.497-z*z*1.4+y*-.42,1.028+y*.92,z*(1-.12*Math.max(0,-y)/.075)]},(u,v)=>[.75+.25*(1-u),1-(.5+.25*(1-v))]);g.applyMatrix4(lbDirQ());G.push(lbP(g,0xffffff))}
+ if(!sola){const g=lbMalla(4,4,(u,v)=>{const z=(u-.5)*.19,y=(v-.5)*.15;return[.497-z*z*1.4+y*-.42,1.028+y*.92,z*(1-.12*Math.max(0,-y)/.075)]},(u,v)=>[.75+.25*(1-u),1-(.5+.25*(1-v))]);g.applyMatrix4(lbDirQ());G.push(lbP(g,0xffffff))}
  // manos: palma, dedos cerrados sobre el puño, índice en la maneta y pulgar por debajo
- for(const s of[-1,1]){const g=L.gu,B=LB_PU,bz=s*(B[2]-.002),c=[B[0],B[1]];const ded=(z,a0,a1,r,t,tip)=>{const p=[];for(let i=0;i<=5;i++){const a=a0+(a1-a0)*i/5;p.push([c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r,z])}return T(p,[[0,t*1.1,t*1.05],[.8,t,t],[1,t*.55,t*.6]],{n:q?9:5,m:q?8:5,ref:[0,0,1]})};
+ if(!sola)for(const s of[-1,1]){const g=L.gu,B=LB_PU,bz=s*(B[2]-.002),c=[B[0],B[1]];const ded=(z,a0,a1,r,t,tip)=>{const p=[];for(let i=0;i<=5;i++){const a=a0+(a1-a0)*i/5;p.push([c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r,z])}return T(p,[[0,t*1.1,t*1.05],[.8,t,t],[1,t*.55,t*.6]],{n:q?9:5,m:q?8:5,ref:[0,0,1]})};
   G.push(lbP(T([[c[0]-.062,c[1]+.030,bz+s*.006],[c[0]-.034,c[1]+.030,bz+s*.003],[c[0]-.004,c[1]+.027,bz],[c[0]+.014,c[1]+.02,bz]],[[0,.02,.028],[.3,.019,.037],[.8,.0145,.041],[1,.009,.038]],{n:q?9:5,m:q?14:8,e:.85}),g,'tela'));
   G.push(lbP(lbZ(new THREE.SphereGeometry(.024,10,8),...loc([c[0]-.02,c[1]+.006,bz+s*.014]),0,0,0,1,.8,1.5),g,'tela'));   // base de la palma
   G.push(lbP(T([[c[0]-.05,c[1]+.053,bz+s*.004],[c[0]-.01,c[1]+.045,bz]],[[0,.004,.02],[1,.003,.03]],{n:3,m:8}),N,'plast'));   // refuerzo del dorso
@@ -225,7 +225,7 @@ function lbReparte(o,T,rod){const s0=T[0][0],s1=T[T.length-1][0],n=o.n,S=[];for(
 function lgrBici(col,o={}){const key=o.yo?'yo':LB[o.n]?o.n:'f',L=LB[key]||Object.assign({},LB.yo,{moc:0}),q=!!o.yo&&!window.LITE,M=lbMat(key,L,o.yo?'GT Vigo':o.n||''),W=new THREE.Group(),g=new THREE.Group();W.add(g);g.scale.setScalar(LGR_E);W.rotation.order='YZX';
  const ma=(geo,pa)=>{const m=new THREE.Mesh(geo,M);m.castShadow=m.receiveShadow=true;m.userData.noLote=true;pa.add(m);return m},gr=(pa,x=0,y=0,z=0)=>{const u=new THREE.Group();u.position.set(x,y,z);pa.add(u);return u};
  ma(lbCuadro(key,L,q),g);const ba=gr(g,...LB.PV);ma(lbBascu(key,L,q),ba);const rt=gr(ba,LB.RA[0]-LB.PV[0],LB.RA[1]-LB.PV[1]);ma(lbRueda(key,L,true,q),rt);
- const pipa=gr(g,...LB.HB);pipa.rotation.z=LB.TAU;const dir=gr(pipa);ma(lbDir(key,L,q),dir);const bo=gr(dir);ma(lbBote(key,L,q),bo);const rd=gr(bo,.044,-.549);ma(lbRueda(key,L,false,q),rd);
+ const pipa=gr(g,...LB.HB);pipa.rotation.z=LB.TAU;const dir=gr(pipa);ma(lbDir(key,L,q,o.sola),dir);const bo=gr(dir);ma(lbBote(key,L,q),bo);const rd=gr(bo,.044,-.549);ma(lbRueda(key,L,false,q),rd);
  const bi=gr(g,...LB.BB);ma(lbBiela(key,L,q),bi);const pies=[-1,1].map(s=>{const p=gr(g);ma(lbPie(key,L,s,q),p);return p}),cab=gr(g);cab.rotation.order='YXZ';const cm=ma(lbCabeza(key,L,o.m,q),cab);if(o.m)cm.scale.setScalar(.965);let mo=null;if(L.moc){mo=gr(g);ma(lbMochila(key,L,q),mo)}
  const B=lbCuerpo(L,q);for(const k in B.p){const b=B.p[k],n=k.replace(/\d/,''),T=LB_PF[n==='manga'&&L.corta?'mangaC':n];lbReparte(b,T)}ma(B.g,g);
  Object.assign(W.userData,{g,ba,rt,dir,bo,rd,bi,pies,cab,mo,B,L,f:o.m?.965:1,an:o.m?.9:1,ped:Math.random()*6,len:1.5*LGR_E,esf:0,tv:Math.random()*9,S:{pie:0,spr:0,air:0,baj:0,lat:0,cf:.02,cr:.02,vf:0,vr:0,giro:0,pr:0}});lgrPosturaBici(W,{dt:1});return W}
@@ -247,6 +247,7 @@ function lgrPosturaBici(W,{dt=.016,pie=0,spr=0,air=0,baj=0,giro=0,rx=0,pit=0,v=0
  // columna: cuatro tramos que se van inclinando de la pelvis al cuello; se ajusta hasta que llegan las manos
  const u1=.3*f,u2=.265*f,hz=.172*an,Y=S.lat*.12;let P0,P1,P2,P3,P4,HO;for(let it=0;it<14;it++){const d=(p,a,l,z)=>[p[0]+Math.sin(a)*l*f,p[1]+Math.cos(a)*l*f,p[2]+z];P1=H;P0=d(H,g1,-.1,0);P2=d(H,g1,.14,lz*.1);P3=d(P2,g2,.17,lz*.2);P4=d(P3,g3,.2,lz*.15-pedal*.008*sp);HO=[-1,1].map(s=>[P4[0]-Math.sin(g3)*.035*f+Math.cos(g3)*.0-.0,P4[1]-Math.cos(g3)*.035*f-.012-s*Y*.5,P4[2]+s*hz]);
   let e=0;for(let i=0;i<2;i++)e=Math.max(e,Math.hypot(mu[i][0]-HO[i][0],mu[i][1]-HO[i][1],mu[i][2]-HO[i][2]));if(e>(u1+u2)*.965){g1+=.02;g2+=.035;g3+=.03}else if(e<(u1+u2)*.6){g1-=.02;g2-=.03;g3-=.03}else break}
+ U.J={H,mu,P4};if(U.solo)return;   // solo la bici: quien la lleva se coloca con estos puntos (bicimundo.js)
  const CO=[P0,P1,P2,P3,P4],LC=[.1,.14,.17,.2].map(x=>x*f),cz_=(s,o)=>{let i=0,q=s*f;while(i<3&&q>LC[i]){q-=LC[i];i++}const u=q/LC[i],a=CO[Math.max(0,i-1)],b=CO[i],c=CO[i+1],d=CO[Math.min(4,i+2)];let l=0;for(let j=0;j<3;j++){const m0=(c[j]-a[j])*(i?.5:1),m1=(d[j]-b[j])*(i<3?.5:1),u2_=u*u,u3=u2_*u;o.c[j]=(2*u3-3*u2_+1)*b[j]+(u3-2*u2_+u)*m0+(3*u2_-2*u3)*c[j]+(u3-u2_)*m1;o.t[j]=(6*u2_-6*u)*b[j]+(3*u2_-4*u+1)*m0+(6*u-6*u2_)*c[j]+(3*u2_-2*u)*m1;l+=o.t[j]*o.t[j]}l=Math.sqrt(l)||1;for(let j=0;j<3;j++)o.t[j]/=l;return o};
  const esc=T=>T,ai_=Math.min(1,v/14),tv=U.tv,nT=[0,0,-1],p=B.p;
  // ropa: arrugas donde dobla y la espalda del maillot, que flamea con el viento
