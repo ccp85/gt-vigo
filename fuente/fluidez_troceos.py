@@ -56,4 +56,6 @@ TROCEOS=[
 ('lagaresfluido.js',"if(LGF.on&&t&&!arguments.length&&t.refit","if((LGF.on||driving&&!FLU.off)&&t&&!arguments.length&&t.refit"),
 # móvil: buscar piezas enormes que trocear recorría la ciudad entera 8 veces por segundo
 ('trozos.js',"if(!cola.length){scene.traverse(o=>{if(candidato(o))cola.push(o)});return}","if(!cola.length){const n=performance.now();if(n-(window.__TZB||0)<1500)return;window.__TZB=n;scene.traverse(o=>{if(candidato(o))cola.push(o)});return}"),
+# una pieza vaciada mientras se repartía (móvil) paraba los choques en ese repaso
+('choquefijo.js','if(!m.o.geometry.attributes.position.array.length)continue;','const p_=m.o.geometry.attributes.position;if(!p_||!p_.array||!p_.array.length)continue;'),
 ]

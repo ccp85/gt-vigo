@@ -49,7 +49,7 @@ if(!FLU.off){
   const k=c.parent&&c.parent.type==='CubeCamera'?CUBO:typeof ARF!=='undefined'&&c===ARF.cam?MAR:null;if(!k)return c.isOrthographicCamera?sombra(c):null;const e=(k===CUBO?c.parent:c).matrixWorld.elements;k.x=e[12];k.y=e[13];k.z=e[14];return k};
  {const r0=R.render;R.render=function(sc,c){const a=FLU.k;try{FLU.k=FLU.no||sc!==scene||!c?null:modo(c)}catch(e){FLU.k=null;FLU.err=String(e)}try{return r0.apply(this,arguments)}finally{FLU.k=a}}}
  // ---- 2) un trabajo pesado por imagen (la lejana la frena gpu_csm.js mirando FLU.cara)
- if(typeof CSMG!=='undefined'){const f=reflejosCoches;let u=-9;reflejosCoches=function(){FLU.f++;FLU.cara=false;if(FLU.no||!driving||!RCUBO.listo||PCA.on||RCUBO.mal)return f.apply(this,arguments);
+ if(typeof CSMG!=='undefined'){const f=reflejosCoches;let u=-9;reflejosCoches=function(){FLU.cara=false;if(FLU.no||!driving||!RCUBO.listo||PCA.on||RCUBO.mal)return f.apply(this,arguments);
    if((CSMG.act==='csm'?CSMG.f:FLU.f)%3===2||FLU.f-u<3)return;const a=RCUBO.face,t=RCUBO.t;f.apply(this,arguments);if(RCUBO.face!==a||RCUBO.t!==t){u=FLU.f;FLU.cara=true}}}
  // ---- 3) una subida por grupo de datos
  if(R.backend&&R.backend.isWebGPUBackend){const B=R.backend,f=B.updateBinding,fb=B.updateBindings;let Q=null;
@@ -94,7 +94,8 @@ if(!FLU.off){
    const c=performance.now();try{return q(t,...a)}finally{const d=performance.now()-c;FLU.js+=d;FLU.jsN++;if(window.__FLT)__FLT.imagen(d)}}))}
  // ---- 6) calidad automática: la meta son 60 (o lo que dé la pantalla), y se toca lo que de verdad va justo
  {const f=resolucionAdaptativa;let t=0,n=0,u=0,mal=0,bien=0,espera=6000,len=0;const H=[];   // H: los intervalos más cortos vistos, para saber a cuánto va la pantalla
- resolucionAdaptativa=function(dt){if(dt>.006&&(H.length<8||dt<H[7])){H.push(dt);H.sort((a,b)=>a-b);if(H.length>8)H.pop()}
+ resolucionAdaptativa=function(dt){FLU.f++;   // imágenes de verdad (con el límite de 30, una de cada dos vueltas no dibuja)
+  if(dt>.006&&(H.length<8||dt<H[7])){H.push(dt);H.sort((a,b)=>a-b);if(H.length>8)H.pop()}
   if(FLU.no||FLU.mov||FPSLIM.on||!driving||LGR.on||MR.on||RACE.on||REP.on)return f(dt);
    if(window.__TRAILER||window.NOADAPT||PCA.on||window.__RAP?.on||document.hidden||(dt>.2?++len<4:(len=0))){t=n=0;FLU.js=FLU.jsN=0;return}
    t+=dt;n++;if(t<1.5)return;const ft=t/n,js=FLU.js/Math.max(1,FLU.jsN)/1000;t=n=0;FLU.js=FLU.jsN=0;FLU.med={ms:+(ft*1000).toFixed(1),js:+(js*1000).toFixed(1)};const ah=performance.now();if(ah-u<espera)return;
