@@ -295,3 +295,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 
 # Senda do Lagares fluida: al final de todo, después de edit_mundofluido.py, edit_lagares.py, edit_xunqueira.py y edit_taabicis.py: python3 fuente/edit_lagaresfluido.py (se puede repetir; ?lagfluido=0 compara; también retoca sueloRap y costuras en las siete páginas)
 # El río Lagares (cauce, orillas, hierba, muros y puentes): al final de todo, después de edit_xunqueira.py y edit_sonsenda.py, en las siete páginas: python3 fuente/edit_riolagares.py (se puede repetir; ?riolagares=0 compara; datos con herramientas/riolagares/)
+# Cámara pegada detrás de cualquier vehículo: después de edit_proporcion.py, edit_salvamento.py, edit_bicipov.py y edit_postatm.py, en index, indexm, webgl y gpu: python3 fuente/edit_camdetras.py (se puede repetir)
