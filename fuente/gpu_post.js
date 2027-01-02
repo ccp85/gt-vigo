@@ -75,7 +75,7 @@ function postRender(){postInit();if(!POST.comp){R.render(scene,pcam);return}
  // profundidad de campo y desenfoque de movimiento (window.__DOF_OFF / window.__MB_OFF los apagan)
  {const now=performance.now(),dt=Math.min(.1,Math.max(.001,(now-(POST.tAnt||now-16.7))/1000));POST.tAnt=now;
   const cab=typeof CAB!=='undefined'&&CAB.on,yv=MODO==='heli'?(P.z||0):UCUT.uCar.value.y;_poV.set(P.x,yv,P.y);
-  const f=Math.max(.02,pcam.position.distanceTo(_poV));POST.foc=POST.foc?POST.foc+(f-POST.foc)*Math.min(1,dt*6):f;
+  const f=Math.max(typeof CDT!=='undefined'&&CDT.c?.115:.02,pcam.position.distanceTo(_poV));POST.foc=POST.foc?POST.foc+(f-POST.foc)*Math.min(1,dt*6):f;
   U.uFoc.value=POST.foc*8;U.uFl.value=Math.max(.5,POST.foc*16);
   U.uBk.value=window.__DOF_OFF||cab?0:(window.__DOF_BK||1.4)*Math.min(1.4,R.domElement.height/900);
   U.uMn.value=cab?.06:POST.foc*1.15;
