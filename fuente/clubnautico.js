@@ -11,11 +11,13 @@
 //   fila de veleros en seco con sus lonas, la grúa pórtico y las lanchas en cunas (sustituye al bucle de calle y los dos galpones del mapa).
 // ?clubnautico=0 lo deja como antes; estado en window.__CNV.
 const CNV={hecha:0,off:/[?&]clubnautico=0/.test(location.search)};window.__CNV=CNV;
-function cnvChk(){if(CNV.hecha||CNV.off||!MAPA||!MI)return;const t=performance.now();if(t-(CNV.t||0)<700)return;CNV.t=t;
+function cnvChk(){if(CNV.off||!MAPA||!MI)return;const t=performance.now();if(t-(CNV.t||0)<700)return;CNV.t=t;
  const z=ZROOTS.find(q=>q.root&&q.root.name==='puerto'&&q.root.parent);if(!z)return;
+ // si la zona se descarga al alejarse y vuelve a cargarse, hay que montarlo otra vez en la nueva
+ if(CNV.hecha){if(!CNV.root||CNV.root===z.root)return;CNV.hecha=0;CNV.esp=0;CNV.G=null}
  if(sueloRap(88.1,12.4)==null||sueloRap(87.7,12.8)==null||sueloRap(88.0,13.5)==null)return;
  let k=0,nb=0;z.root.traverse(o=>{if(!o.isMesh||!/^edificios/.test(o.name))return;k++;if(o.geometry.boundsTree)nb++});if(!k||nb<k*.8&&(CNV.esp=(CNV.esp||0)+1)<60)return;
- CNV.hecha=1;const r=z.root;setTimeout(async ()=>{if(!r.parent){CNV.hecha=0;return}try{await tzMonta(()=>cnvCrea(r))}catch(e){console.warn('clubnautico',e);CNV.err=String(e)+' '+String(e.stack).slice(0,600)}},1200)}
+ CNV.hecha=1;const r=CNV.root=z.root;setTimeout(async ()=>{if(!r.parent){CNV.hecha=0;return}try{await tzMonta(()=>cnvCrea(r))}catch(e){console.warn('clubnautico',e);CNV.err=String(e)+' '+String(e.stack).slice(0,600)}},1200)}
 async function cnvCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group();await tzCede();G.name='clubnautico';
  const K=.0139,m=v=>v*K,VM=.025;// horizontal: 1 m = .0139; en vertical las plantas del juego miden .072 (3 m ≈ .075)
  const T=(x,z)=>cell(x,z).t,gy=(x,z)=>{const v=sueloRap(x,z);return v==null?groundY(x,z):v};

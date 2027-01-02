@@ -17652,10 +17652,12 @@ async function cmlBusca(T){const K=CML_K,[bx0,bx1,bz0,bz1]=T.bb,M=.5,LST=[];
 const SS={hecha:0};window.__SS=SS;
 // foto de prueba desde un punto cualquiera (consola: __SS.foto([x,y,z],[tx,ty,tz]))
 SS.foto=(p,t,f=50)=>{const R=window.__R;const c=new THREE.PerspectiveCamera(f,R.domElement.width/R.domElement.height,.003,60);c.position.set(...p);c.lookAt(...t);R.render(scene,c);return R.domElement.toDataURL('image/jpeg',.85)};
-function ssChk(){if(SS.hecha||!MAPA||!MI)return;const z=ZROOTS.find(q=>q.root&&q.root.name==='puerto'&&q.root.parent);if(!z)return;
+function ssChk(){if(!MAPA||!MI)return;const z=ZROOTS.find(q=>q.root&&q.root.name==='puerto'&&q.root.parent);if(!z)return;
+ // si la zona se descarga al alejarse y vuelve a cargarse, hay que montarlo otra vez en la nueva
+ if(SS.hecha){if(!SS.root||SS.root===z.root)return;SS.hecha=0;SS.esp=0;SS.G=null}
  if(sueloRap(85.6,20.6)==null||sueloRap(85.6,21.8)==null||sueloRap(85.6,19.6)==null)return;
  let n=0,nb=0;z.root.traverse(o=>{if(!o.isMesh||!/^edificios/.test(o.name))return;n++;if(o.geometry.boundsTree)nb++});if(!n||nb<n*.8&&(SS.esp=(SS.esp||0)+1)<40)return;
- SS.hecha=1;const r=z.root;setTimeout(async ()=>{if(!r.parent){SS.hecha=0;return}try{await tzMonta(()=>ssCrea(r))}catch(e){console.warn('sansebastian',e);SS.err=String(e)+' '+String(e.stack).slice(0,600)}},2500)}
+ SS.hecha=1;const r=SS.root=z.root;setTimeout(async ()=>{if(!r.parent){SS.hecha=0;return}try{await tzMonta(()=>ssCrea(r))}catch(e){console.warn('sansebastian',e);SS.err=String(e)+' '+String(e.stack).slice(0,600)}},2500)}
 async function ssCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group();await tzCede();G.name='concello_sansebastian';
  const K=.0139,m=v=>v*K,VM=.025;// horizontal: 1 m = .0139; en vertical las plantas del juego miden .072 (3 m ≈ .075)
  const T=(x,z)=>cell(x,z).t,gy=(x,z)=>{const v=sueloRap(x,z);return v==null?groundY(x,z):v};
@@ -20816,11 +20818,13 @@ if(EDF.on){const C=2.5,RV=4.2,RC=1.7,BAY=.05,IDX=new Map(),GR=new Map(),CH=new M
 // Los contornos salen de la ortofoto, pasados al juego con el ajuste de castro_osm.json corregido (-0,20; -0,24) para esta manzana.
 // window.__PAN_OFF=true (o ?panificadora=0) lo deja como antes; estado en window.__PAN.
 const PAN={hecha:0,off:/[?&]panificadora=0/.test(location.search)};window.__PAN=PAN;
-function panChk(){if(PAN.hecha||PAN.off||window.__PAN_OFF||!MAPA||!MI)return;const n=performance.now();if(n-(PAN.t||0)<700)return;PAN.t=n;
+function panChk(){if(PAN.off||window.__PAN_OFF||!MAPA||!MI)return;const n=performance.now();if(n-(PAN.t||0)<700)return;PAN.t=n;
  const z=ZROOTS.find(q=>q.root&&q.root.name==='puerto'&&q.root.parent);if(!z)return;
+ // si la zona se descarga al alejarse y vuelve a cargarse, hay que montarlo otra vez en la nueva
+ if(PAN.hecha){if(!PAN.root||PAN.root===z.root)return;PAN.hecha=0;PAN.esp=0;PAN.G=null}
  if(sueloRap(84.06,21.86)==null||sueloRap(83.5,22.6)==null||sueloRap(84.1,23)==null)return;
  let k=0,nb=0;z.root.traverse(o=>{if(!o.isMesh||!/^edificios/.test(o.name))return;k++;if(o.geometry.boundsTree)nb++});if(!k||nb<k*.8&&(PAN.esp=(PAN.esp||0)+1)<60)return;
- PAN.hecha=1;const r=z.root;setTimeout(async ()=>{if(!r.parent){PAN.hecha=0;return}try{await tzMonta(()=>panCrea(r))}catch(e){console.warn('panificadora',e);PAN.err=String(e)+' '+String(e.stack).slice(0,600)}},600)}
+ PAN.hecha=1;const r=PAN.root=z.root;setTimeout(async ()=>{if(!r.parent){PAN.hecha=0;return}try{await tzMonta(()=>panCrea(r))}catch(e){console.warn('panificadora',e);PAN.err=String(e)+' '+String(e.stack).slice(0,600)}},600)}
 async function panCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group();await tzCede();G.name='panificadora';
  const K=.0139,m=v=>v*K,VM=.0185;// 1 m = .0139 en horizontal; en vertical, a la escala de las plantas de alrededor
  const gy=(x,z)=>{const v=sueloRap(x,z);return v==null?groundY(x,z):v};
@@ -21246,10 +21250,12 @@ function crlAbolla(f,nx,ny){car.updateMatrixWorld(true);const inv=car.matrixWorl
 // window.__CCV_OFF=true (o ?concatedral=0) la deja como antes; estado en window.__CCV.
 const CCV={hecha:0,off:/[?&]concatedral=0/.test(location.search)};window.__CCV=CCV;
 function ccvLosas(){let n=0,h=false;scene.traverse(o=>{if(o.isMesh&&o.name==='casco2_losas'&&!o.userData.ccv){h=true;o.userData.ccv=1;const g=o.geometry,p=g.attributes.position,ix=g.index,c=ix?ix.count:p.count,I=k=>ix?ix.getX(k):k;for(let i=0;i+2<c;i+=3){let x=0,z=0;for(let k=0;k<3;k++){x+=p.getX(I(i+k))/3;z+=p.getZ(I(i+k))/3}if(x>85.955&&x<86.985&&z>15.455&&z<16.105){if(ix){const q=ix.getX(i);ix.setX(i+1,q);ix.setX(i+2,q)}else for(const k of[i+1,i+2])p.setXYZ(k,p.getX(i),p.getY(i),p.getZ(i));n++}}(ix||p).needsUpdate=true;if(o.layers.mask!==1)o.material=o.material.clone()}});if(h)CCV.losas=(CCV.losas||0)+n}
-function ccvChk(){if(CCV.ms&&!CCV.losas&&typeof CV!=='undefined'&&CV.hecha)ccvLosas();if(CCV.hecha||CCV.off||window.__CCV_OFF||!MAPA||!MI)return;const n=performance.now();if(n-(CCV.t||0)<700)return;CCV.t=n;
+function ccvChk(){if(CCV.ms&&!CCV.losas&&typeof CV!=='undefined'&&CV.hecha)ccvLosas();if(CCV.off||window.__CCV_OFF||!MAPA||!MI)return;const n=performance.now();if(n-(CCV.t||0)<700)return;CCV.t=n;
  const z=ZROOTS.find(q=>q.root&&q.root.name==='puerto'&&q.root.parent);if(!z)return;
+ // si la zona se descarga al alejarse y vuelve a cargarse, hay que montarlo otra vez en la nueva
+ if(CCV.hecha){if(!CCV.root||CCV.root===z.root)return;CCV.hecha=0;CCV.esp=0;CCV.G=null}
  if(sueloRap(86.25,15.83)==null||sueloRap(86.6,15.75)==null)return;let k=0,p=0;z.root.traverse(o=>{if(!o.isMesh)return;if(/^edificios/.test(o.name)){if(!o.geometry.boundsTree)k++}else if(/^piezas_1[5-9]$/.test(o.name))p++});
- if((k>40||!p)&&(CCV.esp=(CCV.esp||0)+1)<60)return;CCV.hecha=1;const r=z.root;setTimeout(async ()=>{if(!r.parent){CCV.hecha=0;return}try{await tzMonta(()=>ccvCrea(r))}catch(e){console.warn('concatedral',e);CCV.err=String(e)+' '+String(e.stack).slice(0,600)}},700)}
+ if((k>40||!p)&&(CCV.esp=(CCV.esp||0)+1)<60)return;CCV.hecha=1;const r=CCV.root=z.root;setTimeout(async ()=>{if(!r.parent){CCV.hecha=0;return}try{await tzMonta(()=>ccvCrea(r))}catch(e){console.warn('concatedral',e);CCV.err=String(e)+' '+String(e.stack).slice(0,600)}},700)}
 async function ccvCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group();await tzCede();G.name='concatedral';
  // marco local: O en el centro de la fachada; u hacia la cabecera (este), v hacia el sur (derecha mirando la fachada)
  const O=[86.2505,15.8055],S=.89,UX=[.9766,-.2149],VX=[.2149,.9766],K=.0139,VM=.0185,W_=(u,v)=>[O[0]+(UX[0]*u+VX[0]*v)*S,O[1]+(UX[1]*u+VX[1]*v)*S],loc=(x,z)=>[((x-O[0])*UX[0]+(z-O[1])*UX[1])/S,((x-O[0])*VX[0]+(z-O[1])*VX[1])/S],
@@ -21598,11 +21604,13 @@ if(!PCA.off){for(const i of['selzJugar','selzMap']){const b=document.getElementB
 //   fila de veleros en seco con sus lonas, la grúa pórtico y las lanchas en cunas (sustituye al bucle de calle y los dos galpones del mapa).
 // ?clubnautico=0 lo deja como antes; estado en window.__CNV.
 const CNV={hecha:0,off:/[?&]clubnautico=0/.test(location.search)};window.__CNV=CNV;
-function cnvChk(){if(CNV.hecha||CNV.off||!MAPA||!MI)return;const t=performance.now();if(t-(CNV.t||0)<700)return;CNV.t=t;
+function cnvChk(){if(CNV.off||!MAPA||!MI)return;const t=performance.now();if(t-(CNV.t||0)<700)return;CNV.t=t;
  const z=ZROOTS.find(q=>q.root&&q.root.name==='puerto'&&q.root.parent);if(!z)return;
+ // si la zona se descarga al alejarse y vuelve a cargarse, hay que montarlo otra vez en la nueva
+ if(CNV.hecha){if(!CNV.root||CNV.root===z.root)return;CNV.hecha=0;CNV.esp=0;CNV.G=null}
  if(sueloRap(88.1,12.4)==null||sueloRap(87.7,12.8)==null||sueloRap(88.0,13.5)==null)return;
  let k=0,nb=0;z.root.traverse(o=>{if(!o.isMesh||!/^edificios/.test(o.name))return;k++;if(o.geometry.boundsTree)nb++});if(!k||nb<k*.8&&(CNV.esp=(CNV.esp||0)+1)<60)return;
- CNV.hecha=1;const r=z.root;setTimeout(async ()=>{if(!r.parent){CNV.hecha=0;return}try{await tzMonta(()=>cnvCrea(r))}catch(e){console.warn('clubnautico',e);CNV.err=String(e)+' '+String(e.stack).slice(0,600)}},1200)}
+ CNV.hecha=1;const r=CNV.root=z.root;setTimeout(async ()=>{if(!r.parent){CNV.hecha=0;return}try{await tzMonta(()=>cnvCrea(r))}catch(e){console.warn('clubnautico',e);CNV.err=String(e)+' '+String(e.stack).slice(0,600)}},1200)}
 async function cnvCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group();await tzCede();G.name='clubnautico';
  const K=.0139,m=v=>v*K,VM=.025;// horizontal: 1 m = .0139; en vertical las plantas del juego miden .072 (3 m ≈ .075)
  const T=(x,z)=>cell(x,z).t,gy=(x,z)=>{const v=sueloRap(x,z);return v==null?groundY(x,z):v};
@@ -22505,11 +22513,13 @@ setTimeout(()=>{try{if(COX.off||typeof DESTINOS==='undefined')return;for(const d
 // · Vestíbulo nuevo de vidrio bajo el volumen de lamas blancas y la explanada con su escalinata, banderas y arbolado.
 // La ortofoto se pasa al juego con el ajuste de castro_osm.json corregido para esta manzana. ?xustiza=0 lo quita; estado en window.__XUS.
 const XUS={hecha:0,off:/[?&]xustiza=0/.test(location.search)};window.__XUS=XUS;
-function xusChk(){if(XUS.hecha||XUS.off||!MAPA||!MI)return;const t=performance.now();if(t-(XUS.t||0)<800)return;XUS.t=t;
+function xusChk(){if(XUS.off||!MAPA||!MI)return;const t=performance.now();if(t-(XUS.t||0)<800)return;XUS.t=t;
  const z=ZROOTS.find(q=>q.root&&q.root.name==='centro'&&q.root.parent);if(!z)return;
+ // si la zona se descarga al alejarse y vuelve a cargarse, hay que montarlo otra vez en la nueva
+ if(XUS.hecha){if(!XUS.root||XUS.root===z.root)return;XUS.hecha=0;XUS.esp=0;XUS.G=null}
  if(sueloRap(96.12,29.3)==null||sueloRap(96.5,29.3)==null||sueloRap(97.55,29.2)==null)return;
  let k=0,nb=0;z.root.traverse(o=>{if(!o.isMesh||!/^edificios/.test(o.name))return;k++;if(o.geometry.boundsTree)nb++});if(!k||nb<k*.8&&(XUS.esp=(XUS.esp||0)+1)<60)return;
- XUS.hecha=1;const r=z.root;setTimeout(async ()=>{if(!r.parent){XUS.hecha=0;return}try{await tzMonta(()=>xusCrea(r))}catch(e){console.warn('xustiza',e);XUS.err=String(e)+' '+String(e.stack).slice(0,600)}},1500)}
+ XUS.hecha=1;const r=XUS.root=z.root;setTimeout(async ()=>{if(!r.parent){XUS.hecha=0;return}try{await tzMonta(()=>xusCrea(r))}catch(e){console.warn('xustiza',e);XUS.err=String(e)+' '+String(e.stack).slice(0,600)}},1500)}
 async function xusCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group();await tzCede();G.name='xustiza';
  const K=.0139,m=v=>v*K,VM=.025;// horizontal: 1 m = .0139; en vertical las plantas del juego miden .072 (3 m ≈ .075)
  const T=(x,z)=>cell(x,z).t,gy=(x,z)=>{const v=sueloRap(x,z);return v==null?groundY(x,z):v};
