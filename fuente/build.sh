@@ -285,3 +285,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Ribeiras do Lagares: al final de todo, después de edit_beade.py y edit_lagares.py, en las siete páginas: python3 fuente/edit_ribeira.py (se puede repetir; ?ribeira=0 compara; datos con herramientas/ribeira_hornear.py DIR L y N)
 # Citroën, Zona Franca y O Caramuxo: al final de todo, después de edit_ribeira.py, en las siete páginas: python3 fuente/edit_citroen.py (se puede repetir; ?citroen=0 compara; datos con herramientas/citroen_hornear.py DIR, después de ribeira_hornear.py DIR N)
 # Senda do Lagares como en las fotos: después de edit_lagares.py, en index, indexm, webgl y gpu: python3 fuente/edit_sendafotos.py (se puede repetir; ?sendafotos=0 compara; datos con herramientas/sendafotos_hornear.py DIR)
+# La bici en el mundo abierto: después de edit_sendafotos.py, en index, indexm, webgl y gpu: python3 fuente/edit_bicimundo.py (se puede repetir; ?bicis=0 compara)
