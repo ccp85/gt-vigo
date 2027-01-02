@@ -48,7 +48,8 @@ function corxOculta(root){const a=new THREE.Vector3(),b=new THREE.Vector3(),c=ne
   for(let i=0;i+2<cnt;i+=3){a.fromBufferAttribute(pos,I(i)).applyMatrix4(o.matrixWorld);b.fromBufferAttribute(pos,I(i+1)).applyMatrix4(o.matrixWorld);c.fromBufferAttribute(pos,I(i+2)).applyMatrix4(o.matrixWorld);const x=(a.x+b.x+c.x)/3,z=(a.z+b.z+c.z)/3;
    if((enC&&(corxDen(Q,x,z)||(x>24.87&&x<25.36&&z>94.37&&z<94.66)))||(enK&&OC_.some(p=>corxDen(p,x,z)))||(enX&&x>24.1&&x<26.95&&z>77.75&&z<81.95&&Math.max(a.y,b.y,c.y)<.1)||(enZ&&x>22.5&&x<36.2&&z>79.6&&z<89)){if(ix){const i0=ix.getX(i);ix.setX(i+1,i0);ix.setX(i+2,i0)}else for(const j of[i+1,i+2])pos.setXYZ(j,pos.getX(i),pos.getY(i),pos.getZ(i));ch++}}
   if(ch){if(ix)ix.needsUpdate=true;else pos.needsUpdate=true;k+=ch;if(g.boundsTree)try{g.computeBoundsTree()}catch(e){}}});COX.quitados=(COX.quitados||0)+k}
-async function corxCrea(D,JD){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group();await tzCede();G.name='coruxo_detalle';const K=.0139;
+async function corxCrea(D,JD){if(typeof xqDen==='function'&&xqDen(28,79.3)){const nada={v:[],i:[]};D={...D,agua:nada,lodo:nada,senda:xqFuera(D.senda),ren:xqFuera(D.ren),junco:D.junco.filter(q=>!xqDen(q[0],q[1])),garzas:D.garzas.filter(q=>!xqDen(q[0],q[1])),arb:D.arb.filter(q=>!xqDen(q[0],q[1]))}}   // la marisma la hace xunqueira.js
+ const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group();await tzCede();G.name='coruxo_detalle';const K=.0139;
  let rs=77;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
  const tex=(w,h,f)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;f(cv.getContext('2d'),w,h);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
  const M=(o)=>new THREE.MeshStandardMaterial(Object.assign({roughness:.9},o)),PO=f=>({polygonOffset:true,polygonOffsetFactor:f,polygonOffsetUnits:f});
