@@ -35,6 +35,10 @@ TROCEOS=[
 ('suelos.js',"for(const t of new Set(Q))if(t&&t.cal)SL.ancho(t);","for(const t of new Set(Q))if(t&&t.cal&&!t.w){SL.ancho(t);yield}"),
 ('suelos.js',"for(let k=0;k<N*N;k++){const t=Q[k],o=(((jo","for(let k=0;k<N*N;k++){if(k%16384===0)yield;const t=Q[k],o=(((jo"),
 ('suelos.js',"try{L.shift()()}catch(e){","try{const r=SL.it||L[0]();if(r&&r.next){SL.it=r;for(;;){if(r.next().done){SL.it=null;L.shift();break}if(driving&&performance.now()-t>2.5)break}}else L.shift()}catch(e){SL.it=null;"),
+('suelos.js',"SL.masc=(ox,oy)=>{","SL.masc=function*(ox,oy){"),
+('suelos.js',"b=new Float32Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const t=cell(","b=new Float32Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(!i&&j%12===0)yield;const t=cell("),
+('suelos.js',"const p=SL.M.image.data;for(let j=0;j<n;j++)for(let i=0;i<n;i++){let u=0,v=0;","const p=SL.M.image.data;for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(!i&&j%12===0)yield;let u=0,v=0;"),
+('suelos.js',"()=>{SL.masc(mx,my);SL.cx=x;SL.cy=y;SL.n++;SL.paso=0}]","()=>(function*(){yield*SL.masc(mx,my);SL.cx=x;SL.cy=y;SL.n++;SL.paso=0})()]"),
 ('suelos.js',"if(L.length)setTimeout(sig,30)};sig()};","if(L.length)setTimeout(sig,SL.it?12:30)};sig()};"),
 # paredes cercanas para los choques: lo que ya se sabe que está lejos no se vuelve a mirar
 ('choquefijo.js',"scene.traverse(o=>{if(!chqVale(o))return;let q=o;","scene.traverse(o=>{const c0=o.isMesh&&!o.isInstancedMesh&&o.userData.chqB;if(c0&&c0.x===o.matrixWorld.elements[12]&&c0.z===o.matrixWorld.elements[14]&&(c0.b.min.x-P.x>R+2||P.x-c0.b.max.x>R+2||c0.b.min.z-P.y>R+2||P.y-c0.b.max.z>R+2))return;if(!chqVale(o))return;let q=o;"),
