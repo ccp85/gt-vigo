@@ -289,3 +289,6 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # La bici en primera persona: después de edit_lagares.py y edit_bicimundo.py, en index, indexm, webgl y gpu: python3 fuente/edit_bicipov.py (se puede repetir)
 # Xunqueira do Lagares: al final de todo, después de edit_coruxo.py (que le deja el hueco), edit_ribeira.py, edit_citroen.py y edit_sendafotos.py, en las siete páginas: python3 fuente/edit_xunqueira.py (se puede repetir; ?xunqueira=0 compara; datos con herramientas/xunqueira_hornear.py)
 # Sonido de la Senda do Lagares: al final de todo, después de edit_xunqueira.py, en index, indexm, webgl y gpu: python3 fuente/edit_sonsenda.py (se puede repetir; ?sonsenda=0 compara)
+
+# Barrio de Balaídos (Fragoso, Avenida de Balaídos y Portanet, a la orilla de la senda): python3 fuente/edit_balaidosb.py (después de edit_travesas.py)
+# Bicis sin transparencias (el TAA sigue a cada bici): después de edit_imagenfinal.py y edit_lagares.py, en index y gpu: python3 fuente/edit_taabicis.py (se puede repetir; window.__TAABICIS_OFF=true compara)
