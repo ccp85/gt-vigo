@@ -16,8 +16,8 @@ const PZE_ROCA=new THREE.MeshStandardMaterial({color:0x74776a,roughness:.75,meta
 function pzeNoche(){let n=0;try{n=CIELO.nf||0}catch(e){}const k=THREE.MathUtils.smoothstep(n,.15,.6);
  PZE_BRONCE.emissive.setRGB(.075*k,.05*k,.024*k);PZE_ROCA.emissive.setRGB(.04*k,.03*k,.018*k);if(PZE.lente)PZE.lente.emissiveIntensity=.2+2.8*k}
 // oculta lo que el modelo genérico ponía encima de una zona (triángulos por encima del suelo dentro del radio)
-function pzeOculta(cx,cz,r,skip){const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();let k=0;
- scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||(typeof GROUND!=='undefined'&&GROUND.includes(o))||o.userData.pze)return;
+function pzeOculta(cx,cz,r,skip,raiz=scene){const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();let k=0;
+ raiz.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||(typeof GROUND!=='undefined'&&GROUND.includes(o))||o.userData.pze)return;
   let p=o;while(p){if(p===skip||p===PZE.G||p===PZE.GR||(typeof RAMPA!=='undefined'&&p===RAMPA.G))return;p=p.parent}
   const g=o.geometry,ix=g.index,pos=g.attributes&&g.attributes.position;if(!ix||!pos)return;if(!g.boundingBox)g.computeBoundingBox();o.updateMatrixWorld(true);
   const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bb.max.x<cx-r||bb.min.x>cx+r||bb.max.z<cz-r||bb.min.z>cz+r)return;const mw=o.matrixWorld;let ch=0;
