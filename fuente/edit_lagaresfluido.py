@@ -14,9 +14,6 @@ for f in FILES:
         a='R.setAnimationLoop(()=>{';assert s.count(a)==1,(f,s.count(a));s=s.replace(a,JS+a);q='ok'
         # por debajo de 45 fps la conducción se calcula dos veces por imagen; la senda ya lleva sus propios pasos
         b='const ns=d0>1/45?2:1';assert s.count(b)==1,(f,s.count(b));s=s.replace(b,'const ns=d0>1/45&&!LGR.on?2:1')
-    # un punto sin coordenadas (NaN) recorría todos los triángulos del suelo de Vigo: hasta 0,7 s por punto
-    a='function sueloRap(x,z){let best=null;'
-    if a in s:s=s.replace(a,'function sueloRap(x,z){if(x!==x||z!==z)return null;let best=null;')
     # la altura de las fachadas, en una función que puede parar a medias (subeMallaG)
     if 'function*subeMallaG(o){' not in s:
         i=s.index("function subeMalla(o){const g=");j=s.index("SUBE.n+=sh.size}",i);S0=s;s=s[i:j]
@@ -33,3 +30,14 @@ for f in FILES:
         # quitar triángulos: el árbol de búsqueda de la pieza nueva es el mismo, reajustado
         r("if(bt)g.boundsTree=null;const h=g.clone();if(bt)try{h.computeBoundsTree()}catch(e){}o.geometry=h","if(bt)g.boundsTree=null;const h=g.clone();if(bt)try{if(LGF.on&&bt.refit){bt.geometry=h;bt.refit();h.boundsTree=bt;LGF.ar.set(bt,(h.index||h.attributes.position).array)}else h.computeBoundsTree()}catch(e){}o.geometry=h")
     open(f,'w',encoding='utf8',newline='').write(s);print(q,'lagares fluida',f)
+# ================= en las siete páginas: alturas del suelo rápidas =================
+# Las juntas entre zonas (costuras) ocupan todo el mapa y no tenían árbol de búsqueda: cada altura del suelo repasaba sus ~1.600 triángulos, y montar
+# un barrio (miles de alturas) tardaba 10 o 20 veces más (Matamá, 18 segundos seguidos en un PC con NVIDIA). Y un punto sin coordenadas (NaN)
+# recorría todos los triángulos del suelo de Vigo: hasta 0,7 s por punto.
+for f in [f for f in ['index.html','indexm.html','webgl.html','gpu.html','gp.html','nav.html','navm.html'] if os.path.exists(f)]:
+    s=open(f,encoding='utf8',newline='').read()
+    for a,b in [('function sueloRap(x,z){let best=null;','function sueloRap(x,z){if(x!==x||z!==z)return null;let best=null;'),
+                ("nr[q]=1;g.setAttribute('normal',new THREE.BufferAttribute(nr,3));\n {const i_=GROUND.indexOf(COS.mesh)","nr[q]=1;g.setAttribute('normal',new THREE.BufferAttribute(nr,3));try{g.computeBoundsTree&&g.computeBoundsTree()}catch(e){}\n {const i_=GROUND.indexOf(COS.mesh)")]:
+        if b in s:continue
+        assert s.count(a)==1,(f,s.count(a),a[:60]);s=s.replace(a,b)
+    open(f,'w',encoding='utf8',newline='').write(s);print('suelo rápido',f)

@@ -11,7 +11,7 @@
 //  6) Lo que aparece por primera vez se prepara poco a poco (LGF.CUPO piezas por imagen; lo que se ve grande, siempre), y los barrios que se van
 //     montando por el camino trabajan a ratos más cortos. Antes, un barrio nuevo entraba entero en una sola imagen: ese era el parón.
 // Al terminar todo vuelve a como estaba. ?lagfluido=0 lo quita para comparar; estado en __LGF.
-const LGF={off:/[?&]lagfluido=0/.test(location.search),on:false,L:[],R:[],hv:[],hc:[],rf:new Set(),k:0,tL:0,cupo:-1,visto:new WeakSet(),CUPO:10,gra:0,px:1e9,pz:0,v:new THREE.Vector3(),tc:0,nL:0,nP:0,cola:[],pv:[],sg:null,ar:new WeakMap()};window.__LGF=LGF;
+const LGF={off:/[?&]lagfluido=0/.test(location.search),on:false,L:[],R:[],hv:[],hc:[],rf:new Set(),k:0,tL:0,cupo:-1,visto:new WeakSet(),vistoC:new WeakSet(),cc:0,CUPO:10,gra:0,px:1e9,pz:0,v:new THREE.Vector3(),tc:0,nL:0,nP:0,cola:[],pv:[],sg:null,ar:new WeakMap()};window.__LGF=LGF;
 const lgfSi=()=>!LGF.off&&LGR.on,lgfJuega=()=>LGF.on&&LGR.go;
 const lgfNada=function(){};
 // lista de piezas que se dibujan, con la rama de la escena a la que pertenecen
@@ -45,10 +45,11 @@ const lgfErr=e=>{LGF.off=true;LGF.err=String(e)+' '+String(e.stack).slice(0,300)
   const cubo=!!(c.parent&&c.parent.type==='CubeCamera'),mia=c===pcam;
   if(mia)try{if(lgfSi()!==LGF.on)LGF.on?lgfFin():lgfEmpieza();if(LGF.on)lgfRepasa()}catch(e){lgfErr(e)}
   if(!LGF.on||sin.length)return r0.apply(this,arguments);
-  tapa(LGF.hv);if(cubo)tapa(LGF.hc);LGF.cupo=mia?(LGR.go?LGF.CUPO:1e9):-1;LGF.gra=2;const t=performance.now();
+  tapa(LGF.hv);if(cubo)tapa(LGF.hc);LGF.cupo=mia?(LGR.go?LGF.CUPO:1e9):cubo?-2:-1;LGF.cc=LGR.go?4:1e9;LGF.gra=2;const t=performance.now();
   try{return r0.apply(this,arguments)}finally{LGF.cupo=-1;if(mia&&LGR.go)LGF.CUPO=performance.now()-t>18?Math.max(3,LGF.CUPO-2):Math.min(10,LGF.CUPO+1);for(const o of sin)o.visible=true;sin.length=0}}}
 // piezas nuevas a la vista: unas pocas por imagen. Las que se ven grandes pasan antes (dejarían un hueco)
-{const F=THREE.Frustum.prototype,f0=F.intersectsObject;F.intersectsObject=function(o){if(LGF.cupo>=0&&LGR.go&&!LGF.visto.has(o)){const g=o.geometry;if(g&&!(o.isInstancedMesh?o.boundingSphere:g.boundingSphere)&&o.frustumCulled&&!o.boundingSphere&&o.parent!==LGR.G)return false}   // recién llegada: la mide antes lgfRepasa, a ratos
+{const F=THREE.Frustum.prototype,f0=F.intersectsObject;F.intersectsObject=function(o){if(LGF.cupo===-2){if(LGF.vistoC.has(o))return f0.call(this,o);if(LGF.cc<=0||!LGF.visto.has(o)||!f0.call(this,o))return false;LGF.cc--;LGF.vistoC.add(o);return true}
+ if(LGF.cupo>=0&&LGR.go&&!LGF.visto.has(o)){const g=o.geometry;if(g&&!(o.isInstancedMesh?o.boundingSphere:g.boundingSphere)&&o.frustumCulled&&!o.boundingSphere&&o.parent!==LGR.G)return false}   // recién llegada: la mide antes lgfRepasa, a ratos
  const v=f0.call(this,o);if(!v||LGF.cupo<0||LGF.visto.has(o))return v;
  if(LGF.cupo>0){LGF.cupo--;LGF.visto.add(o);return v}
  const g=o.geometry,s=o.isInstancedMesh?o.boundingSphere:g&&g.boundingSphere;if(!s||o.parent===LGR.G)return v;const p=LGF.v.copy(s.center).applyMatrix4(o.matrixWorld);if(LGF.gra>0&&s.radius*o.matrixWorld.getMaxScaleOnAxis()>.3*p.distanceTo(pcam.position)){LGF.gra--;LGF.visto.add(o);return v}LGF.nL++;return false}}
