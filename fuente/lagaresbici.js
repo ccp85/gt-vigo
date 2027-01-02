@@ -256,12 +256,14 @@ function lgrPosturaBici(W,{dt=.016,pie=0,spr=0,air=0,baj=0,giro=0,rx=0,pit=0,v=0
  // cabeza: mira a la salida de la curva y se mantiene más derecha que la bici
  {const q=cu(.1,LB_Q),hr=-.04-S.pr*.55-U.g.rotation.z,yw=-S.giro*1.1,c=Math.cos(hr),n=Math.sin(hr),ox=-.012,oy=.052;U.cab.position.set(q.c[0]-(ox*c-oy*n),q.c[1]-(ox*n+oy*c),q.c[2]);U.cab.rotation.set(-S.lat*.5,yw,hr+ai_*.02*Math.sin(tv*13)*(1-se))}
  if(U.mo){const q=cz_(.385,LB_Q),a=Math.atan2(q.t[0],q.t[1]),d=.112;U.mo.position.set(q.c[0]-Math.cos(a)*d,q.c[1]+Math.sin(a)*d,q.c[2]);U.mo.rotation.set(0,0,-a+.03*Math.sin(tv*9)*(1-se))}
+ // en primera persona (bicipov.js) los hombros van detrás y por fuera de los ojos, y los brazos dan lo que haga falta para llegar
+ let bz=1;if(U.pov){const c=U.cab.position;HO=[-1,1].map(s=>[c.x-.2,c.y-.17,c.z+s*.235]);for(let i=0;i<2;i++)bz=Math.max(bz,Math.hypot(mu[i][0]-HO[i][0],mu[i][1]-HO[i][1],mu[i][2]-HO[i][2])*1.05/(u1+u2))}
  for(let i=0;i<2;i++){const s=i?1:-1,ab=(S.giro*s>0?S.giro*s*.9:0)+.1+.16*(de+bj+ai),C=lbIK([H[0],H[1],H[2]+s*cz],to[i],l1,l2,[1,.35,s*ab]),en=(q,o)=>lbCad(C,q*f,.07,o),F1=Math.min(1.6,C.fl);
   const n=C.n[2]<0?[-C.n[0],-C.n[1],-C.n[2]]:C.n;
   lbAnillos(B,p['pierna'+i],p['pierna'+i].T,.34,.87,en,n);lbAnillos(B,p['calcetin'+i],p['calcetin'+i].T,.69,.875,en,n,(q)=>.0012*Math.sin(q*330));if(p['rodillera'+i])lbAnillos(B,p['rodillera'+i],p['rodillera'+i].T,.355,.571,en,n,(q,w)=>Math.cos(w)>.2?.005*Math.exp(-Math.pow((q-.44)/.035,2))-.0025*(Math.abs(q-.405)<.008||Math.abs(q-.478)<.008?1:0):0);
   lbAnillos(B,p['pernera'+i],p['pernera'+i].T,-.06,.426,en,n,(q,w)=>{const c=Math.cos(w),in_=Math.exp(-Math.pow((q-.03)/.09,2)),ba=Math.exp(-Math.pow((q-.37)/.07,2));return in_*Math.max(0,c)*.006*Math.sin(q*120+w)*F1+ba*(c<0?.007*F1*Math.sin(q*135+Math.sin(w*2)):.002*Math.sin(q*80+w*3))+.0022*Math.sin(q*38+w*3+i)+(c<0&&q>.3?ai_*.004*Math.sin(tv*23+w*2+i*2):0)});
   // brazos: codos abiertos y hacia fuera cuando va de pie
-  const E=lbIK(HO[i],mu[i],u1,u2,[-.45-.2*se,-.5+.35*(1-se),s*(.35+.75*(1-se)+(-S.lat*s>0?.3:0))]),eb=(q,o)=>lbCad(E,q*f,.055,o),m=E.n,G1=Math.min(1.5,E.fl),T=p['manga'+i].T;
+  const E=lbIK(HO[i],mu[i],u1*bz,u2*bz,[-.45-.2*se,-.5+.35*(1-se),s*(.35+.75*(1-se)+(-S.lat*s>0?.3:0))]),eb=(q,o)=>lbCad(E,q*f*bz,.055,o),m=E.n,G1=Math.min(1.5,E.fl),T=p['manga'+i].T;
   lbAnillos(B,p['manga'+i],T,T[0][0],T[T.length-1][0],eb,m,(q,w)=>{const c=Math.cos(w);return Math.exp(-Math.pow((q-.3)/.07,2))*(c<0?.0065*G1*Math.sin(q*150+w):.0015*Math.sin(q*90))+.0018*Math.sin(q*48+w*3+i)+(q>.04?ai_*.0025*Math.sin(tv*25+q*40+w*2):0)});if(p['antebrazo'+i])lbAnillos(B,p['antebrazo'+i],p['antebrazo'+i].T,.13,.56,eb,m)}
  for(const q in p)lbNormales(B,p[q],1);B.g.attributes.position.needsUpdate=B.g.attributes.normal.needsUpdate=true}
 // ---- fin de la bici y el ciclista
