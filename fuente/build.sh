@@ -291,3 +291,4 @@ cd /home/claude/work/vigo/visor && cp /home/claude/work/carrera/nav/index_base.h
 # Sonido de la Senda do Lagares: al final de todo, después de edit_xunqueira.py, en index, indexm, webgl y gpu: python3 fuente/edit_sonsenda.py (se puede repetir; ?sonsenda=0 compara)
 
 # Barrio de Balaídos (Fragoso, Avenida de Balaídos y Portanet, a la orilla de la senda): python3 fuente/edit_balaidosb.py (después de edit_travesas.py)
+# Bicis sin transparencias (el TAA sigue a cada bici): después de edit_imagenfinal.py y edit_lagares.py, en index y gpu: python3 fuente/edit_taabicis.py (se puede repetir; window.__TAABICIS_OFF=true compara)
