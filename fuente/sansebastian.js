@@ -14,10 +14,12 @@
 const SS={hecha:0};window.__SS=SS;
 // foto de prueba desde un punto cualquiera (consola: __SS.foto([x,y,z],[tx,ty,tz]))
 SS.foto=(p,t,f=50)=>{const R=window.__R;const c=new THREE.PerspectiveCamera(f,R.domElement.width/R.domElement.height,.003,60);c.position.set(...p);c.lookAt(...t);R.render(scene,c);return R.domElement.toDataURL('image/jpeg',.85)};
-function ssChk(){if(SS.hecha||!MAPA||!MI)return;const z=ZROOTS.find(q=>q.root&&q.root.name==='puerto'&&q.root.parent);if(!z)return;
+function ssChk(){if(!MAPA||!MI)return;const z=ZROOTS.find(q=>q.root&&q.root.name==='puerto'&&q.root.parent);if(!z)return;
+ // si la zona se descarga al alejarse y vuelve a cargarse, hay que montarlo otra vez en la nueva
+ if(SS.hecha){if(!SS.root||SS.root===z.root)return;SS.hecha=0;SS.esp=0;SS.G=null}
  if(sueloRap(85.6,20.6)==null||sueloRap(85.6,21.8)==null||sueloRap(85.6,19.6)==null)return;
  let n=0,nb=0;z.root.traverse(o=>{if(!o.isMesh||!/^edificios/.test(o.name))return;n++;if(o.geometry.boundsTree)nb++});if(!n||nb<n*.8&&(SS.esp=(SS.esp||0)+1)<40)return;
- SS.hecha=1;const r=z.root;setTimeout(async ()=>{if(!r.parent){SS.hecha=0;return}try{await tzMonta(()=>ssCrea(r))}catch(e){console.warn('sansebastian',e);SS.err=String(e)+' '+String(e.stack).slice(0,600)}},2500)}
+ SS.hecha=1;const r=SS.root=z.root;setTimeout(async ()=>{if(!r.parent){SS.hecha=0;return}try{await tzMonta(()=>ssCrea(r))}catch(e){console.warn('sansebastian',e);SS.err=String(e)+' '+String(e.stack).slice(0,600)}},2500)}
 async function ssCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group();await tzCede();G.name='concello_sansebastian';
  const K=.0139,m=v=>v*K,VM=.025;// horizontal: 1 m = .0139; en vertical las plantas del juego miden .072 (3 m ≈ .075)
  const T=(x,z)=>cell(x,z).t,gy=(x,z)=>{const v=sueloRap(x,z);return v==null?groundY(x,z):v};
