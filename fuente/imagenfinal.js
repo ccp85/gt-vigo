@@ -107,7 +107,7 @@ const _hal=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}retu
 // entra: imagen de la escena (HDR) y su profundidad; sale: nodo de textura con la imagen acumulada
 function imfTAA(ent,dep,vz){const T=TSL,{float,vec2,vec3,vec4,Fn,If,max,min,mix,clamp,abs,texture,uniform,step,smoothstep}=T;
  const U={mez:uniform(0),rep:uniform(new THREE.Matrix4()),veh:uniform(new THREE.Matrix4()),aVeh:uniform(new THREE.Matrix4()),p00:uniform(1),p11:uniform(1),px:uniform(new THREE.Vector2(1,1)),r:uniform(.06),on:uniform(0),off:uniform(new THREE.Vector2()),
-  bN:uniform(0,'int'),bI:T.uniformArray(Array.from({length:IMFB},()=>new THREE.Matrix4()),'mat4'),bR:T.uniformArray(Array.from({length:IMFB},()=>new THREE.Matrix4()),'mat4')};   // bicis: a sus ejes y a la imagen anterior
+  ras:uniform(1),bN:uniform(0,'int'),bI:T.uniformArray(Array.from({length:IMFB},()=>new THREE.Matrix4()),'mat4'),bR:T.uniformArray(Array.from({length:IMFB},()=>new THREE.Matrix4()),'mat4')};   // bicis: a sus ejes y a la imagen anterior
  const op={type:THREE.HalfFloatType,depthBuffer:false},hist=new THREE.RenderTarget(1,1,op),sal=new THREE.RenderTarget(1,1,op),H=texture(hist.texture);
  let vp=null,va=null,pa=null,da=null,ma='',ji=0,sig=null;const n_={n:0,a:0};   // sig: lo de esta imagen, que solo pasa a «anterior» cuando de verdad se ha acumulado
  const mat=new THREE.NodeMaterial();mat.depthTest=mat.depthWrite=false;const q=new THREE.QuadMesh(mat);
@@ -132,6 +132,12 @@ function imfTAA(ent,dep,vz){const T=TSL,{float,vec2,vec3,vec4,Fn,If,max,min,mix,
     // y si es de una bici, con la suya (caja de 2,1 × 1 × 2 m, sin el suelo)
     T.Loop({start:T.int(0),end:U.bN,type:'int',condition:'<'},({i})=>{const q=U.bI.element(i).mul(pv).xyz.toVar();If(abs(q.x.sub(.12)).lessThan(1.05).and(abs(q.z).lessThan(.5)).and(q.y.greaterThan(.012)).and(q.y.lessThan(2)),()=>{pc.assign(U.bR.element(i).mul(pv));esBi.assign(1)})});
     const ua=vec2(pc.x.div(pc.w).mul(.5).add(.5),float(.5).sub(pc.y.div(pc.w).mul(.5))),mov=ua.sub(uc),hu=s0.add(mov).toVar();
+    // ¿en la imagen anterior se veía aquí una bici? (el rayo de ese punto cruza su caja y este punto está detrás): es camino que acaba de quedar
+    // al descubierto y su historia son ruedas y piernas. Si se guardara, saldrían repetidas bajo la bici como un reflejo en el suelo
+    const ras=float(0).toVar();If(U.ras.greaterThan(.5).and(esBi.lessThan(.5)),()=>{const dv=vec3(hu.x.mul(2).sub(1).div(U.p00),float(1).sub(hu.y.mul(2)).div(U.p11),-1);
+     T.Loop({start:T.int(0),end:U.bN,type:'int',condition:'<'},({i})=>{const o=U.bI.element(i).mul(vec4(0,0,0,1)).xyz,d=U.bI.element(i).mul(vec4(dv,0)).xyz.toVar(),di=vec3(1).div(d.add(T.select(abs(d).lessThan(1e-5),vec3(2e-5),vec3(0)))).toVar(),
+       a=vec3(-1.03,-.05,-.58).sub(o).mul(di).toVar(),b=vec3(1.27,2.1,.58).sub(o).mul(di).toVar(),m0=min(a,b).toVar(),m1_=max(a,b).toVar(),tn=max(m0.x,max(m0.y,m0.z)),tf=min(m1_.x,min(m1_.y,m1_.z));
+      If(tf.greaterThan(max(tn,0)).and(tn.lessThan(z)),()=>{ras.assign(1)})})});
     // historia con filtro Catmull-Rom (5 lecturas): no se emborrona al moverse
     const sz=vec2(1).div(px),sp=hu.mul(sz),t1=T.floor(sp.sub(.5)).add(.5),f=sp.sub(t1),w0=f.mul(f.mul(f.mul(-.5).add(1)).sub(.5)),w1=f.mul(f).mul(f.mul(1.5).sub(2.5)).add(1),w2=f.mul(f.mul(f.mul(-1.5).add(2)).add(.5)),w3=f.mul(f).mul(f.mul(.5).sub(.5)),
      w12=w1.add(w2),a0=t1.sub(1).mul(px),a3=t1.add(2).mul(px),a12=t1.add(w2.div(w12)).mul(px);
@@ -144,9 +150,9 @@ function imfTAA(ent,dep,vz){const T=TSL,{float,vec2,vec3,vec4,Fn,If,max,min,mix,
      // se ve el fondo de ahora) casi no se recorta y no parpadea; algo ancho que se mueve (un coche) sí se recorta y no deja estela
      fuera=(x,y)=>{const w=ycc(com(max(H.sample(hu.add(px.mul(vec2(x,y)))).rgb,0))),e=abs(w.sub(ce)).sub(ex);return smoothstep(.015,.06,max(e.x,max(e.y,e.z)))},
      fino=max(max(fuera(-2,0),fuera(2,0)).oneMinus(),max(fuera(0,-2),fuera(0,2)).oneMinus()),
-     hr=mix(ce.add(v.div(max(mr,1))),hc,fino.mul(mix(float(.7),float(.25),smoothstep(0,5,pix))).mul(esBi.oneMinus()));   // en las bicis no: radios, piernas y manillar giran y dejarían rastro
+     hr=mix(ce.add(v.div(max(mr,1))),hc,fino.mul(mix(float(.7),float(.25),smoothstep(0,5,pix))).mul(smoothstep(8,16,pix).mul(U.ras).oneMinus()).mul(esBi.oneMinus()).mul(ras.oneMinus()));   // en las bicis no: radios, piernas y manillar giran y dejarían rastro; ni en lo que pasa deprisa (el suelo de cerca), donde los postes dejaban su copia
     const den=step(0,hu.x).mul(step(hu.x,1)).mul(step(0,hu.y)).mul(step(hu.y,1)).mul(step(1e-6,pc.w)).mul(U.on);
-    const pe=mix(float(1),max(mix(float(.07),float(.2),smoothstep(3,50,pix)),max(U.mez.mul(esVeh.oneMinus()),esBi.mul(.16))),den);   // mez: con agua que corre (surf) se fía menos de lo anterior
+    const pe=mix(float(1),max(mix(float(.07),float(.2),smoothstep(3,50,pix)),max(U.mez.mul(esVeh.oneMinus()),max(esBi.mul(.16),ras.mul(.22)))),den);   // mez: con agua que corre (surf) se fía menos de lo anterior
     const o=mix(hr,c0.xyz,pe),res=des(clamp(rgb(o),0,.996));
     return vec4(res,mix(h0.a,c0.a,pe))})();
    return this.texS}}
@@ -162,7 +168,7 @@ function imfTAA(ent,dep,vz){const T=TSL,{float,vec2,vec3,vec4,Fn,If,max,min,mix,
    if(!corte){U.rep.value.multiplyMatrices(vp,pcam.matrixWorld);U.veh.value.multiplyMatrices(vp,_b.multiplyMatrices(va,_c.copy(M).invert())).multiply(pcam.matrixWorld)}
    // bicis: la que no estaba en la imagen anterior (o ha saltado de sitio) va como el fondo
    {const B=imfBicis();let n=0;IMFC.n.clear();for(const b of B){const M0=IMFC.m.get(b.k);if(!corte){const sal=!M0||Math.hypot(M0.elements[12]-b.M.elements[12],M0.elements[13]-b.M.elements[13],M0.elements[14]-b.M.elements[14])>.2;
-      _b.copy(b.M).invert();U.bI.array[n].multiplyMatrices(_b,pcam.matrixWorld);if(sal)U.bR.array[n].copy(U.rep.value);else U.bR.array[n].multiplyMatrices(vp,_c.multiplyMatrices(M0,_b)).multiply(pcam.matrixWorld);n++}IMFC.n.set(b.k,b.M.clone())}U.bN.value=n}
+      _b.copy(b.M).invert();U.bI.array[n].multiplyMatrices(_b,pcam.matrixWorld);if(sal)U.bR.array[n].copy(U.rep.value);else U.bR.array[n].multiplyMatrices(vp,_c.multiplyMatrices(M0,_b)).multiply(pcam.matrixWorld);n++}IMFC.n.set(b.k,b.M.clone())}U.bN.value=n;U.ras.value=window.__TAARASTRO_OFF?0:1}
    if(F_){const e_=F_.m.elements;U.aVeh.value.makeTranslation(-e_[12],-e_[13]-(F_.y||0),-e_[14])}else U.aVeh.value.makeTranslation(-P.x,-yv,-P.y);U.aVeh.value.multiply(pcam.matrixWorld);U.r.value=F_?F_.r:cab||IMFC.yo?0:MODO==='pie'?.012:MODO==='heli'?.13:MODO==='coche'?.045:.03;
    sig=[vpA,M,pcam.position.clone(),_d.clone(),md,new Map(IMFC.n)];n_.a++;
    const s=R.getDrawingBufferSize(new THREE.Vector2()),j=IMFJ[ji=(ji+1)%IMFJ.length];pcam.setViewOffset(s.x,s.y,j[0],j[1],s.x,s.y)},
