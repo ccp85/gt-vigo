@@ -7217,6 +7217,11 @@ function franjaSol(){let k=0;scene.traverse(o=>{if(!o.isMesh||!/^piezas/.test(o.
   const mal=new Set();for(const[r,e]of C){if(e.A>1)(PSOL.lam=PSOL.lam||[]).push([+e.A.toFixed(2),+(e.A/e.S).toFixed(3)]);if(e.A>1&&e.A/e.S>.8&&e.x0<88.1&&e.x1>86.2&&e.z0<18.4&&e.z1>17)mal.add(r)};if(!mal.size)return;
   const idx=[];for(let t=0;t<I.count;t+=3){if(mal.has(fd(I.getX(t)))){k++;continue}idx.push(I.getX(t),I.getX(t+1),I.getX(t+2))}
   const g2=new THREE.BufferGeometry();for(const a in g.attributes)g2.setAttribute(a,g.attributes[a]);g2.setIndex(idx);o.geometry=g2;o.userData.franja=1;colaBVH(o)});PSOL.franja=k}
+// si la zona del puerto se descarga al alejarse y vuelve a cargarse, trae otra vez la lámina: se vuelve a quitar en la nueva
+// (hasta que aparece, unas cuantas veces: las piezas pueden tardar un poco más que la zona)
+setInterval(()=>{if(PSOL.franja==null)return;for(const z of ZROOTS){const r=z.root;if(!r||r.name!=='puerto'||!r.parent)continue;const u=r.userData;if(u.franja)continue;
+  let ya=false;r.traverse(o=>{if(o.userData.franja)ya=true});if(ya||(u.franjaN=(u.franjaN||0)+1)>20){u.franja=1;continue}
+  const k=PSOL.franja;try{franjaSol()}catch(e){console.warn('franjaSol',e);u.franja=1}if(!PSOL.franja)PSOL.franja=k}},900);
 // ---------- fin de franjasol.js
 async function psolCrea(){try{franjaSol()}catch(e){console.warn('franjaSol',e)}await tzCede();const P=PSOL,G=new THREE.Group();await tzCede();G.name='portaDoSol';
  const t=(x,y)=>cell(x,y).t,gy=(x,z)=>{const v=sueloRap(x,z);return v==null?groundY(x,z):v};
