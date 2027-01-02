@@ -2,9 +2,11 @@
 // Bicis aparcadas en las entradas de la Senda do Lagares, a lo largo de ella, en Samil y en plazas de la ciudad. Se cogen y se dejan como
 // cualquier vehículo (E o el botón Subir) y se va por la senda, las calles, las aceras y los parques, sin tiempo ni rivales:
 //  - ▲ / W pedalear · ▼ / S freno (y atrás a pie) · ◀ ▶ girar · Espacio o ⤒ saltar · Mayús o ⤓ esprintar · H timbre · E bajar.
-// La senda es firme a pie y en bici: pasarelas y puentes con su barandilla, rampas de madera y troncos (bcmSitio busca el punto en lagares.json).
-// La bici y el ciclista son los del minijuego (lagaresbici.js). Va detrás de sendafotos.js. ?bicis=0 lo quita; estado en __BCM.
+// La senda es firme a pie y en bici: pasarelas y puentes con su barandilla (bcmSitio busca el punto en lagares.json).
+// Los troncos, el barro, las rampas, las flechas, las banderolas y los arcos son solo del minijuego (grupo senda_carrera de lagares.js).
+// La bici es la del minijuego (lagaresbici.js), pero la lleva tu personaje con su ropa de siempre (bcmJinete). Va detrás de sendafotos.js. ?bicis=0 lo quita; estado en __BCM.
 const BCM={off:/[?&]bicis=0/.test(location.search)||LGR.off,G:null,W:null,B:[],HG:[],sen:false,tab:false,o:null,tv:0,cog:0};window.__BCM=BCM;
+const BCM_K=.0251/LGR_E;   // tamaño de la bici para que tu personaje mida lo mismo a pie que montado
 const BCM_COL=['yo','Brais','Uxía','Iria','Antía','Xoán'];
 // sitios: en la senda [s, lado, cuántas] y en la ciudad [x, y, cuántas] (se busca acera libre alrededor)
 const BCM_SEN=[[1.35,1,4],[20.0,1,2],[42.75,-1,3],[63.9,-1,2],[86.3,-1,3],[100.4,1,4],[117.2,1,2],[134.9,1,2],[148.5,1,2],[151.2,1,4]];
@@ -17,12 +19,12 @@ function bcmSitio(x,z){const D=LGR.D;if(BCM.off||!D)return null;if(!BCM.R){const
 // suelo firme de la senda (aunque debajo el mapa diga río o casa)
 function bcmPisa(x,z){if(!BCM.sen)return false;const q=bcmSitio(x,z);return!!q&&Math.abs(q.d)<(q.t===1?(BCM.tab?.1:.072):.105)}
 // altura de la senda en un punto, si se está a su nivel; null si no toca
-function bcmAlto(x,z,y0){const q=bcmSitio(x,z);if(!q||q.t>1)return null;const a=Math.abs(q.d);if(a>(q.t===1?.08:.136))return null;let y=lgrSuelo(q.s,q.d);if(q.t===1)y+=.0015;else{y+=.0016;if(a>.078){const D=LGR.D,i=Math.max(0,Math.min(D.n-1,Math.round(q.s/D.p))),f=(a-.078)/.062;y+=((q.d<0?D.yl:D.yr)[i]-y)*f}}
+function bcmAlto(x,z,y0){const q=bcmSitio(x,z);if(!q||q.t>1)return null;const a=Math.abs(q.d);if(a>(q.t===1?.08:.136))return null;let y=lgrAt(q.s).y;if(q.t===1)y+=.0015;else{y+=.0016;if(a>.078){const D=LGR.D,i=Math.max(0,Math.min(D.n-1,Math.round(q.s/D.p))),f=(a-.078)/.062;y+=((q.d<0?D.yl:D.yr)[i]-y)*f}}
  return y0!=null&&Math.abs(y-y0)>.13?null:y}
 setTimeout(()=>{const c0=window.CAPISO;window.CAPISO=(x,y)=>{const z=c0?c0(x,y):null;if(z!=null||!BCM.sen)return z;return bcmAlto(x,y,BCM.y)}},0);   // al final: otro módulo lo define más abajo
 const bcmJuega=()=>LGR.on||MR.on||GJ.on||BK.on||SG.on||RACE.on;
 // ---- bicis aparcadas: una malla por color, sacada de la bici del minijuego sin el ciclista
-function bcmGeo(n){const C=BCM.geo||(BCM.geo={});if(C[n])return C[n];const W=lgrBici(0,n==='yo'?{yo:!window.LITE}:{n}),U=W.userData,L=[];W.updateMatrixWorld(true);const no=new Set([U.B.g]);for(const g of[...U.pies,U.cab,U.mo])g&&g.traverse(m=>{if(m.isMesh)no.add(m.geometry)});let M=null;
+function bcmGeo(n){const C=BCM.geo||(BCM.geo={});if(C[n])return C[n];const W=lgrBici(0,n==='yo'?{yo:!window.LITE,sola:1}:{n,sola:1}),U=W.userData,L=[];W.updateMatrixWorld(true);const no=new Set([U.B.g]);for(const g of[...U.pies,U.cab,U.mo])g&&g.traverse(m=>{if(m.isMesh)no.add(m.geometry)});let M=null;
  W.traverse(m=>{if(!m.isMesh||no.has(m.geometry))return;M=m.material;let g=m.geometry.clone();if(g.index)g=g.toNonIndexed();for(const a of Object.keys(g.attributes))if(!/^(position|normal|uv|color)$/.test(a))g.deleteAttribute(a);g.morphAttributes={};g.applyMatrix4(m.matrixWorld);L.push(g)});
  const ok=Object.keys(L[0].attributes).filter(a=>L.every(g=>g.attributes[a]));for(const g of L)for(const a of Object.keys(g.attributes))if(!ok.includes(a))g.deleteAttribute(a);const g=mergeGeometries(L);U.B.g.dispose();return C[n]={g,M}}
 function bcmMalla(n){const q=bcmGeo(n),G=new THREE.Group(),m=new THREE.Mesh(q.g,q.M);m.castShadow=true;m.receiveShadow=true;m.userData.noLote=true;m.rotation.x=.1;G.add(m);G.name='bici_aparcada';scene.add(G);return G}
@@ -48,11 +50,24 @@ function bcmRonda(){try{if(BCM.off||!driving||!LGR.D)return;bcmSitios();if(!BCM.
   for(const v of[...BCM.B]){const d=Math.hypot(v.x-P.x,v.y-P.y);if(d>16&&!v.h){bcmQuita(v);continue}if(!v.g&&d<7&&ve){v.g=bcmMalla(v.n);bcmColoca(v);return}if(v.g)v.g.visible=d<6.5&&ve}
   for(const S of BCM.S)if(S.G)S.G.visible=ve&&Math.hypot(S.x-P.x,S.y-P.y)<7}catch(e){if(!BCM.err){BCM.err=String(e&&e.stack||e);console.warn('bicis',e)}}}
 setInterval(bcmRonda,500);
-function bcmColoca(v){if(!v.g)return;v.g.scale.set(PRO.h,1,PRO.h);v.g.position.set(v.x,v.z??(v.z=groundY(v.x,v.y)),v.y);v.g.rotation.y=v.a}
+function bcmColoca(v){if(!v.g)return;v.g.scale.set(PRO.h*BCM_K,BCM_K,PRO.h*BCM_K);v.g.position.set(v.x,v.z??(v.z=groundY(v.x,v.y)),v.y);v.g.rotation.y=v.a}
 {const r0=proResto;proResto=function(){r0();for(const v of BCM.B)bcmColoca(v)}}
+// ---- la bici sin su ciclista, y tu personaje encima. Él se mide en metros dentro de la bici: muslo .44, pierna .43, brazo .31 y antebrazo .26
+function bcmBici(n){const W=lgrBici(0,n==='yo'?{yo:true,n,sola:1}:{n,sola:1}),U=W.userData;U.solo=true;W.traverse(m=>{if(m.isMesh&&m.geometry===U.B.g)m.visible=false});for(const g of[...U.pies,U.cab,U.mo])if(g)g.visible=false;
+ const M=BCM.mP||(BCM.mP=new THREE.MeshStandardMaterial({color:0x1d1f23,roughness:.5,metalness:.4}));U.pd=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.1,.018,.1),M);m.castShadow=true;m.userData.noLote=true;U.g.add(m);return m});return W}
+const BCM_V=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()],BCM_MT=new THREE.Matrix4();
+// giro de un hueso que cuelga hacia -y: d es hacia dónde va y n, su lado (z)
+function bcmGiro(d,n,k,q){const[X,Y,Z]=BCM_V;Y.set(-d[0],-d[1],-d[2]).normalize();Z.set(n[0]*k,n[1]*k,n[2]*k);Z.addScaledVector(Y,-Z.dot(Y)).normalize();X.crossVectors(Y,Z);return q.setFromRotationMatrix(BCM_MT.makeBasis(X,Y,Z))}
+function bcmJinete(U){let p=BCM.pj;if(!p){p=BCM.pj=mkPersona();p.scale.setScalar(1.8/.083);p.traverse(m=>{if(m.isMesh){m.castShadow=true;m.userData.noLote=true}});p.userData.q=[0,1,2,3].map(()=>new THREE.Quaternion());p.userData.e=new THREE.Euler()}if(p.parent!==U.g)U.g.add(p);
+ const u=p.userData,[q1,q2,q3,qt]=u.q,{H,mu,P4}=U.J,se=1-Math.max(U.S.pie,U.S.air);p.position.set(H[0],H[1]-.93,H[2]);
+ for(let i=0;i<2;i++){const s=i?1:-1,o=U.pies[i],ph=o.rotation.z,c=Math.cos(ph),n=Math.sin(ph),F=[o.position.x-.085*c-.085*n,o.position.y-.085*n+.085*c,s*.125],A=[H[0],H[1],H[2]+s*.094],C=lbIK(A,F,.44,.43,[1,.3,s*.1]),L=u.piernas.children[i],rod=L.userData.rod,pie=rod.children.find(g=>g.isGroup);
+  bcmGiro(C.a,C.n,1,q1);L.quaternion.copy(q1);bcmGiro(C.b,C.n,1,q2);rod.quaternion.copy(q1).invert().multiply(q2);if(pie)pie.quaternion.copy(q2).invert().multiply(q3.setFromEuler(u.e.set(0,-s*.07,ph)));U.pd[i].position.copy(o.position);U.pd[i].rotation.copy(o.rotation)}
+ const an=Math.atan2(P4[0]-H[0],P4[1]-H[1]),sa=Math.sin(an),ca=Math.cos(an),T=u.tronco;T.scale.y=1;T.rotation.set(0,0,-an);qt.setFromEuler(T.rotation).invert();
+ for(let i=0;i<2;i++){const s=i?1:-1,A=[H[0]+.5*sa,H[1]+.5*ca,H[2]+s*.2],C=lbIK(A,[mu[i][0],mu[i][1]+.012,mu[i][2]],.31,.262,[-.5,-.45+.2*(1-se),s*(.45+.5*(1-se))]),B=u.brazos.children[i];bcmGiro(C.a,C.n,-1,q1);B.quaternion.copy(qt).multiply(q1);bcmGiro(C.b,C.n,-1,q2);B.userData.codo.quaternion.copy(q1).invert().multiply(q2)}
+ u.cabeza.rotation.set(-U.S.lat*.4,-U.S.giro*.9,Math.min(.95,an-.06-U.S.pr*.5))}
 // ---- subir y bajar
 function bcmSube(v){const n=v?v.n:'yo';if(v)bcmQuita(v);if(!BCM.G){BCM.G=new THREE.Group();BCM.G.name='bici_mundo';scene.add(BCM.G);BCM.G.add(BCM.sh=lgrSombra())}
- const C=BCM.cu||(BCM.cu={});if(BCM.W)BCM.W.visible=false;BCM.W=C[n]||(C[n]=lgrBici(0,n==='yo'?{yo:true,n}:{n,m:/Uxía|Iria|Antía/.test(n)}));BCM.W.visible=true;if(!BCM.W.parent)BCM.G.add(BCM.W);BCM.n=n;
+ const C=BCM.cu||(BCM.cu={});if(BCM.W)BCM.W.visible=false;BCM.W=C[n]||(C[n]=bcmBici(n));BCM.W.visible=true;if(!BCM.W.parent)BCM.G.add(BCM.W);BCM.n=n;
  if(v)Object.assign(P,{x:v.x,y:v.y,a:v.a,v:0});BCM.o={y:null,vy:0,air:false,sti:0,pie:0,spr:0,en:1,pitch:0,lean:0,giro:0,bac:0,yaw:0,bo:0,air_t:0,px:P.x,pz:P.y};P.gy=v&&v.z!=null?v.z:P.gy;cambiarModo('bici');camInit=false;
  if(!BCM.cog++)mostrar(matchMedia('(pointer:coarse)').matches?'🚲 ▲ pedalear · ⤒ saltar · 💨 esprintar · 📯 timbre':'🚲 W pedalear · Espacio saltar · Mayús esprintar · H timbre · E bajar')}
 function bcmBaja(){const o=BCM.o;if(o&&o.air)return;if(Math.abs(P.v)>.3){mostrar('Frena un poco para bajar');return}const c=Math.cos(P.a),s=-Math.sin(P.a);let b=null;for(const[l,k]of[[.03,0],[-.03,0],[.045,0],[-.045,0],[0,-.05],[0,.05],[0,0]]){const x=P.x-s*l+c*k,y=P.y+c*l+s*k;if(bcmPisa(x,y)||pieOK(cell(x,y).t)&&!CPS.en(x,y)){b=[x,y];break}}
@@ -85,14 +100,12 @@ function bcmUpdate(dt){const o=BCM.o;dt=Math.min(dt,.05);if(!P.tun){FOG.far=20*(
  const vg=(gy-o.y)/Math.max(dt,1e-3);if(!o.air){if(keys.alt_up&&!o.kS&&P.v>-.01){o.air=true;o.hop=true;o.vy=Math.max(0,Math.min(.25,o.vs||0))+.15;o.air_t=0;mrSnd('aterriza',.25)}
   else if(gy<o.y+(o.vy-LGR_G*dt)*dt-.0025&&o.y-gy>.004&&P.v>.1){o.air=true;o.hop=false;o.vy=Math.min(.34,o.vs||0);o.air_t=0}else{const k=Math.abs(gy-o.y)<.012?1:Math.min(1,dt*22);o.y+=(gy-o.y)*k;o.vs=(o.vs||0)+((Math.abs(vg)<1?vg:0)-(o.vs||0))*Math.min(1,dt*25);o.vy=Math.min(0,o.vs)}}
  if(o.air){o.y+=o.vy*dt;o.vy-=LGR_G*dt;o.air_t+=dt;if(o.y<=gy){if(o.air_t>.3){mrSnd('aterriza',Math.min(1,o.air_t));o.bac=Math.min(.14,o.air_t*.16)}o.y=gy;o.air=false;o.vy=o.vs=0}}o.kS=!!keys.alt_up;o.cu=(o.cu||0)+((o.air?0:Math.max(-.7,Math.min(.7,cu)))-(o.cu||0))*Math.min(1,dt*9);P.gy=gy;BCM.y=o.y;
- // troncos de la senda: se saltan; si no, frenan y levantan la rueda
- if(en){const q=bcmSitio(P.x,P.y);if(q)for(const t of LGR.D.to)if((t[0]-S0)*(t[0]-q.s)<=0&&S0!==q.s&&Math.abs(q.d-t[1])<t[2]/2+.006&&o.y-lgrAt(q.s).y<.0085){P.v*=.4;o.vy=.07;o.air=true;o.hop=true;o.air_t=0;mrSnd('roce',.6);break}}
  o.px=P.x;o.pz=P.y;
  // postura y colocación
  const W=BCM.W,U=W.userData,f=k=>1-Math.exp(-dt*k),vv=Math.abs(P.v);o.pitch+=((o.air?Math.atan2(o.vy,Math.max(.1,vv))*.6:Math.atan(o.cu))-o.pitch)*f(13);o.lean+=((o.air?0:Math.max(-.6,Math.min(.6,-P.v*o.yaw*.55)))-o.lean)*f(8);o.giro+=(Math.max(-.5,Math.min(.5,-o.yaw*.13*(vv<.1?1.6:1)))-o.giro)*f(10);o.bac*=Math.exp(-dt*6);
  const pd=gas&&!o.air&&vv>.01;if(pd)U.ped+=dt*(5+vv*(spr?17:13));else if(o.pie>.4){const q=Math.round(U.ped/Math.PI)*Math.PI;U.ped+=(q-U.ped)*f(7)}U.rt.rotation.z-=P.v/LGR_E/.372*dt;U.rd.rotation.z-=P.v/LGR_E/.372*dt;const frn=fr&&P.v>.1;o.pie+=((o.air||spr||o.bac>.02||frn||o.cu<-.12?1:0)-o.pie)*f(8);o.bo+=((spr&&!o.air?1:0)-o.bo)*f(6);
  const rx=o.lean-o.bo*Math.sin(U.ped)*.13,rz=o.pitch+(o.hop&&o.air&&o.vy>0?.22:0),G=BCM.G,bq=u=>asf||o.air?0:(Math.sin(u*260)+.6*Math.sin(u*611))*.011*Math.min(1,vv*2),km=(BCM.km=(BCM.km||0)+P.v*dt),hu=o.air?0:.03;
- G.visible=true;G.scale.set(PRO.h,1,PRO.h);G.position.set(P.x,o.y,P.y);G.rotation.y=P.a;W.rotation.set(rx,0,rz);lgrPosturaBici(W,{dt,pie:o.pie,spr:spr&&!o.air?1:0,air:o.air?1:0,baj:o.cu<-.12||frn||o.bac>.02?1:0,giro:o.giro,rx,pit:rz,v:vv/LGR_E,df:Math.max(0,hu+bq(km+.021)+o.bac*.8+(frn?.035:0)),dr:Math.max(0,hu+bq(km-.013)+o.bac*.75-(frn?.015:0))});
+ G.visible=true;G.scale.set(PRO.h*BCM_K,BCM_K,PRO.h*BCM_K);G.position.set(P.x,o.y,P.y);G.rotation.y=P.a;W.rotation.set(rx,0,rz);lgrPosturaBici(W,{dt,pie:o.pie,spr:spr&&!o.air?1:0,air:o.air?1:0,baj:o.cu<-.12||frn||o.bac>.02?1:0,giro:o.giro,rx,pit:rz,v:vv/LGR_E,df:Math.max(0,hu+bq(km+.021)+o.bac*.8+(frn?.035:0)),dr:Math.max(0,hu+bq(km-.013)+o.bac*.75-(frn?.015:0))});bcmJinete(U);
  const hh=Math.max(0,o.y-gy);BCM.sh.position.set(0,gy-o.y+.0025,0);BCM.sh.rotation.set(-Math.PI/2,0,0);BCM.sh.scale.set(.026*(1+hh*4),.0085*(1+hh*4),1);BCM.sh.material.opacity=.45/(1+hh*18);
  car.position.set(P.x,o.y,P.y);sombraPie.visible=false;estela.visible=false;espuma(dt,false,P.x,P.y,P.a,0);P.vuelta=0;
  if(!LGR.eng&&soundOn)lgrSon(true);{const D=LGR.D;if(BCM.sA==null&&D){BCM.sA=0;BCM.sT=0;for(let i=0;i<D.n;i++){if(!BCM.sA&&D.k[i]==='2')BCM.sA=i*D.p;if(!BCM.sT&&D.k[i]==='0')BCM.sT=i*D.p+.001}}BCM.sn=Object.assign(BCM.sn||{},{v:vv,air:o.air,caida:null,der:false,s:asf||!hier&&!en?BCM.sA:en?S0:BCM.sT,d:hier?.1:0});lgrSonTick(BCM.sn,dt)}
@@ -100,7 +113,7 @@ function bcmUpdate(dt){const o=BCM.o;dt=Math.min(dt,.05);if(!P.tun){FOG.far=20*(
  const d=.155+.045*vv,w=LGR_V1.set(P.x-X*d,o.y+.085,P.y-Z*d),cs=document.getElementById('vel').firstChild,kmh=Math.round(vv/LGR_E*3.6*LGR_KMH);
  if(CAMC===2){camCenital(dt,o.y,Math.min(1,vv),.6);hudAccion(dt);cs.nodeValue=kmh;return}cabOff();
  // primera persona (bicipov.js)
- if(bpvMundo()){bpvCam(W,dt,{a:P.a,pit:o.air?rz:o.pitch,gira:0,rx,giro:o.giro,v:vv/LGR_E,vib:asf||o.air?.15:1,fr:frn,h:PRO.h,su:gy,kmh,kk:.001*LGR_KMH,en:o.en,spr:spr&&!o.air,ago:o.ago});hudAccion(dt);cs.nodeValue=kmh;return}
+ if(bpvMundo()){bpvCam(W,dt,{a:P.a,pit:o.air?rz:o.pitch,gira:0,rx,giro:o.giro,v:vv/LGR_E,vib:asf||o.air?.15:1,fr:frn,h:PRO.h*BCM_K,su:gy,kmh,kk:.001*LGR_KMH,en:o.en,spr:spr&&!o.air,ago:o.ago});hudAccion(dt);cs.nodeValue=kmh;return}
 pcam.up.set(0,1,0);if(!camInit){pcam.position.copy(w);camInit=true}else pcam.position.lerp(w,Math.min(1,dt*7));pcam.lookAt(P.x+X*.12,o.y+.035,P.y+Z*.12);pcam.fov=(cv.clientWidth<cv.clientHeight?70:58)+10*vv;pcam.updateProjectionMatrix();hudAccion(dt);if(__PRO.pide)proCam(dt,o.y);cs.nodeValue=kmh}
 // barandilla: quien va por una pasarela no se sale de ella hasta que se acaba
 function bcmTabla(m){const q=bcmSitio(P.x,P.y);if(!q||q.t!==1||Math.abs(q.d)>.12){BCM.tab=false;return false}if(!BCM.tab){if(Math.abs(q.d)<.07)BCM.tab=true;else return false}if(Math.abs(q.d)<=m)return false;const p=lgrAt(q.s),d=Math.sign(q.d)*m;P.x=p.x-p.tz*d;P.y=p.z+p.tx*d;return true}

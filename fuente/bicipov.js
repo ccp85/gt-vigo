@@ -2,11 +2,13 @@
 // 🎥 Cámara (tecla C) llega también a la vista en primera persona en bici: en el mundo abierto (bicimundo.js) y en el minijuego (lagares.js).
 // La cámara va en los ojos del ciclista de lagaresbici.js: el cuerpo es el mismo, así que los brazos, las manos, las piernas y la horquilla se
 // mueven de verdad. Mientras dura, la cabeza, la mochila y el pecho solo dan sombra, y el manillar y la rueda de delante salen con el detalle
-// alto. En la potencia va un ciclocomputador con la velocidad, el recorrido y la energía del esprint. La cabeza se inclina en las curvas menos
+// alto. En el mundo abierto la bici la lleva tu personaje (bcmJinete): de cintura para arriba solo da sombra, y los brazos que se ven son
+// los del ciclista, con su camiseta y sus manos (BPV.PJ). En la potencia va un ciclocomputador con la velocidad, el recorrido y la energía del esprint. La cabeza se inclina en las curvas menos
 // que la bici, mira a la salida, sigue las cuestas, tiembla con el firme y, en los mortales, da la vuelta entera.
 // window.__BICIPOV_OFF=true la quita. Va detrás de bicimundo.js. Estado en window.__BPV.
 const BPV={on:false,W:null,sw:[],p:new THREE.Vector3(),ini:false,pit:0,rol:0,mir:0,fov:0,t:0,km:0,
  OJO:[-.2,.12],MIRA:-.55,   // ojo respecto al cuello (adelante, arriba, en metros) y lo que baja la mirada
+ PJ:{piel:0xf0bf94,liso:0xf6f5f1,corta:1,fl:0xf6f5f1,gu:0xf0bf94},   // los colores de mkPersona
  nada:new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}),v:new THREE.Vector3(),s:new THREE.Vector3(),e:new THREE.Euler(0,0,0,'YZX'),q:new THREE.Quaternion(),ba:new THREE.Quaternion(),co:null};window.__BPV=BPV;
 const bpvMundo=()=>!BCM.off&&!window.__BICIPOV_OFF&&driving&&MODO==='bici'&&CAMC===3&&!!BCM.o&&!bcmJuega();
 const bpvJuego=()=>!window.__BICIPOV_OFF&&LGR.on&&!!LGR.cam.pov&&!!LGR.yo&&!LGR.acaba;
@@ -23,13 +25,19 @@ function bpvPinta(d){const{g,t}=BPV.co,F='system-ui,sans-serif';g.fillStyle='#0c
  g.fillStyle='#23332b';g.fillRect(16,212,160,24);g.fillStyle=d.ago?'#e0523e':d.spr?'#ff8a2f':'#ffc21a';g.fillRect(16,212,160*Math.max(0,Math.min(1,d.en)),24);t.needsUpdate=true}
 function bpvPon(o,k,v){BPV.sw.push([o,k,o[k]]);o[k]=v}
 function bpvEntra(W){bpvSale();if(BPV.ult!==W){BPV.ult=W;BPV.km=0}const U=W.userData,L=U.B.L,q=!window.LITE,key=Object.keys(LB).find(k=>LB[k]===L)||'f',ma=g=>g.children.find(m=>m.isMesh);
- for(const g of[U.cab,U.mo])if(g)g.traverse(m=>{if(m.isMesh)bpvPon(m,'material',BPV.nada)});
+ const oc=g=>g&&g.traverse(m=>{if(m.isMesh)bpvPon(m,'material',BPV.nada)}),so=!!U.solo;
+ if(so)bpvPersonaje(U,ma,oc);else{oc(U.cab);oc(U.mo)}
  // el cuerpo: brazos y piernas se ven; pecho y cuello, solo en la sombra
- const B=U.B,m=U.g.children.find(x=>x.geometry===B.g),c=o=>(o.n-1)*o.m*6;if(m){if(!B.g.groups.length){let i=0;for(const k in B.p){const o=B.p[k],n=c(o);B.g.addGroup(i,n,/torso|cuello|pelvis/.test(k)?1:0);i+=n}}bpvPon(m,'material',[m.material,BPV.nada])}
+ const B=U.B,m=!so&&U.g.children.find(x=>x.geometry===B.g),c=o=>(o.n-1)*o.m*6;if(m){if(!B.g.groups.length){let i=0;for(const k in B.p){const o=B.p[k],n=c(o);B.g.addGroup(i,n,/torso|cuello|pelvis/.test(k)?1:0);i+=n}}bpvPon(m,'material',[m.material,BPV.nada])}
  // los demás ciclistas van con menos detalle: de cerca, manillar, manos, horquilla y rueda finos
- if(q&&key!=='yo'){const K=key+'pv';bpvPon(ma(U.dir),'geometry',lbDir(K,L,true));bpvPon(ma(U.bo),'geometry',lbBote(K,L,true));bpvPon(ma(U.rd),'geometry',lbRueda(K,L,false,true))}
- if(!BPV.co)bpvCompu();U.dir.add(BPV.co.G);U.pov=true;document.body.classList.add('bpv');Object.assign(BPV,{on:true,W,ini:false,t:0})}
-function bpvSale(){if(!BPV.on)return;for(const[o,k,v]of BPV.sw.reverse())o[k]=v;BPV.sw=[];if(BPV.co)BPV.co.G.removeFromParent();BPV.W.userData.pov=false;document.body.classList.remove('bpv');BPV.on=false;BPV.W=null;pcam.near=.01;pcam.updateProjectionMatrix();camInit=false;LGR.cam.ini=false}
+ if(q&&key!=='yo'){const K=key+'pv';bpvPon(ma(U.dir),'geometry',lbDir(K,L,true,so?1:0));bpvPon(ma(U.bo),'geometry',lbBote(K,L,true));bpvPon(ma(U.rd),'geometry',lbRueda(K,L,false,true))}
+ if(!BPV.co)bpvCompu();U.dir.add(BPV.co.G);U.pov=true;document.body.classList.add('bpv');Object.assign(BPV,{on:true,W,ini:false,t:0});lgrPosturaBici(W,{dt:0})}
+// tu personaje: cabeza, tronco y brazos pasan a ser solo sombra; en su lugar, las mangas, los antebrazos y las manos finos
+function bpvPersonaje(U,ma,oc){const u=BCM.pj&&BCM.pj.userData;if(u){oc(u.tronco);oc(u.cabeza)}const q=!window.LITE,L=BPV.PJ,M=ma(U.dir).material;let E=BPV.br;
+ if(!E){const B=lbCuerpo(L,q);for(const k in B.p){const n=k.replace(/\d/,'');lbReparte(B.p[k],LB_PF[n==='manga'?'mangaC':n])}let i=0;for(const k in B.p){const o=B.p[k],n=(o.n-1)*o.m*6;B.g.addGroup(i,n,/manga|antebrazo/.test(k)?0:1);i+=n}
+  E=BPV.br={B,a:new THREE.Mesh(B.g,[M,BPV.nada]),m:new THREE.Mesh(lbDir('pj',L,q,'m'),M)};for(const m of[E.a,E.m]){m.userData.noLote=true;m.receiveShadow=true}}
+ E.a.material=[M,BPV.nada];E.m.material=M;bpvPon(U,'B',E.B);U.g.add(E.a);U.dir.add(E.m)}
+function bpvSale(){if(!BPV.on)return;for(const[o,k,v]of BPV.sw.reverse())o[k]=v;BPV.sw=[];if(BPV.co)BPV.co.G.removeFromParent();if(BPV.br){BPV.br.a.removeFromParent();BPV.br.m.removeFromParent()}BPV.W.userData.pov=false;document.body.classList.remove('bpv');BPV.on=false;BPV.W=null;pcam.near=.01;pcam.updateProjectionMatrix();camInit=false;LGR.cam.ini=false}
 // d: a rumbo · pit cuesta · gira vuelta del mortal · rx inclinación · giro dirección · v en m/s · vib firme (0 liso, 1 tierra) · fr frenando · cae · h estrechamiento · su suelo · kmh, en, spr, ago · km recorridos, o kk km por metro
 function bpvCam(W,dt,d){if(BPV.W!==W)bpvEntra(W);const U=W.userData,f=k=>1-Math.exp(-dt*k),v=BPV.v,vn=Math.min(1,d.v/16);
  W.updateWorldMatrix(true,true);v.set(BPV.OJO[0]+(d.fr?.03:0),BPV.OJO[1],0);v.applyAxisAngle(BPV.s.set(0,0,1),U.cab.rotation.z*.5).add(U.cab.position);U.g.localToWorld(v);W.worldToLocal(v);
