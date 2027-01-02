@@ -14564,8 +14564,8 @@ const PZE_ROCA=new THREE.MeshStandardMaterial({color:0x74776a,roughness:.75,meta
 function pzeNoche(){let n=0;try{n=CIELO.nf||0}catch(e){}const k=THREE.MathUtils.smoothstep(n,.15,.6);
  PZE_BRONCE.emissive.setRGB(.075*k,.05*k,.024*k);PZE_ROCA.emissive.setRGB(.04*k,.03*k,.018*k);if(PZE.lente)PZE.lente.emissiveIntensity=.2+2.8*k}
 // oculta lo que el modelo genérico ponía encima de una zona (triángulos por encima del suelo dentro del radio)
-function pzeOculta(cx,cz,r,skip){const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();let k=0;
- scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||(typeof GROUND!=='undefined'&&GROUND.includes(o))||o.userData.pze)return;
+function pzeOculta(cx,cz,r,skip,raiz=scene){const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();let k=0;
+ raiz.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||(typeof GROUND!=='undefined'&&GROUND.includes(o))||o.userData.pze)return;
   let p=o;while(p){if(p===skip||p===PZE.G||p===PZE.GR||(typeof RAMPA!=='undefined'&&p===RAMPA.G))return;p=p.parent}
   const g=o.geometry,ix=g.index,pos=g.attributes&&g.attributes.position;if(!ix||!pos)return;if(!g.boundingBox)g.computeBoundingBox();o.updateMatrixWorld(true);
   const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bb.max.x<cx-r||bb.min.x>cx+r||bb.max.z<cz-r||bb.min.z>cz+r)return;const mw=o.matrixWorld;let ch=0;
@@ -21430,8 +21430,8 @@ function cinChk(){if(window.__CIN_OFF||CIN.hecha)return;const ahora=performance.
  CIN.hecha=1;setTimeout(async ()=>{try{await tzMonta(()=>cinCrea())}catch(e){console.warn('corteingles',e);CIN.err=String(e)+' '+String(e.stack).slice(0,600)}},700)}
 setInterval(()=>{try{cinChk()}catch(e){}},2000);
 // esconde lo del catastro dentro de la manzana (repetible: cada malla una vez por tamaño de índice)
-function cinOculta(){let n=0;const M4=new THREE.Matrix4(),W4=new THREE.Matrix4(),Z4=new THREE.Matrix4().makeScale(0,0,0);
- scene.traverse(o=>{if(!o.isMesh||(CIN.G&&o.parent===CIN.G))return;
+function cinOculta(raiz=scene){let n=0;const M4=new THREE.Matrix4(),W4=new THREE.Matrix4(),Z4=new THREE.Matrix4().makeScale(0,0,0);
+ raiz.traverse(o=>{if(!o.isMesh||(CIN.G&&o.parent===CIN.G))return;
   if(o.isInstancedMesh){if(!o.count)return;let c=false;for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);W4.multiplyMatrices(o.matrixWorld,M4);const q=W4.elements;if(q[0]===0&&q[5]===0&&q[10]===0)continue;
     if(cinDentro(q[12],q[14],.02)||cinPorche(q[12],q[14])){const g=sueloRap(q[12],q[14]);if(g!=null&&q[13]<g+.03)continue;o.setMatrixAt(i,Z4);c=true;n++}}if(c)o.instanceMatrix.needsUpdate=true;return}
   if(!/^(edificios|piezas|tejados|cubiertas)/.test(o.name))return;const g=o.geometry,P=g.attributes.position,I=g.index;if(!P)return;
@@ -24039,9 +24039,9 @@ function pesIsleta(){const[cx,cz]=PES.C,RI=.262;let mat=null,n=0;const L=GROUND.
  for(let i=0;i<N;i++)id.push(0,1+(i+1)%N,1+i);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(id);g.computeVertexNormals();
  const o=new THREE.Mesh(g,cal.material);o.name='calzada_pes';o.receiveShadow=true;o.userData.pes=1;o.userData.noLote=true;o.userData.pze=1;scene.add(o);o.updateMatrixWorld(true);try{g.computeBoundsTree&&g.computeBoundsTree()}catch(e){}GROUND.push(o);PES.isleta=n}
 // esconde lo del catastro (y sus detalles) dentro de un contorno, por encima del suelo
-function pesOculta(P,margen){const c=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]),Q=P.map(p=>{const d=Math.hypot(p[0]-c[0],p[1]-c[1])||1;return[p[0]+(p[0]-c[0])/d*margen,p[1]+(p[1]-c[1])/d*margen]});
+function pesOculta(P,margen,raiz=scene){const c=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]),Q=P.map(p=>{const d=Math.hypot(p[0]-c[0],p[1]-c[1])||1;return[p[0]+(p[0]-c[0])/d*margen,p[1]+(p[1]-c[1])/d*margen]});
  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of Q){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}const V=new THREE.Vector3(),M=new THREE.Matrix4(),W=new THREE.Matrix4(),Z=new THREE.Matrix4().makeScale(0,0,0);let n=0;
- scene.traverse(o=>{if(!o.isMesh||o.userData.pes||o.userData.pze)return;const ed=o.userData.edf||(o.parent&&o.parent.userData&&o.parent.userData.edf);if(!/^(edificios|piezas|faldon)/.test(o.name)&&!ed)return;
+ raiz.traverse(o=>{if(!o.isMesh||o.userData.pes||o.userData.pze)return;const ed=o.userData.edf||(o.parent&&o.parent.userData&&o.parent.userData.edf);if(!/^(edificios|piezas|faldon)/.test(o.name)&&!ed)return;
   if(o.isInstancedMesh){if(o.userData.arrB)return;let ch=0;const A=o.instanceMatrix.array,w=o.matrixWorld.elements;for(let i=0,k=0;i<o.count;i++,k+=16){if(A[k]===0&&A[k+5]===0)continue;const a=A[k+12],b=A[k+13],c=A[k+14],x=w[0]*a+w[4]*b+w[8]*c+w[12];if(x<x0||x>x1)continue;const z=w[2]*a+w[6]*b+w[10]*c+w[14];if(z<z0||z>z1)continue;if(pgbDentro(x,z,Q)){o.setMatrixAt(i,Z);ch++}}if(ch){o.instanceMatrix.needsUpdate=true;n+=ch}return}
   const g=o.geometry,p=g.attributes.position,I=g.index;if(!p)return;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(b.max.x<x0||b.min.x>x1||b.max.z<z0||b.min.z>z1)return;const N=I?I.count:p.count;let ch=0;
   let ce=o.userData.pesC;if(!ce||ce.p!==p||ce.I!==I||ce.a.length!==(N/3|0)*2||(!I&&ce.v!==p.version)){const a=new Float32Array((N/3|0)*2);for(let t=0,q=0;t+2<N;t+=3,q+=2){let x=0,z=0;for(let k=0;k<3;k++){V.fromBufferAttribute(p,I?I.getX(t+k):t+k).applyMatrix4(o.matrixWorld);x+=V.x/3;z+=V.z/3}a[q]=x;a[q+1]=z}ce=o.userData.pesC={p,I,v:p.version,a}}
@@ -25318,7 +25318,7 @@ async function gvfCrea(S){const t0=performance.now(),b_=S.b,LT=!!window.LITE,G=n
  // triángulo a triángulo, solo por encima de los bajos y solo delante de cada crujía vestida
  await tzCede();const CEL=new Map(),ck=(x,z)=>Math.floor(x/.05)+','+Math.floor(z/.05);
  await tzCede();for(const B of BAYS){await tzCede();const r=B.A/2+m(3);await tzCede();for(let x=B.w.x-r;x<=B.w.x+r+.05;x+=.05){await tzCede();for(let z=B.w.z-r;z<=B.w.z+r+.05;z+=.05){const k=ck(x,z);if(!CEL.has(k))CEL.set(k,new Set());CEL.get(k).add(B)}}}
- await tzCede();const quita=async()=>{let n=0;await tzPara(scene,o=>{if(!o.isMesh||o.isInstancedMesh)return;const pz=/^piezas_\d+$/.test(o.name);if(!pz&&!/^edificios/.test(o.name))return;
+ await tzCede();const quita=async(raiz=scene)=>{let n=0;await tzPara(raiz,o=>{if(!o.isMesh||o.isInstancedMesh)return;const pz=/^piezas_\d+$/.test(o.name);if(!pz&&!/^edificios/.test(o.name))return;
    const g=o.geometry,P=g.attributes.position,I=g.index;if(!P)return;const kq='gvq'+S.id;if(o.userData[kq]===g.id)return;o.userData[kq]=g.id;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);
    if(bb.max.x<b_[0]||bb.min.x>b_[2]||bb.max.z<b_[1]||bb.min.z>b_[3])return;const e=o.matrixWorld.elements,cnt=I?I.count:P.count,ix=j=>I?I.getX(j):j,vmin=pz?-m(2):m(.5);let ch=false;
    const Q=[[0,0,0],[0,0,0],[0,0,0],[0,0,0]],vmax=pz?m(3.6):m(2.6);
@@ -25330,7 +25330,7 @@ async function gvfCrea(S){const t0=performance.now(),b_=S.b,LT=!!window.LITE,G=n
    if(ch){if(I)I.needsUpdate=true;else P.needsUpdate=true;g.computeBoundingSphere();if(g.boundsTree)try{g.computeBoundsTree()}catch(e){}}});
   // y las cajas en instancias pegadas a la fachada (galerías, aletas y balcones genéricos): a escala cero
   const M4=new THREE.Matrix4(),W4=new THREE.Matrix4(),Z4=new THREE.Matrix4().makeScale(0,0,0);
-  scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.parent===G||!o.count)return;let c=false;
+  raiz.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.parent===G||!o.count)return;let c=false;
    for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);W4.multiplyMatrices(o.matrixWorld,M4);const q=W4.elements,cx=q[12],cy=q[13],cz=q[14];const L=CEL.get(ck(cx,cz));if(!L)continue;
     if(q[0]===0&&q[5]===0&&q[10]===0)continue;for(const B of L){const dx=cx-B.w.x,dz=cz-B.w.z,u=dx*B.w.nz-dz*B.w.nx,v=dx*B.w.nx+dz*B.w.nz;
      if(Math.abs(u)<B.A/2+m(.3)&&v>-m(2)&&v<m(2.6)&&cy>B.y0+HB*.75&&cy<B.top+.08){o.setMatrixAt(i,Z4);c=true;n++;break}}}
@@ -26682,7 +26682,7 @@ function gveLimpia(){const V=(L,x,z)=>{for(let i=1;i<L.length;i++){const a=L[i-1
  scene.traverse(o=>{if(!o.isInstancedMesh||o.name!=='arboles')return;const w=o.matrixWorld.elements,a=o.instanceMatrix.array;let ch=false;for(let i=0;i<o.instanceMatrix.count;i++){const q=i*16;if(a[q]===0&&a[q+5]===0)continue;const x=a[q+12]*w[0]+a[q+13]*w[4]+a[q+14]*w[8]+w[12],z=a[q+12]*w[2]+a[q+13]*w[6]+a[q+14]*w[10]+w[14];if(x<78||x>93.2||z<32.4||z>47||!(V(GVE_L.M,x,z)||V(GVE_L.S,x,z)))continue;for(const j of[0,1,2,4,5,6,8,9,10])a[q+j]=0;ch=true;k++}if(ch)o.instanceMatrix.needsUpdate=true});GVE.lim=(GVE.lim||0)+k}
 // bloques del catastro (eje, s0, s1, d0, d1)
 const GVE_O=[['M',.08,.65,.21,.45],['M',.82,1.02,.21,.44],['M',1.38,1.72,.18,.36],['M',2.85,3.12,.21,.45],['M',3.18,3.42,.2,.4],['M',3.5,3.82,.2,.4],['S',.68,.92,.24,.42],['S',1.02,1.26,.3,.46],['S',1.38,1.5,.22,.36],['S',3.62,4.5,.17,.42],['S',4.68,4.9,.2,.36],['S',6.34,6.68,.22,.42],['S',7.7,8.13,.26,.46],['S',8.12,8.5,.22,.46],['S',8.52,8.9,.2,.6],['S',9.32,9.7,.2,.42],['S',9.7,10.08,.2,.42],['S',10.22,10.48,.22,.4],['S',11.1,11.44,.22,.42],['S',11.7,12.42,.22,.42],['S',12.6,12.88,.22,.4]];
-function gveOculta(){for(const[e,a,b,c,d]of GVE_O){const q=(s,h)=>{const[x,z,tx,tz]=vblEn(GVE_L[e],s);return[x+tz*h,z-tx*h]};try{pesOculta([q(a,c),q(b,c),q(b,d),q(a,d)],0)}catch(x){GVE.errO=String(x)}}}
+function gveOculta(raiz=scene){for(const[e,a,b,c,d]of GVE_O){const q=(s,h)=>{const[x,z,tx,tz]=vblEn(GVE_L[e],s);return[x+tz*h,z-tx*h]};try{pesOculta([q(a,c),q(b,c),q(b,d),q(a,d)],0,raiz)}catch(x){GVE.errO=String(x)}}}
 // los circuitos pisan esta acera en tres sitios (salida de Hispanidade, horquilla del circuito fácil y llegada a América): esos trozos van aparte
 // y gvfCarrera los retira durante la carrera
 const GVE_K=[[.02,1.3],[2.5,3.6],[15.3,15.98]],gveEnK=Q=>Q[0]==='S'&&GVE_K.some(k=>k[0]===Q[1]);
@@ -30464,8 +30464,8 @@ function gvenChk(){if(window.__GVEN_OFF||GVEN.hecha)return;const ahora=performan
  for(const[s,d]of[[0,-.05],[.8,-.05]]){const p=GVEN_W(s,d);if(sueloRap(p[0],p[1])==null)return}GVEN.hecha=1;setTimeout(async ()=>{try{await tzMonta(()=>gvenCrea())}catch(e){console.warn('gvenfrente',e);GVEN.err=String(e)+' '+String(e.stack).slice(0,600)}},900)}
 setInterval(()=>{try{gvenChk()}catch(e){}},2000);
 // esconde lo que había en las parcelas: catastro, pieles, tejados, bajos y balcones (repetible: cada malla una vez por tamaño)
-async function gvenOculta(Z){const E=Z.est,X0=Math.min(...Z.B.map(b=>b[0])),Z0=Math.min(...Z.B.map(b=>b[1])),X1=Math.max(...Z.B.map(b=>b[2])),Z1=Math.max(...Z.B.map(b=>b[3])),mar=E.k||(E.k='gven'+Object.keys(Z.P).length+'_'+Math.round(X0*100));let n=0;const M4=new THREE.Matrix4(),W4=new THREE.Matrix4(),Z4=new THREE.Matrix4().makeScale(0,0,0);
- await tzPara(scene,o=>{if(!o.isMesh||o.name==='gv_enfrente')return;const pn=o.parent&&o.parent.name||'';if(/^(rampasGranVia|corte_|gv_enfrente|nicaragua_fachadas_N)/.test(pn))return;
+async function gvenOculta(Z,raiz=scene){const E=Z.est,X0=Math.min(...Z.B.map(b=>b[0])),Z0=Math.min(...Z.B.map(b=>b[1])),X1=Math.max(...Z.B.map(b=>b[2])),Z1=Math.max(...Z.B.map(b=>b[3])),mar=E.k||(E.k='gven'+Object.keys(Z.P).length+'_'+Math.round(X0*100));let n=0;const M4=new THREE.Matrix4(),W4=new THREE.Matrix4(),Z4=new THREE.Matrix4().makeScale(0,0,0);
+ await tzPara(raiz,o=>{if(!o.isMesh||o.name==='gv_enfrente')return;const pn=o.parent&&o.parent.name||'';if(/^(rampasGranVia|corte_|gv_enfrente|nicaragua_fachadas_N)/.test(pn))return;
   if(o.isInstancedMesh){if(!o.count||o.count>20000||/^(gv_|copas|arboles|gente|coche|semaforos|farolas|campa|villancico|uzc_farolas)/.test(o.name)||/^arboles/.test(pn)||o.userData[mar]===o.count)return;o.userData[mar]=o.count;let c=false;for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);W4.multiplyMatrices(o.matrixWorld,M4);const q=W4.elements;if(q[0]===0&&q[5]===0&&q[10]===0)continue;if(gvenDentro(Z,q[12],q[14],.02)){const g=sueloRap(q[12],q[14]);if(g!=null&&q[13]<g+.02)continue;o.setMatrixAt(i,Z4);c=true;n++}}if(c)o.instanceMatrix.needsUpdate=true;return}
   if(!/^(edificios|piezas|tejados|cubiertas|fachada|lote)/.test(o.name)&&!/^(gv_fachadas|vz_fachadas|tejados|nicaragua|edificios)/.test(pn))return;const g=o.geometry,P=g.attributes.position,I=g.index;if(!P)return;
   const k='h'+o.uuid+(I?I.count:P.count);if(E[k])return;E[k]=1;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(bb.max.x<X0||bb.min.x>X1||bb.max.z<Z0||bb.min.z>Z1)return;
@@ -30542,7 +30542,7 @@ function gvenTaller(sem){const LT=!!window.LITE,M=gvenMats(),tap=[],vol=[],Q={},
  const monta=async(G,E,Z)=>{const pon=(g,m,so=1)=>{const o=new THREE.Mesh(g,m);o.name='gv_enfrente';o.castShadow=!!so&&!LT;o.receiveShadow=true;o.userData.noLote=true;G.add(o);return o};
   for(const k in Q)if(Q[k].n()){await tzCede();const o=pon(Q[k].geo(),M[k],k!=='Z'&&k!=='R'&&k!=='V');if(k==='Z')o.renderOrder=2}
   for(const[L,m]of[[tap,M.A],[vol,new THREE.MeshStandardMaterial({color:0xaea799,roughness:.9})]])if(L.length)pon(mergeGeometries(L.map(g=>{const h=g.index?g.toNonIndexed():g;for(const k of Object.keys(h.attributes))if(k!=='position'&&k!=='normal')h.deleteAttribute(k);return h})),m);
-  scene.add(G);await gvenOculta(Z);let v=0;const iv=setInterval(()=>{if(TRZ.n)return;tzMonta(()=>gvenOculta(Z)).catch(e=>{E.err=String(e)});if(++v>40)clearInterval(iv)},2000);E.tri=Object.values(Q).reduce((a,q)=>a+q.n(),0)};
+  scene.add(G);(window.__GVENZ=window.__GVENZ||[]).push(Z);await gvenOculta(Z);let v=0;const iv=setInterval(()=>{if(TRZ.n)return;tzMonta(()=>gvenOculta(Z)).catch(e=>{E.err=String(e)});if(++v>40)clearInterval(iv)},2000);E.tri=Object.values(Q).reduce((a,q)=>a+q.n(),0)};
  return{K,hex,rn,alt,cara,plano,tapa,caja,azotea,borde,vol,monta,UP,DN,LT}}
 // de noche, luz en parte de las ventanas y en los escaparates
 setInterval(()=>{if(!GVEN_M)return;let nf=0;try{nf=CIELO.nf||0}catch(e){}const k=THREE.MathUtils.smoothstep(nf,.15,.6);GVEN_M.V.emissiveIntensity=1.15*k;GVEN_M.B.emissiveIntensity=.12+.75*k},2000);
@@ -36829,6 +36829,44 @@ function rlgPlantas(T){const e=T.e,M=rlgMats(),G=T.pl=new THREE.Group(),LT=!!win
 function rlgAnima(t){requestAnimationFrame(rlgAnima);const M=RLG.M;if(!M||document.hidden)return;M.nA.offset.set(Math.sin(t*.00021)*.02,-(t*.00016)%1);M.tE.offset.set(0,-(t*.00042)%1)}
 if(!RLG.off)requestAnimationFrame(rlgAnima);
 // ---------- fin de riolagares.js
+// ---------- Repaso al recargar una zona (recarga.js)
+// Cuando el jugador se aleja, las zonas del mapa se descargan; al volver se cargan de nuevo tal como vienen del catastro. Varias pasadas
+// (Praza de España, América, Gran Vía, Corte Inglés, Vialia, Nicaragua, Bolivia, Simón Bolívar, plaza de la Elíptica) quitaban lo genérico
+// que les estorbaba solo al montarse, así que a la vuelta reaparecían el monumento viejo o casas dentro de las casas. Aquí, cada vez que una
+// zona ya vista vuelve con otra raíz, se repiten esos recortes solo en ella. Un módulo nuevo que recorte una sola vez se apunta en RZN.L;
+// los que ya miran cada raíz (rampaOculta, eliOcultaRaiz, uzcPiezas…) no: repetirlos abre huecos en la calzada.
+// ?recarga=0 lo apaga. Estado en window.__RZN (n: zonas repasadas).
+const RZN={off:/[?&]recarga=0/.test(location.search),vis:new Map(),col:[],n:0,err:{}};window.__RZN=RZN;
+// [nombre, ¿está montado?, recorte(raíz)]
+RZN.L=[
+ ['espana',()=>PZE.G,r=>pzeOculta(PZE.C[0],PZE.C[1],PZE.R-.003,PZE.G,r)],
+ ['redeiros',()=>PZE.listoR,r=>pzeOculta(PZE.RD[0],PZE.RD[1],.04,PZE.GR,r)],
+ ['america',()=>PAM.G,r=>pzeOculta(PAM.C[0],PAM.C[1],PAM.R-.004,PAM.G,r)],
+ ['plazaespana',()=>PES.hecha===1,r=>pesOculta(PES_GAS,.03,r)],
+ ['granviaeste',()=>GVE.ini,r=>gveOculta(r)],
+ ['pergolas',()=>RAMPA.G&&PGV.on,()=>pgvLimpia()],
+ ['corteingles',()=>CIN.G,r=>cinOculta(r)],
+ ['vialia',()=>VLA.hecha===1,()=>vlaOculta()],
+ ['nicaragua',()=>NIC.piezas!=null,r=>r.name==='centro'&&nicPiezas()],
+ ['bolivia',()=>BOV.piezas!=null,r=>r.name==='centro'&&bovPiezas()],
+ ['simonbolivar',()=>SBV.pdr,r=>r.name==='centro'&&sbvPiezas()],
+ ['plazafach',()=>PZF.piezas!=null,r=>r.name==='centro'&&pzfPiezas()],
+ ['granviafach',()=>GVF_S.some(S=>S.quita),async r=>{for(const S of GVF_S)if(S.quita)await S.quita(r)}],
+ ['gvenfrente',()=>window.__GVENZ,async r=>{for(const Z of window.__GVENZ)await gvenOculta(Z,r)}]];
+// los lotes (lotes_pc.js, navmovil_lotes.js) son copias fundidas: si se montaron antes del recorte, siguen enseñando lo viejo. Se marcan los que
+// llevan piezas de la zona cambiadas desde la última vez y se rehacen solos
+const rznVer=o=>{const g=o.geometry;return g.id+'.'+(g.index?g.index.version:-1)+'.'+g.attributes.position.version};
+function rznFoto(r){const V=new Map();r.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.name!=='lote'&&o.geometry.attributes.position)V.set(o,rznVer(o))});return V}
+function rznLotes(q){const C=[];for(const[o,v]of rznFoto(q.r)){if(q.V.has(o)&&q.V.get(o)!==v)C.push(o);q.V.set(o,v)}if(!C.length)return;const m=l=>{const F=l.userData.firmas;if(F&&F.has)for(const o of C)if(F.has(o)){F.set(o,NaN);RZN.lotes=(RZN.lotes||0)+1}};
+ const R=scene.children.find(o=>o.name==='lite_lotes');if(R)R.children.forEach(m);q.r.traverse(o=>{if(o.name==='lote')m(o)})}
+function rznChk(){if(RZN.off||typeof MAPA==='undefined'||!MAPA)return;const t=performance.now();
+ for(const z of ZROOTS){const r=z.root;if(!r||!r.parent||r.userData.rzn)continue;r.userData.rzn=1;if(RZN.vis.has(r.name))RZN.col.push({r,t,k:0,V:rznFoto(r)});RZN.vis.set(r.name,1)}
+ // tres veces: enseguida, con todas las piezas ya preparadas (al prepararlas pueden volver índices de antes) y un rato después
+ for(const q of RZN.col.slice()){if(!q.r.parent){RZN.col.splice(RZN.col.indexOf(q),1);continue}if(q.oc||t-q.t<(q.k?15000:1200)||q.k&&(SUBE.cola.length||BVHQ.length))continue;q.t=t;q.oc=1;q.k++;
+  (async()=>{for(const[n,hay,f]of RZN.L){if(!q.r.parent)break;try{if(hay()){await tzMonta(async()=>{await f(q.r)});await new Promise(s=>setTimeout(s,150))}}catch(e){RZN.err[n]=String(e)+' '+String(e.stack).slice(0,300)}}
+   try{rznLotes(q);EDR.clear()}catch(e){RZN.err.lotes=String(e)}RZN.n++;q.oc=0;if(q.k>=3)RZN.col.splice(RZN.col.indexOf(q),1)})()}}
+setInterval(()=>{try{rznChk()}catch(e){RZN.err.chk=String(e)}},700);
+// ---------- fin de recarga.js
 function subePaso(){const tA=performance.now(),bud=window.__RAP?.act?__RAP.ms():window.__PCA?.on?110:driving&&!window.LITE?5:12;while(SUBE.cola.length&&performance.now()-tA<bud)subeUno();if(!SUBE.cola.length){SUBE.on=false;return}setTimeout(subePaso,window.__PCA?.on?0:window.__RAP?.on?2:30)}
 function subeUno(){
  // primero el edificio más cercano a donde estás

@@ -46,8 +46,8 @@ function cinChk(){if(window.__CIN_OFF||CIN.hecha)return;const ahora=performance.
  CIN.hecha=1;setTimeout(async ()=>{try{await tzMonta(()=>cinCrea())}catch(e){console.warn('corteingles',e);CIN.err=String(e)+' '+String(e.stack).slice(0,600)}},700)}
 setInterval(()=>{try{cinChk()}catch(e){}},2000);
 // esconde lo del catastro dentro de la manzana (repetible: cada malla una vez por tamaño de índice)
-function cinOculta(){let n=0;const M4=new THREE.Matrix4(),W4=new THREE.Matrix4(),Z4=new THREE.Matrix4().makeScale(0,0,0);
- scene.traverse(o=>{if(!o.isMesh||(CIN.G&&o.parent===CIN.G))return;
+function cinOculta(raiz=scene){let n=0;const M4=new THREE.Matrix4(),W4=new THREE.Matrix4(),Z4=new THREE.Matrix4().makeScale(0,0,0);
+ raiz.traverse(o=>{if(!o.isMesh||(CIN.G&&o.parent===CIN.G))return;
   if(o.isInstancedMesh){if(!o.count)return;let c=false;for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);W4.multiplyMatrices(o.matrixWorld,M4);const q=W4.elements;if(q[0]===0&&q[5]===0&&q[10]===0)continue;
     if(cinDentro(q[12],q[14],.02)||cinPorche(q[12],q[14])){const g=sueloRap(q[12],q[14]);if(g!=null&&q[13]<g+.03)continue;o.setMatrixAt(i,Z4);c=true;n++}}if(c)o.instanceMatrix.needsUpdate=true;return}
   if(!/^(edificios|piezas|tejados|cubiertas)/.test(o.name))return;const g=o.geometry,P=g.attributes.position,I=g.index;if(!P)return;

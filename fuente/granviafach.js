@@ -277,7 +277,7 @@ async function gvfCrea(S){const t0=performance.now(),b_=S.b,LT=!!window.LITE,G=n
  // triángulo a triángulo, solo por encima de los bajos y solo delante de cada crujía vestida
  await tzCede();const CEL=new Map(),ck=(x,z)=>Math.floor(x/.05)+','+Math.floor(z/.05);
  await tzCede();for(const B of BAYS){await tzCede();const r=B.A/2+m(3);await tzCede();for(let x=B.w.x-r;x<=B.w.x+r+.05;x+=.05){await tzCede();for(let z=B.w.z-r;z<=B.w.z+r+.05;z+=.05){const k=ck(x,z);if(!CEL.has(k))CEL.set(k,new Set());CEL.get(k).add(B)}}}
- await tzCede();const quita=async()=>{let n=0;await tzPara(scene,o=>{if(!o.isMesh||o.isInstancedMesh)return;const pz=/^piezas_\d+$/.test(o.name);if(!pz&&!/^edificios/.test(o.name))return;
+ await tzCede();const quita=async(raiz=scene)=>{let n=0;await tzPara(raiz,o=>{if(!o.isMesh||o.isInstancedMesh)return;const pz=/^piezas_\d+$/.test(o.name);if(!pz&&!/^edificios/.test(o.name))return;
    const g=o.geometry,P=g.attributes.position,I=g.index;if(!P)return;const kq='gvq'+S.id;if(o.userData[kq]===g.id)return;o.userData[kq]=g.id;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);
    if(bb.max.x<b_[0]||bb.min.x>b_[2]||bb.max.z<b_[1]||bb.min.z>b_[3])return;const e=o.matrixWorld.elements,cnt=I?I.count:P.count,ix=j=>I?I.getX(j):j,vmin=pz?-m(2):m(.5);let ch=false;
    const Q=[[0,0,0],[0,0,0],[0,0,0],[0,0,0]],vmax=pz?m(3.6):m(2.6);
@@ -289,7 +289,7 @@ async function gvfCrea(S){const t0=performance.now(),b_=S.b,LT=!!window.LITE,G=n
    if(ch){if(I)I.needsUpdate=true;else P.needsUpdate=true;g.computeBoundingSphere();if(g.boundsTree)try{g.computeBoundsTree()}catch(e){}}});
   // y las cajas en instancias pegadas a la fachada (galerías, aletas y balcones genéricos): a escala cero
   const M4=new THREE.Matrix4(),W4=new THREE.Matrix4(),Z4=new THREE.Matrix4().makeScale(0,0,0);
-  scene.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.parent===G||!o.count)return;let c=false;
+  raiz.traverse(o=>{if(!o.isInstancedMesh||o.userData.arrB||o.parent===G||!o.count)return;let c=false;
    for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);W4.multiplyMatrices(o.matrixWorld,M4);const q=W4.elements,cx=q[12],cy=q[13],cz=q[14];const L=CEL.get(ck(cx,cz));if(!L)continue;
     if(q[0]===0&&q[5]===0&&q[10]===0)continue;for(const B of L){const dx=cx-B.w.x,dz=cz-B.w.z,u=dx*B.w.nz-dz*B.w.nx,v=dx*B.w.nx+dz*B.w.nz;
      if(Math.abs(u)<B.A/2+m(.3)&&v>-m(2)&&v<m(2.6)&&cy>B.y0+HB*.75&&cy<B.top+.08){o.setMatrixAt(i,Z4);c=true;n++;break}}}
