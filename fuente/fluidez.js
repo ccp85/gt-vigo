@@ -9,8 +9,9 @@
 //  4) Los rayos (cámara, suelo de los peatones) solo prueban las piezas que tienen cerca.
 //  5) El paso del tiempo va con el reloj de la pantalla, no con el momento en que le toca al código: sin eso, a 60 fps clavados también se ven saltitos.
 //  6) La calidad automática mira quién no llega: si es la gráfica, baja la resolución; si es el procesador, la distancia.
+// En el móvil valen 1, 4 y 5 y el reparto en ratos cortos; lo demás es del motor nuevo, y la calidad automática sigue siendo la suya.
 // Los repasos con temporizador van de uno en uno entre imagen e imagen (FLT, al principio de la página). ?fluidez=0 quita todo; estado en __FLU.
-const FLU={off:/[?&]fluidez=0/.test(location.search)||!!window.LITE,k:null,f:0,cara:false,nP:0,js:0,jsN:0,st:{pant:0,somb:0,cubo:0,mar:0,niebla:0}};window.__FLU=FLU;
+const FLU={off:/[?&]fluidez=0/.test(location.search),mov:!!window.LITE,k:null,f:0,cara:false,nP:0,js:0,jsN:0,st:{pant:0,somb:0,cubo:0,mar:0,niebla:0}};window.__FLU=FLU;
 // un trabajo largo escrito como función* (con yield), a ratos de ms milisegundos entre imagen e imagen; fin: se llama siempre al acabar
 function fluTanda(it,fin,ms=3){const p=()=>{const t=performance.now(),carga=PCA.on||!driving,q=FLU.off?1e9:carga?30:ms;try{for(;;){if(it.next().done){fin&&fin();return}if(performance.now()-t>q)break}}catch(e){console.warn('tanda',e);fin&&fin();return}setTimeout(p,carga?0:10)};p()}
 // triángulos (su primer índice) de una pieza que tocan un rectángulo visto desde arriba; con árbol de búsqueda no hay que pasar por todos
@@ -94,7 +95,7 @@ if(!FLU.off){
  // ---- 6) calidad automática: la meta son 60 (o lo que dé la pantalla), y se toca lo que de verdad va justo
  {const f=resolucionAdaptativa;let t=0,n=0,u=0,mal=0,bien=0,espera=6000,len=0;const H=[];   // H: los intervalos más cortos vistos, para saber a cuánto va la pantalla
  resolucionAdaptativa=function(dt){if(dt>.006&&(H.length<8||dt<H[7])){H.push(dt);H.sort((a,b)=>a-b);if(H.length>8)H.pop()}
-  if(FLU.no||FPSLIM.on||!driving||LGR.on||MR.on||RACE.on||REP.on)return f(dt);
+  if(FLU.no||FLU.mov||FPSLIM.on||!driving||LGR.on||MR.on||RACE.on||REP.on)return f(dt);
    if(window.__TRAILER||window.NOADAPT||PCA.on||window.__RAP?.on||document.hidden||(dt>.2?++len<4:(len=0))){t=n=0;FLU.js=FLU.jsN=0;return}
    t+=dt;n++;if(t<1.5)return;const ft=t/n,js=FLU.js/Math.max(1,FLU.jsN)/1000;t=n=0;FLU.js=FLU.jsN=0;FLU.med={ms:+(ft*1000).toFixed(1),js:+(js*1000).toFixed(1)};const ah=performance.now();if(ah-u<espera)return;
    const min=Math.min(CVN.pm,PRmax);let nv=prAct;

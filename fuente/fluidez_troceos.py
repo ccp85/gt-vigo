@@ -54,4 +54,6 @@ TROCEOS=[
 (None,"_rcS.far=b.max.y-b.min.y+2;const h=_rcS.intersectObject(o,false);","_rcS.far=b.max.y-b.min.y+2;const h=fluCae(o,_rcS);"),
 # con el índice en su sitio, aplastar triángulos solo obliga a reajustar el árbol, no a rehacerlo
 ('lagaresfluido.js',"if(LGF.on&&t&&!arguments.length&&t.refit","if((LGF.on||driving&&!FLU.off)&&t&&!arguments.length&&t.refit"),
+# móvil: buscar piezas enormes que trocear recorría la ciudad entera 8 veces por segundo
+('trozos.js',"if(!cola.length){scene.traverse(o=>{if(candidato(o))cola.push(o)});return}","if(!cola.length){const n=performance.now();if(n-(window.__TZB||0)<1500)return;window.__TZB=n;scene.traverse(o=>{if(candidato(o))cola.push(o)});return}"),
 ]
