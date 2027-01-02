@@ -281,7 +281,7 @@ async function gvfCrea(S){const t0=performance.now(),b_=S.b,LT=!!window.LITE,G=n
    const g=o.geometry,P=g.attributes.position,I=g.index;if(!P)return;const kq='gvq'+S.id;if(o.userData[kq]===g.id)return;o.userData[kq]=g.id;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);
    if(bb.max.x<b_[0]||bb.min.x>b_[2]||bb.max.z<b_[1]||bb.min.z>b_[3])return;const e=o.matrixWorld.elements,cnt=I?I.count:P.count,ix=j=>I?I.getX(j):j,vmin=pz?-m(2):m(.5);let ch=false;
    const Q=[[0,0,0],[0,0,0],[0,0,0],[0,0,0]],vmax=pz?m(3.6):m(2.6);
-   for(let t=0;t+2<cnt;t+=3){const c=Q[3];c[0]=c[1]=c[2]=0;for(let k=0;k<3;k++){const v=ix(t+k),x=P.getX(v),y=P.getY(v),z=P.getZ(v),q=Q[k];q[0]=e[0]*x+e[4]*y+e[8]*z+e[12];q[1]=e[1]*x+e[5]*y+e[9]*z+e[13];q[2]=e[2]*x+e[6]*y+e[10]*z+e[14];c[0]+=q[0]/3;c[1]+=q[1]/3;c[2]+=q[2]/3}
+   for(const t of fluTris(o,b_[0],b_[1],b_[2],b_[3])){const c=Q[3];c[0]=c[1]=c[2]=0;for(let k=0;k<3;k++){const v=ix(t+k),x=P.getX(v),y=P.getY(v),z=P.getZ(v),q=Q[k];q[0]=e[0]*x+e[4]*y+e[8]*z+e[12];q[1]=e[1]*x+e[5]*y+e[9]*z+e[13];q[2]=e[2]*x+e[6]*y+e[10]*z+e[14];c[0]+=q[0]/3;c[1]+=q[1]/3;c[2]+=q[2]/3}
     // dentro si el centro o alguna esquina cae delante de una crujía vestida (las placas largas cruzan varias)
     let den=false;for(let j=3;j>=0&&!den;j--){const[cx,cy,cz]=Q[j];const L=CEL.get(ck(cx,cz));if(!L)continue;
      for(const B of L){const dx=cx-B.w.x,dz=cz-B.w.z,u=dx*B.w.nz-dz*B.w.nx,v=dx*B.w.nx+dz*B.w.nz;if(Math.abs(u)<B.A/2+m(.3)&&v>vmin&&v<vmax&&cy>B.y0+HB*.75&&cy<B.top+.08){den=true;break}}}

@@ -12,16 +12,17 @@ function cpsChk(){if(CPS.off||!MAPA||!MI)return;const n=performance.now();if(n-C
  const L=[];let f=0;scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!/^(edificios|casco2$)/.test(o.name))return;if(o.name==='casco2'&&!(window.OBST||[]).includes(o))return;const g=o.geometry;if(!g.attributes.position)return;if(!g.boundingBox)g.computeBoundingBox();let b=o.userData.bbcv2;if(!b)b=o.userData.bbcv2=g.boundingBox.clone().applyMatrix4(o.matrixWorld);
   if(b.max.x<CPS.X0||b.min.x>CPS.X1||b.max.z<CPS.Z0||b.min.z>CPS.Z1)return;L.push(o);f=(f*31+o.id*7+(g.index?g.index.version:g.attributes.position.version))%2147483647});
  if(L.length<30){CPS.M=null;return}f+=CPS.CAJ.size*13;if(f===CPS.firma)return;CPS.firma=f;try{cpsHaz(L)}catch(e){console.warn('cascopaso',e);CPS.err=String(e)}}
-function cpsHaz(L){const t0=performance.now(),{X0,Z0,E}=CPS,W=Math.round((CPS.X1-X0)*E),H=Math.round((CPS.Z1-Z0)*E),M=new Uint8Array(W*H);
+function cpsHaz(L){const g=CPS.gen=cpsHazG(L);fluTanda(function*(){while(CPS.gen===g&&!g.next().done)yield}())}
+function*cpsHazG(L){const t0=performance.now(),{X0,Z0,E}=CPS,W=Math.round((CPS.X1-X0)*E),H=Math.round((CPS.Z1-Z0)*E),M=new Uint8Array(W*H);
  // alturas del suelo en una rejilla gruesa
  const p=.05,nx=Math.ceil((CPS.X1-X0)/p)+2,G=new Map(),gs=(x,z)=>{const i=Math.round((x-X0)/p),j=Math.round((z-Z0)/p),k=j*nx+i;let v=G.get(k);if(v===undefined){v=sueloRap(X0+i*p,Z0+j*p);if(v==null)v=groundY(X0+i*p,Z0+j*p);G.set(k,v)}return v};
  const tri=(x0,y0,x1,y1,x2,y2)=>{const a=Math.max(0,Math.floor(Math.min(y0,y1,y2))),b=Math.min(H-1,Math.ceil(Math.max(y0,y1,y2)));for(let j=a;j<=b;j++){const y=j+.5;let l=1e9,r=-1e9;for(const[ax,ay,bx,by]of[[x0,y0,x1,y1],[x1,y1,x2,y2],[x2,y2,x0,y0]]){if((ay<=y)===(by<=y))continue;const x=ax+(y-ay)/(by-ay)*(bx-ax);if(x<l)l=x;if(x>r)r=x}if(r<l)continue;const i0=Math.max(0,Math.ceil(l-.5)),i1=Math.min(W-1,Math.floor(r-.5));for(let i=i0;i<=i1;i++)M[j*W+i]=1}};
  const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();for(const o of L){const g=o.geometry,ix=g.index,q=g.attributes.position,n=ix?ix.count:q.count,I=k=>ix?ix.getX(k):k,mw=o.matrixWorld;
-  for(let i=0;i+2<n;i+=3){a.fromBufferAttribute(q,I(i)).applyMatrix4(mw);b.fromBufferAttribute(q,I(i+1)).applyMatrix4(mw);c.fromBufferAttribute(q,I(i+2)).applyMatrix4(mw);const mx=(a.x+b.x+c.x)/3,mz=(a.z+b.z+c.z)/3;if(mx<X0-.6||mx>CPS.X1+.6||mz<Z0-.6||mz>CPS.Z1+.6)continue;if(Math.abs((b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x))<2e-6)continue;if(Math.max(a.y,b.y,c.y)<gs(mx,mz)+.06)continue;
+  for(let i=0;i+2<n;i+=3){if(i%768===0)yield;a.fromBufferAttribute(q,I(i)).applyMatrix4(mw);b.fromBufferAttribute(q,I(i+1)).applyMatrix4(mw);c.fromBufferAttribute(q,I(i+2)).applyMatrix4(mw);const mx=(a.x+b.x+c.x)/3,mz=(a.z+b.z+c.z)/3;if(mx<X0-.6||mx>CPS.X1+.6||mz<Z0-.6||mz>CPS.Z1+.6)continue;if(Math.abs((b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x))<2e-6)continue;if(Math.max(a.y,b.y,c.y)<gs(mx,mz)+.06)continue;
    tri((a.x-X0)*E,(a.z-Z0)*E,(b.x-X0)*E,(b.z-Z0)*E,(c.x-X0)*E,(c.z-Z0)*E)}}
  // las cornisas y aleros vuelan sobre la calle: se recorta un paso (~0,5 cm de juego) para no chocar con el aire
- const N=new Uint8Array(W*H);for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const k=j*W+i;if(M[k]&&M[k-1]&&M[k+1]&&M[k-W]&&M[k+W])N[k]=1}
- const M2=N;for(const P of CPS.CAJ.values()){for(let i=1;i+1<P.length;i++){const q=[P[0],P[i],P[i+1]].map(v=>[(v[0]-X0)*E,(v[1]-Z0)*E]);M.fill(0);tri(...q[0],...q[1],...q[2]);for(let k=0;k<M.length;k++)if(M[k])M2[k]=1}}
+ const N=new Uint8Array(W*H);for(let j=1;j<H-1;j++){if(j%64===0)yield;for(let i=1;i<W-1;i++){const k=j*W+i;if(M[k]&&M[k-1]&&M[k+1]&&M[k-W]&&M[k+W])N[k]=1}}
+ const M2=N;for(const P of CPS.CAJ.values()){for(let i=1;i+1<P.length;i++){yield;const q=[P[0],P[i],P[i+1]].map(v=>[(v[0]-X0)*E,(v[1]-Z0)*E]);M.fill(0);tri(...q[0],...q[1],...q[2]);for(let k=0;k<M.length;k++)if(M[k])M2[k]=1}}
  CPS.W=W;CPS.H=H;CPS.M=M2;CPS.casas=L.length;CPS.ms=Math.round(performance.now()-t0);CPS.n=(CPS.n||0)+1}
 // el resto del juego (motos, patinete, peatones...) pregunta por edifReal
 {const orig=edifReal;edifReal=function(x,y){const q=CPS.en(x,y);return q===undefined?orig(x,y):q};window.edifReal=edifReal}

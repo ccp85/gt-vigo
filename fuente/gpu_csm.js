@@ -34,6 +34,6 @@ function csmTick(){if(window.LITE)return;
  else if(obj!==CSMG.act){if(!sun.castShadow){if(CSMG.offPrev)csmAplicar(obj)}else{sun.castShadow=false;CSMG.forz=true}}   // una imagen sin sombra para soltar la de antes
  CSMG.offPrev=!sun.castShadow;
  if(CSMG.act==='csm'&&CSMG.csm){const C=CSMG.csm;C.maxFar=Math.max(CSMG.medio+2,Math.min(CSMG.lejos,FOG.far+2));C.updateFrustums();
-  CSMG.f=(CSMG.f+1)%6;const L=C.lights;if(L[1]&&CSMG.f%2===0)L[1].shadow.needsUpdate=true;if(L[2]&&CSMG.f%2===1){const d=pcam.getWorldDirection(CSMG.d2||(CSMG.d2=new THREE.Vector3())),u=CSMG.u2,k=CSMG.n2=(CSMG.n2||0)+1,p=pcam.position;if(!u||k>=10||MFL.off||u.d.dot(d)<.9976||u.p.distanceToSquared(p)>.16){CSMG.n2=0;if(u){u.d.copy(d);u.p.copy(p)}else CSMG.u2={d:d.clone(),p:p.clone()};L[2].shadow.needsUpdate=true}}}
+  CSMG.f=(CSMG.f+1)%6;const L=C.lights;if(L[1]&&CSMG.f%(FLU.off?2:3)===0)L[1].shadow.needsUpdate=true;if(L[2]&&CSMG.f%(FLU.off?2:3)!==0&&!FLU.cara){const d=pcam.getWorldDirection(CSMG.d2||(CSMG.d2=new THREE.Vector3())),u=CSMG.u2,k=CSMG.n2=(CSMG.n2||0)+1,p=pcam.position;if(!u||k>=10||MFL.off||u.d.dot(d)<.9976||u.p.distanceToSquared(p)>.16){CSMG.n2=0;if(u){u.d.copy(d);u.p.copy(p)}else CSMG.u2={d:d.clone(),p:p.clone()};L[2].shadow.needsUpdate=true}}}
  else if(!window.__CSM_OFF&&!driving&&sun.castShadow&&!CSMG.forz)sombraMaqueta()}
 // ---------- fin de gpu_csm.js
