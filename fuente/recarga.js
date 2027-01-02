@@ -22,11 +22,17 @@ RZN.L=[
  ['plazafach',()=>PZF.piezas!=null,r=>r.name==='centro'&&pzfPiezas()],
  ['granviafach',()=>GVF_S.some(S=>S.quita),async r=>{for(const S of GVF_S)if(S.quita)await S.quita(r)}],
  ['gvenfrente',()=>window.__GVENZ,async r=>{for(const Z of window.__GVENZ)await gvenOculta(Z,r)}]];
+// los lotes (lotes_pc.js, navmovil_lotes.js) son copias fundidas: si se montaron antes del recorte, siguen enseñando lo viejo. Se marcan los que
+// llevan piezas de la zona cambiadas desde la última vez y se rehacen solos
+const rznVer=o=>{const g=o.geometry;return g.id+'.'+(g.index?g.index.version:-1)+'.'+g.attributes.position.version};
+function rznFoto(r){const V=new Map();r.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.name!=='lote'&&o.geometry.attributes.position)V.set(o,rznVer(o))});return V}
+function rznLotes(q){const C=[];for(const[o,v]of rznFoto(q.r)){if(q.V.has(o)&&q.V.get(o)!==v)C.push(o);q.V.set(o,v)}if(!C.length)return;const m=l=>{const F=l.userData.firmas;if(F&&F.has)for(const o of C)if(F.has(o)){F.set(o,NaN);RZN.lotes=(RZN.lotes||0)+1}};
+ const R=scene.children.find(o=>o.name==='lite_lotes');if(R)R.children.forEach(m);q.r.traverse(o=>{if(o.name==='lote')m(o)})}
 function rznChk(){if(RZN.off||typeof MAPA==='undefined'||!MAPA)return;const t=performance.now();
- for(const z of ZROOTS){const r=z.root;if(!r||!r.parent||r.userData.rzn)continue;r.userData.rzn=1;if(RZN.vis.has(r.name))RZN.col.push({r,t,k:0});RZN.vis.set(r.name,1)}
+ for(const z of ZROOTS){const r=z.root;if(!r||!r.parent||r.userData.rzn)continue;r.userData.rzn=1;if(RZN.vis.has(r.name))RZN.col.push({r,t,k:0,V:rznFoto(r)});RZN.vis.set(r.name,1)}
  // tres veces: enseguida, con todas las piezas ya preparadas (al prepararlas pueden volver índices de antes) y un rato después
  for(const q of RZN.col.slice()){if(!q.r.parent){RZN.col.splice(RZN.col.indexOf(q),1);continue}if(q.oc||t-q.t<(q.k?15000:1200)||q.k&&(SUBE.cola.length||BVHQ.length))continue;q.t=t;q.oc=1;q.k++;
-  (async()=>{for(const[n,hay,f]of RZN.L){if(!q.r.parent)break;try{if(hay())await tzMonta(async()=>{await f(q.r)})}catch(e){RZN.err[n]=String(e)+' '+String(e.stack).slice(0,300)}}
-   try{EDR.clear()}catch(e){}RZN.n++;q.oc=0;if(q.k>=3)RZN.col.splice(RZN.col.indexOf(q),1)})()}}
+  (async()=>{for(const[n,hay,f]of RZN.L){if(!q.r.parent)break;try{if(hay()){await tzMonta(async()=>{await f(q.r)});await new Promise(s=>setTimeout(s,150))}}catch(e){RZN.err[n]=String(e)+' '+String(e.stack).slice(0,300)}}
+   try{rznLotes(q);EDR.clear()}catch(e){RZN.err.lotes=String(e)}RZN.n++;q.oc=0;if(q.k>=3)RZN.col.splice(RZN.col.indexOf(q),1)})()}}
 setInterval(()=>{try{rznChk()}catch(e){RZN.err.chk=String(e)}},700);
 // ---------- fin de recarga.js
