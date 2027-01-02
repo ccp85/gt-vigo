@@ -10,11 +10,13 @@
 // El campo se ha encajado entre la avenida do Fragoso y la de Citroën del juego, algo más juntas que en la realidad.
 // ?balaidos=0 lo quita; estado en window.__BLD.
 const BLD={hecha:0,off:/[?&]balaidos=0/.test(location.search)};window.__BLD=BLD;
-function bldChk(){if(BLD.hecha||BLD.off||!MAPA||!MI)return;const t=performance.now();if(t-(BLD.t||0)<800)return;BLD.t=t;
+function bldChk(){if(BLD.off||!MAPA||!MI)return;const t=performance.now();if(t-(BLD.t||0)<800)return;BLD.t=t;
  const z=ZROOTS.find(q=>q.root&&q.root.name==='centro'&&q.root.parent);if(!z)return;
+ // al alejarse, la zona se descarga con el estadio dentro; al volver, el mapa trae otra vez los anillos viejos y hay que rehacerlo
+ if(BLD.hecha){if(!BLD.root||BLD.root===z.root)return;BLD.hecha=0;BLD.esp=0;BLD.G=null}
  if(sueloRap(69.6,59.5)==null||sueloRap(68.2,59.9)==null||sueloRap(71.0,59.3)==null)return;
  let k=0,nb=0;z.root.traverse(o=>{if(!o.isMesh||!/^(edificios|piezas)/.test(o.name))return;k++;if(o.geometry.boundsTree)nb++});if(!k||nb<k*.5&&(BLD.esp=(BLD.esp||0)+1)<60)return;
- BLD.hecha=1;const r=z.root;setTimeout(async ()=>{if(!r.parent){BLD.hecha=0;return}try{await tzMonta(()=>bldCrea(r))}catch(e){console.warn('balaidos',e);BLD.err=String(e)+' '+String(e.stack).slice(0,600)}},1700)}
+ BLD.hecha=1;const r=BLD.root=z.root;setTimeout(async ()=>{if(!r.parent){BLD.hecha=0;return}try{await tzMonta(()=>bldCrea(r))}catch(e){console.warn('balaidos',e);BLD.err=String(e)+' '+String(e.stack).slice(0,600)}},1700)}
 async function bldCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group();await tzCede();G.name='balaidos';
  const K=.0139,m=v=>v*K,VM=.025;// horizontal: 1 m = .0139; en vertical las plantas del juego miden .072 (3 m ≈ .075)
  const T=(x,z)=>cell(x,z).t,gy=(x,z)=>{const v=sueloRap(x,z);return v==null?groundY(x,z):v};
