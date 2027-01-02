@@ -76,7 +76,7 @@ function chqTick(){if(!chqActivo()){CHQ.fuera=true;CHQ.lx=null;return}const t0=p
  const tope=window.LITE?2.5:4,T=CHQ.T,ci=Math.floor(P.x/T),cj=Math.floor(P.y/T);
  // 1) repartir las mallas que falten, la más cercana primero
  if(CHQ.gen){while(performance.now()-t0<tope){let r;try{r=CHQ.gen.next()}catch(e){r={done:true};CHQ.err=String(e)}if(r.done){CHQ.gen=null;break}}if(CHQ.gen)return}
- for(const m of CHQ.M){const b=CHQ.BIN.get(m.o);if(b&&b.f===m.f)continue;if(!m.o.geometry.attributes.position.array.length)continue;CHQ.gen=chqReparte(m.o,m.f);CHQ.sx=null;break}
+ for(const m of CHQ.M){const b=CHQ.BIN.get(m.o);if(b&&b.f===m.f)continue;const p_=m.o.geometry.attributes.position;if(!p_||!p_.array||!p_.array.length)continue;CHQ.gen=chqReparte(m.o,m.f);CHQ.sx=null;break}
  if(!CHQ.gen&&CHQ.sx!=null&&Math.hypot(P.x-CHQ.sx,P.y-CHQ.sy)<.1){CHQ.ms*=.98;return}   // todo hecho y sin moverse: nada que mirar
  // 2) losetas alrededor, las de delante primero
  const vx=Math.cos(P.a)*Math.sign(P.v||1),vz=-Math.sin(P.a)*Math.sign(P.v||1);let best=null,bd=1e9,ms=null,bf='';
