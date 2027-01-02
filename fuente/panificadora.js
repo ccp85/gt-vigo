@@ -16,11 +16,13 @@
 // Los contornos salen de la ortofoto, pasados al juego con el ajuste de castro_osm.json corregido (-0,20; -0,24) para esta manzana.
 // window.__PAN_OFF=true (o ?panificadora=0) lo deja como antes; estado en window.__PAN.
 const PAN={hecha:0,off:/[?&]panificadora=0/.test(location.search)};window.__PAN=PAN;
-function panChk(){if(PAN.hecha||PAN.off||window.__PAN_OFF||!MAPA||!MI)return;const n=performance.now();if(n-(PAN.t||0)<700)return;PAN.t=n;
+function panChk(){if(PAN.off||window.__PAN_OFF||!MAPA||!MI)return;const n=performance.now();if(n-(PAN.t||0)<700)return;PAN.t=n;
  const z=ZROOTS.find(q=>q.root&&q.root.name==='puerto'&&q.root.parent);if(!z)return;
+ // si la zona se descarga al alejarse y vuelve a cargarse, hay que montarlo otra vez en la nueva
+ if(PAN.hecha){if(!PAN.root||PAN.root===z.root)return;PAN.hecha=0;PAN.esp=0;PAN.G=null}
  if(sueloRap(84.06,21.86)==null||sueloRap(83.5,22.6)==null||sueloRap(84.1,23)==null)return;
  let k=0,nb=0;z.root.traverse(o=>{if(!o.isMesh||!/^edificios/.test(o.name))return;k++;if(o.geometry.boundsTree)nb++});if(!k||nb<k*.8&&(PAN.esp=(PAN.esp||0)+1)<60)return;
- PAN.hecha=1;const r=z.root;setTimeout(async ()=>{if(!r.parent){PAN.hecha=0;return}try{await tzMonta(()=>panCrea(r))}catch(e){console.warn('panificadora',e);PAN.err=String(e)+' '+String(e.stack).slice(0,600)}},600)}
+ PAN.hecha=1;const r=PAN.root=z.root;setTimeout(async ()=>{if(!r.parent){PAN.hecha=0;return}try{await tzMonta(()=>panCrea(r))}catch(e){console.warn('panificadora',e);PAN.err=String(e)+' '+String(e.stack).slice(0,600)}},600)}
 async function panCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group();await tzCede();G.name='panificadora';
  const K=.0139,m=v=>v*K,VM=.0185;// 1 m = .0139 en horizontal; en vertical, a la escala de las plantas de alrededor
  const gy=(x,z)=>{const v=sueloRap(x,z);return v==null?groundY(x,z):v};

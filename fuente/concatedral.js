@@ -15,10 +15,12 @@
 // window.__CCV_OFF=true (o ?concatedral=0) la deja como antes; estado en window.__CCV.
 const CCV={hecha:0,off:/[?&]concatedral=0/.test(location.search)};window.__CCV=CCV;
 function ccvLosas(){let n=0,h=false;scene.traverse(o=>{if(o.isMesh&&o.name==='casco2_losas'&&!o.userData.ccv){h=true;o.userData.ccv=1;const g=o.geometry,p=g.attributes.position,ix=g.index,c=ix?ix.count:p.count,I=k=>ix?ix.getX(k):k;for(let i=0;i+2<c;i+=3){let x=0,z=0;for(let k=0;k<3;k++){x+=p.getX(I(i+k))/3;z+=p.getZ(I(i+k))/3}if(x>85.955&&x<86.985&&z>15.455&&z<16.105){if(ix){const q=ix.getX(i);ix.setX(i+1,q);ix.setX(i+2,q)}else for(const k of[i+1,i+2])p.setXYZ(k,p.getX(i),p.getY(i),p.getZ(i));n++}}(ix||p).needsUpdate=true;if(o.layers.mask!==1)o.material=o.material.clone()}});if(h)CCV.losas=(CCV.losas||0)+n}
-function ccvChk(){if(CCV.ms&&!CCV.losas&&typeof CV!=='undefined'&&CV.hecha)ccvLosas();if(CCV.hecha||CCV.off||window.__CCV_OFF||!MAPA||!MI)return;const n=performance.now();if(n-(CCV.t||0)<700)return;CCV.t=n;
+function ccvChk(){if(CCV.ms&&!CCV.losas&&typeof CV!=='undefined'&&CV.hecha)ccvLosas();if(CCV.off||window.__CCV_OFF||!MAPA||!MI)return;const n=performance.now();if(n-(CCV.t||0)<700)return;CCV.t=n;
  const z=ZROOTS.find(q=>q.root&&q.root.name==='puerto'&&q.root.parent);if(!z)return;
+ // si la zona se descarga al alejarse y vuelve a cargarse, hay que montarlo otra vez en la nueva
+ if(CCV.hecha){if(!CCV.root||CCV.root===z.root)return;CCV.hecha=0;CCV.esp=0;CCV.G=null}
  if(sueloRap(86.25,15.83)==null||sueloRap(86.6,15.75)==null)return;let k=0,p=0;z.root.traverse(o=>{if(!o.isMesh)return;if(/^edificios/.test(o.name)){if(!o.geometry.boundsTree)k++}else if(/^piezas_1[5-9]$/.test(o.name))p++});
- if((k>40||!p)&&(CCV.esp=(CCV.esp||0)+1)<60)return;CCV.hecha=1;const r=z.root;setTimeout(async ()=>{if(!r.parent){CCV.hecha=0;return}try{await tzMonta(()=>ccvCrea(r))}catch(e){console.warn('concatedral',e);CCV.err=String(e)+' '+String(e.stack).slice(0,600)}},700)}
+ if((k>40||!p)&&(CCV.esp=(CCV.esp||0)+1)<60)return;CCV.hecha=1;const r=CCV.root=z.root;setTimeout(async ()=>{if(!r.parent){CCV.hecha=0;return}try{await tzMonta(()=>ccvCrea(r))}catch(e){console.warn('concatedral',e);CCV.err=String(e)+' '+String(e.stack).slice(0,600)}},700)}
 async function ccvCrea(root){const t0=performance.now(),LT=!!window.LITE,G=new THREE.Group();await tzCede();G.name='concatedral';
  // marco local: O en el centro de la fachada; u hacia la cabecera (este), v hacia el sur (derecha mirando la fachada)
  const O=[86.2505,15.8055],S=.89,UX=[.9766,-.2149],VX=[.2149,.9766],K=.0139,VM=.0185,W_=(u,v)=>[O[0]+(UX[0]*u+VX[0]*v)*S,O[1]+(UX[1]*u+VX[1]*v)*S],loc=(x,z)=>[((x-O[0])*UX[0]+(z-O[1])*UX[1])/S,((x-O[0])*VX[0]+(z-O[1])*VX[1])/S],
